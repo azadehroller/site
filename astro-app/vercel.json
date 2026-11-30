@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "installCommand": "cd .. && rm -f package-lock.json && npm install --legacy-peer-deps --include=optional",
+  "installCommand": "cd .. && npm ci --include=optional",
   "buildCommand": "npm run build",
   "redirects": [
     {
