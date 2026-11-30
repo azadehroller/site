@@ -24,21 +24,21 @@
     "@sanity/personalization-plugin": "^2.5.0",
     "@sanity/vision": "^5.31.2",
     "jsdom": "^26.1.0",
-    "nanoid": "^3.3.11",
+    "nanoid": "^3.3.20",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "sanity": "^5.31.2",
-    "styled-components": "^6.1.19"
+    "styled-components": "^6.7.0"
   },
   "devDependencies": {
-    "@sanity/eslint-config-studio": "^5.0.0",
+    "@sanity/eslint-config-studio": "^5.0.2",
     "@types/react": "^19.3.3",
-    "dotenv": "^17.2.3",
+    "dotenv": "^17.4.2",
     "eslint": "^9.0.0",
     "node-fetch": "^2.7.0",
     "prettier": "^3.0.2",
-    "tsx": "^4.20.6",
-    "typescript": "^5.1.6"
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
   },
   "prettier": {
     "semi": false,
