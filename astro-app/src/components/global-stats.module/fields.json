@@ -1,0 +1,88 @@
+[ {
+  "id" : "title",
+  "name" : "title",
+  "label" : "Title",
+  "required" : false,
+  "locked" : false,
+  "allow_new_line" : false,
+  "type" : "text",
+  "display_width" : null,
+    "default" : "ALL-IN-ONE VENUE MANAGEMENT SOFTWARE"
+}, {
+  "id" : "heading",
+  "name" : "heading",
+  "label" : "Heading",
+  "required" : false,
+  "locked" : false,
+  "allow_new_line" : true,
+  "type" : "text",
+  "display_width" : null,
+  "default" : "We support your business every step of the way"
+}, {
+  "id" : "text",
+  "name" : "text",
+  "label" : "Text",
+  "required" : false,
+  "locked" : false,
+  "allow_new_line" : true,
+  "type" : "text",
+  "display_width" : null,
+  "default" : "Whether you manage one venue or 100, you need a solution built to help you succeed. That's where ROLLER comes in."
+}, {
+  "id" : "stats",
+  "name" : "stats",
+  "label" : "Stats",
+  "required" : false,
+  "locked" : false,
+  "occurrence" : {
+    "min" : 0,
+    "max" : 12,
+    "sorting_label_field" : "stats.description",
+    "default" : 6
+  },
+  "children" : [ {
+    "id" : "stats.value",
+    "name" : "value",
+    "label" : "Value",
+    "required" : false,
+    "locked" : false,
+    "allow_new_line" : false,
+    "type" : "text",
+    "display_width" : null,
+    "default" : "300"
+  }, {
+    "id" : "stats.description",
+    "name" : "description",
+    "label" : "Label",
+    "required" : false,
+    "locked" : false,
+    "allow_new_line" : false,
+    "type" : "text",
+    "display_width" : null,
+    "default" : "employees"
+  } ],
+  "tab" : "CONTENT",
+  "expanded" : true,
+  "group_occurrence_meta" : null,
+  "type" : "group",
+  "display_width" : null,
+  "default" : [ {
+    "value" : "300",
+    "description" : "employees"
+  }, {
+    "value" : "3,000",
+    "description" : "venues"
+  }, {
+    "value" : "24/7",
+    "description" : "global support"
+  }, {
+    "value" : "8M",
+    "description" : "bookings per month"
+  }, {
+    "value" : "165M",
+    "description" : "guest visits annually"
+  }, {
+    "value" : "+4 mds €",
+    "description" : "annual transactions"
+  } ]
+} ]

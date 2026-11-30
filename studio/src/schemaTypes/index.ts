@@ -45,6 +45,7 @@ import { rawHtmlPage } from './documents/rawHtmlPage'
 import { widgetStats, widgetUserReviews, testimonialCarousel, logoSetGlobal, featuresSelectorGlobal, headerGlobal } from './documents/globals'
 import { industrySelectorGlobalDoc } from './documents/industrySelectorGlobalDoc'
 import { statsSetStackedGlobalDoc } from './documents/statsSetStackedGlobalDoc'
+import { globalStats } from './documents/globalStats'
 import { chatbotConfig } from './documents/chatbotConfig'
 import testimonialCarouselReference from './objects/testimonialCarouselReference'
 import logoSetReference from './objects/logoSetReference'
@@ -79,6 +80,7 @@ import stats from './objects/stats'
 import btn from './objects/btn'
 import twoColumnSection from './objects/twoColumn/twoColumn'
 import standaloneTwoColumnBlock from './objects/standaloneTwoColumnBlock'
+import globalStatsBlock from './objects/globalStatsBlock'
 
 // Export an array of all the schema types.  This is used in the Sanity Studio configuration. https://www.sanity.io/docs/schema-types
 
@@ -170,6 +172,7 @@ export const schemaTypes = [
   industrySelectorGlobalReference,
   // Stats Set Stacked Global Document (singleton)
   statsSetStackedGlobalDoc,
+  globalStats,
   // Chatbot Configuration (singleton)
   chatbotConfig,
   // Stats Set Stacked Global Reference
@@ -199,4 +202,5 @@ export const schemaTypes = [
   twoColumnSection,
   // Standalone Two Column Block — independent page section (not Columns, not TwoColumnSection)
   standaloneTwoColumnBlock,
+  globalStatsBlock,
 ]

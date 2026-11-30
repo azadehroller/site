@@ -1,6 +1,6 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
-import type { HeaderGlobal, FooterGlobal, ChatbotConfig, FeaturesSelectorGlobal } from "../types";
+import type { HeaderGlobal, FooterGlobal, ChatbotConfig, FeaturesSelectorGlobal, GlobalStatsDocument } from "../types";
 
 export async function getHeader(request?: Request) {
   return await loadQuery<HeaderGlobal | null>({
@@ -277,5 +277,33 @@ export async function getFeaturesSelectorGlobal(request?: Request) {
       textType
     }`,
     request,
+  });
+}
+
+const globalStatsLocaleFields = groq`
+  eyebrow,
+  heading,
+  text,
+  stats[]{
+    _key,
+    value,
+    label
+  }
+`;
+
+/**
+ * Shared Global Stats copy. Pages choose a language; they do not store the words.
+ */
+export async function getGlobalStats(request?: Request) {
+  return await loadQuery<GlobalStatsDocument | null>({
+    query: groq`*[_type == "globalStats"][0]{
+      _id,
+      _type,
+      english { ${globalStatsLocaleFields} },
+      german { ${globalStatsLocaleFields} },
+      french { ${globalStatsLocaleFields} }
+    }`,
+    request,
+    queryType: 'global',
   });
 }

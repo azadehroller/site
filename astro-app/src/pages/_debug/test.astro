@@ -2,12 +2,13 @@
 import Columns from "@components/blocks/Columns.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro";
+import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
 import Layout from "@layouts/Layout.astro";
 import { loadQuery } from "@utils/loadQuery";
 import { getLayoutData } from "@utils/sanity";
 import groq from "groq";
 import { standaloneTwoColumnFields } from "../../sanity/queries/standaloneTwoColumn";
-import type { ColumnsBlock, Divider, StandaloneTwoColumnBlock as StandaloneTwoColumnBlockType } from "@utils/sanity";
+import type { ColumnsBlock, Divider, GlobalStatsBlock as GlobalStatsBlockType, StandaloneTwoColumnBlock as StandaloneTwoColumnBlockType } from "@utils/sanity";
 
 // SSR enabled for preview/draft mode
 export const prerender = false;
@@ -141,9 +142,11 @@ const documentType = 'testPage';
 
 <Layout title={testPage?.title || "Test Page"} layoutSanity={layoutSanity}>
   <div class="test-page-container">
-    {testPage?.sections?.map((section: ColumnsBlock | Divider | StandaloneTwoColumnBlockType) => {
+    {testPage?.sections?.map((section: ColumnsBlock | Divider | StandaloneTwoColumnBlockType | GlobalStatsBlockType) => {
       if (section._type === "standaloneTwoColumnBlock") {
         return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+      } else if (section._type === "globalStatsBlock") {
+          return <GlobalStatsBlock language={section.language} />;
       }
       if (section._type === "columnsBlock") {
         const columnsBlock = section as ColumnsBlock;

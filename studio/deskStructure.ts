@@ -263,6 +263,15 @@ export const deskStructure: StructureResolver = (S) =>
                     .documentId('footerGlobal')
                 ),
               S.listItem()
+                .title('Global Stats')
+                .icon(EarthGlobeIcon)
+                .child(
+                  S.document()
+                    .schemaType('globalStats')
+                    .documentId('globalStats')
+                    .title('Global Stats')
+                ),
+              S.listItem()
                 .title('Forms')
                 .icon(DocumentIcon)
                 .child(

@@ -83,6 +83,9 @@ export default defineType({
           type: 'standaloneTwoColumnBlock',
         },
         {
+          type: 'globalStatsBlock',
+        },
+        {
           type: 'divider',
         },
       ],

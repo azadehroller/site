@@ -1,0 +1,49 @@
+---
+/**
+ * Storybook-only gallery. Renders the real Global Stats block once per language.
+ */
+import GlobalStatsBlock from '../GlobalStatsBlock.astro';
+import type { GlobalStatsLocale } from '../../sanity/types';
+
+export interface Props {
+  items: Array<{
+    label: string;
+    content: GlobalStatsLocale;
+  }>;
+}
+
+const { items } = Astro.props;
+---
+
+<div class="global-stats-variant-grid">
+  {items.map((item) => (
+    <article class="global-stats-variant-item">
+      <p class="global-stats-variant-label">{item.label}</p>
+      <GlobalStatsBlock content={item.content} />
+    </article>
+  ))}
+</div>
+
+<style>
+  .global-stats-variant-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+
+  .global-stats-variant-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .global-stats-variant-label {
+    margin: 0;
+    padding-inline: 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #5b6b86;
+  }
+</style>

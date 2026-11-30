@@ -873,7 +873,7 @@ export interface Homepage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   title?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -883,7 +883,7 @@ export interface GetStartedPage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   title?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -893,7 +893,7 @@ export interface IndustriesLandingPage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   title?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -903,7 +903,7 @@ export interface Page extends SEOFields {
   title?: string;
   slug: Slug;
   headerTheme?: "default" | "dark" | "light" | "industry_report";
-  sections?: (ColumnsBlock | Divider | Post | StandaloneTwoColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | Post | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
 }
 
 export interface Feature extends SEOFields {
@@ -912,7 +912,7 @@ export interface Feature extends SEOFields {
   title?: string;
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -922,7 +922,7 @@ export interface ProductPage extends SEOFields {
   title?: string;
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -932,7 +932,7 @@ export interface Industry extends SEOFields {
   title?: string;
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -945,7 +945,7 @@ export interface FeaturesLandingPage {
   _type: "featuresLandingPage";
   title?: string;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -957,7 +957,7 @@ export interface ProductLandingPage {
   _type: "productLandingPage";
   title?: string;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -968,7 +968,7 @@ export interface Partner extends SEOFields {
   title?: string;
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -977,7 +977,7 @@ export interface PartnersLandingPage extends SEOFields {
   _id: string;
   title?: string;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -988,7 +988,7 @@ export interface Competitor extends SEOFields {
   title?: string;
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -997,7 +997,7 @@ export interface CompetitorsLandingPage extends SEOFields {
   _id: string;
   title?: string;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1209,7 +1209,7 @@ export interface LandingPage extends SEOFields {
   title: string;
   slug: { current: string };
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1220,7 +1220,7 @@ export interface Solution extends SEOFields {
   title: string;
   slug: { current: string };
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -1364,4 +1364,34 @@ export interface TwoColumnSection {
 export interface StandaloneTwoColumnBlock
   extends Omit<StandaloneTwoColumnProps, 'documentId' | 'documentType'> {
   _type: 'standaloneTwoColumnBlock';
+}
+
+export type GlobalStatsLanguage = 'en' | 'de' | 'fr';
+
+export interface GlobalStatsItem {
+  _key?: string;
+  value?: string;
+  label?: string;
+}
+
+export interface GlobalStatsLocale {
+  eyebrow?: string;
+  heading?: string;
+  text?: string;
+  stats?: GlobalStatsItem[];
+}
+
+export interface GlobalStatsDocument {
+  _id?: string;
+  _type?: 'globalStats';
+  english?: GlobalStatsLocale;
+  german?: GlobalStatsLocale;
+  french?: GlobalStatsLocale;
+}
+
+/** Page section that displays one language from the Global Stats singleton. */
+export interface GlobalStatsBlock {
+  _type: 'globalStatsBlock';
+  _key?: string;
+  language?: GlobalStatsLanguage | string;
 }

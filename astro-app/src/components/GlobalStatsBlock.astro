@@ -1,0 +1,227 @@
+---
+/**
+ * Global Stats
+ * Shared section. Copy comes from the Global Stats singleton (English, German,
+ * French). The page block only chooses which language to show.
+ */
+import { cleanStega } from '@utils/stega';
+import { getGlobalStats } from '@utils/sanity';
+import type { GlobalStatsLanguage, GlobalStatsLocale } from '../sanity/types';
+
+interface Props {
+  language?: string;
+  /** Fixture override used by the local preview page. Skips the Sanity fetch. */
+  content?: GlobalStatsLocale;
+}
+
+const { language: rawLanguage, content } = Astro.props;
+
+function resolveLanguage(value?: string): GlobalStatsLanguage {
+  const cleaned = cleanStega(value);
+  if (cleaned === 'de' || cleaned === 'fr') return cleaned;
+  return 'en';
+}
+
+function hasContent(locale?: GlobalStatsLocale | null) {
+  if (!locale) return false;
+  const stats = locale.stats ?? [];
+  return Boolean(
+    cleanStega(locale.eyebrow) ||
+      cleanStega(locale.heading) ||
+      cleanStega(locale.text) ||
+      stats.some((stat) => cleanStega(stat.value) || cleanStega(stat.label)),
+  );
+}
+
+const language = resolveLanguage(rawLanguage);
+
+let locale: GlobalStatsLocale | null | undefined = content;
+if (!locale) {
+  const { data } = await getGlobalStats(Astro.request);
+  const selected =
+    language === 'de' ? data?.german : language === 'fr' ? data?.french : data?.english;
+  locale = hasContent(selected) ? selected : data?.english;
+}
+
+const eyebrow = locale?.eyebrow ?? '';
+const heading = locale?.heading ?? '';
+const text = locale?.text ?? '';
+const stats = (locale?.stats ?? []).filter((stat) => stat.value || stat.label);
+const show = Boolean(eyebrow || heading || text || stats.length);
+---
+
+{
+  show && (
+    <section class="global-stats" aria-label={heading || eyebrow || 'Global stats'}>
+      <div class="global-stats__inner">
+        {(eyebrow || heading || text) && (
+          <div class="global-stats__copy">
+            {eyebrow && <p class="global-stats__eyebrow">{eyebrow}</p>}
+            {heading && (
+              <h2 class="global-stats__heading">
+                {heading}
+              </h2>
+            )}
+            {text && <p class="global-stats__text">{text}</p>}
+          </div>
+        )}
+        {stats.length > 0 && (
+          <div class="global-stats__stats">
+            {stats.map((stat) => (
+              <dl class="global-stats__stat">
+                {stat.value && <dt>{stat.value}</dt>}
+                {stat.label && <dd>{stat.label}</dd>}
+              </dl>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  )
+}
+
+<style>
+  .global-stats {
+    --global-stats-navy-fade: rgb(1 24 64 / 0);
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background-color: var(--blue-10);
+    color: var(--neutral-white);
+  }
+
+  .global-stats::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image: url("/images/mob-map.png");
+    background-repeat: no-repeat;
+    background-position: right center;
+    background-size: auto 100%;
+  }
+
+  .global-stats__inner {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+    box-sizing: border-box;
+    width: min(100%, var(--container-xl));
+    margin-inline: auto;
+    padding: var(--spacing-16) var(--spacing-8);
+    background: linear-gradient(to right, var(--blue-10) 80%, var(--global-stats-navy-fade));
+  }
+
+  .global-stats__copy {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-6);
+    width: 100%;
+    max-width: 864px;
+  }
+
+  .global-stats__eyebrow,
+  .global-stats__heading,
+  .global-stats__text,
+  .global-stats__stat {
+    margin: 0;
+  }
+
+  .global-stats__eyebrow {
+    font-family: var(--font-family-brand);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    letter-spacing: 0;
+    color: var(--blue-52);
+    text-transform: uppercase;
+  }
+
+  .global-stats__heading,
+  .global-stats__stat dt {
+    font-family: var(--font-family-brand);
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+    color: var(--neutral-white);
+  }
+
+  .global-stats__text,
+  .global-stats__stat dd {
+    font-family: var(--font-family-brand);
+    font-weight: var(--font-weight-400);
+    color: var(--neutral-white);
+  }
+
+  .global-stats__text {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .global-stats__stats {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-8);
+    width: 100%;
+    margin: 0;
+  }
+
+  .global-stats__stat dt,
+  .global-stats__stat dd {
+    margin: 0;
+  }
+
+  .global-stats__stat dd {
+    font-size: var(--font-size-18);
+    line-height: var(--line-height-24);
+  }
+
+  @media (min-width: 768px) {
+    .global-stats__stats {
+      grid-template-columns: repeat(3, 168px);
+      justify-content: start;
+      max-width: var(--small-container);
+    }
+  }
+
+  @media (min-width: 992px) {
+    .global-stats::before {
+      background-image: url("/images/dtop-map.png");
+      background-position: top right;
+      background-size: auto 441px;
+    }
+
+    .global-stats__inner {
+      gap: var(--spacing-12);
+      padding-block: var(--spacing-20);
+      background: linear-gradient(
+        to right,
+        var(--blue-10) 45%,
+        var(--global-stats-navy-fade) 75%
+      );
+    }
+
+    .global-stats__heading,
+    .global-stats__stat dt {
+      font-size: var(--font-size-48);
+    }
+
+    .global-stats__stats {
+      grid-template-columns: repeat(3, minmax(192px, 1fr));
+      max-width: 864px;
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .global-stats__inner {
+      padding-inline: 0;
+    }
+  }
+</style>

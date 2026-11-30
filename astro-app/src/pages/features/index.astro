@@ -2,9 +2,10 @@
 import Columns from "@components/blocks/Columns.astro";
 import TwoColumnSection from "@components/blocks/TwoColumnSection.astro";
 import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro";
+import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
-import { getFeaturesLandingPage, getLayoutData, type ColumnsBlock, type Divider } from "@utils/sanity";
+import { getFeaturesLandingPage, getLayoutData, type ColumnsBlock, type Divider, type GlobalStatsBlock as GlobalStatsBlockType, type StandaloneTwoColumnBlock as StandaloneTwoColumnBlockType } from "@utils/sanity";
 
 // SSR enabled for preview/draft mode
 export const prerender = false;
@@ -26,7 +27,7 @@ const documentType = 'featuresLandingPage';
 
 <Layout title={page?.title || "Features"} headerTheme={page?.headerTheme} announcementBar={page?.announcementBar} layoutSanity={layoutSanity}>
   <div class="features-landing-page">
-    {page?.sections?.map((section: ColumnsBlock | Divider) => {
+    {page?.sections?.map((section: ColumnsBlock | Divider | StandaloneTwoColumnBlockType | GlobalStatsBlockType) => {
       if (section._type === "columnsBlock") {
         const columnsBlock = section as ColumnsBlock;
         const sectionKey = columnsBlock._key;
@@ -86,6 +87,8 @@ const documentType = 'featuresLandingPage';
           );
       } else if (section._type === "standaloneTwoColumnBlock") {
         return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+      } else if (section._type === "globalStatsBlock") {
+          return <GlobalStatsBlock language={section.language} />;
       } else if (section._type === "twoColumnSection") {
         return <TwoColumnSection {...section} documentId={documentId} documentType={documentType} />;
       }

@@ -1,0 +1,150 @@
+---
+/**
+ * Storybook-only gallery for the foundation button.
+ * Renders the real Button once per cell.
+ */
+import Button from './Button.astro';
+import type { ButtonIcon, ButtonKind, ButtonTone } from './buttonOptions';
+
+export interface ButtonSample {
+  buttonLabel?: string;
+  kind?: ButtonKind;
+  tone?: ButtonTone;
+  icon?: ButtonIcon;
+  iconTone?: ButtonTone;
+  disabled?: boolean;
+  forceHover?: boolean;
+}
+
+export interface ButtonRow {
+  label: string;
+  surface?: 'light' | 'tint' | 'dark';
+  samples: ButtonSample[];
+}
+
+export interface ButtonGroup {
+  title: string;
+  note?: string;
+  columns: string[];
+  rows: ButtonRow[];
+}
+
+interface Props {
+  groups: ButtonGroup[];
+}
+
+const { groups } = Astro.props;
+---
+
+<div class="button-gallery">
+  {groups.map((group) => (
+    <section class="button-group">
+      <header class="button-group-head">
+        <h2>{group.title}</h2>
+        {group.note && <p>{group.note}</p>}
+      </header>
+      <div class="button-table" style={`--cols: ${group.columns.length}`}>
+        <div class="button-columns" aria-hidden="true">
+          <span></span>
+          {group.columns.map((column) => <span>{column}</span>)}
+        </div>
+        {group.rows.map((row) => (
+          <div class:list={['button-row', row.surface && `surface-${row.surface}`]}>
+            <p class="button-row-label">{row.label}</p>
+            {row.samples.map((sample) => (
+              <div class="button-cell">
+                <Button
+                  label={sample.buttonLabel ?? 'Button'}
+                  href="#"
+                  kind={sample.kind}
+                  tone={sample.tone}
+                  icon={sample.icon}
+                  iconTone={sample.iconTone}
+                  disabled={sample.disabled}
+                  forceHover={sample.forceHover}
+                />
+              </div>
+            ))}
+          </div>
+        ))}
+      </div>
+    </section>
+  ))}
+</div>
+
+<style>
+  .button-gallery {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-12);
+    padding: var(--spacing-6);
+    background: var(--neutral-white);
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+  }
+
+  .button-group-head h2 {
+    margin: 0 0 var(--spacing-2);
+    font-size: var(--font-size-24);
+    line-height: var(--line-height-30, 1.25);
+    font-weight: var(--font-weight-800);
+  }
+
+  .button-group-head p {
+    margin: 0;
+    max-width: 46rem;
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .button-table {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-3);
+    margin-top: var(--spacing-6);
+  }
+
+  .button-columns,
+  .button-row {
+    display: grid;
+    grid-template-columns: 9rem repeat(var(--cols), minmax(8rem, 1fr));
+    gap: var(--spacing-4);
+    align-items: center;
+  }
+
+  .button-columns {
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+  }
+
+  .button-row {
+    padding: var(--spacing-4);
+    border-radius: var(--radius-md);
+  }
+
+  .surface-tint { background: var(--blue-99); }
+  .surface-dark { background: var(--blue-10); color: var(--neutral-white); }
+
+  .button-row-label {
+    margin: 0;
+    font-family: var(--font-family-body);
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-24);
+  }
+
+  .button-cell {
+    display: flex;
+    align-items: center;
+  }
+
+  @media (max-width: 720px) {
+    .button-columns { display: none; }
+
+    .button-row {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

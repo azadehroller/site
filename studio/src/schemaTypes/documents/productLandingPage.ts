@@ -37,7 +37,7 @@ export default defineType({
       type: 'array',
       description: 'Sections for the Product landing page',
       group: 'content',
-      of: [{type: 'columnsBlock'}, {type: 'standaloneTwoColumnBlock'}, {type: 'divider'}],
+      of: [{type: 'columnsBlock'}, {type: 'standaloneTwoColumnBlock'}, {type: 'globalStatsBlock'}, {type: 'divider'}],
     }),
     defineField({
       name: 'headerTheme',

@@ -1,0 +1,472 @@
+---
+/**
+ * Foundation button.
+ *
+ * Building block for buttons inside other components. It is not a Sanity
+ * module and does not appear in the page builder.
+ *
+ * Spec: Website library 2023 → Button / Documentation (2192:98006)
+ *   Padding 8×24, icon gap 8, icon 24, radius pill, type S1 16/24 semibold.
+ *   Outline is a 1px inside stroke so outlined and filled buttons share a 40px height.
+ *   Hover moves a filled colour to the documented darker step.
+ *   Disabled mixes the button colour 45% with white.
+ *   An outside icon circle darkens on hover and the gap grows from 8px to 12px.
+ */
+import ArrowIcon from './ArrowIcon.astro';
+import {
+  resolveButtonIcon,
+  resolveButtonKind,
+  resolveButtonTone,
+  type ButtonIcon,
+  type ButtonKind,
+  type ButtonTone,
+} from './buttonOptions';
+
+interface Props {
+  label?: string;
+  href?: string;
+  kind?: ButtonKind;
+  tone?: ButtonTone;
+  icon?: ButtonIcon;
+  /** Colour of the circular badge when the icon sits outside the label. */
+  iconTone?: ButtonTone;
+  disabled?: boolean;
+  /** Renders the hover colours without a pointer, for the Storybook matrix. */
+  forceHover?: boolean;
+  /** Pill buttons grow to the row width inside a container narrower than 40rem. */
+  stretch?: boolean;
+  openInNewTab?: boolean;
+  noFollow?: boolean;
+  id?: string;
+  editAttrs?: Record<string, string>;
+}
+
+const {
+  label = '',
+  href,
+  kind: rawKind,
+  tone: rawTone,
+  icon: rawIcon,
+  iconTone: rawIconTone,
+  disabled = false,
+  forceHover = false,
+  stretch = false,
+  openInNewTab = false,
+  noFollow = false,
+  id,
+  editAttrs,
+} = Astro.props;
+
+const kind = resolveButtonKind(rawKind);
+const tone = resolveButtonTone(rawTone, kind === 'ghost' || kind === 'tertiary' ? 'navy' : 'red');
+const icon = kind === 'icon' ? 'leading' : resolveButtonIcon(rawIcon);
+const iconTone = resolveButtonTone(rawIconTone, 'red');
+const isOutside = icon === 'outsideLeading' || icon === 'outsideTrailing';
+const showIcon = kind === 'icon' || icon !== 'none';
+const visibleLabel = kind !== 'icon' ? label : '';
+
+let safeHref = href || '';
+if (safeHref) {
+  try {
+    new URL(safeHref, 'https://example.com');
+  } catch {
+    safeHref = '#';
+  }
+}
+
+const isLink = Boolean(safeHref) && !disabled;
+const relParts: string[] = [];
+if (noFollow) relParts.push('nofollow');
+if (openInNewTab) relParts.push('noopener');
+
+const classes = [
+  'btn',
+  `btn--${kind}`,
+  `btn--${tone}`,
+  icon !== 'none' && kind !== 'icon' ? `btn--${icon}` : '',
+  isOutside ? `btn--icon-${iconTone}` : '',
+  stretch ? 'btn--stretch' : '',
+  forceHover && !disabled ? 'btn--hover' : '',
+].filter(Boolean).join(' ');
+---
+
+{isLink ? (
+  <a
+    class={classes}
+    href={safeHref}
+    id={id}
+    target={openInNewTab ? '_blank' : undefined}
+    rel={relParts.length ? relParts.join(' ') : undefined}
+    aria-label={kind === 'icon' ? label || 'Button' : undefined}
+    {...editAttrs}
+  >
+    {visibleLabel && <span class="btn-label">{visibleLabel}</span>}
+    {showIcon && (isOutside ? (
+      <span class="btn-badge" aria-hidden="true">
+        <span class="btn-icon">
+          <slot name="icon"><ArrowIcon /></slot>
+        </span>
+      </span>
+    ) : (
+      <span class="btn-icon" aria-hidden="true">
+        <slot name="icon"><ArrowIcon /></slot>
+      </span>
+    ))}
+  </a>
+) : (
+  <button
+    class={classes}
+    type="button"
+    id={id}
+    disabled={disabled}
+    aria-disabled={disabled ? 'true' : undefined}
+    aria-label={kind === 'icon' ? label || 'Button' : undefined}
+    {...editAttrs}
+  >
+    {visibleLabel && <span class="btn-label">{visibleLabel}</span>}
+    {showIcon && (isOutside ? (
+      <span class="btn-badge" aria-hidden="true">
+        <span class="btn-icon">
+          <slot name="icon"><ArrowIcon /></slot>
+        </span>
+      </span>
+    ) : (
+      <span class="btn-icon" aria-hidden="true">
+        <slot name="icon"><ArrowIcon /></slot>
+      </span>
+    ))}
+  </button>
+)}
+
+<style>
+  .btn {
+    --btn-fill: transparent;
+    --btn-fill-hover: transparent;
+    --btn-label: var(--primary-50);
+    --btn-label-hover: var(--btn-label);
+    --btn-border: transparent;
+    --btn-badge: var(--secondary-50);
+    --btn-badge-hover: var(--red-70);
+
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
+    border-radius: var(--radius-pill);
+    color: var(--btn-label);
+    font-family: var(--font-family-brand);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+    letter-spacing: 0;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    box-sizing: border-box;
+    min-height: var(--spacing-10);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .btn {
+      transition:
+        background-color var(--transition-duration) var(--transition-easing),
+        color var(--transition-duration) var(--transition-easing),
+        gap var(--transition-duration) var(--transition-easing),
+        box-shadow var(--transition-duration) var(--transition-easing);
+    }
+
+    .btn-badge {
+      transition: background-color var(--transition-duration) var(--transition-easing);
+    }
+  }
+
+  .btn-label {
+    display: inline-flex;
+  }
+
+  .btn-icon {
+    display: inline-flex;
+    flex-shrink: 0;
+    color: inherit;
+  }
+
+  .btn-badge {
+    display: inline-flex;
+    flex-shrink: 0;
+    padding: var(--spacing-2);
+    border-radius: var(--radius-pill);
+    background-color: var(--btn-badge);
+    color: var(--neutral-white);
+  }
+
+  .btn--leading .btn-icon,
+  .btn--outsideLeading .btn-badge {
+    order: -1;
+  }
+
+  /* ─── Primary: filled pill ─────────────────────────────────────────────── */
+  .btn--primary {
+    padding-block: var(--spacing-2);
+    padding-inline: var(--spacing-6);
+    background-color: var(--btn-fill);
+    color: var(--btn-label);
+  }
+
+  .btn--primary.btn--leading { padding-inline: var(--spacing-4) var(--spacing-6); }
+  .btn--primary.btn--trailing { padding-inline: var(--spacing-6) var(--spacing-4); }
+
+  .btn--primary.btn--red {
+    --btn-fill: var(--secondary-50);
+    --btn-fill-hover: var(--red-70);
+    --btn-label: var(--neutral-white);
+  }
+
+  .btn--primary.btn--blue {
+    --btn-fill: var(--blue-50);
+    --btn-fill-hover: #053d9e;
+    --btn-label: var(--neutral-white);
+  }
+
+  .btn--primary.btn--navy {
+    --btn-fill: var(--primary-50);
+    --btn-fill-hover: #021e50;
+    --btn-label: var(--neutral-white);
+  }
+
+  .btn--primary.btn--ink {
+    --btn-fill: var(--blue-10);
+    --btn-fill-hover: #000c20;
+    --btn-label: var(--neutral-white);
+  }
+
+  .btn--primary.btn--white {
+    --btn-fill: var(--neutral-white);
+    --btn-fill-hover: #ebebeb;
+    --btn-label: var(--blue-10);
+  }
+
+  /* ─── Tertiary: 1px inside stroke ──────────────────────────────────────── */
+  .btn--tertiary {
+    padding-block: var(--spacing-2);
+    padding-inline: var(--spacing-6);
+    background-color: var(--btn-fill);
+    color: var(--btn-label);
+    box-shadow: inset 0 0 0 1px var(--btn-border);
+  }
+
+  .btn--tertiary.btn--leading { padding-inline: var(--spacing-4) var(--spacing-6); }
+  .btn--tertiary.btn--trailing { padding-inline: var(--spacing-6) var(--spacing-4); }
+
+  .btn--tertiary.btn--navy {
+    --btn-label: var(--primary-50);
+    --btn-border: var(--primary-50);
+    --btn-fill-hover: color-mix(in srgb, var(--primary-50) 15%, transparent);
+  }
+
+  .btn--tertiary.btn--blue {
+    --btn-label: var(--blue-50);
+    --btn-border: var(--blue-50);
+    --btn-fill-hover: color-mix(in srgb, var(--blue-50) 15%, transparent);
+  }
+
+  .btn--tertiary.btn--white {
+    --btn-label: var(--neutral-white);
+    --btn-border: var(--neutral-white);
+    --btn-fill-hover: color-mix(in srgb, var(--neutral-white) 15%, transparent);
+  }
+
+  /* ─── Icon: 40px circle, icon only ─────────────────────────────────────── */
+  .btn--icon {
+    padding: var(--spacing-2);
+    color: var(--btn-label);
+    box-shadow: inset 0 0 0 1px var(--btn-border);
+  }
+
+  .btn--icon.btn--blue {
+    --btn-label: var(--blue-50);
+    --btn-border: var(--blue-50);
+    --btn-fill-hover: color-mix(in srgb, var(--blue-50) 15%, transparent);
+  }
+
+  .btn--icon.btn--navy {
+    --btn-label: var(--primary-50);
+    --btn-border: var(--primary-50);
+    --btn-fill-hover: color-mix(in srgb, var(--primary-50) 15%, transparent);
+  }
+
+  .btn--icon.btn--red {
+    --btn-label: var(--secondary-50);
+    --btn-border: var(--secondary-50);
+    --btn-fill-hover: color-mix(in srgb, var(--secondary-50) 15%, transparent);
+  }
+
+  .btn--icon.btn--white {
+    --btn-label: var(--neutral-white);
+    --btn-border: var(--neutral-white);
+    --btn-fill-hover: color-mix(in srgb, var(--neutral-white) 15%, transparent);
+  }
+
+  /* ─── Quaternary: label + circular icon ────────────────────────────────── */
+  .btn--quaternary {
+    padding: 0;
+    color: var(--btn-label);
+  }
+
+  .btn--quaternary.btn--navy { --btn-label: var(--primary-50); }
+  .btn--quaternary.btn--blue { --btn-label: var(--blue-50); }
+  .btn--quaternary.btn--white { --btn-label: var(--neutral-white); }
+  .btn--quaternary.btn--inherit { color: inherit; }
+
+  .btn--icon-red {
+    --btn-badge: var(--secondary-50);
+    --btn-badge-hover: var(--red-70);
+  }
+
+  .btn--icon-blue {
+    --btn-badge: var(--blue-50);
+    --btn-badge-hover: #053d9e;
+  }
+
+  .btn--icon-navy {
+    --btn-badge: var(--primary-50);
+    --btn-badge-hover: #021e50;
+  }
+
+  .btn--icon-ink {
+    --btn-badge: var(--blue-10);
+    --btn-badge-hover: #000c20;
+  }
+
+  .btn--icon-white {
+    --btn-badge: var(--neutral-white);
+    --btn-badge-hover: #ebebeb;
+  }
+
+  .btn--icon-white .btn-badge {
+    color: var(--blue-10);
+  }
+
+  /* ─── Ghost: text only ─────────────────────────────────────────────────── */
+  .btn--ghost {
+    padding-block: var(--spacing-2);
+    padding-inline: 0;
+    border-radius: 0;
+    color: var(--btn-label);
+  }
+
+  .btn--ghost.btn--navy {
+    --btn-label: var(--primary-50);
+    --btn-label-hover: #021e50;
+  }
+
+  .btn--ghost.btn--blue {
+    --btn-label: var(--blue-50);
+    --btn-label-hover: #053d9e;
+  }
+
+  .btn--ghost.btn--white {
+    --btn-label: var(--neutral-white);
+    --btn-label-hover: #b6cffc;
+  }
+
+  .btn--ghost.btn--red {
+    --btn-label: var(--secondary-50);
+    --btn-label-hover: var(--red-70);
+  }
+
+  /* ─── Hover ────────────────────────────────────────────────────────────── */
+  .btn--primary:hover,
+  .btn--primary.btn--hover,
+  .btn--tertiary:hover,
+  .btn--tertiary.btn--hover,
+  .btn--icon:hover,
+  .btn--icon.btn--hover {
+    background-color: var(--btn-fill-hover);
+  }
+
+  .btn--ghost:hover,
+  .btn--ghost.btn--hover {
+    color: var(--btn-label-hover);
+  }
+
+  .btn--outsideLeading:hover,
+  .btn--outsideLeading.btn--hover,
+  .btn--outsideTrailing:hover,
+  .btn--outsideTrailing.btn--hover {
+    gap: var(--spacing-3);
+  }
+
+  .btn--outsideLeading:hover .btn-badge,
+  .btn--outsideLeading.btn--hover .btn-badge,
+  .btn--outsideTrailing:hover .btn-badge,
+  .btn--outsideTrailing.btn--hover .btn-badge {
+    background-color: var(--btn-badge-hover);
+  }
+
+  /* ─── Disabled: button colour at 45% over white ───────────────────────── */
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    cursor: not-allowed;
+  }
+
+  .btn--primary:disabled,
+  .btn--primary[aria-disabled='true'] {
+    background-color: color-mix(in srgb, var(--btn-fill) 45%, white);
+    color: var(--btn-label);
+  }
+
+  .btn--tertiary:disabled,
+  .btn--tertiary[aria-disabled='true'],
+  .btn--icon:disabled,
+  .btn--icon[aria-disabled='true'] {
+    color: color-mix(in srgb, var(--btn-label) 45%, white);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--btn-border) 45%, white);
+    background-color: transparent;
+  }
+
+  .btn--ghost:disabled,
+  .btn--ghost[aria-disabled='true'],
+  .btn--quaternary:disabled:not(.btn--inherit),
+  .btn--quaternary[aria-disabled='true']:not(.btn--inherit) {
+    color: color-mix(in srgb, var(--btn-label) 45%, white);
+  }
+
+  .btn--quaternary.btn--inherit:disabled .btn-label,
+  .btn--quaternary.btn--inherit[aria-disabled='true'] .btn-label {
+    opacity: 0.45;
+  }
+
+  .btn--quaternary:disabled .btn-badge,
+  .btn--quaternary[aria-disabled='true'] .btn-badge {
+    background-color: color-mix(in srgb, var(--btn-badge) 45%, white);
+  }
+
+  .btn--primary.btn--white:disabled,
+  .btn--primary.btn--white[aria-disabled='true'],
+  .btn--tertiary.btn--white:disabled,
+  .btn--tertiary.btn--white[aria-disabled='true'],
+  .btn--icon.btn--white:disabled,
+  .btn--icon.btn--white[aria-disabled='true'],
+  .btn--ghost.btn--white:disabled,
+  .btn--ghost.btn--white[aria-disabled='true'] {
+    opacity: 0.45;
+  }
+
+  .btn--quaternary.btn--white:disabled .btn-label,
+  .btn--quaternary.btn--white[aria-disabled='true'] .btn-label {
+    opacity: 0.45;
+  }
+
+  /* Pill buttons can fill a narrow parent container. */
+  @container (width < 40rem) {
+    .btn--stretch {
+      width: 100%;
+    }
+  }
+</style>

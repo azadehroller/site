@@ -1,0 +1,34 @@
+---
+/**
+ * Local preview of Global Stats in English, German, and French.
+ * Dev-only — returns 404 in production.
+ */
+import Layout from '@layouts/Layout.astro';
+import GlobalStatsBlock from '@components/GlobalStatsBlock.astro';
+import { getLayoutData } from '@utils/sanity';
+import { englishGlobalStats, frenchGlobalStats, germanGlobalStats } from '../../stories/globalStats/fixtures';
+
+export const prerender = false;
+
+if (import.meta.env.MODE === 'production') {
+  return new Response(null, { status: 404 });
+}
+
+const layoutSanity = await getLayoutData(Astro.request);
+
+const previews = [
+  { label: 'English', content: englishGlobalStats },
+  { label: 'German', content: germanGlobalStats },
+  { label: 'French', content: frenchGlobalStats },
+];
+---
+
+<Layout title="Global Stats preview" layoutSanity={layoutSanity}>
+  <main>
+    {
+      previews.map((preview) => (
+        <GlobalStatsBlock content={preview.content} />
+      ))
+    }
+  </main>
+</Layout>

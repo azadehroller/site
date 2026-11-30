@@ -86,6 +86,10 @@ export const STANDALONE_TWO_COLUMN_ROW_MODES = [
   { title: 'Column loop', value: 'loop' },
 ] as const;
 
+/**
+ * Visual styles live on the foundation Button. This list is the editor-facing
+ * set; `standaloneTwoColumnButtonAppearance` maps each value onto that button.
+ */
 export const STANDALONE_TWO_COLUMN_BUTTON_STYLES = [
   { title: 'Transparent with red arrow', value: 'transparentRedArrow', kind: 'arrow' },
   { title: 'Transparent with blue arrow', value: 'transparentBlueArrow', kind: 'arrow' },
@@ -350,4 +354,46 @@ export function isStandaloneTwoColumnArrowButton(
   return STANDALONE_TWO_COLUMN_BUTTON_STYLES.some(
     (option) => option.value === style && option.kind === 'arrow',
   );
+}
+
+/** Maps an editor button style onto the foundation Button. */
+export function standaloneTwoColumnButtonAppearance(
+  style: StandaloneTwoColumnButtonStyle,
+  theme: StandaloneTwoColumnTheme,
+): {
+  kind: 'primary' | 'tertiary' | 'quaternary';
+  tone: 'red' | 'blue' | 'navy' | 'white' | 'inherit';
+  icon: 'none' | 'outsideTrailing';
+  iconTone?: 'red' | 'blue';
+  stretch: boolean;
+} {
+  switch (style) {
+    case 'red':
+      return { kind: 'primary', tone: 'red', icon: 'none', stretch: true };
+    case 'blue':
+      return { kind: 'primary', tone: 'blue', icon: 'none', stretch: true };
+    case 'outlined':
+      return {
+        kind: 'tertiary',
+        tone: theme === 'dark' ? 'white' : 'navy',
+        icon: 'none',
+        stretch: true,
+      };
+    case 'transparentBlueArrow':
+      return {
+        kind: 'quaternary',
+        tone: 'inherit',
+        icon: 'outsideTrailing',
+        iconTone: 'blue',
+        stretch: false,
+      };
+    case 'transparentRedArrow':
+      return {
+        kind: 'quaternary',
+        tone: 'inherit',
+        icon: 'outsideTrailing',
+        iconTone: 'red',
+        stretch: false,
+      };
+  }
 }
