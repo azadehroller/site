@@ -25,14 +25,14 @@
     "@sanity/vision": "^5.31.2",
     "jsdom": "^26.1.0",
     "nanoid": "^3.3.11",
-    "react": "^19.2.3",
-    "react-dom": "^19.2.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "sanity": "^5.31.2",
     "styled-components": "^6.1.19"
   },
   "devDependencies": {
     "@sanity/eslint-config-studio": "^5.0.0",
-    "@types/react": "^19.0.0",
+    "@types/react": "^19.3.3",
     "dotenv": "^17.2.3",
     "eslint": "^9.0.0",
     "node-fetch": "^2.7.0",
