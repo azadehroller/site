@@ -1,6 +1,6 @@
 ---
 // https://docs.astro.build/en/guides/view-transitions/
-import { ViewTransitions } from 'astro:transitions';
+import { ClientRouter } from 'astro:transitions';
 import '@styles/index.css';
 import Footer from '@components/globals/Footer.astro';
 import Header from '@components/globals/Header.astro';
@@ -186,7 +186,7 @@ const organizationJsonLd = {
     )}
 
     <!-- SEO Meta Tags -->
-    <!-- Staging site: always block indexing. The X-Robots-Tag header in netlify.toml
+    <!-- Staging site: always block indexing. The X-Robots-Tag header in vercel.json
          provides a second layer, and robots.txt disallows all crawling. -->
     <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
     
@@ -423,7 +423,7 @@ const organizationJsonLd = {
     />
     {chatbotConfig?.enabled && <ChatWidget config={chatbotConfig} />}
     {/* View Transitions at end of body so script doesn't block head / above-the-fold parse */}
-    {viewTransitionsEnabled && <ViewTransitions />}
+    {viewTransitionsEnabled && <ClientRouter />}
     {/* Visual Editing: only when enabled; hydrates on idle so it never blocks LCP */}
     {VisualEditingIdle && <VisualEditingIdle zIndex={1000} />}
   </body>
