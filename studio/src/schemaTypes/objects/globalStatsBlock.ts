@@ -1,5 +1,5 @@
 import {defineField, defineType} from 'sanity'
-import {BarChartIcon} from '@sanity/icons'
+import {BarChartIcon} from '@sanity/icons/BarChart'
 
 /**
  * Page block for Global Stats.

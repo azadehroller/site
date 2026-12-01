@@ -1,5 +1,5 @@
 import {defineType, defineField, defineArrayMember} from 'sanity'
-import {ImageIcon} from '@sanity/icons'
+import {ImageIcon} from '@sanity/icons/Image'
 import {
   STANDALONE_TWO_COLUMN_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_BODY_SIZES,

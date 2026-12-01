@@ -1,27 +1,25 @@
 // sanity/deskStructure.ts
 import type {StructureResolver} from 'sanity/structure'
 import {orderableDocumentListDeskItem} from '@sanity/orderable-document-list'
-import {
-  DocumentIcon,
-  CogIcon,
-  DocumentsIcon,
-  TagIcon,
-  HomeIcon,
-  RocketIcon,
-  ComposeIcon,
-  CreditCardIcon,
-  BulbOutlineIcon,
-  EarthGlobeIcon,
-  ComponentIcon,
-  SparklesIcon,
-  BlockElementIcon,
-  CloseCircleIcon,
-  UsersIcon,
-  LinkIcon,
-  PresentationIcon,
-  EditIcon,
-  CubeIcon,
-} from '@sanity/icons'
+import {DocumentIcon} from '@sanity/icons/Document'
+import {CogIcon} from '@sanity/icons/Cog'
+import {DocumentsIcon} from '@sanity/icons/Documents'
+import {TagIcon} from '@sanity/icons/Tag'
+import {HomeIcon} from '@sanity/icons/Home'
+import {RocketIcon} from '@sanity/icons/Rocket'
+import {ComposeIcon} from '@sanity/icons/Compose'
+import {CreditCardIcon} from '@sanity/icons/CreditCard'
+import {BulbOutlineIcon} from '@sanity/icons/BulbOutline'
+import {EarthGlobeIcon} from '@sanity/icons/EarthGlobe'
+import {ComponentIcon} from '@sanity/icons/Component'
+import {SparklesIcon} from '@sanity/icons/Sparkles'
+import {BlockElementIcon} from '@sanity/icons/BlockElement'
+import {CloseCircleIcon} from '@sanity/icons/CloseCircle'
+import {UsersIcon} from '@sanity/icons/Users'
+import {LinkIcon} from '@sanity/icons/Link'
+import {PresentationIcon} from '@sanity/icons/Presentation'
+import {EditIcon} from '@sanity/icons/Edit'
+import {CubeIcon} from '@sanity/icons/Cube'
 
 export const deskStructure: StructureResolver = (S) =>
   S.list()

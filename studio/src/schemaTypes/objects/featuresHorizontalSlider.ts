@@ -1,5 +1,5 @@
 import {defineType, defineField} from 'sanity'
-import {PlayIcon} from '@sanity/icons'
+import {PlayIcon} from '@sanity/icons/Play'
 
 /**
  * Features Horizontal Slider - A Swiper-based slider component
