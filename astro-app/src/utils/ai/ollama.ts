@@ -6,7 +6,9 @@
  * Uses the 'mistral' model for both embeddings and generation.
  */
 
-const OLLAMA_URL = import.meta.env.OLLAMA_URL || 'http://localhost:11434';
+import { OLLAMA_URL as OLLAMA_URL_ENV } from 'astro:env/server';
+
+const OLLAMA_URL = OLLAMA_URL_ENV || 'http://localhost:11434';
 const MODEL = 'mistral';
 
 interface OllamaEmbeddingResponse {

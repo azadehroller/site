@@ -1,6 +1,14 @@
 import type { APIRoute } from 'astro';
 import { createHmac } from 'crypto';
 import { clearQueryCache } from '@utils/loadQuery';
+import {
+  SANITY_WEBHOOK_SECRET,
+  VERCEL_TOKEN,
+  VERCEL_PROJECT_ID,
+  VERCEL_TEAM_ID,
+  NETLIFY_CACHE_PURGE_TOKEN,
+  NETLIFY_SITE_ID,
+} from 'astro:env/server';
 
 /**
  * Webhook endpoint for Sanity to trigger cache purge/revalidation.
@@ -29,7 +37,7 @@ import { clearQueryCache } from '@utils/loadQuery';
  *   Both:    SANITY_WEBHOOK_SECRET, SITE
  */
 
-const WEBHOOK_SECRET = import.meta.env.SANITY_WEBHOOK_SECRET;
+const WEBHOOK_SECRET = SANITY_WEBHOOK_SECRET;
 
 // Validate webhook signature from Sanity
 function isValidSignature(body: string, signature: string | null): boolean {
@@ -180,8 +188,8 @@ export const POST: APIRoute = async ({ request }) => {
  * Returns true on successful purge, false on no-op, throws on API error.
  */
 async function purgeNetlify(urls: string[]): Promise<boolean> {
-  const token = import.meta.env.NETLIFY_CACHE_PURGE_TOKEN;
-  const siteId = import.meta.env.NETLIFY_SITE_ID;
+  const token = NETLIFY_CACHE_PURGE_TOKEN;
+  const siteId = NETLIFY_SITE_ID;
   if (!token || !siteId || urls.length === 0) return false;
 
   const res = await fetch(
@@ -215,9 +223,9 @@ async function purgeNetlify(urls: string[]): Promise<boolean> {
  * Reference: https://vercel.com/docs/rest-api/endpoints#purge-data-cache
  */
 async function purgeVercel(urls: string[]): Promise<boolean> {
-  const token = import.meta.env.VERCEL_TOKEN;
-  const projectId = import.meta.env.VERCEL_PROJECT_ID;
-  const teamId = import.meta.env.VERCEL_TEAM_ID; // optional for team-scoped projects
+  const token = VERCEL_TOKEN;
+  const projectId = VERCEL_PROJECT_ID;
+  const teamId = VERCEL_TEAM_ID; // optional for team-scoped projects
   if (!token || !projectId || urls.length === 0) return false;
 
   const teamQuery = teamId ? `?teamId=${encodeURIComponent(teamId)}` : '';

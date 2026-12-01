@@ -15,7 +15,7 @@ const {
   PUBLIC_SANITY_STUDIO_URL,
 } = loadEnv(import.meta.env.MODE, __dirname, "");
 import sanity from '@sanity/astro'
-import { defineConfig, passthroughImageService } from "astro/config";
+import { defineConfig, envField, passthroughImageService } from "astro/config";
 import react from "@astrojs/react";
 import vercel from "@astrojs/vercel";
 
@@ -62,6 +62,30 @@ export default defineConfig({
   // (Sanity CDN) already serves optimised images via URL params.
   image: {
     service: passthroughImageService(),
+  },
+  // Server-only secrets, read at request time via `astro:env/server` instead of
+  // being inlined into the server bundle at build time (Astro 6 inlines every
+  // `import.meta.env.*`). All optional: the code already handles each one being
+  // unset, and a required var would fail the build/server when missing.
+  // PUBLIC_* variables stay on import.meta.env — they're meant to be inlined.
+  env: {
+    schema: {
+      // Sanity Viewer token: draft reads + preview-URL secret validation.
+      SANITY_API_READ_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Key for signing the draft-mode cookie (falls back to one derived from the read token).
+      SANITY_PREVIEW_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Shared secret of the Sanity webhook that calls /api/revalidate.
+      SANITY_WEBHOOK_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Vercel cache purge (/api/revalidate).
+      VERCEL_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      VERCEL_PROJECT_ID: envField.string({ context: 'server', access: 'secret', optional: true }),
+      VERCEL_TEAM_ID: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Netlify cache purge (Netlify is parked; skipped when unset).
+      NETLIFY_CACHE_PURGE_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
+      NETLIFY_SITE_ID: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Chatbot model server (/api/chat).
+      OLLAMA_URL: envField.string({ context: 'server', access: 'secret', optional: true }),
+    },
   },
   checker: {
     typescript: false,

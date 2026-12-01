@@ -1,5 +1,6 @@
 // /src/lib/loadQuery.ts
 import { sanityClient } from 'sanity:client' // provided by @sanity/astro
+import { SANITY_API_READ_TOKEN } from 'astro:env/server'
 import type { QueryParams } from 'sanity'
 import type { ClientPerspective } from '@sanity/client'
 
@@ -29,10 +30,11 @@ function parsePerspectiveCookie(value: string | undefined): ClientPerspective | 
 /**
  * You MUST set this on the server (no PUBLIC_):
  * SANITY_API_READ_TOKEN=<Viewer token>
+ * It's declared in astro.config.mjs (`env.schema`) and read at request time.
  */
 const visualEditingEnabled =
   String(import.meta.env.PUBLIC_SANITY_VISUAL_EDITING_ENABLED) === 'true'
-const token = import.meta.env.SANITY_API_READ_TOKEN
+const token = SANITY_API_READ_TOKEN
 
 // Simple in-memory cache for published content
 // This dramatically speeds up navigation by avoiding repeated API calls
