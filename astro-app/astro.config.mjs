@@ -17,33 +17,16 @@ const {
 import sanity from '@sanity/astro'
 import { defineConfig, passthroughImageService } from "astro/config";
 import react from "@astrojs/react";
-import netlify from "@astrojs/netlify";
 import vercel from "@astrojs/vercel";
 
 // Different environments use different variables
 const projectId = PUBLIC_SANITY_STUDIO_PROJECT_ID || PUBLIC_SANITY_PROJECT_ID;
 const dataset = PUBLIC_SANITY_STUDIO_DATASET || PUBLIC_SANITY_DATASET;
 
-// Adapter selection — supports running on both Vercel (primary) and Netlify (fallback).
-// Detection order:
-//   1. DEPLOY_TARGET env var (manual override: "vercel" | "netlify")
-//   2. process.env.VERCEL  → set automatically on Vercel builds
-//   3. process.env.NETLIFY → set automatically on Netlify builds
-//   4. Default → Vercel (primary host)
+// Adapter: Vercel only. The Netlify adapter is parked in deploy/netlify/
+// (not installed, not part of the build); see deploy/netlify/RESTORE.md.
 // https://docs.astro.build/en/guides/server-side-rendering/#adding-an-adapter
 function selectAdapter() {
-  const target =
-    (process.env.DEPLOY_TARGET || '').toLowerCase() ||
-    (process.env.VERCEL ? 'vercel' : '') ||
-    (process.env.NETLIFY ? 'netlify' : '') ||
-    'vercel';
-
-  if (target === 'netlify') {
-    return netlify({
-      edgeMiddleware: true, // Use Edge Functions for faster cold starts (~50ms vs ~2s)
-    });
-  }
-
   return vercel({
     // edgeMiddleware: false → run middleware inside the Node serverless render
     // function, NOT as a Vercel Edge Function (V8 isolate).

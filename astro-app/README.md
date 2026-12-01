@@ -1,6 +1,6 @@
 # astro-app
 
-Astro-based marketing site with Sanity CMS, Tailwind CSS, and Netlify SSR.
+Astro-based marketing site with Sanity CMS, Tailwind CSS, and server rendering on Vercel.
 
 ## Stack
 
@@ -10,7 +10,7 @@ Astro-based marketing site with Sanity CMS, Tailwind CSS, and Netlify SSR.
 | [Sanity](https://sanity.io) | Headless CMS + Visual Editing |
 | [Tailwind CSS 4](https://tailwindcss.com) | Styling |
 | [React](https://react.dev) | Required for Sanity Visual Editing only |
-| [Netlify](https://netlify.com) | Hosting + Edge Functions |
+| [Vercel](https://vercel.com) | Hosting + serverless functions (Netlify setup parked in `deploy/netlify/`) |
 | [Astrobook](https://astrobook.dev) | Component storybook |
 
 ## Commands
