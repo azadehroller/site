@@ -18,7 +18,7 @@ import sanity from '@sanity/astro'
 import { defineConfig, passthroughImageService } from "astro/config";
 import react from "@astrojs/react";
 import netlify from "@astrojs/netlify";
-import vercel from "@astrojs/vercel/serverless";
+import vercel from "@astrojs/vercel";
 
 // Different environments use different variables
 const projectId = PUBLIC_SANITY_STUDIO_PROJECT_ID || PUBLIC_SANITY_PROJECT_ID;

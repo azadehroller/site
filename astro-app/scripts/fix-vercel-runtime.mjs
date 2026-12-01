@@ -1,10 +1,12 @@
-// Temporary fix: @astrojs/vercel 7.x only knows Node 18 and 20, so when the
-// build runs on Node 24 it writes "nodejs18.x" into the function config, and
-// Vercel rejects that runtime as retired. This rewrites the runtime to match the
-// Node version the build ran on (set by "engines" in the root package.json).
+// Temporary fix: the Vercel adapter has a hard-coded list of Node versions and
+// falls back to an older runtime for any version it doesn't know. 7.x fell back
+// to "nodejs18.x" (which Vercel rejects as retired); 8.x (Astro 5) knows 18-22
+// and falls back to "nodejs22.x" when the build runs on Node 24. This rewrites
+// the runtime to match the Node version the build ran on (set by "engines" in
+// the root package.json). It does nothing when the adapter already matches.
 //
-// Remove this script, and its call in vercel.json, once we're on Astro 5 with
-// @astrojs/vercel 8+, which picks the runtime correctly by itself.
+// Remove this script, and its call in vercel.json, once the adapter writes
+// "nodejs24.x" by itself (check the build log line it prints).
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 
 const functionsDir = new URL('../.vercel/output/functions/', import.meta.url);
