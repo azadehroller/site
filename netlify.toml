@@ -29,7 +29,7 @@
 # The middleware is the single source of truth for page caching.
 
 [build]
-  command = "rm -rf node_modules package-lock.json && npm install --legacy-peer-deps && npm run build --workspace=astro-app"
+  command = "npm ci && npm run build --workspace=astro-app"
   publish = "astro-app/dist"
 
 [functions]
