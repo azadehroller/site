@@ -1,5 +1,5 @@
 import {defineType, defineField} from 'sanity'
-import {BarChartIcon} from '@sanity/icons'
+import {BarChartIcon} from '@sanity/icons/BarChart'
 
 /**
  * Stats Set Stacked Global Reference

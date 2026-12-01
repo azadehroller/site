@@ -1,29 +1,27 @@
 import {defineType, defineField} from 'sanity'
 import {createElement} from 'react'
-import {
-  DocumentTextIcon,
-  BlockContentIcon,
-  ImageIcon,
-  PlayIcon,
-  LinkIcon,
-  StackIcon,
-  BarChartIcon,
-  CommentIcon,
-  StarIcon,
-  SparklesIcon,
-  UsersIcon,
-  DocumentIcon,
-  EarthGlobeIcon,
-  HelpCircleIcon,
-  UlistIcon,
-  ThListIcon,
-  CreditCardIcon,
-  DashboardIcon,
-  ComposeIcon,
-  BulbOutlineIcon,
-  SyncIcon,
-  CogIcon,
-} from '@sanity/icons'
+import {DocumentTextIcon} from '@sanity/icons/DocumentText'
+import {BlockContentIcon} from '@sanity/icons/BlockContent'
+import {ImageIcon} from '@sanity/icons/Image'
+import {PlayIcon} from '@sanity/icons/Play'
+import {LinkIcon} from '@sanity/icons/Link'
+import {StackIcon} from '@sanity/icons/Stack'
+import {BarChartIcon} from '@sanity/icons/BarChart'
+import {CommentIcon} from '@sanity/icons/Comment'
+import {StarIcon} from '@sanity/icons/Star'
+import {SparklesIcon} from '@sanity/icons/Sparkles'
+import {UsersIcon} from '@sanity/icons/Users'
+import {DocumentIcon} from '@sanity/icons/Document'
+import {EarthGlobeIcon} from '@sanity/icons/EarthGlobe'
+import {HelpCircleIcon} from '@sanity/icons/HelpCircle'
+import {UlistIcon} from '@sanity/icons/Ulist'
+import {ThListIcon} from '@sanity/icons/ThList'
+import {CreditCardIcon} from '@sanity/icons/CreditCard'
+import {DashboardIcon} from '@sanity/icons/Dashboard'
+import {ComposeIcon} from '@sanity/icons/Compose'
+import {BulbOutlineIcon} from '@sanity/icons/BulbOutline'
+import {SyncIcon} from '@sanity/icons/Sync'
+import {CogIcon} from '@sanity/icons/Cog'
 
 /**
  * Columns Block - a reusable layout component for pages
