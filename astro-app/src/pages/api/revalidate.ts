@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
-import { createHmac } from 'crypto';
 import { clearQueryCache } from '@utils/loadQuery';
+import { isValidSanityWebhookSignature, SIGNATURE_HEADER_NAME } from '@utils/webhookSignature';
 import {
   SANITY_WEBHOOK_SECRET,
   VERCEL_TOKEN,
@@ -39,15 +39,12 @@ import {
 
 const WEBHOOK_SECRET = SANITY_WEBHOOK_SECRET;
 
-// Validate webhook signature from Sanity
+// Validate the webhook signature from Sanity. The header is
+// "t=<timestamp>,v1=<base64url HMAC of `${t}.${body}`>" (see utils/webhookSignature).
+// The previous check compared the whole header to a hex HMAC of the body, which
+// never matches what Sanity sends, so every real webhook would have been rejected.
 function isValidSignature(body: string, signature: string | null): boolean {
-  if (!WEBHOOK_SECRET || !signature) return false;
-  
-  const hmac = createHmac('sha256', WEBHOOK_SECRET);
-  hmac.update(body);
-  const expectedSignature = hmac.digest('hex');
-  
-  return signature === expectedSignature;
+  return isValidSanityWebhookSignature(body, signature, WEBHOOK_SECRET);
 }
 
 // Map document types to URL paths for cache invalidation
@@ -118,7 +115,7 @@ function getUrlsForDocument(doc: any): string[] {
 export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await request.text();
-    const signature = request.headers.get('sanity-webhook-signature');
+    const signature = request.headers.get(SIGNATURE_HEADER_NAME);
     
     // Validate webhook signature
     if (!isValidSignature(body, signature)) {
