@@ -143,7 +143,6 @@ astro-app/
     │   │   ├── chat.ts           ← AI chatbot endpoint
     │   │   ├── revalidate.ts     ← Sanity on-demand revalidation
     │   │   ├── test-cookies.ts
-    │   │   ├── debug-preview.ts
     │   │   ├── blog/
     │   │   │   ├── search.ts
     │   │   │   └── debug-post.ts
