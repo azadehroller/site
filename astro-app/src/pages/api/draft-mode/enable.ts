@@ -5,6 +5,12 @@ import {
   getClientWithToken,
   SanityClientConfigError,
 } from '@utils/sanityClientWithToken'
+import {
+  createPreviewCookieValue,
+  PERSPECTIVE_COOKIE,
+  PREVIEW_COOKIE,
+  PREVIEW_MAX_AGE_SECONDS,
+} from '@utils/previewSession'
 
 /**
  * Enable draft mode for visual editing with Sanity Presentation Tool.
@@ -63,15 +69,27 @@ export const GET: APIRoute = async ({ request, redirect, cookies }) => {
     return new Response('Invalid secret', { status: 401, headers: corsHeaders(401) })
   }
 
+  // Signed, expiring cookie value (see utils/previewSession.ts). A plain "true"
+  // could be set by anyone to read drafts.
+  const previewCookieValue = createPreviewCookieValue()
+  if (!previewCookieValue) {
+    console.error('[draft-mode/enable] No signing key: set SANITY_PREVIEW_SECRET or SANITY_API_READ_TOKEN')
+    return new Response(
+      JSON.stringify({ error: 'misconfigured', detail: 'No preview signing key configured' }),
+      { status: 500, headers: { 'Content-Type': 'application/json', ...corsHeaders(500) } }
+    )
+  }
+
   // Detect if we're in production (HTTPS)
   const isProduction = new URL(request.url).protocol === 'https:'
 
   // Set the preview cookie to enable draft mode
-  cookies.set('sanity-preview', 'true', {
+  cookies.set(PREVIEW_COOKIE, previewCookieValue, {
     path: '/',
     httpOnly: true,
     sameSite: isProduction ? 'none' : 'lax',
     secure: isProduction,
+    maxAge: PREVIEW_MAX_AGE_SECONDS,
   })
 
   // Mirror the Studio's current perspective into a cookie so the SSR fetch in
@@ -82,11 +100,13 @@ export const GET: APIRoute = async ({ request, redirect, cookies }) => {
   // editors had to toggle published→draft to make the focus stick.
   // httpOnly is `false` so the onPerspectiveChange handler in the iframe can
   // overwrite it client-side when the editor switches perspectives in Studio.
-  cookies.set('sanity-preview-perspective', studioPreviewPerspective ?? 'drafts', {
+  // It only has an effect alongside a valid signed preview cookie.
+  cookies.set(PERSPECTIVE_COOKIE, studioPreviewPerspective ?? 'drafts', {
     path: '/',
     httpOnly: false,
     sameSite: isProduction ? 'none' : 'lax',
     secure: isProduction,
+    maxAge: PREVIEW_MAX_AGE_SECONDS,
   })
 
   // Redirect to the requested page with CORS headers

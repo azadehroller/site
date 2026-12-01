@@ -3,12 +3,19 @@ import { sanityClient } from 'sanity:client' // provided by @sanity/astro
 import { SANITY_API_READ_TOKEN } from 'astro:env/server'
 import type { QueryParams } from 'sanity'
 import type { ClientPerspective } from '@sanity/client'
+import { isPreviewRequest, PERSPECTIVE_COOKIE, readCookie } from '@utils/previewSession'
+
+// A perspective name: "drafts", "published", "raw" or a release id.
+const PERSPECTIVE_NAME = /^[A-Za-z0-9._-]{1,128}$/
+const MAX_STACKED_PERSPECTIVES = 20
 
 /**
  * Parse the `sanity-preview-perspective` cookie. Studio writes either:
  *   - a plain string: "drafts" | "published" | "<releaseId>"
  *   - or a JSON-encoded array (stacked perspectives for content releases):
  *     '["summer-drop","drafts","published"]'
+ * Anything else (malformed, unexpected characters, oversized) is ignored and
+ * the caller falls back to "drafts".
  */
 function parsePerspectiveCookie(value: string | undefined): ClientPerspective | undefined {
   if (!value) return undefined
@@ -17,14 +24,20 @@ function parsePerspectiveCookie(value: string | undefined): ClientPerspective | 
   if (trimmed.startsWith('[')) {
     try {
       const arr = JSON.parse(trimmed)
-      if (Array.isArray(arr) && arr.every((p) => typeof p === 'string')) {
+      if (
+        Array.isArray(arr) &&
+        arr.length > 0 &&
+        arr.length <= MAX_STACKED_PERSPECTIVES &&
+        arr.every((p) => typeof p === 'string' && PERSPECTIVE_NAME.test(p))
+      ) {
         return arr as ClientPerspective
       }
     } catch {
-      // fall through to string
+      // malformed JSON → ignored below
     }
+    return undefined
   }
-  return trimmed as ClientPerspective
+  return PERSPECTIVE_NAME.test(trimmed) ? (trimmed as ClientPerspective) : undefined
 }
 
 /**
@@ -100,16 +113,17 @@ export async function loadQuery<T>({
   request,
   queryType
 }: LoadQueryArgs): Promise<{ data: T; perspective: ClientPerspective }> {
-  // Detect preview from cookie set by /api/draft-mode/enable
+  // Detect preview from the signed cookie set by /api/draft-mode/enable.
+  // A missing, forged or expired cookie means a normal (published) request.
   const cookieHeader = request?.headers.get('cookie') || ''
-  const isPreview = /\bsanity-preview=true\b/.test(cookieHeader)
+  const isPreview = isPreviewRequest(cookieHeader)
 
   // Read the perspective the Studio is currently showing (set by the enable
   // endpoint from studioPreviewPerspective, and updated client-side by the
   // VisualEditing component's onPerspectiveChange handler). Falls back to
   // 'drafts' so existing preview sessions don't break before the cookie exists.
-  const perspectiveMatch = cookieHeader.match(/(?:^|;\s*)sanity-preview-perspective=([^;]+)/)
-  const perspectiveCookie = perspectiveMatch ? decodeURIComponent(perspectiveMatch[1]) : undefined
+  // Only used when isPreview is true.
+  const perspectiveCookie = readCookie(cookieHeader, PERSPECTIVE_COOKIE)
 
   // Debug logging (only in development)
   if (import.meta.env.DEV) {
@@ -118,7 +132,6 @@ export async function loadQuery<T>({
       visualEditingEnabled,
       hasToken: !!token,
       perspectiveCookie,
-      cookieHeader: cookieHeader.substring(0, 50) + '...'
     })
   }
 
