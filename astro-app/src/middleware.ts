@@ -1,5 +1,6 @@
 import type { MiddlewareHandler } from 'astro';
 import { resolveAbTest, resolveComponentAbTest, resolveGeo } from './utils/experiments';
+import { isValidPreviewCookieValue, PREVIEW_COOKIE } from '@utils/previewSession';
 
 // Enable logging in development to see caching behavior
 const DEBUG_CACHE = import.meta.env.DEV;
@@ -111,7 +112,8 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   }
   
   // Check if this is a preview/draft mode request
-  const isPreview = context.cookies.get('sanity-preview')?.value === 'true';
+  // Signed draft-mode cookie (utils/previewSession.ts); forged or expired → not preview.
+  const isPreview = isValidPreviewCookieValue(context.cookies.get(PREVIEW_COOKIE)?.value);
   
   // Don't cache preview/draft content or API routes
   if (isPreview || url.pathname.startsWith('/api/')) {

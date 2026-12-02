@@ -12,6 +12,7 @@
 // inside `getClientWithToken()` and produce a clear 500 with a message via the
 // caller, instead of a misleading 404.
 import { createClient, type SanityClient } from '@sanity/client'
+import { SANITY_API_READ_TOKEN } from 'astro:env/server'
 
 let cachedClient: SanityClient | undefined
 
@@ -39,7 +40,7 @@ export function getClientWithToken(): SanityClient {
   const dataset =
     import.meta.env.PUBLIC_SANITY_DATASET ||
     import.meta.env.PUBLIC_SANITY_STUDIO_DATASET
-  const token = import.meta.env.SANITY_API_READ_TOKEN
+  const token = SANITY_API_READ_TOKEN
 
   const missing: string[] = []
   if (!projectId) missing.push('PUBLIC_SANITY_PROJECT_ID (or PUBLIC_SANITY_STUDIO_PROJECT_ID)')

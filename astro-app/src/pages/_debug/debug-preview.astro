@@ -1,4 +1,5 @@
 ---
+import { isPreviewRequest } from '@utils/previewSession';
 // Block access in production
 if (import.meta.env.MODE === 'production') {
   return new Response(null, { status: 404 });
@@ -6,7 +7,7 @@ if (import.meta.env.MODE === 'production') {
 
 // Debug page to check visual editing state
 const cookieHeader = Astro.request.headers.get('cookie') || '';
-const isPreview = /\bsanity-preview=true\b/.test(cookieHeader);
+const isPreview = isPreviewRequest(cookieHeader);
 const visualEditingEnvVar = import.meta.env.PUBLIC_SANITY_VISUAL_EDITING_ENABLED;
 const visualEditingEnabled = visualEditingEnvVar === 'true' && isPreview;
 
@@ -34,7 +35,7 @@ const allHeaders = Object.fromEntries(Astro.request.headers.entries());
 
   <div class="section">
     <div><span class="label">Cookie Header:</span> <span class="value">{cookieHeader || '(empty)'}</span></div>
-    <div><span class="label">Has sanity-preview=true:</span> <span class={isPreview ? 'value' : 'error'}>{isPreview ? '✓ YES' : '✗ NO'}</span></div>
+    <div><span class="label">Valid signed sanity-preview cookie:</span> <span class={isPreview ? 'value' : 'error'}>{isPreview ? '✓ YES' : '✗ NO'}</span></div>
     <div><span class="label">Env Var (PUBLIC_SANITY_VISUAL_EDITING_ENABLED):</span> <span class="value">{visualEditingEnvVar}</span></div>
     <div><span class="label">Visual Editing Enabled:</span> <span class={visualEditingEnabled ? 'value' : 'error'}>{visualEditingEnabled ? '✓ YES' : '✗ NO'}</span></div>
   </div>

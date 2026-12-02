@@ -1,5 +1,6 @@
 // /src/pages/api/draft-mode/disable.ts
 import type { APIRoute } from 'astro'
+import { PERSPECTIVE_COOKIE, PREVIEW_COOKIE } from '@utils/previewSession'
 
 /**
  * Disable draft mode by clearing the preview cookie.
@@ -7,10 +8,10 @@ import type { APIRoute } from 'astro'
  */
 export const GET: APIRoute = async ({ request, redirect, cookies }) => {
   // Clear the preview cookies (both the draft-mode flag and the perspective hint)
-  cookies.delete('sanity-preview', {
+  cookies.delete(PREVIEW_COOKIE, {
     path: '/',
   })
-  cookies.delete('sanity-preview-perspective', {
+  cookies.delete(PERSPECTIVE_COOKIE, {
     path: '/',
   })
 

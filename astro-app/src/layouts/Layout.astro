@@ -8,12 +8,14 @@ import AnnouncementBar from '@components/globals/AnnouncementBar.astro';
 import ChatWidget from '@components/chat/ChatWidget.astro';
 import { getLayoutData, type AnnouncementBarSettings, type LayoutSanityResult } from '@utils/sanity';
 import { isProductionHost, PRODUCTION_BASE } from '@utils/host';
+import { isPreviewRequest } from '@utils/previewSession';
 
 // Visual Editing: Only load for authenticated Sanity editors (via preview cookie)
 // This keeps React/Sanity out of main bundle for normal users (performance optimization)
 // Check runtime cookie instead of build-time env var for per-user control
 const cookieHeader = Astro.request.headers.get('cookie') || '';
-const isPreview = /\bsanity-preview=true\b/.test(cookieHeader);
+// Signed draft-mode cookie (utils/previewSession.ts); forged or expired → not preview.
+const isPreview = isPreviewRequest(cookieHeader);
 const visualEditingEnabled = import.meta.env.PUBLIC_SANITY_VISUAL_EDITING_ENABLED === 'true' && isPreview;
 const VisualEditingIdle = visualEditingEnabled ? (await import('@components/ui/VisualEditingIdle.astro')).default : null;
 

@@ -1,6 +1,14 @@
 import type { APIRoute } from 'astro';
-import { createHmac } from 'crypto';
 import { clearQueryCache } from '@utils/loadQuery';
+import { isValidSanityWebhookSignature, SIGNATURE_HEADER_NAME } from '@utils/webhookSignature';
+import {
+  SANITY_WEBHOOK_SECRET,
+  VERCEL_TOKEN,
+  VERCEL_PROJECT_ID,
+  VERCEL_TEAM_ID,
+  NETLIFY_CACHE_PURGE_TOKEN,
+  NETLIFY_SITE_ID,
+} from 'astro:env/server';
 
 /**
  * Webhook endpoint for Sanity to trigger cache purge/revalidation.
@@ -29,17 +37,14 @@ import { clearQueryCache } from '@utils/loadQuery';
  *   Both:    SANITY_WEBHOOK_SECRET, SITE
  */
 
-const WEBHOOK_SECRET = import.meta.env.SANITY_WEBHOOK_SECRET;
+const WEBHOOK_SECRET = SANITY_WEBHOOK_SECRET;
 
-// Validate webhook signature from Sanity
+// Validate the webhook signature from Sanity. The header is
+// "t=<timestamp>,v1=<base64url HMAC of `${t}.${body}`>" (see utils/webhookSignature).
+// The previous check compared the whole header to a hex HMAC of the body, which
+// never matches what Sanity sends, so every real webhook would have been rejected.
 function isValidSignature(body: string, signature: string | null): boolean {
-  if (!WEBHOOK_SECRET || !signature) return false;
-  
-  const hmac = createHmac('sha256', WEBHOOK_SECRET);
-  hmac.update(body);
-  const expectedSignature = hmac.digest('hex');
-  
-  return signature === expectedSignature;
+  return isValidSanityWebhookSignature(body, signature, WEBHOOK_SECRET);
 }
 
 // Map document types to URL paths for cache invalidation
@@ -110,7 +115,7 @@ function getUrlsForDocument(doc: any): string[] {
 export const POST: APIRoute = async ({ request }) => {
   try {
     const body = await request.text();
-    const signature = request.headers.get('sanity-webhook-signature');
+    const signature = request.headers.get(SIGNATURE_HEADER_NAME);
     
     // Validate webhook signature
     if (!isValidSignature(body, signature)) {
@@ -180,8 +185,8 @@ export const POST: APIRoute = async ({ request }) => {
  * Returns true on successful purge, false on no-op, throws on API error.
  */
 async function purgeNetlify(urls: string[]): Promise<boolean> {
-  const token = import.meta.env.NETLIFY_CACHE_PURGE_TOKEN;
-  const siteId = import.meta.env.NETLIFY_SITE_ID;
+  const token = NETLIFY_CACHE_PURGE_TOKEN;
+  const siteId = NETLIFY_SITE_ID;
   if (!token || !siteId || urls.length === 0) return false;
 
   const res = await fetch(
@@ -215,9 +220,9 @@ async function purgeNetlify(urls: string[]): Promise<boolean> {
  * Reference: https://vercel.com/docs/rest-api/endpoints#purge-data-cache
  */
 async function purgeVercel(urls: string[]): Promise<boolean> {
-  const token = import.meta.env.VERCEL_TOKEN;
-  const projectId = import.meta.env.VERCEL_PROJECT_ID;
-  const teamId = import.meta.env.VERCEL_TEAM_ID; // optional for team-scoped projects
+  const token = VERCEL_TOKEN;
+  const projectId = VERCEL_PROJECT_ID;
+  const teamId = VERCEL_TEAM_ID; // optional for team-scoped projects
   if (!token || !projectId || urls.length === 0) return false;
 
   const teamQuery = teamId ? `?teamId=${encodeURIComponent(teamId)}` : '';
