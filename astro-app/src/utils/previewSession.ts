@@ -12,8 +12,13 @@ import { SANITY_API_READ_TOKEN, SANITY_PREVIEW_SECRET } from 'astro:env/server'
 export const PREVIEW_COOKIE = 'sanity-preview'
 export const PERSPECTIVE_COOKIE = 'sanity-preview-perspective'
 
-/** How long a draft-mode session lasts before Presentation has to re-enable it. */
-export const PREVIEW_MAX_AGE_SECONDS = 8 * 60 * 60
+/**
+ * How long a draft-mode session lasts. After opening Presentation once, that
+ * browser keeps "Open in Studio" and draft content on the site for this long,
+ * or until the editor exits preview (/api/draft-mode/disable). Rotating
+ * SANITY_PREVIEW_SECRET ends every session at once.
+ */
+export const PREVIEW_MAX_AGE_SECONDS = 30 * 24 * 60 * 60
 
 const VERSION = 'v1'
 
