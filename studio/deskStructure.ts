@@ -24,6 +24,7 @@ import {CommentIcon} from '@sanity/icons/Comment'
 import {BookIcon} from '@sanity/icons/Book'
 import {BarChartIcon} from '@sanity/icons/BarChart'
 import {CalendarIcon} from '@sanity/icons/Calendar'
+import {PlayIcon} from '@sanity/icons/Play'
 
 export const deskStructure: StructureResolver = (S) =>
   S.list()
@@ -54,6 +55,14 @@ export const deskStructure: StructureResolver = (S) =>
                   S.document()
                     .schemaType('getStartedPage')
                     .documentId('getStartedPage')
+                ),
+              S.listItem()
+                .title('Demo')
+                .icon(PlayIcon)
+                .child(
+                  S.document()
+                    .schemaType('demoPage')
+                    .documentId('demoPage')
                 ),
               S.listItem()
                 .title('Blog Landing')

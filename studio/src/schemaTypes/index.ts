@@ -24,6 +24,7 @@ import blogAuthor from './documents/blogAuthor'
 import blogTagsGlobal from './documents/blogTagsGlobal'
 import homepage from './documents/homepage'
 import getStartedPage from './documents/getStartedPage'
+import demoPage from './documents/demoPage'
 import blogLandingPage from './documents/blogLandingPage'
 import pricingPage from './documents/pricingPage'
 import featuresLandingPage from './documents/featuresLandingPage'
@@ -94,6 +95,7 @@ export const schemaTypes = [
   // Singles (singleton pages)
   homepage,
   getStartedPage,
+  demoPage,
   blogLandingPage,
   pricingPage,
   featuresLandingPage,

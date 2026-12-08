@@ -3,15 +3,28 @@
 | | |
 |---|---|
 | **Purpose** | Step one of making the Sanity structure match the IA. An additive-only gap analysis: which live page types have no document type or no desk entry in Sanity today, what was added and what remains, where each goes on the desk, and the lines added to existing files. Nothing existing is changed, renamed, reordered, removed or deprecated. |
-| **Inputs used** | `docs/ia/sitemap.md` and `docs/ia/page-types.md` (Approved; all live slugs unchanged), `docs/ia/section-inventory.md`, `docs/ia/sanity-sections.md` (block names ADD-nn), and the user's decisions. Studio files read for this revision, as built (all uncommitted): `studio/deskStructure.ts`, `studio/src/schemaTypes/index.ts`, `studio/src/lib/presentation/resolve.ts`, `studio/sanity.config.ts` (git shows it unmodified), and the four new files `studio/src/schemaTypes/documents/customerStory.ts`, `customerStoriesLandingPage.ts`, `solutionsLandingPage.ts`, `resourcesLandingPage.ts`, `reportPage.ts` and `eventPage.ts`. `deskStructure.ts` was re-read for revision 5 to confirm the final order (lines 215 to 297). Earlier reads: `landingPage`, `page`, `getStartedPage`, `feature`, `productPage`, `solution`, `partner`, `competitor`, `competitorsLandingPage`. The dataset was not queried. |
-| **Date** | 2026-12-08 (revision 5) |
+| **Inputs used** | `docs/ia/sitemap.md` and `docs/ia/page-types.md` (Approved; all live slugs unchanged), `docs/ia/section-inventory.md`, `docs/ia/sanity-sections.md` (block names ADD-nn), and the user's decisions. Studio files read for this revision, as built (all uncommitted): `studio/deskStructure.ts`, `studio/src/schemaTypes/index.ts`, `studio/src/lib/presentation/resolve.ts`, `studio/sanity.config.ts` (git shows it unmodified), and the four new files `studio/src/schemaTypes/documents/customerStory.ts`, `customerStoriesLandingPage.ts`, `solutionsLandingPage.ts`, `resourcesLandingPage.ts`, `reportPage.ts`, `eventPage.ts` and `demoPage.ts`; `git log --oneline -3` and `git status --short studio`. For revision 7, `studio/src/schemaTypes/documents/industry.ts` (slug field and preview). `deskStructure.ts` was re-read for revision 5 to confirm the final order (lines 215 to 297). Earlier reads: `landingPage`, `page`, `getStartedPage`, `feature`, `productPage`, `solution`, `partner`, `competitor`, `competitorsLandingPage`. The dataset was not queried. |
+| **Date** | 2026-12-08 (revision 7) |
 | **Status** | Draft, Awaiting approval |
-| **Build state** | Batch 1 is **built** (uncommitted; reviewed by the code-reviewer: approve, no blockers). Batches 4 and 5 (`reportPage`, `eventPage`) are **built**, uncommitted, with the code-reviewer pass **in progress**. Remaining: `demoPage`, `industryProductPage`, `localizedPage`. The user said structure only: empty fields, field design is not a priority, and the open questions are deferred. |
+| **Build state** | Branch `feat/sanity-ia-structure`. Batches 1, 4 and 5 (`customerStory`, the three hubs, `reportPage`, `eventPage`, four top-level desk items) are **committed** in `2062ee5` (not pushed, not merged). `demoPage` (batch 2) is built and **uncommitted** (git shows `demoPage.ts` untracked and `deskStructure.ts`, `resolve.ts`, `schemaTypes/index.ts` modified); the user said not to worry about it for now, so there is no new work on it. **No document type remains planned**: `industryProductPage` and `localizedPage` were dropped by the user in revision 7. The user said structure only: empty fields, field design is not a priority, and the open questions are deferred. |
 
 ## Changes from the previous draft
 
 | Date | Change | Detail |
 |---|---|---|
+| 2026-12-08, rev 7 | Localisation dropped | The user: "Don't worry about localization at any stage." `localizedPage` (DOC-08), the Languages desk group, batch B6, the localisation section and all `/fr` and `/de` work are removed from the plan (one line each in section 8, "Dropped by the user"). |
+| | `industryProductPage` dropped | The user: there is one industry section, whether the URL is `industries/<industry name>` or `industries/<product>`. DOC-05, its desk item and batch B3 are dropped. Both URL patterns are served by the existing `industry` document in the existing Industries desk item (PT-07 moves to "present, no change"). I confirmed in `industry.ts`: the slug is a plain required slug (source `title`, max length 96) with no check against `/`, and the preview subtitle is `/industries/<slug>`, so a two-segment value can be entered without any change. The two pages with redirecting parent slugs stay in this one section. |
+| | `demoPage` | Kept as built (uncommitted). No new work. |
+| | Counts, tables, touches, questions, assumptions | Updated. 7 new types built, 0 remaining planned. |
+| | Dropped by the user | Listed in section 8. |
+| 2026-12-08, rev 6 | `demoPage` built | A singleton for `/demo`: a copy of `getStartedPage` (no slug, no description; `title` required with initial value "Demo"; `sections` with the four allowed types; `headerTheme`; `announcementBar`; SEO; same groups). Registered in the Singles block of `schemaTypes/index.ts` after `getStartedPage`. **Uncommitted**; code-reviewer pass in progress. |
+| | Desk | New item **Demo** (documentId `demoPage`, `PlayIcon`) inside the existing **Singles** group, directly after **Get Started**. The user explicitly approved this addition inside Singles; no existing item was edited. Singles now holds 12 singletons. |
+| | Presentation | `locations` entry for `/demo` and a `mainDocuments` route for `/demo`, placed after `/get-started` and before the `/:slug` catch-all (which belongs to `page`). |
+| | Commit state | Batches 1, 4 and 5 are committed in `2062ee5` on `feat/sanity-ia-structure`; not pushed, not merged. |
+| | `/demo` not inspected | The user chose to build without fetching `/demo`. The page's content stays uninspected (Q-08 answered). The block list in DOC-04 is indicative only. |
+| | Follow-ups | Two new known follow-ups: a `landingPage` or `page` with slug `demo` may already exist (FU-08), and no Astro route reads `demoPage` yet (FU-09). |
+| | `industryProductPage` | Not built; the user was reviewing the industry pages. Superseded in revision 7: dropped. |
+| | Counts, batches, touches, desk tables, assumptions | Updated. |
 | 2026-12-08, rev 5 | Desk placement corrected by the user | **Reports** and **Events** are **not** nested under Resources. Resources is a separate, empty placeholder holding only **Resources Landing**. Reports and Events are their own top-level desk items, plain lists (`reportPage`, `eventPage`) with no landing item. Final top-level order after Competitors, confirmed in `deskStructure.ts`: Customer Stories, Resources, Reports, Events, then the divider above Blog Posts. Q-07 is resolved by the user. |
 | 2026-12-08, rev 4 | Reports and events built | `reportPage` and `eventPage` now exist and are registered (Collections block, after `customerStory`). Both are plain copies of the `landingPage` shape with **no extra fields**: no event date, no report asset type. The draft's field tables for them are now "possible later additions" only. |
 | | Slug rule | The slug stores the full live root-level path with no prefix. Validation rejects only a leading or trailing `/`. A middle slash is allowed on purpose, for multi-segment live paths such as `events/iaapaexpo2024`. Preview subtitle is `/<slug>`, or "No slug yet". |
@@ -36,7 +49,7 @@
 
 ## Summary
 
-Six new document types are **built** (uncommitted) and registered: `customerStory`, `customerStoriesLandingPage`, `solutionsLandingPage`, `resourcesLandingPage`, `reportPage` and `eventPage`. All are copies of the existing `landingPage` shape (title, `sections` with the same four allowed section types, `headerTheme`, `announcementBar`, shared SEO fields), with no extra fields; the three slug-bearing types add only a slug check. The desk has two new top-level items: **Customer Stories** (landing page and list) and **Resources** (a placeholder with only its landing page), with **Reports** and **Events** as separate top-level lists. Still to build: `demoPage`, `industryProductPage` and the draft `localizedPage` (3 types; 9 planned in all), plus a desk item for the Solutions hub if you want one. Of the 27 in-scope page types, 13 are present with no change, 7 reuse an existing document, 1 is hard-coded, and 6 need new documents (PT-13, 16, 18 and the PT-30 hubs are now built; PT-07 and PT-31 are not). Known limits are recorded as follow-ups, not defects: no Astro routes yet, internal-link lists do not offer the new types, nothing stops a report or event page from sharing a slug with a `page` or `landingPage`, and the dataset has not been checked. Field design is deliberately deferred.
+Seven new document types are **built** and registered (six committed in `2062ee5`, `demoPage` uncommitted): `customerStory`, `customerStoriesLandingPage`, `solutionsLandingPage`, `resourcesLandingPage`, `reportPage`, `eventPage` and `demoPage`. All are copies of the existing `landingPage` shape (title, `sections` with the same four allowed section types, `headerTheme`, `announcementBar`, shared SEO fields), with no extra fields; the three slug-bearing types add only a slug check, and `demoPage`, like `getStartedPage`, has no slug or description (the path `/demo` is fixed). The desk has a new **Demo** item inside Singles and four new top-level items: **Customer Stories** (landing page and list), **Resources** (a placeholder with only its landing page), **Reports** and **Events** (plain lists). **No further document type is planned.** The user dropped localisation (`localizedPage`, the Languages group) and `industryProductPage`; industry pages of both URL shapes live in the existing `industry` type and the existing Industries desk item. Of the 27 in-scope page types, 14 are present with no change (PT-07 now included), 7 reuse an existing document, 1 is hard-coded, and 4 needed new documents (PT-13, 16, 18, 30 hubs; plus the `/demo` part of PT-02), all built. PT-31 is dropped. Known limits are follow-ups, not defects: no Astro routes yet, internal-link lists do not offer the new types, nothing stops a report or event page from sharing a slug with a `page` or `landingPage`, a page with slug `demo` may already exist, two-segment industry slugs may not render in the Astro app, and the dataset has not been checked. Field design is deliberately deferred.
 
 ---
 
@@ -46,7 +59,7 @@ Source: `studio/deskStructure.ts`, wired by `studio/sanity.config.ts` (`structur
 
 | # | Desk item (in order) | What it opens | Status |
 |---|---|---|---|
-| 1 | Singles | 11 singletons: Homepage, Get Started, Blog Landing, Pricing, Features, Industries, Product, Partners, Competitors, Not Found Page, Test Page | unchanged |
+| 1 | Singles | 12 singletons: Homepage, Get Started, **Demo (NEW, built)**, Blog Landing, Pricing, Features, Industries, Product, Partners, Competitors, Not Found Page, Test Page | unchanged |
 | 2 | Landing Pages | All `landingPage` documents | unchanged |
 | 3 | General Pages | All `page` documents | unchanged |
 | | divider | | unchanged |
@@ -84,11 +97,12 @@ Existing document conventions, reused for the new types:
 | PT | Page type | Document type | Desk item | URL pattern (live) |
 |---|---|---|---|---|
 | PT-01 | Home | `homepage` | Singles, Homepage | `/` |
-| PT-02 | Conversion: get started, pricing | `getStartedPage`, `pricingPage` | Singles | `/get-started`, `/pricing` (`/demo` is DOC-04, not built) |
+| PT-02 | Conversion: get started, pricing | `getStartedPage`, `pricingPage` | Singles | `/get-started`, `/pricing`; `/demo` is `demoPage` (DOC-04, built, uncommitted) |
 | PT-03 | Features index | `featuresLandingPage` | Singles, Features | `/features` |
 | PT-04 | Feature detail | `feature` | Features | `/features/<slug>` |
 | PT-05 | Industries index | `industriesLandingPage` | Singles, Industries | `/industries` |
 | PT-06 | Industry detail | `industry` | Industries | `/industries/<slug>` |
+| PT-07 | Industry x product sub-pages (7 live: `/industries/<industry>/<product>`) | `industry` (existing; slug accepts a two-segment value, preview shows `/industries/<slug>`) | Industries | `/industries/<industry>/<product>`. Both URL shapes live in this one section. The two pages whose parent slugs redirect also stay here. |
 | PT-08 | Competitor comparison and its hub | `competitor`, `competitorsLandingPage` | Competitors; Singles, Competitors | `/competitor/<slug>`, `/centeredge-software-alternative`, hub `/competitor` |
 | PT-10 | Partner detail (HubSpot) | `partner` | Partners | `/partners/<slug>` |
 | PT-12 | Solution | `solution` | Solutions | `/solutions/<slug>` |
@@ -97,7 +111,7 @@ Existing document conventions, reused for the new types:
 | PT-20 | Blog post | `post` | Blog Posts | `/blog/<slug>` |
 | PT-22 | Blog listing: index, tags, authors | `blogLandingPage`, `blogTopic`, `blogAuthor` | Singles, Blog Landing; Globals, Blog Post Metadata | `/blog`, `/blog/tag/<tag>`, `/blog/author/<name>` |
 
-13 page types. Which of `blogTopic` or `blogTagsGlobal` backs the 49 live tag pages is not verified.
+14 page types. Whether the Astro app can render two-segment industry slugs is out of scope (FU-10). Which of `blogTopic` or `blogTagsGlobal` backs the 49 live tag pages is not verified.
 
 ---
 
@@ -179,35 +193,20 @@ Caveat from the review: until a desk item with a fixed `documentId` exists, a do
 
 Note: the approved `sitemap.md` did not create a `/resources` URL (rule R-02, no new prefixes). This type is a studio-side grouping only until a URL is decided (Q-06); the sitemap was not edited.
 
-### DOC-04 `demoPage`  (PT-02, the `/demo` part)  [NOT BUILT; field list is indicative only]
+### DOC-04 `demoPage`  (PT-02, the `/demo` part)  [BUILT, uncommitted, review in progress]
 
 | | |
 |---|---|
-| Serves | `/demo` (unique template; live template has a video reel and a stripped header). |
-| Reuse instead? | `landingPage` with slug `demo`; rejected by your decision: `/demo` is a unique template, so a singleton. |
-| Desk | **Singles**, a new item **Demo**, directly after **Get Started** (the other conversion page). Not yet built. Fixed `documentId` `demoPage`. Icon: `PresentationIcon` (already imported). |
-| Fields | As `getStartedPage`: `title`, `sections`, `headerTheme`, `announcementBar`, SEO (no `slug`; the path `/demo` is fixed). |
+| File | `studio/src/schemaTypes/documents/demoPage.ts` |
+| Serves | `/demo` (a unique template). Singleton: the path is fixed, so there is no slug. |
+| Reuse instead? | Rejected by the user: `/demo` is a unique template, so a singleton, not `landingPage`. |
+| Desk | **Singles > Demo**, directly after **Get Started**; fixed `documentId` `demoPage`; icon `PlayIcon` (new import). Explicitly approved by the user; nothing existing edited. |
 
-Blocks inside columns (inferred from the live page: a "showtime" heading and a video reel): `headingComposition`, `advancedImage`, `imageVideoModal`, `buttonStack`, `hubspotFormReference`, `logoSetReference`. The video reel has not been inspected (not verified).
+Fields as built (verified): `title` (string, required, initial value "Demo", titled "Page Title"), `sections` (array of `columnsBlock`, `standaloneTwoColumnBlock`, `globalStatsBlock`, `divider`; description "Add and arrange sections for the Demo page"), `headerTheme` (radio dark, light, industry_report; initial light), `announcementBar`, SEO. Groups `content`, `settings`, `seo`. Preview: "▶️ Demo". No slug and no description (same as `getStartedPage`).
 
-### DOC-05 `industryProductPage`  (PT-07)  [NOT BUILT; field list is indicative only]
+Presentation: `locations` entry for `/demo`; `mainDocuments` route `/demo` (filter `_type == "demoPage"`), placed after `/get-started` and before the `/:slug` catch-all.
 
-| | |
-|---|---|
-| Serves | `/industries/<industry>/<product>`: 7 live pages, including the two whose parent slugs redirect (`playcenter-software`, `wake-parks-management-software`). All 7 stay in Sanity; what to do about the two parents is decided later. |
-| Reuse instead? | `industry` could hold them but would put them in the Industries list that drives the industry selector. `page` has no industry link. Not recommended. |
-| Desk | New top-level item **Industry Products**, directly after **Industries**. Not yet built. Icon: `BlockElementIcon`. Ordered by title. |
-| Slug | The **two-segment path after `/industries/`**, exactly as live, without slashes at either end, for example `trampoline-parks-software/pos`. This keeps the two odd parents without an extra field. |
-
-| Field | Type | Req | Validation | Editor guidance |
-|---|---|---|---|---|
-| `title` | string | yes | required | Page title and H1. |
-| `slug` | slug | yes | required; exactly two segments, no leading or trailing slash | Industry segment and product segment, as in the URL. |
-| `industry` | reference to `industry` | yes | required | The parent industry, used for the breadcrumb. May differ from the first URL segment for the two pages with redirecting parents. |
-| `feature` | reference to `feature` | no | | The product this page is about. |
-| `description`, `sections`, `announcementBar`, SEO | COMMON | | | `headerTheme` omitted (the `industry` document has none; inferred from the field list read). |
-
-Blocks inside columns: `headingComposition`, `featuresStackedContent`, `resultsList`, `logoSetReference`, `quoteBlock`, `statsSet`, `faqs`, `buttonStack`.
+**Possible later additions (not built, not decided; the user chose to build without fetching `/demo`):** blocks for the "showtime" heading and the video reel noted in the crawl (`headingComposition`, `advancedImage`, `imageVideoModal`, `buttonStack`, `hubspotFormReference`, `logoSetReference`). The page's current content was not inspected.
 
 ### DOC-06 `reportPage`  (PT-16)  [BUILT]
 
@@ -235,12 +234,6 @@ Fields as built (verified): identical to `reportPage` apart from its names and d
 
 **Possible later additions (not built, not decided; field design deferred):** `eventKind`, `startDate`, `endDate`, `dateText`, `location`, `isOnline`, `registrationForm` (needed if Event structured data is wanted, since no live page has it). Blocks: existing ones, plus `eventProgramme` (ADD-11) and `speakerList` (ADD-12) when built.
 
-### DOC-08 `localizedPage`  (PT-31, draft)
-
-See section 8. Not built.
-
----
-
 ## 5. Hard-coded pages (new category, name proposed)
 
 **Name: "Hard-coded pages".** Pages whose content a developer maintains in the Astro code. They are not editor-facing, have no Sanity document, and do not appear anywhere on the desk. The name says who edits them and why they are absent. Rejected names: "System pages" (vague, and could include things editors do edit) and "Utility pages" (the crawl already used that label for one page type, PT-25, which is a subset).
@@ -267,10 +260,10 @@ Register (initial):
 
 | ID | File (existing) | Additive line only | Status |
 |---|---|---|---|
-| T-01 | `studio/src/schemaTypes/index.ts` | Six imports and six registrations: `customerStoriesLandingPage`, `solutionsLandingPage`, `resourcesLandingPage` (after `testPage`, in the singles block of the array) and `customerStory`, `reportPage`, `eventPage` (in the Collections block, in that order, after `page`). Nothing existing changes. | **Done** for the six built types. Still needed for `demoPage`, `industryProductPage`, `localizedPage`. |
-| T-02 | `studio/deskStructure.ts` | Four new top-level items after Competitors and before the divider, in this order: Customer Stories (Landing and All Customer Stories), Resources (Resources Landing only), Reports (plain list), Events (plain list). Four icon imports added (`CommentIcon`, `BookIcon`, `BarChartIcon`, `CalendarIcon`). No existing item changed. | **Done** for batches 1, 4 and 5. Still needed for the Demo singleton, Industry Products, the Languages group, and (optionally) a Solutions hub item. |
+| T-01 | `studio/src/schemaTypes/index.ts` | Six imports and six registrations: `customerStoriesLandingPage`, `solutionsLandingPage`, `resourcesLandingPage` (after `testPage`, in the singles block of the array) and `customerStory`, `reportPage`, `eventPage` (in the Collections block, in that order, after `page`). Nothing existing changes. | **Done** for the six built types. Nothing further is planned. `demoPage` is registered (uncommitted), in the Singles block after `getStartedPage`. |
+| T-02 | `studio/deskStructure.ts` | Four new top-level items after Competitors and before the divider, in this order: Customer Stories (Landing and All Customer Stories), Resources (Resources Landing only), Reports (plain list), Events (plain list). Four icon imports added (`CommentIcon`, `BookIcon`, `BarChartIcon`, `CalendarIcon`). No existing item changed. | **Done** for batches 1, 4 and 5 (committed), and for the Demo singleton (uncommitted): one new item inside the existing Singles group, after Get Started, plus a `PlayIcon` import. Nothing further is planned, apart from an optional Solutions hub item. |
 | T-03 | `studio/src/schemaTypes/objects/columnsBlock.ts` | New block types added to the `regularBlocks` list. | **Not needed so far** (no new block was built). |
-| T-04 | `studio/src/lib/presentation/resolve.ts` | `locations` entries and `mainDocuments` routes for `customerStory`, `customerStoriesLandingPage`, `solutionsLandingPage`, `resourcesLandingPage` (routes placed before the `/:slug` catch-all; `/resources` marked a placeholder). `locations` entries only, **no routes**, for `reportPage` and `eventPage` (they share root-level paths with `page`, which owns `/:slug`). | **Done** for the six built types. Astro routes do not exist yet, so previews show 404 until they do. |
+| T-04 | `studio/src/lib/presentation/resolve.ts` | `locations` entries and `mainDocuments` routes for `customerStory`, `customerStoriesLandingPage`, `solutionsLandingPage`, `resourcesLandingPage` (routes placed before the `/:slug` catch-all; `/resources` marked a placeholder). `demoPage` (uncommitted): a `locations` entry and a `/demo` route before the `/:slug` catch-all. `locations` entries only, **no routes**, for `reportPage` and `eventPage` (they share root-level paths with `page`, which owns `/:slug`). | **Done** for the seven built types. Astro routes do not exist yet, so previews show 404 until they do. |
 | T-05 | `studio/src/schemaTypes/objects/button.ts`, `btn.ts`, `standaloneTwoColumnBlock.ts` | Add the new types to the internal-link target lists (each list already includes `competitorsLandingPage`; none includes a new type). | **Not done.** Planned for when Astro routes are added (section 9). |
 
 Not touched: `sanity.config.ts` (the Create menu is unchanged by user decision), every existing document and object, every existing desk item, the Astro app.
@@ -283,9 +276,7 @@ Desk positions (insertions only):
 | Resources (Resources Landing only) | top level, after Customer Stories | built |
 | Reports (plain list) | top level, after Resources | built |
 | Events (plain list) | top level, after Reports, before the divider above Blog Posts | built |
-| Demo | inside Singles, after Get Started | not built |
-| Industry Products | top level, after Industries | not built |
-| Languages (French, German) | top level, after Blog Posts, before the divider preceding Globals | not built |
+| Demo | inside Singles, directly after Get Started | built (uncommitted) |
 | Solutions Landing | none by decision; if added later, the fixed `documentId` is `solutionsLandingPage` | not built (decision pending) |
 
 ---
@@ -294,85 +285,24 @@ Desk positions (insertions only):
 
 | Batch | Adds | Touches | Status |
 |---|---|---|---|
-| B1 | Customer Stories group (`customerStoriesLandingPage`, `customerStory`), `solutionsLandingPage` (type only, no desk item), Resources hub (`resourcesLandingPage`) | T-01, T-02, T-04 | **Built, uncommitted.** Reviewed by the code-reviewer: approve, no blockers. Awaiting the user's check in Studio and confirmation. |
-| B2 | DOC-04 `demoPage` | T-01, T-02 | Not started |
-| B3 | DOC-05 `industryProductPage` | T-01, T-02 | Not started |
-| B4 | DOC-06 `reportPage` (top-level Reports list, after Resources) | T-01, T-02, T-04 (locations only) | **Built, uncommitted.** Code-reviewer pass in progress. |
-| B5 | DOC-07 `eventPage` (top-level Events list, after Reports) | T-01, T-02, T-04 (locations only) | **Built, uncommitted.** Code-reviewer pass in progress. |
-| B6 | DOC-08 `localizedPage` and the Languages desk group (draft) | T-01, T-02 | Not started; waits for the user's reaction to the draft |
-| B7 | Hard-coded pages register (section 5) | none | Documentation only |
+| B1 | Customer Stories group (`customerStoriesLandingPage`, `customerStory`), `solutionsLandingPage` (type only, no desk item), Resources hub (`resourcesLandingPage`) | T-01, T-02, T-04 | **Built and committed** (`2062ee5`). Reviewed by the code-reviewer: approve, no blockers. Awaiting the user's check in Studio and confirmation. |
+| B2 | DOC-04 `demoPage` | T-01, T-02, T-04 | **Built, uncommitted.** Code-reviewer pass in progress. |
+| B3 | ~~`industryProductPage`~~ | | **Dropped by the user** (revision 7): industry pages stay in the existing `industry` type. |
+| B4 | DOC-06 `reportPage` (top-level Reports list, after Resources) | T-01, T-02, T-04 (locations only) | **Built and committed** (`2062ee5`). |
+| B5 | DOC-07 `eventPage` (top-level Events list, after Reports) | T-01, T-02, T-04 (locations only) | **Built and committed** (`2062ee5`). |
+| B6 | ~~`localizedPage` and the Languages desk group~~ | | **Dropped by the user** (revision 7). |
+| B7 | Hard-coded pages register (section 5) | none | Documentation only; low priority |
 
 ---
 
-## 8. Localisation: initial draft
+## 8. Dropped by the user (revision 7)
 
-This is a draft for you to react to. It adds to the studio and changes nothing that exists. Block text is not localised.
+Kept as history only; no further effort is spent on these.
 
-### 8.1 What we know
-
-- `/fr` and `/de` pages are **not translations of English pages**. They are different, personalised content.
-- You said there are about four such pages: two French and two German. The crawl found two French pages (`/fr/commencer`, `/fr/webinar-bowling-first-nikito-multi-activites`, both noindex, marked `lang="en"`) and no German page (`/de` returns 404). The German pages are not in the crawl (not verified where they are).
-- Slugs are not translated: a localised page reuses the English slug, with a custom slug as an override only (earlier assumption, still unconfirmed).
-- The studio has no language support today. The only language-aware document is `globalStats` (en and de fields), and `studio/package.json` has no internationalisation plugin.
-
-### 8.2 Options considered
-
-| Option | Verdict | Why |
+| Item | Dropped | Note |
 |---|---|---|
-| A. One extra document type for localised pages, with a `locale` field | **Recommended** | Matches content that is separate, not translated. Additive. No change to any existing type. |
-| B. The Sanity document-internationalisation plugin (a translation link for every document) | Rejected for now | Built for documents that are translations of each other; it needs a language field on every existing document type, which changes existing schemas. |
-| C. Field-level translations (one field holds all languages) | Rejected | Contradicts "block text not localised" and "content is different, not translated". |
-| D. A separate dataset or studio per language | Rejected | Large overhead for four pages. |
-
-### 8.3 Recommendation: `localizedPage` (DOC-08)
-
-One document type for every French or German page. The page is an ordinary page with its own content and the same four allowed section types.
-
-| Field | Type | Req | Validation | Editor guidance |
-|---|---|---|---|---|
-| `title` | string | yes | required | Page title and H1, in the page's language. |
-| `locale` | string, radio: `fr` (French), `de` (German) | yes | required; no default | Marks the language. Sets the URL prefix (`/fr`, `/de`) and the page's `lang` attribute. |
-| `pageRole` | string, radio: `localeHome`, `page` (initial `page`) | yes | required; at most one `localeHome` per locale (**inferred** validation) | A locale home is the page at `/fr` or `/de`. |
-| `slug` | slug | yes, hidden for `localeHome` | required for `page`; no leading or trailing slash | Reuse the English slug (the default when a counterpart is set). Change it only if this page needs its own URL (a custom slug). |
-| `englishCounterpart` | reference to an existing page document (`page`, `landingPage`, `feature`, `industry`, `solution`, `competitor`, `partner`, `customerStory`, `reportPage`, `eventPage`) | no | | Optional. Set it only if this page really corresponds to an English page. It makes the slug default and the hreflang pairing work. Not a translation claim. |
-| `alternates` | array of references to `localizedPage` | no | max 3; the target must have a different locale | Optional. Pairs this page with the equivalent French or German page. |
-| `description`, `sections`, `headerTheme`, `announcementBar`, SEO | COMMON | | | Blocks are the existing ones, not localised. |
-
-URL: `/<locale>/<slug>`, and `/<locale>` for the locale home. The two live French pages keep their slugs (`commencer`, `webinar-bowling-first-nikito-multi-activites`) as custom slugs.
-
-### 8.4 hreflang when pages are not translations
-
-Rules (IA level; the app generates the tags):
-
-1. A page emits hreflang **only** when it is explicitly paired: through `englishCounterpart`, through `alternates`, or both.
-2. Pairs must be reciprocal: an English page that is the counterpart of a French page gets the French alternate too, so the pair is complete. A page with no pairing gets no hreflang and a self canonical.
-3. `x-default` points to the English page, only for pairs that include one.
-4. A French and a German page can be paired with each other through `alternates` without an English page.
-5. Unpaired localised pages are still indexable and are listed in the sitemap under their own locale.
-6. There is no fallback page: a missing French or German page returns a 404 in that language (earlier decision).
-
-### 8.5 Desk placement
-
-A new top-level group **Languages**, after Blog Posts and before the divider that precedes Globals. It contains two items:
-
-| Item | What it shows |
-|---|---|
-| French | `localizedPage` documents where `locale == "fr"` (a filtered list), with the locale home pinned first |
-| German | `localizedPage` documents where `locale == "de"` |
-
-Both are new `S.documentList` entries (touch T-02). New French and German pages are created from these lists, so the locale is preset.
-
-### 8.6 Deferred
-
-- Translation workflow and any translation plugin.
-- Language fields on existing document types, and making existing pages localisable.
-- Localised header, footer, announcement bar and global documents (today they are English only).
-- Region variants such as French Canada, or country-specific German.
-- Localised blocks (block text is not localised for now).
-- The language switcher's behaviour and per-locale sitemap output (app work).
-- Localised SEO guidance and translation of the existing English pages.
-
----
+| Localisation: `localizedPage` (DOC-08), the Languages desk group, batch B6, hreflang pairing, `/fr` and `/de` work | Yes. "Don't worry about localization at any stage." | A one-line history entry only. Block text was never localised. |
+| `industryProductPage` (DOC-05) and batch B3 | Yes. One industry section only. | Served by the existing `industry` document and desk item (section 2, PT-07). |
 
 ---
 
@@ -386,6 +316,9 @@ Both are new `S.documentList` entries (touch T-02). New French and German pages 
 | FU-04 | Solutions hub without a desk item | Documents created now would get random IDs (DOC-03 caveat). | When the user decides on the Solutions hub desk item. |
 | FU-05 | Preview shows 404 | The new URLs have no Astro routes yet (hubs, stories, reports, events). | When routes are built (out of scope here). |
 | FU-06 | Root-level slug precedence | Nothing prevents a `reportPage` or `eventPage` from sharing a slug with a `page` or `landingPage`. The rule for which wins at a root-level URL must be decided when the Astro routes are built. | When routes are built. |
+| FU-08 | Possible existing `demo` page | The dataset may already hold a `landingPage` or `page` with the slug `demo` (the earlier draft assumed `landingPage` would serve `/demo`). If so, the Astro side must decide which document wins at `/demo`. | When routes are built; check the dataset first (FU-03). |
+| FU-09 | No Astro route reads `demoPage` | Nothing in the Astro app reads the new singleton yet; the preview shows 404 until it does. | When routes are built (out of scope here). |
+| FU-10 | Two-segment industry slugs | The existing `industry` slug accepts a value such as `<industry>/<product>` in Studio (verified in `industry.ts`: required, source `title`, no `/` check; preview `/industries/<slug>`). Whether the Astro app renders a two-segment industry slug is out of scope and not verified. | When routes are checked. |
 | FU-07 | No Presentation click-through for reports and events | `reportPage` and `eventPage` have `locations` entries but no `mainDocuments` route, because the `/:slug` catch-all belongs to `page`. The "Used on" banner and opening the preview from the document work; clicking such a page inside the preview does not open its document. | When routes are built. |
 
 ---
@@ -402,9 +335,9 @@ Resolved earlier: **Q-02** (customer stories cover only `/customers/stories/<nam
 4. **Q-05 `/waiver-error`.** Hard-coded (proposed) or a `page` document? Which pages besides `/404` belong in the hard-coded register?
 5. **Q-06 Resources.** `resourcesLandingPage` is a placeholder with no decided URL, while `sitemap.md` created no `/resources` URL (and `/resources/featured` is the only live page under that prefix). When the URL is decided, should the sitemap be updated, and should `/resources/featured` become part of this section?
 6. **Q-07 Reports and events desk placement.** **Resolved by the user (revision 5):** Reports and Events are separate top-level items after Resources, not nested. Resources stays an empty placeholder with only Resources Landing.
-7. **Q-08 `demoPage` blocks.** The video reel on `/demo` was not inspected. May I fetch it before B2?
-8. **Q-09 Localisation, the draft (section 8).** One `localizedPage` type versus separate French and German types; the custom-slug reading; where the two German pages are today; the Languages group name and position.
-9. **Q-10 `industryProductPage` slug.** Accept a required two-segment slug holding the exact live path, including the two odd parents?
+7. **Q-08 `demoPage` blocks.** **Answered by the user's choice:** `demoPage` was built without fetching `/demo`, so the video reel and the page content remain uninspected. The block list in DOC-04 is indicative only.
+8. **Q-09** Dropped by the user (localisation).
+9. **Q-10** Dropped by the user (`industryProductPage`).
 10. **Q-11 Existing content.** The dataset was not queried (FU-03). Do you want it checked, including for report, event, demo, `solutions` and `resources` pages?
 11. **Q-12 Customer story fields.** Which of the possible later additions (DOC-01) do you want first, and when?
 12. Carried forward and unanswered: the layout-container questions (`columnsBlock` and related) and folding `featuresDetail` into `featuresStackedContent`.
@@ -417,11 +350,13 @@ Resolved earlier: **Q-02** (customer stories cover only `/customers/stories/<nam
 - **A-04** Numbers are text fields. Dates use the `date` type. Block text is not localised.
 - **A-05** New documents copy the existing field set exactly. Extra fields are only those listed as built or, for later batches, as planned.
 - **A-06** Block names ADD-nn refer to `sanity-sections.md` and are separate work. No batch depends on them to ship.
-- **A-07** Items marked inferred (icons, the one-locale-home validation, the `industryProductPage` header theme omission, `CalendarIcon` availability, the `/demo` block list) are proposals for the design-engineer to confirm.
-- **A-08** Counts: 27 in-scope page types. 13 present with no change, 7 reuse (PT-09, 17, 19, 23, 24, 28, 29), 1 hard-coded (PT-25), and 6 needing new documents (PT-07, 13, 16, 18, 30, 31). New document types: **9 planned, 6 built** (`customerStory`, `customerStoriesLandingPage`, `solutionsLandingPage`, `resourcesLandingPage`, `reportPage`, `eventPage`), **3 remaining** (`demoPage`, `industryProductPage`, `localizedPage`). `resourcesLandingPage` is not tied to a page type in `page-types.md`.
+- **A-07** Items marked inferred (icons, `CalendarIcon` availability, the `/demo` block list) are proposals for the design-engineer to confirm. Earlier inferred items about the one-locale-home validation and the `industryProductPage` header theme are dropped with those types.
+- **A-08** Counts: 27 in-scope page types. 14 present with no change (PT-07 included, served by `industry`), 7 reuse (PT-09, 17, 19, 23, 24, 28, 29), 1 hard-coded (PT-25), 4 that needed new documents (PT-13, 16, 18, and the PT-30 hubs; the `/demo` part of PT-02 also got `demoPage`), and PT-31 dropped. New document types: **7 built** (`customerStory`, `customerStoriesLandingPage`, `solutionsLandingPage`, `resourcesLandingPage`, `reportPage`, `eventPage`, `demoPage`), **0 remaining planned**. `resourcesLandingPage` is not tied to a page type in `page-types.md`.
 - **A-09** The PartnerPage directory stays out of scope. Hub copy for `/solutions`, `/customers/stories` and Resources is an editorial task.
-- **A-10** The localisation draft follows the user's facts: content is different, not translated; slugs not translated; block text not localised; about four localised pages exist (the crawl saw two French and no German). Nothing in it is decided.
+- **A-10** Localisation is dropped by the user at every stage; no localisation work is planned and none of it is assumed.
 - **A-11** Batch 1 was reviewed by the code-reviewer (approve, no blockers); the review of batches 4 and 5 is in progress. I did not see either review text. The user confirms the builds after checking Studio.
 - **A-12** The user said structure only: empty fields, field design is not a priority. Field tables for built types show what is in the file; "possible later additions" and the field lists for unbuilt types are indicative and not decided.
 - **A-13** The slug rule for `reportPage` and `eventPage` (reject only a leading or trailing slash, allow a middle slash) is as built. No trailing-slash redirect is planned.
 - **A-14** The final desk order after Competitors (Customer Stories, Resources, Reports, Events, divider, Blog Posts) was read from `deskStructure.ts` after the design-engineer's change, not taken from the coordinator's message.
+- **A-15** Commit state was read from git on 2026-12-08: HEAD is `2062ee5` on `feat/sanity-ia-structure` (not pushed, not merged); `git status --short studio` shows `demoPage.ts` untracked and `deskStructure.ts`, `resolve.ts`, `schemaTypes/index.ts` modified, all for `demoPage`. The commit also contains the `docs/ia` files as they were at commit time, so the committed copy of this document is an earlier revision than this one.
+- **A-16** The `demoPage` desk item in Singles was explicitly approved by the user. The user's Astro upgrade changes are uncommitted separately and are out of scope.

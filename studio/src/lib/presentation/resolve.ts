@@ -65,6 +65,14 @@ export const locations = {
       ],
     }),
   }),
+  demoPage: defineLocations({
+    select: {title: 'title'},
+    resolve: (doc) => ({
+      locations: [
+        {title: doc?.title || 'Demo', href: '/demo'},
+      ],
+    }),
+  }),
   industriesLandingPage: defineLocations({
     select: {title: 'title'},
     resolve: (doc) => ({
@@ -227,6 +235,11 @@ export const resolve: DocumentResolver = {
     {
       route: '/get-started',
       filter: `_type == "getStartedPage"`,
+    },
+    {
+      // Kept above the '/:slug' catch-all (which belongs to `page`) so /demo resolves to the singleton.
+      route: '/demo',
+      filter: `_type == "demoPage"`,
     },
     {
       route: '/industries',
