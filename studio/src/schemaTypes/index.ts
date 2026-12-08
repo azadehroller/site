@@ -88,6 +88,12 @@ import btn from './objects/btn'
 import twoColumnSection from './objects/twoColumn/twoColumn'
 import standaloneTwoColumnBlock from './objects/standaloneTwoColumnBlock'
 import globalStatsBlock from './objects/globalStatsBlock'
+import storySummary from './objects/storySummary'
+import storySection from './objects/storySection'
+import featureIntroduction from './objects/featureIntroduction'
+import launchCard from './objects/launchCard'
+import eventProgramme from './objects/eventProgramme'
+import speakerList from './objects/speakerList'
 
 // Export an array of all the schema types.  This is used in the Sanity Studio configuration. https://www.sanity.io/docs/schema-types
 
@@ -217,4 +223,13 @@ export const schemaTypes = [
   // Standalone Two Column Block — independent page section (not Columns, not TwoColumnSection)
   standaloneTwoColumnBlock,
   globalStatsBlock,
+  // Customer story blocks (BLK-23)
+  storySummary,
+  storySection,
+  // Product launch blocks (BLK-24)
+  featureIntroduction,
+  launchCard,
+  // Event blocks (BLK-25)
+  eventProgramme,
+  speakerList,
 ]
