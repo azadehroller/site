@@ -55,6 +55,11 @@ export default defineConfig({
   // Server output is required for SSR and visual editing
   output: 'server',
   adapter: selectAdapter(),
+  // Astro 7 defaults to 'jsx' whitespace rules, which drop spaces between
+  // elements on separate lines and visibly join inline text across many existing
+  // components. `true` keeps HTML-aware compression; its output matches the
+  // Astro 6 site visually. Revisit once components are rebuilt.
+  compressHTML: true,
   // Passthrough image service: don't bundle `sharp`. Avoids the Vercel adapter's
   // esbuild step choking on Sharp's `node:` prefix imports, and matches our
   // decision to skip platform image optimisation during the comparison phase.
@@ -92,9 +97,10 @@ export default defineConfig({
   },
   vite: {
     plugins: [],
-    // Production build: minify JS/CSS (default true; set explicitly so it's guaranteed)
+    // Production build: minify JS/CSS (default true; set explicitly so it's guaranteed).
+    // Vite 8 minifies with Oxc by default; 'esbuild' would need esbuild as a direct dependency.
     build: {
-      minify: 'esbuild', // fast; use true for default (esbuild)
+      minify: true,
       cssMinify: true,
     },
   },
