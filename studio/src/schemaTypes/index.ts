@@ -41,6 +41,12 @@ import competitor from './documents/competitor'
 import solution from './documents/solution'
 import roller from './documents/roller'
 import landingPage from './documents/landingPage'
+import customerStory from './documents/customerStory'
+import customerStoriesLandingPage from './documents/customerStoriesLandingPage'
+import solutionsLandingPage from './documents/solutionsLandingPage'
+import resourcesLandingPage from './documents/resourcesLandingPage'
+import reportPage from './documents/reportPage'
+import eventPage from './documents/eventPage'
 import { rawHtmlPage } from './documents/rawHtmlPage'
 import { widgetStats, widgetUserReviews, testimonialCarousel, logoSetGlobal, featuresSelectorGlobal, headerGlobal } from './documents/globals'
 import { industrySelectorGlobalDoc } from './documents/industrySelectorGlobalDoc'
@@ -97,6 +103,9 @@ export const schemaTypes = [
   competitorsLandingPage,
   notFoundPage,
   testPage,
+  customerStoriesLandingPage,
+  solutionsLandingPage,
+  resourcesLandingPage,
   // Document types - Collections
   feature,
   industry,
@@ -108,6 +117,9 @@ export const schemaTypes = [
   landingPage,
   post,
   page,
+  customerStory,
+  reportPage,
+  eventPage,
   // Blog taxonomy
   blogTopic,
   blogAuthor,

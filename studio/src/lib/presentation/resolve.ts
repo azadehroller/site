@@ -154,6 +154,61 @@ export const locations = {
       ],
     }),
   }),
+  customerStory: defineLocations({
+    select: {title: 'title', slug: 'slug.current'},
+    resolve: (doc) => {
+      const slug = presentationSlug(doc)
+      return {
+        locations: slug
+          ? [{title: doc?.title || 'Customer Story', href: `/customers/stories/${slug}`}]
+          : [{title: 'Customer Stories', href: '/customers/stories'}],
+      }
+    },
+  }),
+  customerStoriesLandingPage: defineLocations({
+    select: {title: 'title'},
+    resolve: (doc) => ({
+      locations: [
+        {title: doc?.title || 'Customer Stories', href: '/customers/stories'},
+      ],
+    }),
+  }),
+  solutionsLandingPage: defineLocations({
+    select: {title: 'title'},
+    resolve: (doc) => ({
+      locations: [
+        {title: doc?.title || 'Solutions', href: '/solutions'},
+      ],
+    }),
+  }),
+  // PLACEHOLDER URL: /resources is not a decided route yet (no Astro page exists). Update once the IA confirms it.
+  resourcesLandingPage: defineLocations({
+    select: {title: 'title'},
+    resolve: (doc) => ({
+      locations: [
+        {title: doc?.title || 'Resources', href: '/resources'},
+      ],
+    }),
+  }),
+  // Root-level slugs, like `page`. No mainDocuments route: the '/:slug' catch-all belongs to `page`.
+  reportPage: defineLocations({
+    select: {title: 'title', slug: 'slug.current'},
+    resolve: (doc) => {
+      const slug = presentationSlug(doc)
+      return {
+        locations: slug ? [{title: doc?.title || 'Report Page', href: `/${slug}`}] : [],
+      }
+    },
+  }),
+  eventPage: defineLocations({
+    select: {title: 'title', slug: 'slug.current'},
+    resolve: (doc) => {
+      const slug = presentationSlug(doc)
+      return {
+        locations: slug ? [{title: doc?.title || 'Event Page', href: `/${slug}`}] : [],
+      }
+    },
+  }),
 }
 
 /**
@@ -204,6 +259,24 @@ export const resolve: DocumentResolver = {
     {
       route: '/solutions/:slug',
       filter: `_type == "solution" && slug.current == $slug`,
+    },
+    // New hubs and customer stories. Kept above the '/:slug' catch-all so single-segment hub routes resolve first.
+    {
+      route: '/solutions',
+      filter: `_type == "solutionsLandingPage"`,
+    },
+    {
+      route: '/customers/stories',
+      filter: `_type == "customerStoriesLandingPage"`,
+    },
+    {
+      route: '/customers/stories/:slug',
+      filter: `_type == "customerStory" && slug.current == $slug`,
+    },
+    {
+      // PLACEHOLDER URL: /resources is not a decided route yet (no Astro page exists).
+      route: '/resources',
+      filter: `_type == "resourcesLandingPage"`,
     },
     {
       route: '/test',
