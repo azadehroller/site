@@ -1,29 +1,25 @@
 ---
-interface FooterLink {
-  _key?: string;
-  label: string;
-  url: string;
-  isExternal?: boolean;
-}
-
-interface SocialLink {
-  _key?: string;
-  platform: 'linkedin' | 'youtube' | 'facebook' | 'twitter' | 'instagram';
-  url: string;
-  icon?: string;
-}
+/**
+ * Footer bottom bar: copyright, legal links, HubSpot cookie settings, socials.
+ *
+ * 1024px+: one row, as live. Tablet: copyright, then links and socials on one
+ * row. Phone: three stacked rows. Below 1024px every control is a 44px target.
+ */
+import type { FooterLink, SocialLink } from '../../sanity/types';
+import { SOCIAL_PLATFORM_NAMES } from '@components/globals/footer/footerContent';
 
 interface Props {
   copyrightText?: string;
+  currentYear: number;
+  /** Already filtered to safe hrefs (see footer/footerContent.ts). */
   legalLinks?: FooterLink[];
   socialLinks?: SocialLink[];
   socialText?: string;
-  currentYear: number;
 }
 
-const { copyrightText, legalLinks = [], socialLinks = [], socialText, currentYear } = Astro.props;
+const { copyrightText, currentYear, legalLinks = [], socialLinks = [], socialText } = Astro.props;
 
-const socialIcons: Record<string, string> = {
+const socialIcons: Record<SocialLink['platform'], string> = {
   linkedin: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512" fill="currentColor"><path d="M100.3 480H7.4V180.9h92.9V480zM53.8 140.1C24.1 140.1 0 115.5 0 85.8 0 56.1 24.1 32 53.8 32c29.7 0 53.8 24.1 53.8 53.8 0 29.7-24.1 54.3-53.8 54.3zM448 480h-92.7V334.4c0-34.7-.7-79.2-48.3-79.2-48.3 0-55.7 37.7-55.7 76.7V480h-92.8V180.9h89.1v40.8h1.3c12.4-23.5 42.7-48.3 87.9-48.3 94 0 111.3 61.9 111.3 142.3V480z"/></svg>`,
   youtube: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512" fill="currentColor"><path d="M549.655 124.083c-6.281-23.65-24.787-42.276-48.284-48.597C458.781 64 288 64 288 64S117.22 64 74.629 75.486c-23.497 6.322-42.003 24.947-48.284 48.597-11.412 42.867-11.412 132.305-11.412 132.305s0 89.438 11.412 132.305c6.281 23.65 24.787 41.5 48.284 47.821C117.22 448 288 448 288 448s170.78 0 213.371-11.486c23.497-6.321 42.003-24.171 48.284-47.821 11.412-42.867 11.412-132.305 11.412-132.305s0-89.438-11.412-132.305zm-317.51 213.508V175.185l142.739 81.205-142.739 81.201z"/></svg>`,
   facebook: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 264 512" fill="currentColor"><path d="M76.7 512V283H0v-91h76.7v-71.7C76.7 42.4 124.3 0 193.8 0c33.3 0 61.9 2.5 70.2 3.6V85h-48.2c-37.8 0-45.1 18-45.1 44.3V192H256l-11.7 91h-73.6v229"/></svg>`,
@@ -32,170 +28,218 @@ const socialIcons: Record<string, string> = {
 };
 ---
 
-<div class="footer-bottom flex flex-wrap justify-between items-center">
-  <div class="footer-bottom__left flex items-center">
-    {copyrightText && (
-      <span class="footer-copyright">© {currentYear} {copyrightText}</span>
+<div class="footer-bottom">
+  <p class="footer-bottom__copyright">© {currentYear}{copyrightText && ` ${copyrightText}`}</p>
+
+  <div class="footer-bottom__links">
+    {legalLinks.length > 0 && (
+      <nav aria-label="Legal">
+        <ul class="footer-bottom__legal">
+          {legalLinks.map((link) => (
+            <li>
+              <a
+                href={link.url}
+                class="footer-bottom__link"
+                target={link.isExternal ? '_blank' : undefined}
+                rel={link.isExternal ? 'noopener' : undefined}
+              >
+                {link.label}
+                {link.isExternal && <span class="sr-only"> (opens in a new tab)</span>}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
     )}
-    {legalLinks.map((link) => (
-      <a
-        href={link.url}
-        class="footer-legal-link"
-        target={link.isExternal ? '_blank' : undefined}
-        rel={link.isExternal ? 'noopener noreferrer' : undefined}
-      >
-        {link.label}
-      </a>
-    ))}
     <button
       type="button"
       id="hs_show_banner_button"
-      class="cookie-button"
+      class="footer-bottom__link footer-bottom__cookie"
       onclick="(function(){ var _hsp = window._hsp = window._hsp || []; _hsp.push(['showBanner']); })()"
     >
       Cookie Settings
     </button>
   </div>
-  {(socialText || socialLinks.length > 0) && (
-    <div class="footer-bottom__right flex items-center">
-      {socialText && <span class="footer-social-text">{socialText}</span>}
-      {socialLinks.length > 0 && (
-        <div class="social-links flex justify-center items-center">
-          {socialLinks.map((social) => (
-            <a
-              href={social.url}
-              class="social-links__link"
-              target="_blank"
-              rel="noopener"
-            >
+
+  {socialLinks.length > 0 && (
+    <div class="footer-bottom__social">
+      {socialText && <p class="footer-bottom__social-text">{socialText}</p>}
+      <ul class="footer-social">
+        {socialLinks.map((social) => (
+          <li>
+            <a href={social.url} class="footer-social__link" target="_blank" rel="noopener">
               <span
-                class="social-links__icon flex relative"
+                class="footer-social__icon"
+                aria-hidden="true"
                 set:html={social.icon || socialIcons[social.platform] || ''}
               />
+              <span class="sr-only">
+                Follow us on {SOCIAL_PLATFORM_NAMES[social.platform] ?? social.platform} (opens in a new tab)
+              </span>
             </a>
-          ))}
-        </div>
-      )}
+          </li>
+        ))}
+      </ul>
     </div>
   )}
 </div>
 
 <style>
+  /* Values in comments are live www.roller.software at 1280px. */
   .footer-bottom {
-    padding: var(--spacing-4) 0;
-    gap: var(--spacing-4);
+    --footer-social-icon: var(--spacing-7); /* 28px icon box */
+    --footer-social-space: 0.35rem; /* live margin either side of an icon */
+
+    border-block: 1px solid var(--neutral-white);
+    display: grid;
+    grid-template-areas:
+      'copyright'
+      'links'
+      'social';
+    padding-block: var(--spacing-4);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-22);
   }
 
-  .footer-bottom__left {
-    gap: 23px;
+  .footer-bottom__legal,
+  .footer-social {
     list-style: none;
     margin: 0;
     padding: 0;
-    gap: var(--size-4, 16px);
   }
 
-  /* Small print follows live's phone root (12.45px below 768px): see
-     --phone-rem-scale in typography.css. */
-  .footer-copyright {
-    font-size: calc(var(--font-size-14) * var(--phone-rem-scale));
-    line-height: var(--line-height-21);
+  .footer-bottom__copyright {
+    grid-area: copyright;
+    font-size: inherit;
+    letter-spacing: normal;
+    line-height: inherit;
+    margin: 0;
+  }
+
+  .footer-bottom__links {
+    grid-area: links;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: var(--spacing-6); /* 24px */
+  }
+
+  .footer-bottom__legal {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--spacing-6);
+  }
+
+  .footer-bottom__link {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: var(--touch-target-min);
     color: var(--neutral-white);
-  }
-
-  .footer-legal-link {
-    color: var(--neutral-10);
     text-decoration: none;
-    font-size: calc(var(--font-size-14) * var(--phone-rem-scale));
-    line-height: var(--line-height-21);
-    transition: opacity 0.2s ease;
   }
 
-  .footer-legal-link:hover {
-    opacity: 0.8;
+  .footer-bottom__link:hover {
     text-decoration: underline;
   }
 
-  .footer-bottom__right {
-    gap: var(--spacing-6);
+  .footer-bottom__cookie {
+    background: none;
+    border: 0;
+    cursor: pointer;
+    font: inherit;
+    padding: 0;
   }
 
-  .footer-social-text {
-    font-size: calc(var(--font-size-14) * var(--phone-rem-scale));
-    line-height: var(--line-height-21);
+  .footer-bottom__social {
+    grid-area: social;
+    display: flex;
+    align-items: center;
+  }
+
+  /* "Get to know us" shows from 1024px, as live (1032px). */
+  .footer-bottom__social-text {
+    display: none;
+    font-size: inherit;
+    letter-spacing: normal;
+    line-height: inherit;
+    margin: 0 var(--spacing-4) 0 0; /* 16px */
+  }
+
+  .footer-social {
+    display: flex;
+    align-items: center;
+    /* Line the first icon up with the text above it. */
+    margin-inline-start: calc((var(--footer-social-icon) - var(--touch-target-min)) / 2);
+  }
+
+  .footer-social__link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: var(--touch-target-min);
+    min-block-size: var(--touch-target-min);
     color: var(--neutral-white);
-    text-align: right;
   }
 
-  .social-links__link {
-    text-decoration: none;
+  /* Live: a 28px box with the glyph 28px tall and centred, so wide glyphs
+     (YouTube) spill past the box sideways. */
+  .footer-social__icon {
+    position: relative;
+    display: flex;
+    inline-size: var(--footer-social-icon);
+    block-size: var(--footer-social-icon);
   }
 
-  .social-links__link:hover {
-    text-decoration: none;
-  }
-
-  .social-links__icon {
-    border-radius: 50%;
-    height: 1.75rem;
-    width: 1.75rem;
-    margin: 0 0.35rem;
-    fill: var(--neutral-white);
-    color: var(--neutral-white);
-    transition: opacity 0.2s ease;
-  }
-
-  .social-links__icon:hover {
-    opacity: 0.8;
-  }
-
-  .social-links__icon svg {
+  .footer-social__icon :global(svg) {
     position: absolute;
-    left: 50%;
-    top: 50%;
+    inset-inline-start: 50%;
+    inset-block-start: 50%;
+    block-size: var(--footer-social-icon);
+    inline-size: auto;
     transform: translate(-50%, -50%);
-    height: 1.75rem;
-    width: auto;
     fill: currentColor;
   }
 
-  .cookie-button {
-    background: transparent;
-    border: none;
-    color: var(--neutral-10);
-    font-size: calc(var(--font-size-14) * var(--phone-rem-scale));
-    font-weight: var(--font-weight-600);
-    line-height: var(--line-height-21);
-    cursor: pointer;
-    padding: 0;
-    transition: opacity 0.2s ease;
-  }
-
-  .cookie-button:hover {
-    opacity: 0.8;
-    text-decoration: underline;
-  }
-
-  @media (max-width: 768px) {
+  /* ─── Tablet (768px+): links and socials share a row ─────────────── */
+  @media (min-width: 768px) {
     .footer-bottom {
-      flex-direction: column;
-      align-items: flex-start;
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas:
+        'copyright copyright'
+        'links social';
+      column-gap: var(--spacing-6);
     }
 
-    .footer-bottom__left {
-      flex-wrap: wrap;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .footer-bottom__right {
-      flex-direction: column;
-      align-items: flex-start;
+    .footer-social {
+      margin-inline-end: calc((var(--footer-social-icon) - var(--touch-target-min)) / 2);
     }
   }
 
-  @media only screen and (max-width: 320px) {
-    .footer-bottom__left {
-      gap: var(--size-3, 12px);
+  /* ─── Desktop (1024px+): live's single row ───────────────────────── */
+  @media (min-width: 1024px) {
+    .footer-bottom {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-areas: 'copyright links social';
+      align-items: center;
+    }
+
+    .footer-bottom__link {
+      min-block-size: 0;
+    }
+
+    .footer-bottom__social-text {
+      display: block;
+    }
+
+    .footer-social {
+      margin-inline: 0;
+    }
+
+    .footer-social__link {
+      min-inline-size: 0;
+      min-block-size: 0;
+      padding-inline: var(--footer-social-space);
     }
   }
 </style>

@@ -1,71 +1,54 @@
 ---
-import FooterNav from "@components/globals/FooterNav.astro";
-import FooterBottom from "@components/globals/FooterBottom.astro";
-import FooterFloatingButton from "@components/globals/FooterFloatingButton.astro";
-import { isProductionHost } from "@utils/host";
-
-interface QuickLink {
-  _key?: string;
-  label: string;
-  url: string;
-  icon?: string;
-  isExternal?: boolean;
-}
-
-interface FooterLink {
-  _key?: string;
-  label: string;
-  url: string;
-  isExternal?: boolean;
-}
-
-interface FooterColumn {
-  _key?: string;
-  title: string;
-  links: FooterLink[];
-}
-
-interface SocialLink {
-  _key?: string;
-  platform: 'linkedin' | 'youtube' | 'facebook' | 'twitter' | 'instagram';
-  url: string;
-  icon?: string;
-}
+/**
+ * Site footer: newsletter, quick links, link columns, legal bar, socials.
+ *
+ * Content comes from the Sanity "Footer" global (footerGlobal). When that
+ * document is missing, FOOTER_FALLBACK (a copy of the live footer) renders
+ * instead, so the site always has a footer.
+ *
+ * Layout: 1024px and up matches live www.roller.software. Below that the
+ * columns become an accordion (phones) or a 3-column grid (tablets), with
+ * 44px touch targets; live's small-screen layout is not copied.
+ *
+ * Region: a "Contact Sales" phone link is added for US, GB and AU visitors,
+ * as on live, but only on pages that call markResponseVariesByGeo (others
+ * get the cache-safe "unknown" region and no link, like live's default).
+ */
+import FooterNav from '@components/globals/FooterNav.astro';
+import FooterBottom from '@components/globals/FooterBottom.astro';
+import FooterFloatingButton from '@components/globals/FooterFloatingButton.astro';
+import {
+  FOOTER_FALLBACK,
+  safeColumns,
+  safeLinks,
+  safeSocialLinks,
+  salesQuickLink,
+} from '@components/globals/footer/footerContent';
+import type { FooterGlobal } from '../../sanity/types';
+import { isProductionHost } from '@utils/host';
+import { getCacheSafeGeo } from '@utils/geo';
 
 interface Props {
-  newsletterTitle?: string;
-  newsletterDescription?: string;
-  newsletterButtonText?: string;
-  newsletterPlaceholder?: string;
-  quickLinks?: QuickLink[];
-  columns?: FooterColumn[];
-  copyrightText?: string;
-  legalLinks?: FooterLink[];
-  socialLinks?: SocialLink[];
-  socialText?: string;
+  /** The footerGlobal document; null or undefined renders the fallback. */
+  data?: FooterGlobal | null;
   showFloatingButton?: boolean;
-  floatingButtonUrl?: string;
-  floatingButtonPrimaryText?: string;
-  floatingButtonSecondaryText?: string;
 }
 
-const {
-  newsletterTitle,
-  newsletterDescription,
-  quickLinks = [],
-  columns = [],
-  copyrightText,
-  legalLinks = [],
-  socialLinks = [],
-  socialText,
-  showFloatingButton = false,
-  floatingButtonUrl,
-  floatingButtonPrimaryText,
-  floatingButtonSecondaryText,
-} = Astro.props;
+const { data, showFloatingButton = false } = Astro.props;
+const footer = data ?? FOOTER_FALLBACK;
 
+const salesLink = salesQuickLink(
+  footer.salesContacts,
+  footer.salesContactLabel,
+  getCacheSafeGeo(Astro.locals).countryCode,
+);
+// When a regional sales link applies, drop any static tel: quick link so Contact Sales never shows twice.
+const staticQuickLinks = (footer.quickLinks ?? []).filter((l) => !(salesLink && /^\s*tel:/i.test(String(l?.href ?? l?.url ?? ''))));
+const quickLinks = safeLinks([...staticQuickLinks, ...(salesLink ? [salesLink] : [])]);
+const columns = safeColumns(footer.columns);
+const legalLinks = safeLinks(footer.legalLinks);
+const socialLinks = safeSocialLinks(footer.socialLinks);
 const currentYear = new Date().getFullYear();
-const hasContent = newsletterTitle || columns.length > 0;
 
 // Gate the HubSpot newsletter form to production hosts only. On staging/preview
 // the embed would otherwise post real submissions into the production HubSpot CRM
@@ -73,296 +56,263 @@ const hasContent = newsletterTitle || columns.length > 0;
 const isProdHost = isProductionHost(Astro.url.hostname);
 ---
 
-<style>
-  .site-footer {
-    background-color: var(--blue-30);
-    color: var(--neutral-white);
-    font-family: var(--font-family-brand);
-    padding-block: var(--spacing-8);
-    padding-inline: 0;
-  }
-
-  .footer-container {
-    max-width: 1312px;
-    margin-inline: auto;
-    padding-block: 0;
-    padding-inline: var(--spacing-8);
-    gap: var(--spacing-6);
-  }
-
-  .footer-empty {
-    text-align: center;
-    padding: var(--spacing-10);
-    color: var(--white-alpha-70);
-  }
-
-  .footer-empty p {
-    margin: 0;
-  }
-
-  .footer-divider {
-    height: 1px;
-    background: var(--white-alpha-30);
-    width: 100%;
-  }
-
-  /* Newsletter */
-  .footer-newsletter {
-    gap: var(--spacing-8);
-  }
-
-  .footer-newsletter__content {
-    flex: 1;
-    min-width: 300px;
-  }
-
-  .footer-newsletter__title {
-    font-size: var(--font-size-24);
-    font-weight: var(--font-weight-800);
-    line-height: var(--line-height-20);
-    margin-block-start: 0;
-    margin-block-end: var(--spacing-2);
-    margin-inline: 0;
-  }
-
-  /* Live: 24px on phones, 30px from 768px. */
-  @media (min-width: 768px) {
-    .footer-newsletter__title { font-size: var(--font-size-30); }
-  }
-
-  .footer-newsletter__title span {
-    font-weight: var(--font-weight-700);
-    font-family: var(--font-family-body);
-  }
-
-  .footer-newsletter__desc {
-    font-size: var(--font-size-16);
-    font-weight: var(--font-weight-400);
-    line-height: var(--line-height-24);
-    letter-spacing: var(--letter-spacing-tight);
-    margin: 0;
-    color: var(--neutral-white);
-  }
-
-  /* HubSpot Form */
-  .footer-form-container {
-    gap: var(--spacing-4);
-  }
-
-  .footer-form-container form {
-    display: flex;
-    gap: var(--spacing-4);
-    align-items: center;
-    margin: 0;
-  }
-
-  .footer-form-container .hs_email {
-    flex-direction: row;
-    margin: 0;
-  }
-
-  .footer form input[type='email'] {
-    color: var(--neutral-45);
-  }
-
-  .footer-form-container .hs-form-field {
-    margin: 0;
-  }
-
-  .footer-form-container label span {
-    display: none;
-  }
-
-  .footer-form-container .input {
-    margin: 0;
-  }
-
-  .footer-form-container input[type="email"] {
-    background: var(--neutral-white);
-    border: 1px solid var(--blue-30);
-    border-radius: 980px;
-    padding-block: var(--spacing-2);
-    padding-inline: var(--spacing-6);
-    width: 375px;
-    font-size: var(--font-size-16);
-    line-height: var(--line-height-24);
-    color: var(--neutral-60);
-    box-shadow: 0px 1px 2px rgba(16, 24, 40, 0.05);
-  }
-
-  .footer-form-container input[type="submit"] {
-    background: var(--red-55);
-    color: var(--neutral-white);
-    border: none;
-    border-radius: 980px;
-    padding-block: var(--spacing-2);
-    padding-inline: var(--spacing-6);
-    font-size: var(--font-size-16);
-    line-height: var(--line-height-24);
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-  }
-
-  .footer-form-container input[type="submit"]:hover {
-    background: var(--red-60);
-  }
-
-  /* Global footer link/list overrides */
-  .site-footer a:hover {
-    text-decoration: underline;
-  }
-
-  .site-footer ul {
-    list-style-type: none;
-  }
-
-  .site-footer li {
-    margin-inline-start: 0;
-  }
-
-  .site-footer form {
-    width: 100%;
-  }
-
-  .site-footer form input[type='email'] {
-    border: 1px solid var(--purple-40);
-    border-radius: 980px;
-    font-size: var(--font-size-16);
-    color: var(--neutral-60, #4d4d4d);
-    padding: 0.45rem 1.5rem;
-  }
-
-  .site-footer form input[type='submit'] {
-    background: var(--secondary-50, #ff490c);
-    color: var(--neutral-white, #ffffff);
-    font-weight: var(--font-weight-700);
-    cursor: pointer;
-    -webkit-appearance: none;
-    -moz-appearance: none;
-    appearance: none;
-    padding-block: var(--spacing-2);
-    padding-inline: var(--spacing-6);
-    border-radius: 1.5rem;
-    margin-block-start: 0;
-    margin-block-end: var(--spacing-6);
-    margin-inline: 0;
-    width: 100%;
-    font-size: var(--font-size-16);
-  }
-
-  .site-footer form input[type='submit']:hover {
-    background: var(--secondary-70, #cc3a0a);
-  }
-
-  @media (max-width: 768px) {
-    .footer-newsletter {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .footer-form-container form {
-      flex-direction: column;
-      width: 100%;
-    }
-
-    .footer-form-container input[type="email"] {
-      width: 100%;
-    }
-  }
-
-  @media (max-width: 480px) {
-    .footer-container {
-      padding-block: 0;
-      padding-inline: var(--spacing-4);
-    }
-  }
-
-  @media (min-width: 768px) {
-    .site-footer form {
-      display: flex;
-    }
-
-    .site-footer form .hs_email {
-      display: flex;
-      flex: 1;
-    }
-
-    .site-footer form .hs_email .input {
-      width: 100%;
-    }
-
-    .site-footer form input[type='email'] {
-      min-width: 370px;
-    }
-
-    .site-footer form input[type='submit'] {
-      margin: 0 0 0 0.5rem;
-      width: auto;
-    }
-  }
-</style>
-
 <footer id="js-footer" class="site-footer" data-sanity-edit-target>
-  <div class="footer-container stack">
-    {!hasContent ? (
-      <div class="footer-empty">
-        <p>Footer content not configured. Please add content in Sanity Studio under Globals → Footer.</p>
-      </div>
-    ) : (
-      <>
-        {newsletterTitle && (
-          <div class="footer-newsletter flex flex-wrap items-center">
-            <div class="footer-newsletter__content">
-              <h2 class="footer-newsletter__title">
-                {newsletterTitle.includes('Sign up') ? (
-                  <>
-                    <span>Sign up</span> {newsletterTitle.replace('Sign up', '').trim()}
-                  </>
-                ) : (
-                  newsletterTitle
-                )}
-              </h2>
-              {newsletterDescription && (
-                <p class="footer-newsletter__desc">{newsletterDescription}</p>
-              )}
-            </div>
-            {isProdHost ? (
-              <div class="footer-form-container flex items-center" id="footer-newsletter-form"></div>
-            ) : (
-              <div class="footer-form-container flex items-center" data-staging-placeholder>
-                <p class="text-sm" style="margin:0;opacity:0.8;">Newsletter form disabled on non-production hosts.</p>
-              </div>
-            )}
+  <div class="site-footer__inner">
+    {footer.newsletterTitle && (
+      <div class="footer-newsletter">
+        <div class="footer-newsletter__content">
+          <h2 class="footer-newsletter__title">{footer.newsletterTitle}</h2>
+          {footer.newsletterDescription && (
+            <p class="footer-newsletter__desc">{footer.newsletterDescription}</p>
+          )}
+        </div>
+        {isProdHost ? (
+          <div class="footer-form" id="footer-newsletter-form"></div>
+        ) : (
+          <div class="footer-form" data-staging-placeholder>
+            <p class="footer-form__placeholder">Newsletter form disabled on non-production hosts.</p>
           </div>
         )}
-
-        {newsletterTitle && <div class="footer-divider"></div>}
-
-        <FooterNav quickLinks={quickLinks} columns={columns} />
-
-        <div class="footer-divider"></div>
-
-        <FooterBottom
-          copyrightText={copyrightText}
-          legalLinks={legalLinks}
-          socialLinks={socialLinks}
-          socialText={socialText}
-          currentYear={currentYear}
-        />
-
-        <div class="footer-divider"></div>
-      </>
+      </div>
     )}
+
+    <FooterNav quickLinks={quickLinks} columns={columns} />
+
+    <FooterBottom
+      copyrightText={footer.copyrightText ?? FOOTER_FALLBACK.copyrightText}
+      currentYear={currentYear}
+      legalLinks={legalLinks}
+      socialLinks={socialLinks}
+      socialText={footer.socialText}
+    />
   </div>
 </footer>
 
-{showFloatingButton && floatingButtonUrl && (
+{showFloatingButton && footer.floatingButtonUrl && (
   <FooterFloatingButton
-    url={floatingButtonUrl}
-    primaryText={floatingButtonPrimaryText}
-    secondaryText={floatingButtonSecondaryText}
+    url={footer.floatingButtonUrl}
+    primaryText={footer.floatingButtonPrimaryText}
+    secondaryText={footer.floatingButtonSecondaryText}
   />
 )}
+
+<style>
+  /* Values in comments are live www.roller.software at 1280px. */
+  .site-footer {
+    background-color: var(--primary-50);
+    color: var(--neutral-white);
+    font-family: var(--font-family-brand);
+    font-size: var(--font-size-16);
+    /* Live keeps 96px under the footer so its floating sales button never
+       covers the bottom bar. */
+    padding-block: var(--spacing-6) calc(var(--spacing-12) * 2);
+  }
+
+  .site-footer__inner {
+    max-width: var(--container-xl);
+    margin-inline: auto;
+    padding-inline: var(--spacing-8);
+  }
+
+  /* ─── Newsletter ─────────────────────────────────────────────────── */
+  .footer-newsletter__content {
+    padding-block-end: var(--spacing-2);
+  }
+
+  .footer-newsletter__title {
+    color: var(--neutral-white);
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-800);
+    letter-spacing: var(--letter-spacing-snug);
+    line-height: var(--line-height-24);
+    margin: 0 0 var(--spacing-4);
+  }
+
+  .footer-newsletter__desc {
+    color: var(--neutral-white);
+    font-size: var(--font-size-16);
+    letter-spacing: var(--letter-spacing-snug);
+    line-height: var(--line-height-24);
+    margin: 0 0 var(--spacing-2);
+  }
+
+  .footer-form {
+    margin-block: var(--spacing-8) var(--spacing-6);
+  }
+
+  .footer-form__placeholder {
+    font-size: var(--font-size-14);
+    margin: 0;
+    opacity: 0.8;
+  }
+
+  /* ─── HubSpot newsletter form ────────────────────────────────────────
+     HubSpot injects this markup at runtime, so it carries no Astro scope
+     attribute: the inner selectors must be :global(). Specificity beats the
+     generic HubSpot rules in integrations.css. */
+  .footer-form :global(form) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-4);
+    margin: 0;
+    width: 100%;
+  }
+
+  .footer-form :global(.hs-form-field) {
+    margin: 0;
+    width: 100%;
+  }
+
+  .footer-form :global(.hs-form-field > label) {
+    display: none;
+  }
+
+  .footer-form :global(.hs-form-field .input) {
+    margin: 0;
+  }
+
+  .footer-form :global(input[type='email']) {
+    background-color: transparent;
+    border: 1px solid var(--purple-40);
+    border-radius: var(--radius-pill);
+    color: var(--neutral-45);
+    font-family: inherit;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-500);
+    line-height: var(--line-height-22);
+    min-block-size: var(--touch-target-min);
+    padding: 0.45rem var(--spacing-6); /* live: 7.2px 24px */
+  }
+
+  .footer-form :global(input[type='email']::placeholder) {
+    color: var(--primary-20);
+  }
+
+  .footer-form :global(input[type='email']:focus) {
+    border-color: var(--purple-40);
+  }
+
+  .footer-form :global(input[type='submit']) {
+    appearance: none;
+    background-color: var(--secondary-50);
+    border: 0;
+    border-radius: var(--radius-pill);
+    color: var(--neutral-white);
+    font-family: inherit;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-700);
+    line-height: var(--line-height-22);
+    margin: 0;
+    min-block-size: var(--touch-target-min);
+    padding: var(--spacing-2) var(--spacing-6);
+    width: auto;
+  }
+
+  .footer-form :global(input[type='submit']:hover) {
+    background-color: var(--secondary-70);
+  }
+
+  .footer-form :global(.hs-submit) {
+    display: flex;
+  }
+
+  /* Validation and thank-you text: integrations.css colours them red and
+     navy, which disappear on the navy footer. */
+  .footer-form :global(:is(.hs-error-msg, .hs-error-msgs label, .hs-main-font-element, .submitted-message, .submitted-message p)) {
+    color: var(--neutral-white);
+  }
+
+  .footer-form :global(.hs-error-msgs) {
+    list-style: none;
+    margin: var(--spacing-2) 0 0;
+    padding: 0;
+  }
+
+  /* ─── Focus (whole footer, incl. HubSpot markup) ─────────────────── */
+  .site-footer :global(:is(a, button, input):focus-visible) {
+    outline: 2px solid var(--neutral-white);
+    outline-offset: 2px;
+  }
+
+  /* ─── Tablet (768px+) ────────────────────────────────────────────── */
+  @media (min-width: 768px) {
+    .site-footer {
+      padding-block-start: var(--spacing-8);
+    }
+
+    .site-footer__inner {
+      padding-inline: var(--spacing-12);
+    }
+
+    .footer-newsletter__title {
+      font-size: var(--font-size-30); /* 30px / 45px */
+      margin-block-end: var(--spacing-6);
+    }
+
+    .footer-form :global(form) {
+      flex-direction: row;
+      align-items: center;
+      gap: var(--spacing-2);
+    }
+
+    .footer-form :global(.hs-form-field) {
+      flex: 1;
+      min-inline-size: 0;
+    }
+  }
+
+  /* ─── Desktop (1024px+): newsletter copy and form side by side ───── */
+  @media (min-width: 1024px) {
+    .footer-newsletter {
+      display: flex;
+      align-items: center;
+    }
+
+    .footer-newsletter__content {
+      flex-grow: 1;
+    }
+
+    /* Live's form keeps HubSpot's 24px field margin under it, which lifts
+       the centred field 12px above the copy's midline. */
+    .footer-form {
+      margin: 0 0 var(--spacing-6);
+    }
+
+    /* Live's field is 370px and its button then overflows the container
+       by 8px; 362px keeps the same overall width inside the edge. The
+       wrapper is sized because integrations.css forces the input to 100%. */
+    .footer-form :global(.hs-form-field) {
+      flex: 0 0 22.625rem;
+    }
+
+    .footer-form :global(input[type='email']) {
+      min-block-size: 0;
+    }
+
+    /* Live's button renders 8px wider than its padding (a width:100% quirk
+       that also pushes it past the edge); 28px sides give the same 129px. */
+    .footer-form :global(input[type='submit']) {
+      min-block-size: 0;
+      padding-inline: calc(var(--spacing-6) + var(--spacing-1));
+    }
+  }
+
+  /* Wide screens: the content box is the full container width (live). */
+  @media (min-width: 1440px) {
+    .site-footer__inner {
+      padding-inline: 0;
+    }
+  }
+
+  /* Live drops the floating-button clearance on very wide screens (1800px);
+     1920px is the nearest project breakpoint. */
+  @media (min-width: 1920px) {
+    .site-footer {
+      padding-block-end: var(--spacing-8);
+    }
+  }
+</style>
 
 {isProdHost && (
 <script is:inline>
@@ -458,26 +408,36 @@ const isProdHost = isProductionHost(Astro.url.hostname);
 
     function initFooterForm() {
       var formContainer = document.getElementById('footer-newsletter-form');
-      if (!formContainer) return;
-      if (window.__hubspotFormsInitialized['footer-newsletter-form']) return;
+      // The flag lives on the element: view transitions swap in a fresh,
+      // empty container on every navigation, which needs its own form.
+      if (!formContainer || formContainer.dataset.hsFormInit) return;
+      formContainer.dataset.hsFormInit = 'true';
 
       loadScript(function() {
-        if (!window.hbspt || window.__hubspotFormsInitialized['footer-newsletter-form']) return;
-
-        window.__hubspotFormsInitialized['footer-newsletter-form'] = true;
+        if (!window.hbspt || !document.body.contains(formContainer)) return;
 
         window.hbspt.forms.create({
           portalId: "3375779",
           formId: "efa7bd0a-929a-4ea4-8480-1c6f77843cf2",
           region: "na1",
-          target: "#footer-newsletter-form"
+          target: "#footer-newsletter-form",
+          onFormReady: function() {
+            // The form's label is empty (placeholder only): name the field.
+            var email = formContainer.querySelector('input[type="email"]');
+            if (email && !email.getAttribute('aria-label')) {
+              email.setAttribute('aria-label', 'Email address');
+            }
+          }
         });
       });
     }
 
-    document.addEventListener('DOMContentLoaded', function() {
+    // Runs on first load and again when view transitions re-run this script.
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initFooterForm, { once: true });
+    } else {
       initFooterForm();
-    });
+    }
   })();
 </script>
 )}

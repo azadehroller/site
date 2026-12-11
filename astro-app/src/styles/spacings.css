@@ -27,6 +27,10 @@
   --spacing-20: 80px;   /* 20 × base — section padding desktop          */
 
 
+  /* ─── TOUCH TARGETS ──────────────────────────────────────────────────── */
+  --touch-target-min: 2.75rem; /* 44px — comfortable tap target on touch layouts */
+
+
   /* ─── LEGACY --size-* SCALE ─────────────────────────────────────────────
      Kept for backwards compatibility with components that already reference
      these tokens. The numeric suffix is an opaque index (NOT pixels — unlike

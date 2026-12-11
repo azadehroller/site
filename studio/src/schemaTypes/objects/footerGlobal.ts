@@ -1,10 +1,28 @@
-import {defineType, defineField} from 'sanity'
+import {defineType, defineField, type StringRule} from 'sanity'
 
 /**
  * Footer Global Document
  * A singleton document that contains the site footer data
  * This is edited in one place and displays on all pages
  */
+
+const URL_DESCRIPTION =
+  'Pages on this site: a path with no trailing slash, e.g. /pricing. Other sites: the full URL, e.g. https://academy.roller.software/.'
+
+/** Required, http(s)/mailto/tel or a root-relative path; warns on trailing slashes. */
+const validateFooterUrl = (Rule: StringRule) =>
+  Rule.required().custom((value?: string) => {
+    if (!value) return true
+    if (!/^(\/|https?:\/\/|mailto:|tel:)/i.test(value)) {
+      return 'Start with / for a page on this site, or https:// for another site'
+    }
+    return true
+  })
+
+const warnTrailingSlash = (Rule: StringRule) =>
+  Rule.custom((value?: string) =>
+    value && /^\/.+\/$/.test(value) ? 'Remove the trailing slash (site URLs have none)' : true,
+  ).warning()
 
 // Footer link item definition - exported as a schema type
 export const footerLink = defineType({
@@ -22,11 +40,13 @@ export const footerLink = defineType({
       name: 'url',
       title: 'URL',
       type: 'string',
-      validation: (Rule) => Rule.required(),
+      description: URL_DESCRIPTION,
+      validation: (Rule) => [validateFooterUrl(Rule), warnTrailingSlash(Rule)],
     }),
     defineField({
       name: 'isExternal',
       title: 'Open in New Tab',
+      description: 'Use for other ROLLER sites that live keeps in a new tab (Academy, Hardware) and PDFs.',
       type: 'boolean',
       initialValue: false,
     }),
@@ -55,13 +75,15 @@ export const quickLink = defineType({
       name: 'url',
       title: 'URL',
       type: 'string',
-      validation: (Rule) => Rule.required(),
+      description: URL_DESCRIPTION,
+      validation: (Rule) => [validateFooterUrl(Rule), warnTrailingSlash(Rule)],
     }),
     defineField({
       name: 'icon',
       title: 'Icon (SVG)',
       type: 'text',
-      description: 'Paste the SVG code for the icon',
+      description:
+        'Paste the SVG code for a 16 × 16 icon. Use fill="currentColor" so it follows the text colour. Decorative: screen readers skip it.',
       rows: 4,
     }),
     defineField({
@@ -170,6 +192,49 @@ export const socialLink = defineType({
   },
 })
 
+// Region "Contact Sales" phone link - exported as a schema type
+const salesCountryNames: Record<string, string> = {
+  US: 'United States',
+  GB: 'United Kingdom',
+  AU: 'Australia',
+}
+
+export const footerSalesContact = defineType({
+  type: 'object',
+  name: 'footerSalesContact',
+  title: 'Sales Phone Number',
+  fields: [
+    defineField({
+      name: 'country',
+      title: 'Visitor Country',
+      type: 'string',
+      description: 'Visitors from this country see the Contact Sales link with this number.',
+      options: {
+        list: Object.entries(salesCountryNames).map(([value, title]) => ({title, value})),
+        layout: 'radio',
+      },
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'phoneNumber',
+      title: 'Phone Number',
+      type: 'string',
+      description: 'International format with no spaces, e.g. +18334514741.',
+      validation: (Rule) =>
+        Rule.required().regex(/^\+[1-9]\d{6,14}$/, {name: 'international phone number'}),
+    }),
+  ],
+  preview: {
+    select: {country: 'country', phoneNumber: 'phoneNumber'},
+    prepare({country, phoneNumber}: {country?: string; phoneNumber?: string}) {
+      return {
+        title: country ? salesCountryNames[country] || country : 'Country not set',
+        subtitle: phoneNumber || 'No number set',
+      }
+    },
+  },
+})
+
 // Main footer document type
 export const footerGlobal = defineType({
   name: 'footerGlobal',
@@ -202,6 +267,7 @@ export const footerGlobal = defineType({
     defineField({
       name: 'newsletterButtonText',
       title: 'Button Text',
+      description: 'Not used on the site: the HubSpot form sets its own button text ("Subscribe").',
       type: 'string',
       group: 'newsletter',
       initialValue: 'Sign up',
@@ -209,6 +275,7 @@ export const footerGlobal = defineType({
     defineField({
       name: 'newsletterPlaceholder',
       title: 'Email Placeholder',
+      description: 'Not used on the site: the HubSpot form sets its own placeholder ("Your email address*").',
       type: 'string',
       group: 'newsletter',
       initialValue: 'your email address here',
@@ -222,6 +289,28 @@ export const footerGlobal = defineType({
       type: 'array',
       of: [{type: 'quickLink'}],
       group: 'quickLinks',
+    }),
+    defineField({
+      name: 'salesContactLabel',
+      title: 'Contact Sales Label',
+      description: 'Text of the extra quick link shown to visitors from the countries below.',
+      type: 'string',
+      group: 'quickLinks',
+      initialValue: 'Contact Sales',
+    }),
+    defineField({
+      name: 'salesContacts',
+      title: 'Contact Sales Phone Numbers',
+      description:
+        'Adds a Contact Sales phone link after the quick links for visitors from these countries. Only shown on pages that vary by country (others show no link).',
+      type: 'array',
+      of: [{type: 'footerSalesContact'}],
+      group: 'quickLinks',
+      validation: (Rule) =>
+        Rule.custom((items?: Array<{country?: string}>) => {
+          const countries = (items ?? []).map((item) => item.country).filter(Boolean)
+          return new Set(countries).size === countries.length ? true : 'Each country can only be listed once'
+        }),
     }),
     
     // Navigation columns

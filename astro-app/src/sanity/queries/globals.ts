@@ -66,49 +66,40 @@ export async function getHeader(request?: Request) {
 }
 
 /**
+ * Footer fields, shared by getFooter and getLayoutData so the two can't drift.
+ * newsletterButtonText / newsletterPlaceholder are not projected: the HubSpot
+ * form renders its own button text and placeholder.
+ */
+const footerProjection = groq`
+  _id,
+  _type,
+  newsletterTitle,
+  newsletterDescription,
+  quickLinks[defined(label) && defined(url)]{ _key, label, url, icon, isExternal },
+  salesContactLabel,
+  salesContacts[defined(country) && defined(phoneNumber)]{ _key, country, phoneNumber },
+  columns[defined(title)]{
+    _key,
+    title,
+    links[defined(label) && defined(url)]{ _key, label, url, isExternal }
+  },
+  copyrightText,
+  legalLinks[defined(label) && defined(url)]{ _key, label, url, isExternal },
+  socialLinks[defined(platform) && defined(url)]{ _key, platform, url, icon },
+  socialText,
+  showFloatingButton,
+  floatingButtonUrl,
+  floatingButtonPrimaryText,
+  floatingButtonSecondaryText
+`;
+
+/**
  * Fetch footer global settings
  * Returns the footer configuration from Sanity
  */
 export async function getFooter(request?: Request) {
   return await loadQuery<FooterGlobal | null>({
-    query: groq`*[_type == "footerGlobal"][0]{
-      _id,
-      _type,
-      newsletterTitle,
-      newsletterDescription,
-      newsletterButtonText,
-      newsletterPlaceholder,
-      quickLinks[]{
-        label,
-        url,
-        icon,
-        isExternal
-      },
-      columns[]{
-        title,
-        links[]{
-          label,
-          url,
-          isExternal
-        }
-      },
-      copyrightText,
-      legalLinks[]{
-        label,
-        url,
-        isExternal
-      },
-      socialLinks[]{
-        platform,
-        url,
-        icon
-      },
-      socialText,
-      showFloatingButton,
-      floatingButtonUrl,
-      floatingButtonPrimaryText,
-      floatingButtonSecondaryText
-    }`,
+    query: groq`*[_type == "footerGlobal"][0]{ ${footerProjection} }`,
     request,
   });
 }
@@ -183,44 +174,7 @@ export async function getLayoutData(request?: Request) {
           openInNewTab
         }
       },
-      "footer": *[_type == "footerGlobal"][0]{
-        _id,
-        _type,
-        newsletterTitle,
-        newsletterDescription,
-        newsletterButtonText,
-        newsletterPlaceholder,
-        quickLinks[]{
-          label,
-          url,
-          icon,
-          isExternal
-        },
-        columns[]{
-          title,
-          links[]{
-            label,
-            url,
-            isExternal
-          }
-        },
-        copyrightText,
-        legalLinks[]{
-          label,
-          url,
-          isExternal
-        },
-        socialLinks[]{
-          platform,
-          url,
-          icon
-        },
-        socialText,
-        showFloatingButton,
-        floatingButtonUrl,
-        floatingButtonPrimaryText,
-        floatingButtonSecondaryText
-      },
+      "footer": *[_type == "footerGlobal"][0]{ ${footerProjection} },
       "chatbot": *[_type == "chatbotConfig" && _id == "chatbotConfig"][0]{
         enabled,
         displayName,
