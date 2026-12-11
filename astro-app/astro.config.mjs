@@ -76,6 +76,11 @@ export default defineConfig({
       SANITY_PREVIEW_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
       // Shared secret of the Sanity webhook that calls /api/revalidate.
       SANITY_WEBHOOK_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
+      // Staging sign-in. The gate stays off until all three are set.
+      // SITE_ACCESS_EMAILS is a comma-separated allowlist of exact addresses.
+      SITE_ACCESS_EMAILS: envField.string({ context: 'server', access: 'secret', optional: true }),
+      SITE_ACCESS_PASSWORD: envField.string({ context: 'server', access: 'secret', optional: true }),
+      SITE_ACCESS_SECRET: envField.string({ context: 'server', access: 'secret', optional: true }),
       // Vercel cache purge (/api/revalidate).
       VERCEL_TOKEN: envField.string({ context: 'server', access: 'secret', optional: true }),
       VERCEL_PROJECT_ID: envField.string({ context: 'server', access: 'secret', optional: true }),

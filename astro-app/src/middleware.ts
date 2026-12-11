@@ -1,6 +1,13 @@
 import type { MiddlewareHandler } from 'astro';
 import { resolveAbTest, resolveComponentAbTest, resolveGeo } from './utils/experiments';
 import { isValidPreviewCookieValue, PREVIEW_COOKIE } from '@utils/previewSession';
+import {
+  ACCESS_COOKIE,
+  isAccessExempt,
+  isSiteAccessConfigured,
+  isValidAccessCookieValue,
+  safeNextPath,
+} from '@utils/siteAccess';
 import { GEO_VARY_HEADER } from '@utils/geo';
 
 // Enable logging in development to see caching behavior
@@ -60,12 +67,36 @@ function appendHeader(headers: Headers, name: string, value: string): void {
  * Middleware for adding caching headers to responses
  * and assigning A/B test cookies to new visitors.
  */
-export const onRequest: MiddlewareHandler = async (context, next) => {
+function applyPrivateCache(response: Response): void {
+  response.headers.set('Cache-Control', 'private, no-store');
+  response.headers.set('CDN-Cache-Control', 'private, no-store');
+  response.headers.set('Netlify-CDN-Cache-Control', 'private, no-store');
+}
+
+const ASSET_RE = /\.(js|css|png|jpg|jpeg|gif|webp|avif|svg|woff|woff2|ttf|eot)$/;
+
+const handle: MiddlewareHandler = async (context, next) => {
   const url = new URL(context.request.url);
 
   // Block _debug routes in production
   if (url.pathname.startsWith('/_debug') && !import.meta.env.DEV) {
     return new Response(null, { status: 404 });
+  }
+
+  // Staging gate. Off until the allowlist, password, and signing secret are all set,
+  // so a half-configured deploy cannot lock the site. Pages are not CDN-cached
+  // while the gate is on, or a cached copy could be served without this check.
+  if (isSiteAccessConfigured() && !isAccessExempt(url.pathname)) {
+    // The access cookie is SameSite=Lax, so it is not sent inside the Studio
+    // Presentation iframe. A valid signed preview cookie (SameSite=None) lets
+    // editors through there.
+    const signedIn =
+      isValidAccessCookieValue(context.cookies.get(ACCESS_COOKIE)?.value) ||
+      isValidPreviewCookieValue(context.cookies.get(PREVIEW_COOKIE)?.value);
+    if (!signedIn) {
+      const nextPath = safeNextPath(url.pathname + url.search);
+      return context.redirect(`/access?next=${encodeURIComponent(nextPath)}`);
+    }
   }
 
   // Resolve A/B test data BEFORE rendering so pages can read it from locals
@@ -224,5 +255,20 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
     console.log(`[Cache] ${url.pathname} → PAGE (1min browser, 5min CDN)`);
   }
 
+  return response;
+};
+
+/**
+ * Entry point. While the staging gate is on, private cache headers are applied
+ * LAST so the per-route public CDN headers above cannot overwrite them (a public
+ * copy would be served to visitors without the cookie, because CDN hits never
+ * reach the middleware).
+ */
+export const onRequest: MiddlewareHandler = async (context, next) => {
+  const response = (await handle(context, next)) as Response;
+  if (response && isSiteAccessConfigured() && !ASSET_RE.test(new URL(context.request.url).pathname)) {
+    applyPrivateCache(response);
+    response.headers.delete('Netlify-Vary');
+  }
   return response;
 };
