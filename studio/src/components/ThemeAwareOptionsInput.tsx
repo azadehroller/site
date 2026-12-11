@@ -13,6 +13,7 @@ import {
   type StandaloneTwoColumnThemedOption,
   type StandaloneTwoColumnTheme,
 } from '../../../astro-app/src/components/standaloneTwoColumn/options'
+import {CTA_BANNER_BACKGROUNDS} from '../../../astro-app/src/components/ctaBanner/options'
 
 function createThemeAwareOptionsInput(
   allOptions: readonly StandaloneTwoColumnThemedOption[],
@@ -70,4 +71,10 @@ export const ThemeAwareEyebrowColorInput = createThemeAwareOptionsInput(
   STANDALONE_TWO_COLUMN_EYEBROW_COLORS,
   defaultStandaloneTwoColumnEyebrowColor,
   2,
+)
+
+/** CTA Banner backgrounds: the shared list plus the white-to-light-blue fade. */
+export const ThemeAwareCtaBannerBackgroundInput = createThemeAwareOptionsInput(
+  CTA_BANNER_BACKGROUNDS,
+  defaultStandaloneTwoColumnBackground,
 )

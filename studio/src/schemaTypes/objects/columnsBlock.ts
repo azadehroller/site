@@ -70,6 +70,17 @@ const regularBlocks = [
   {type: 'industrySelectorGlobal', title: '🏢 Industry Selector (Inline)', icon: EarthGlobeIcon},
   // Testimonial Slider
   {type: 'testimonialSlider', title: '💬 Testimonial Slider', icon: CommentIcon},
+  // Customer Stories
+  {type: 'storySummary', title: '🧾 Story Summary', icon: CommentIcon},
+  {type: 'storySection', title: '📖 Story Section', icon: DocumentTextIcon},
+  // Product Launches
+  {type: 'featureIntroduction', title: '🆕 Feature Introduction', icon: SparklesIcon},
+  {type: 'launchCard', title: '🚀 Launch Card', icon: BulbOutlineIcon},
+  // Events
+  {type: 'eventProgramme', title: '🗓️ Event Programme', icon: ThListIcon},
+  {type: 'speakerList', title: '🎤 Speaker List', icon: UsersIcon},
+  // Heroes
+  {type: 'videoHero', title: '🎬 Video Hero', icon: ComposeIcon},
 ]
 
 // Global Blocks (references to singleton documents)

@@ -2,19 +2,28 @@
 /**
  * Global Stats
  * Shared section. Copy comes from the Global Stats singleton (English, German,
- * French). The page block only chooses which language to show.
+ * French). The page block only chooses which language to show and which of
+ * two designs shows it:
+ *   - map  (default): navy band with the world map, rendered below.
+ *   - card: white card with icons (live homepage), see globalStats/GlobalStatsCard.
+ * Both designs read the same data. Stat icons are only used by the card.
  */
 import { cleanStega } from '@utils/stega';
 import { getGlobalStats } from '@utils/sanity';
 import type { GlobalStatsLanguage, GlobalStatsLocale } from '../sanity/types';
+import GlobalStatsCard from './globalStats/GlobalStatsCard.astro';
+import { resolveGlobalStatsDesign } from './globalStats/options';
 
 interface Props {
   language?: string;
+  /** 'map' (default) or 'card'. Unknown or missing values use the map. */
+  design?: string;
   /** Fixture override used by the local preview page. Skips the Sanity fetch. */
   content?: GlobalStatsLocale;
 }
 
-const { language: rawLanguage, content } = Astro.props;
+const { language: rawLanguage, design: rawDesign, content } = Astro.props;
+const design = resolveGlobalStatsDesign(cleanStega(rawDesign));
 
 function resolveLanguage(value?: string): GlobalStatsLanguage {
   const cleaned = cleanStega(value);
@@ -51,7 +60,7 @@ const show = Boolean(eyebrow || heading || text || stats.length);
 ---
 
 {
-  show && (
+  show && design === 'map' && (
     <section class="global-stats" aria-label={heading || eyebrow || 'Global stats'}>
       <div class="global-stats__inner">
         {(eyebrow || heading || text) && (
@@ -77,6 +86,11 @@ const show = Boolean(eyebrow || heading || text || stats.length);
         )}
       </div>
     </section>
+  )
+}
+{
+  show && design === 'card' && (
+    <GlobalStatsCard eyebrow={eyebrow} heading={heading} text={text} stats={stats} />
   )
 }
 

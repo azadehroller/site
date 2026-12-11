@@ -508,6 +508,9 @@ const hasVideo = buttonList.some(
   };
 
   stackButtons.forEach((button) => {
+    // The site header reuses id="js-button-stack" (as live does) but forwards
+    // only an allowlist of campaign parameters itself (globals/Header.astro).
+    if (button.closest('#header')) return;
     updateButtonHref(button as HTMLAnchorElement);
   });
 </script>

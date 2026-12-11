@@ -24,6 +24,7 @@ import blogAuthor from './documents/blogAuthor'
 import blogTagsGlobal from './documents/blogTagsGlobal'
 import homepage from './documents/homepage'
 import getStartedPage from './documents/getStartedPage'
+import demoPage from './documents/demoPage'
 import blogLandingPage from './documents/blogLandingPage'
 import pricingPage from './documents/pricingPage'
 import featuresLandingPage from './documents/featuresLandingPage'
@@ -41,6 +42,12 @@ import competitor from './documents/competitor'
 import solution from './documents/solution'
 import roller from './documents/roller'
 import landingPage from './documents/landingPage'
+import customerStory from './documents/customerStory'
+import customerStoriesLandingPage from './documents/customerStoriesLandingPage'
+import solutionsLandingPage from './documents/solutionsLandingPage'
+import resourcesLandingPage from './documents/resourcesLandingPage'
+import reportPage from './documents/reportPage'
+import eventPage from './documents/eventPage'
 import { rawHtmlPage } from './documents/rawHtmlPage'
 import { widgetStats, widgetUserReviews, testimonialCarousel, logoSetGlobal, featuresSelectorGlobal, headerGlobal } from './documents/globals'
 import { industrySelectorGlobalDoc } from './documents/industrySelectorGlobalDoc'
@@ -81,6 +88,18 @@ import btn from './objects/btn'
 import twoColumnSection from './objects/twoColumn/twoColumn'
 import standaloneTwoColumnBlock from './objects/standaloneTwoColumnBlock'
 import globalStatsBlock from './objects/globalStatsBlock'
+import cardsCarousel from './objects/cardsCarousel'
+import logoCarousel from './objects/logoCarousel'
+import ctaBanner from './objects/ctaBanner'
+import reviewBadges from './objects/reviewBadges'
+import { reviewBadgesGlobal } from './documents/reviewBadgesGlobal'
+import storySummary from './objects/storySummary'
+import storySection from './objects/storySection'
+import featureIntroduction from './objects/featureIntroduction'
+import launchCard from './objects/launchCard'
+import eventProgramme from './objects/eventProgramme'
+import speakerList from './objects/speakerList'
+import videoHero from './objects/videoHero'
 
 // Export an array of all the schema types.  This is used in the Sanity Studio configuration. https://www.sanity.io/docs/schema-types
 
@@ -88,6 +107,7 @@ export const schemaTypes = [
   // Singles (singleton pages)
   homepage,
   getStartedPage,
+  demoPage,
   blogLandingPage,
   pricingPage,
   featuresLandingPage,
@@ -97,6 +117,9 @@ export const schemaTypes = [
   competitorsLandingPage,
   notFoundPage,
   testPage,
+  customerStoriesLandingPage,
+  solutionsLandingPage,
+  resourcesLandingPage,
   // Document types - Collections
   feature,
   industry,
@@ -108,6 +131,9 @@ export const schemaTypes = [
   landingPage,
   post,
   page,
+  customerStory,
+  reportPage,
+  eventPage,
   // Blog taxonomy
   blogTopic,
   blogAuthor,
@@ -203,4 +229,23 @@ export const schemaTypes = [
   // Standalone Two Column Block — independent page section (not Columns, not TwoColumnSection)
   standaloneTwoColumnBlock,
   globalStatsBlock,
+  cardsCarousel,
+  // Global logo wall, regional logos by visitor country
+  logoCarousel,
+  // Copy + buttons with a wide image below (homepage platform CTA)
+  ctaBanner,
+  // Global review awards: block + the global document it references
+  reviewBadges,
+  reviewBadgesGlobal,
+  // Customer story blocks (BLK-23)
+  storySummary,
+  storySection,
+  // Product launch blocks (BLK-24)
+  featureIntroduction,
+  launchCard,
+  // Event blocks (BLK-25)
+  eventProgramme,
+  speakerList,
+  // Hero blocks (BLK-01)
+  videoHero,
 ]

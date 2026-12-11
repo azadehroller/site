@@ -1,9 +1,14 @@
 ---
 /**
- * AnnouncementBar Component
- * Displays a promotional banner above the header
- * Based on the HubSpot announcement.module
+ * AnnouncementBar
+ * Promotional banner above the header. Mirrors the live HubSpot
+ * announcement.module: the whole bar is one link with the message, an
+ * optional CTA and an optional countdown.
+ *
+ * Sizes follow live's root font size (16px from 768px up): see the scale
+ * note in Header.astro.
  */
+import { stegaClean } from "@sanity/client/stega";
 
 interface Props {
   display?: boolean;
@@ -15,7 +20,7 @@ interface Props {
     noFollow?: boolean;
   };
   countdownDate?: string;
-  theme?: 'default' | 'industry_report' | 'new_design' | 'product_launch';
+  theme?: "default" | "industry_report" | "new_design" | "product_launch" | "cyan_theme";
 }
 
 const {
@@ -24,151 +29,155 @@ const {
   ctaText,
   link,
   countdownDate,
-  theme = 'default'
+  theme = "default",
 } = Astro.props;
 
-// Don't render if display is false or no text
 if (!display || !text) {
   return null;
 }
 
-// Build rel attribute
 const relParts: string[] = [];
-if (link?.noFollow) relParts.push('nofollow');
-if (link?.openInNewTab) relParts.push('noopener');
-const relAttr = relParts.length > 0 ? relParts.join(' ') : undefined;
+if (link?.noFollow) relParts.push("nofollow");
+if (link?.openInNewTab) relParts.push("noopener");
+const relAttr = relParts.length > 0 ? relParts.join(" ") : undefined;
 
-// Theme-based background classes
-// Note: -mobile classes have responsive media queries that switch to desktop gradient at md breakpoint
+// Theme classes (gradients live in color-utils.css, cyan in this file).
 const themeClasses: Record<string, string> = {
-  default: 'bg-announcement',
-  industry_report: 'bg-industry-report',
-  new_design: 'bg-new-design-mobile',
-  product_launch: 'bg-product-launch-mobile'
+  default: "bg-announcement",
+  industry_report: "bg-industry-report",
+  new_design: "bg-new-design-mobile",
+  product_launch: "bg-product-launch-mobile",
+  cyan_theme: "announcement-bar--cyan",
 };
+const bgClass = themeClasses[stegaClean(theme ?? "")] ?? themeClasses.default;
 
-const bgClass = themeClasses[theme] || themeClasses.default;
+// Live clears an expired countdown, so don't render one that has already ended.
+const countdownTime = countdownDate ? new Date(countdownDate).getTime() : Number.NaN;
+const showCountdown = Number.isFinite(countdownTime) && countdownTime > Date.now();
 ---
 
-<div
-  id="announcement-bar"
-  class={`js-banner ${bgClass} text-neutral-white`}
->
-  <div class="container banner-text">
+<div id="announcement-bar" class:list={["announcement-bar", "js-banner", bgClass]}>
+  <div class="banner-text">
     <a
-      href={link?.href || '#'}
-      target={link?.openInNewTab ? '_blank' : undefined}
+      href={link?.href || "#"}
+      target={link?.openInNewTab ? "_blank" : undefined}
       rel={relAttr}
-      class="block"
+      class="announcement-bar__link"
     >
-      <div class="announcement-bar-inner flex flex-col items-start gap-1 padding-block-3">
-        <div class="announcement-text text-lg font-extrabold">{text}</div>
-        {ctaText && (
-          <div class="text-base font-semibold underline whitespace-nowrap">{ctaText}</div>
-        )}
-        {countdownDate && (
-          <div id="js-countdown-timer" class="text-base font-semibold underline whitespace-nowrap" data-target-date={countdownDate}></div>
+      <div class="announcement-bar__inner">
+        <div class="announcement-bar__text">{text}</div>
+        {ctaText && <div class="announcement-bar__cta">{ctaText}</div>}
+        {showCountdown && (
+          <div class="announcement-bar__cta" data-countdown={countdownDate} role="timer"></div>
         )}
       </div>
     </a>
   </div>
 </div>
 
-<script is:inline>
-  // Announcement bar height measurement - stores height in CSS variable
-  (function initAnnouncementBar() {
-    function updateAnnouncementBarHeight() {
-      var bar = document.getElementById('announcement-bar');
-      if (bar) {
-        var height = bar.offsetHeight;
-        document.documentElement.style.setProperty('--announcement-bar-height', height + 'px');
-      } else {
-        document.documentElement.style.setProperty('--announcement-bar-height', '0px');
+<script>
+  // Countdown: refreshes every second and clears itself at zero, like live.
+  let timer: number | undefined;
+
+  function format(ms: number): string {
+    const days = Math.floor(ms / 86_400_000);
+    const hours = Math.floor((ms % 86_400_000) / 3_600_000);
+    const minutes = Math.floor((ms % 3_600_000) / 60_000);
+    const seconds = Math.floor((ms % 60_000) / 1000);
+    return `${days}d ${hours}h ${minutes}m ${seconds}s`;
+  }
+
+  function initCountdown(): void {
+    window.clearInterval(timer);
+    const element = document.querySelector<HTMLElement>("#announcement-bar [data-countdown]");
+    const target = element ? new Date(element.dataset.countdown ?? "").getTime() : Number.NaN;
+    if (!element || !Number.isFinite(target)) return;
+    document.body.classList.add("js-timer-active");
+    const tick = () => {
+      const remaining = target - Date.now();
+      if (remaining <= 0 || !element.isConnected) {
+        element.textContent = "";
+        element.hidden = true;
+        window.clearInterval(timer);
+        return;
       }
-    }
+      element.textContent = format(remaining);
+    };
+    tick();
+    timer = window.setInterval(tick, 1000);
+  }
 
-    function init() {
-      // Initial measurement
-      updateAnnouncementBarHeight();
-
-      // Update on resize
-      window.addEventListener('resize', updateAnnouncementBarHeight);
-
-      // Countdown timer functionality
-      var timerElement = document.getElementById('js-countdown-timer');
-      if (timerElement) {
-        var targetDateStr = timerElement.dataset.targetDate;
-        if (targetDateStr) {
-          var targetDate = new Date(targetDateStr).getTime();
-          if (!isNaN(targetDate)) {
-            countdownTimer(targetDate, timerElement);
-            document.body.classList.add('js-timer-active');
-          }
-        }
-      }
-    }
-
-    function countdownTimer(targetDate, displayElement) {
-      var rafId;
-
-      function updateTimer() {
-        var now = Date.now();
-        var timeRemaining = targetDate - now;
-
-        if (timeRemaining <= 0) {
-          displayElement.textContent = 'Event started!';
-          if (rafId) cancelAnimationFrame(rafId);
-        } else {
-          var days = Math.floor(timeRemaining / 86400000);
-          var hours = Math.floor((timeRemaining % 86400000) / 3600000);
-          var minutes = Math.floor((timeRemaining % 3600000) / 60000);
-          var seconds = Math.floor((timeRemaining % 60000) / 1000);
-
-          displayElement.textContent = days + 'd ' + hours + 'h ' + minutes + 'm ' + seconds + 's';
-
-          setTimeout(function() {
-            rafId = requestAnimationFrame(updateTimer);
-          }, 1000);
-        }
-      }
-
-      rafId = requestAnimationFrame(updateTimer);
-    }
-
-    // Run on DOMContentLoaded or immediately if already loaded
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', init);
-    } else {
-      init();
-    }
-  })();
+  initCountdown();
+  document.addEventListener("astro:after-swap", initCountdown);
 </script>
 
 <style>
-  /* Inline padding aligns with .dnd-column / .inner-header (32px) at >=768px.
-     Below 768px the wrapping .container already provides 32px via its mobile
-     padding rule, so no extra padding is needed here. */
-  @media (min-width: 768px) {
-    .announcement-bar-inner {
+  /* Live's root is 14.224px below 768px and 16px from 768px up; ours is
+     16px at every width, so rem sizes are scaled to live's below 768px
+     with --phone-rem-scale (typography.css), as in Header.astro. */
+  .announcement-bar {
+    --bar-scale: var(--phone-rem-scale);
+    --bar-rem: calc(1rem * var(--bar-scale));
+
+    color: var(--neutral-white);
+    font-family: var(--font-family-brand);
+  }
+
+  .announcement-bar--cyan {
+    background: var(--gradient-announcement-cyan);
+    color: var(--blue-10);
+  }
+
+  .banner-text {
+    width: 100%;
+    max-width: var(--container-xl);
+    margin-inline: auto;
+    padding-inline: var(--spacing-8);
+  }
+
+  @media (min-width: 1440px) {
+    .banner-text { padding-inline: 0; }
+  }
+
+  .announcement-bar__link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .announcement-bar__link:hover { opacity: 0.95; }
+
+  .announcement-bar__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .announcement-bar__inner {
+    display: flex;
+    flex-direction: column;
+    gap: calc(0.5 * var(--bar-rem));
+    padding-block: var(--bar-rem);
+  }
+
+  @media (min-width: 720px) {
+    .announcement-bar__inner {
       flex-direction: row;
       align-items: center;
-      justify-content: space-between;
-      gap: var(--spacing-3);
-      padding-inline: var(--spacing-8);
-    }
-    .announcement-text {
-      flex: 1;
+      gap: var(--bar-rem);
     }
   }
-</style>
 
-<style is:global>
-  .banner-text a {
-    text-decoration: none;
-    color: inherit;
+  .announcement-bar__text {
+    flex: 1;
+    font-size: calc(var(--font-size-18) * var(--bar-scale));
+    font-weight: var(--font-weight-800);
+    line-height: calc(1.75 * var(--bar-rem));
   }
 
-  .banner-text a:hover {
-    opacity: 0.95;
+  .announcement-bar__cta {
+    font-size: calc(var(--font-size-16) * var(--bar-scale));
+    font-weight: var(--font-weight-600);
+    line-height: 1.375;
+    text-decoration: underline;
   }
 </style>

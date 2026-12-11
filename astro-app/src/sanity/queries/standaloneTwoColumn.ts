@@ -8,6 +8,8 @@ export const standaloneTwoColumnFields = groq`
   textColor,
   layout,
   rowMode,
+  paddingTop,
+  paddingBottom,
   columnLoop[] {
     _key,
     heading,
@@ -21,10 +23,18 @@ export const standaloneTwoColumnFields = groq`
   mediaOnTopMobile,
   mediaType,
   image {
-    asset->{ _id, url },
-    alt
+    asset->{ _id, url, metadata { dimensions { width, height } } },
+    alt,
+    crop,
+    hotspot
+  },
+  mobileImage {
+    asset->{ _id, url, metadata { dimensions { width, height } } },
+    crop,
+    hotspot
   },
   imageLoading,
+  imageShadow,
   wistiaId,
   posterImage {
     asset->{ _id, url },
@@ -33,6 +43,7 @@ export const standaloneTwoColumnFields = groq`
   stat {
     number,
     label,
+    suffix,
     placement
   },
   eyebrow {
@@ -41,7 +52,8 @@ export const standaloneTwoColumnFields = groq`
   },
   heading {
     text,
-    size
+    size,
+    level
   },
   body[] {
     ...,
@@ -59,8 +71,10 @@ export const standaloneTwoColumnFields = groq`
     quoterName,
     quoterPosition,
     quoterLogo {
-      asset->{ _id, url },
-      alt
+      asset->{ _id, url, metadata { dimensions { width, height } } },
+      alt,
+      crop,
+      hotspot
     }
   },
   buttons[] {

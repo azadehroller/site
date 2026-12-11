@@ -1,5 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {seoFields, seoGroup} from '../objects/seoFields'
+import {rendersStandaloneTwoColumnH1} from '../objects/standaloneTwoColumnBlock'
 
 /**
  * Homepage schema - Singleton document for the homepage
@@ -27,8 +28,22 @@ export default defineType({
       name: 'sections',
       title: 'Page Sections',
       type: 'array',
-      description: 'Add and arrange sections for the homepage',
+      description:
+        'Add and arrange sections for the homepage. The hero is the first Standalone Two Column Block, with its heading level set to H1.',
       group: 'content',
+      validation: (Rule) =>
+        Rule.custom((sections) => {
+          if (!Array.isArray(sections) || sections.length === 0) return true
+          // Only blocks that really render an <h1> count (no column-loop layouts, no empty headings).
+          const h1Count = sections.filter(rendersStandaloneTwoColumnH1).length
+          if (h1Count === 0) {
+            return 'No Standalone Two Column Block shows an H1 heading. If the hero uses this block, give it heading text and set its heading level to H1 (one H1 per page). Column loop layouts never show the main heading.'
+          }
+          if (h1Count > 1) {
+            return `There are ${h1Count} H1 headings. Keep H1 for the hero only and set the others to H2.`
+          }
+          return true
+        }).warning(),
       of: [
         {
           type: 'columnsBlock',
@@ -38,6 +53,18 @@ export default defineType({
         },
         {
           type: 'globalStatsBlock',
+        },
+        {
+          type: 'cardsCarousel',
+        },
+        {
+          type: 'logoCarousel',
+        },
+        {
+          type: 'ctaBanner',
+        },
+        {
+          type: 'reviewBadges',
         },
         {
           type: 'divider',

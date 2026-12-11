@@ -1,14 +1,18 @@
 ---
 /**
- * Storybook-only gallery. Renders the real Global Stats block once per language.
+ * Storybook-only gallery. Renders the real Global Stats block once per item
+ * (a language, a design, or both).
  */
 import GlobalStatsBlock from '../GlobalStatsBlock.astro';
 import type { GlobalStatsLocale } from '../../sanity/types';
+import type { GlobalStatsDesign } from './options';
 
 export interface Props {
   items: Array<{
     label: string;
     content: GlobalStatsLocale;
+    /** Defaults to the map design, like a block with no design chosen. */
+    design?: GlobalStatsDesign;
   }>;
 }
 
@@ -19,7 +23,7 @@ const { items } = Astro.props;
   {items.map((item) => (
     <article class="global-stats-variant-item">
       <p class="global-stats-variant-label">{item.label}</p>
-      <GlobalStatsBlock content={item.content} />
+      <GlobalStatsBlock content={item.content} design={item.design} />
     </article>
   ))}
 </div>

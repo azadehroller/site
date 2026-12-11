@@ -1,0 +1,706 @@
+---
+/**
+ * Cards Carousel Block
+ * Image cards with a title, text and a "Learn more" link (live homepage
+ * section "What brings you to ROLLER today?").
+ *
+ * Desktop (992px and up): a CSS grid of up to three columns, no JS involved.
+ * Below 992px: a native horizontal scroll-snap track that bleeds to the
+ * section edge. Dots are progressive enhancement: they stay hidden until the
+ * script confirms the track overflows, so the cards work without JS.
+ */
+import { cleanStega } from '@utils/stega';
+import { safeHref } from '@utils/safeHref';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import Button from '@components/foundation/Button.astro';
+import ArrowIcon from '@components/foundation/ArrowIcon.astro';
+import { buildResponsiveImage, hotspotObjectPosition } from './standaloneTwoColumn/image';
+import type { CardsCarouselCard, CardsCarouselProps } from './cardsCarousel/variants';
+import {
+  CARDS_CAROUSEL_DEFAULTS,
+  cardsCarouselColumns,
+  isCardsCarouselDarkTheme,
+  resolveCardsCarouselBackground,
+  resolveCardsCarouselCardTitleLevel,
+  resolveCardsCarouselEyebrowColor,
+  resolveCardsCarouselHeadingLevel,
+  resolveCardsCarouselPadding,
+  resolveCardsCarouselTextColor,
+  resolveCardsCarouselTheme,
+} from './cardsCarousel/variants';
+
+export type Props = CardsCarouselProps;
+
+const {
+  _key: blockKey,
+  theme: rawTheme,
+  background: rawBackground,
+  textColor: rawTextColor,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  eyebrow,
+  heading,
+  cards = [],
+  documentId,
+  documentType,
+} = Astro.props;
+
+const theme = resolveCardsCarouselTheme(cleanStega(rawTheme), cleanStega(rawBackground));
+const background = resolveCardsCarouselBackground(cleanStega(rawBackground), theme);
+const textColor = resolveCardsCarouselTextColor(cleanStega(rawTextColor), theme);
+const eyebrowColor = resolveCardsCarouselEyebrowColor(cleanStega(eyebrow?.color), theme);
+const paddingTop = resolveCardsCarouselPadding(cleanStega(rawPaddingTop));
+const paddingBottom = resolveCardsCarouselPadding(cleanStega(rawPaddingBottom));
+const HeadingTag = resolveCardsCarouselHeadingLevel(cleanStega(heading?.level));
+const isDark = isCardsCarouselDarkTheme(theme);
+
+const headingText = cleanStega(heading?.text);
+const hasHeading = Boolean(headingText);
+const TitleTag = resolveCardsCarouselCardTitleLevel(HeadingTag, hasHeading);
+
+// A card needs a title to be useful; everything else is optional.
+const visibleCards = (cards || []).filter((card): card is CardsCarouselCard =>
+  Boolean(cleanStega(card?.title)),
+);
+const columns = cardsCarouselColumns(visibleCards.length);
+
+// Stable, unique ids for aria wiring. Sanity keys are unique per document.
+const idBase = `cards-carousel-${
+  cleanStega(blockKey).replace(/[^a-zA-Z0-9_-]/g, '') || Math.random().toString(36).slice(2, 10)
+}`;
+const headingId = `${idBase}-heading`;
+
+const blockPath =
+  documentId && documentType && blockKey ? `sections[_key=="${blockKey}"]` : null;
+
+function editAttrs(field: string): Record<string, string> {
+  if (!documentId || !documentType || !blockPath) return {};
+  const info: SanityEditInfo = { id: documentId, type: documentType, path: `${blockPath}.${field}` };
+  return createDataSanityAttrs(info);
+}
+
+/** Card widths: up to 416px on desktop and 368px in the carousel, with 2x and 3x candidates. */
+const CARD_IMAGE_WIDTHS = [320, 416, 640, 832, 1248] as const;
+const imageSizes = columns >= 3 ? '(min-width: 62rem) 416px, 368px' : '(min-width: 62rem) 640px, 368px';
+
+/** Keeps the editor's hotspot in frame when the square image is cropped to the card. */
+function objectPosition(card: CardsCarouselCard): string | undefined {
+  const position = hotspotObjectPosition(card.image);
+  return position ? `object-position: ${position}` : undefined;
+}
+
+const sectionClass = [
+  `bg-${background}`,
+  `text-${textColor}`,
+  isDark ? 'dark' : 'light',
+  paddingTop !== 'default' && `pt-${paddingTop}`,
+  paddingBottom !== 'default' && `pb-${paddingBottom}`,
+].filter(Boolean).join(' ');
+---
+
+{visibleCards.length > 0 && (
+  <section
+    class={sectionClass}
+    style={`--cc-columns: ${columns}`}
+    aria-labelledby={hasHeading ? headingId : undefined}
+    data-cards-carousel
+    {...(blockPath ? createDataSanityAttrs({ id: documentId!, type: documentType!, path: blockPath }) : {})}
+  >
+    <div class="inner">
+      {(eyebrow?.text || heading?.text) && (
+        <div class="intro">
+          {eyebrow?.text && (
+            <p class={`eyebrow eyebrow--${eyebrowColor}`} {...editAttrs('eyebrow')}>{eyebrow.text}</p>
+          )}
+          {heading?.text && (
+            <HeadingTag id={headingId} class="heading" {...editAttrs('heading')}>{heading.text}</HeadingTag>
+          )}
+        </div>
+      )}
+
+      {/* role="list" keeps list semantics in Safari once list-style is removed. */}
+      <ul class="track" role="list" data-cards-carousel-track>
+        {visibleCards.map((card, index) => {
+          const image = buildResponsiveImage(card.image, CARD_IMAGE_WIDTHS);
+          const alt = cleanStega(card.image?.alt);
+          // Unsafe schemes (javascript:, data: ...) drop the link and its button.
+          const href = safeHref(cleanStega(card.link?.href));
+          const label = card.linkLabel || CARDS_CAROUSEL_DEFAULTS.linkLabel;
+          const slideId = `${idBase}-card-${index + 1}`;
+          const titleId = `${slideId}-title`;
+          const cardEdit = card._key ? editAttrs(`cards[_key=="${card._key}"]`) : {};
+
+          return (
+            <li class="slide" id={slideId} data-cards-carousel-slide>
+              <article class="card" {...cardEdit}>
+                {image && (
+                  <img
+                    class="card-image"
+                    src={image.src}
+                    srcset={image.srcset}
+                    sizes={image.srcset ? imageSizes : undefined}
+                    alt={alt}
+                    width={image.width}
+                    height={image.height}
+                    style={objectPosition(card)}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                )}
+                <div class="card-body">
+                  <div class="card-copy">
+                    <TitleTag id={titleId} class="card-title">{card.title}</TitleTag>
+                    {card.text && <p class="card-text">{card.text}</p>}
+                  </div>
+                  {href && (
+                    <div class="card-actions">
+                      <Button
+                        label={label}
+                        href={href}
+                        kind="tertiary"
+                        tone="navy"
+                        icon="trailing"
+                        describedBy={titleId}
+                        openInNewTab={card.link?.openInNewTab ?? false}
+                        noFollow={card.link?.noFollow ?? false}
+                      >
+                        <span slot="icon" class="arrow">
+                          <span class="arrow-track">
+                            <ArrowIcon />
+                            <ArrowIcon />
+                          </span>
+                        </span>
+                      </Button>
+                    </div>
+                  )}
+                </div>
+              </article>
+            </li>
+          );
+        })}
+      </ul>
+
+      {visibleCards.length > 1 && (
+        <div
+          class="dots"
+          role="group"
+          aria-label={hasHeading ? `${headingText}: choose a card` : 'Choose a card'}
+          hidden
+          data-cards-carousel-dots
+        >
+          {visibleCards.map((card, index) => (
+            <button
+              type="button"
+              class="dot"
+              aria-label={`Card ${index + 1} of ${visibleCards.length}: ${cleanStega(card.title)}`}
+              aria-controls={`${idBase}-card-${index + 1}`}
+              aria-current={index === 0 ? 'true' : undefined}
+              data-index={index}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+<script>
+  /**
+   * Progressive enhancement for the mobile/tablet carousel. The track already
+   * scrolls and snaps without this. The script only:
+   *   - shows the dots when the track overflows (never in the desktop grid)
+   *   - keeps the current dot in sync with the scroll position
+   *   - scrolls to a card from its dot (Enter/Space, click, or arrow keys)
+   *
+   * The site uses Astro's ClientRouter, so this module runs once per full page
+   * load. Carousels are (re)initialised on every `astro:page-load` and torn
+   * down before each swap: one AbortController removes all listeners and
+   * disconnects the ResizeObservers, so nothing leaks across navigations.
+   */
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  let teardown = new AbortController();
+  let initialised = new WeakSet<HTMLElement>();
+
+  function initCardsCarousel(root: HTMLElement, signal: AbortSignal) {
+    const track = root.querySelector<HTMLElement>('[data-cards-carousel-track]');
+    const dotsGroup = root.querySelector<HTMLElement>('[data-cards-carousel-dots]');
+    if (!track || !dotsGroup) return;
+
+    const slides = Array.from(track.querySelectorAll<HTMLElement>('[data-cards-carousel-slide]'));
+    const dots = Array.from(dotsGroup.querySelectorAll<HTMLButtonElement>('button[data-index]'));
+    if (slides.length < 2 || dots.length !== slides.length) return;
+
+    const offsetOf = (slide: HTMLElement) =>
+      slide.getBoundingClientRect().left - track.getBoundingClientRect().left + track.scrollLeft;
+
+    const maxScroll = () => Math.max(0, track.scrollWidth - track.clientWidth);
+
+    const setActive = (active: number) => {
+      dots.forEach((dot, index) => {
+        if (index === active) dot.setAttribute('aria-current', 'true');
+        else dot.removeAttribute('aria-current');
+      });
+    };
+
+    const activeIndex = () => {
+      const left = track.scrollLeft;
+      if (left >= maxScroll() - 1) return slides.length - 1;
+      let best = 0;
+      slides.forEach((slide, index) => {
+        if (Math.abs(offsetOf(slide) - left) < Math.abs(offsetOf(slides[best]) - left)) best = index;
+      });
+      return best;
+    };
+
+    const sync = () => {
+      dotsGroup.hidden = track.scrollWidth <= track.clientWidth + 1;
+      setActive(activeIndex());
+    };
+
+    let frame = 0;
+    const scheduleSync = () => {
+      if (frame || signal.aborted) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        sync();
+      });
+    };
+
+    const goTo = (index: number) => {
+      const target = Math.max(0, Math.min(index, slides.length - 1));
+      setActive(target);
+      track.scrollTo({
+        left: Math.min(offsetOf(slides[target]), maxScroll()),
+        behavior: reducedMotion.matches ? 'auto' : 'smooth',
+      });
+      return target;
+    };
+
+    dots.forEach((dot, index) => {
+      dot.addEventListener('click', () => goTo(index), { signal });
+      dot.addEventListener('keydown', (event) => {
+        const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+        const edge = event.key === 'Home' ? 0 : event.key === 'End' ? dots.length - 1 : -1;
+        if (!step && edge < 0) return;
+        event.preventDefault();
+        const target = goTo(edge >= 0 ? edge : index + step);
+        dots[target].focus();
+      }, { signal });
+    });
+
+    track.addEventListener('scroll', scheduleSync, { passive: true, signal });
+    const resizeObserver = new ResizeObserver(scheduleSync);
+    resizeObserver.observe(track);
+    signal.addEventListener('abort', () => {
+      resizeObserver.disconnect();
+      cancelAnimationFrame(frame);
+    }, { once: true });
+    sync();
+  }
+
+  /** Sets up carousels not yet initialised on this page (safe to call repeatedly). */
+  function initCardsCarousels() {
+    document.querySelectorAll<HTMLElement>('[data-cards-carousel]').forEach((root) => {
+      if (initialised.has(root)) return;
+      initialised.add(root);
+      initCardsCarousel(root, teardown.signal);
+    });
+  }
+
+  /** Removes every listener and observer before the page is swapped out. */
+  function destroyCardsCarousels() {
+    teardown.abort();
+    teardown = new AbortController();
+    initialised = new WeakSet();
+  }
+
+  initCardsCarousels();
+  document.addEventListener('astro:page-load', initCardsCarousels);
+  document.addEventListener('astro:before-swap', destroyCardsCarousels);
+</script>
+
+<style>
+  /* ─── Section root ──────────────────────────────────────────────────────
+     Component-scoped sizes come from the live HubSpot module (carousel-cards)
+     and are expressed in rem so they scale with the user's font size.      */
+  section {
+    --cc-pad-inline: var(--spacing-12);
+    --cc-gap: var(--spacing-4);
+    /* How much of the next card stays visible in the carousel. */
+    --cc-peek: var(--spacing-6);
+    /* 368px card in the carousel, 476px tall so title and text both fit. */
+    --cc-card-max: 23rem;
+    --cc-card-height: 29.75rem;
+    /* 416px tall cards in the desktop grid (title only until hover). */
+    --cc-card-height-desktop: 26rem;
+    --cc-ink: var(--blue-10);
+    --cc-motion-arrow: 400ms;
+    --cc-motion-roll: 450ms;
+    --cc-motion-zoom: 600ms;
+    --cc-ease-roll: cubic-bezier(0.4, 0, 0.2, 1);
+
+    container-type: inline-size;
+    display: flex;
+    justify-content: center;
+    padding-block: var(--spacing-20);
+    padding-inline: var(--cc-pad-inline);
+    /* Clip the bleeding track at the section edge without a scroll container. */
+    overflow-x: clip;
+  }
+
+  @media (min-width: 48rem) {
+    section {
+      --cc-pad-inline: var(--spacing-16);
+      --cc-gap: var(--spacing-8);
+    }
+  }
+
+  /* Same spacing steps as the Standalone Two Column Block. */
+  section.pt-small { padding-block-start: var(--spacing-10); }
+  section.pt-none  { padding-block-start: 0; }
+  section.pb-small { padding-block-end: var(--spacing-10); }
+  section.pb-none  { padding-block-end: 0; }
+
+  section.bg-white     { background-color: var(--neutral-white); }
+  section.bg-lightBlue { background-color: var(--blue-99); }
+  section.bg-navy      { background-color: var(--primary-50); }
+  section.bg-darkBlue  { background-color: var(--blue-10); }
+
+  section.text-navy      { color: var(--primary-50); }
+  section.text-dark      { color: var(--blue-10); }
+  section.text-white     { color: var(--neutral-white); }
+  section.text-lightBlue { color: var(--primary-20); }
+
+  .inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    width: 100%;
+    max-width: var(--container-xl);
+    min-width: 0;
+  }
+
+  /* ─── Intro ─────────────────────────────────────────────────────────────── */
+  .intro {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  .eyebrow--red       { color: var(--secondary-50); }
+  .eyebrow--blue      { color: var(--blue-50); }
+  .eyebrow--navy      { color: var(--primary-50); }
+  .eyebrow--dark      { color: var(--blue-10); }
+  .eyebrow--lightBlue { color: var(--primary-20); }
+  .eyebrow--white     { color: var(--neutral-white); }
+  .eyebrow--gradient {
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background: linear-gradient(90deg, var(--primary-50), var(--secondary-50));
+    background-clip: text;
+  }
+
+  /* Live: S3 24/30 on mobile and tablet, S4 32/40 on desktop. */
+  .heading {
+    margin: 0;
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: 0;
+    overflow-wrap: break-word;
+    color: inherit;
+  }
+
+  /* ─── Track: carousel below 992px ───────────────────────────────────────── */
+  .track {
+    /* Visible track width: content box plus the inline-end bleed. */
+    --cc-visible: calc(100cqi + var(--cc-pad-inline));
+
+    display: flex;
+    gap: var(--cc-gap);
+    margin: 0;
+    margin-inline-end: calc(-1 * var(--cc-pad-inline));
+    padding: 0;
+    list-style: none;
+    min-width: 0;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  .track::-webkit-scrollbar {
+    display: none;
+  }
+
+  .slide {
+    --cc-card-width: min(var(--cc-card-max), calc(var(--cc-visible) - var(--cc-gap) - var(--cc-peek)));
+
+    container: cc-card / inline-size;
+    flex: 0 0 var(--cc-card-width);
+    scroll-snap-align: start;
+  }
+
+  /* Room after the last card so it can snap flush with the heading. */
+  .slide:last-child {
+    margin-inline-end: calc(var(--cc-visible) - var(--cc-card-width));
+  }
+
+  /* ─── Card ──────────────────────────────────────────────────────────────── */
+  .card {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    block-size: 100%;
+    min-block-size: var(--cc-card-height);
+    border-radius: var(--radius-xl);
+    overflow: hidden;
+    background-color: var(--neutral-white);
+    color: var(--cc-ink);
+  }
+
+  .card-image {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .card-body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-6);
+    padding-block: var(--spacing-12) var(--spacing-8);
+    padding-inline: var(--spacing-8);
+    background: linear-gradient(
+      to bottom,
+      transparent 0%,
+      color-mix(in srgb, var(--neutral-white) 85%, transparent) 15%,
+      var(--neutral-white) 80%
+    );
+  }
+
+  /* 270px = the previous 19rem at the old 14.224px root (px, because rem in a
+     container query follows the root font size). */
+  @container cc-card (width < 270px) {
+    .card-body {
+      padding-inline: var(--spacing-6);
+    }
+  }
+
+  .card-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    inline-size: 100%;
+  }
+
+  .card-title {
+    margin: 0;
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-21);
+    letter-spacing: 0;
+    overflow-wrap: break-word;
+    color: inherit;
+  }
+
+  .card-text {
+    margin: 0;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    overflow-wrap: break-word;
+    color: inherit;
+  }
+
+  /* The link covers the whole card, so the card hover state is honest. */
+  .card-actions :global(.btn)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .card:hover .card-actions :global(.btn),
+  .card:focus-within .card-actions :global(.btn) {
+    background-color: var(--btn-fill-hover);
+  }
+
+  /* Two arrows in a 24px window: one leaves right as the next enters left. */
+  .arrow {
+    display: block;
+    inline-size: var(--spacing-6);
+    block-size: var(--spacing-6);
+    overflow: hidden;
+  }
+
+  .arrow-track {
+    display: flex;
+    inline-size: calc(2 * var(--spacing-6));
+    transform: translateX(-50%);
+  }
+
+  .arrow-track :global(svg) {
+    display: block;
+    flex-shrink: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .arrow-track {
+      transition: transform var(--cc-motion-arrow) ease;
+    }
+
+    .card:hover .arrow-track,
+    .card:focus-within .arrow-track {
+      transform: translateX(0);
+    }
+  }
+
+  /* ─── Dots ──────────────────────────────────────────────────────────────── */
+  .dots {
+    display: flex;
+    justify-content: center;
+    gap: var(--spacing-1);
+  }
+
+  .dots[hidden] {
+    display: none;
+  }
+
+  /* 24px target with a 10px dot; the current dot is also wider, not only darker. */
+  .dot {
+    --cc-dot: var(--primary-40);
+    --cc-dot-current: var(--blue-10);
+
+    display: grid;
+    place-items: center;
+    inline-size: var(--spacing-6);
+    block-size: var(--spacing-6);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--cc-dot);
+    cursor: pointer;
+  }
+
+  section.dark .dot {
+    --cc-dot: var(--primary-30);
+    --cc-dot-current: var(--neutral-white);
+  }
+
+  .dot::before {
+    content: '';
+    inline-size: 0.625rem;
+    block-size: 0.625rem;
+    border-radius: var(--radius-pill);
+    background-color: currentColor;
+  }
+
+  .dot[aria-current='true'] {
+    color: var(--cc-dot-current);
+  }
+
+  .dot[aria-current='true']::before {
+    inline-size: var(--spacing-5);
+  }
+
+  .dot:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .dot:focus-visible {
+    outline: 2px solid var(--cc-dot-current);
+    outline-offset: 0;
+  }
+
+  /* ─── Desktop: grid, no scrolling ───────────────────────────────────────── */
+  @media (min-width: 62rem) {
+    .heading {
+      font-size: var(--font-size-32);
+      letter-spacing: var(--letter-spacing-snug);
+    }
+
+    .track {
+      display: grid;
+      grid-template-columns: repeat(var(--cc-columns, 3), minmax(0, 1fr));
+      margin-inline-end: 0;
+      overflow: visible;
+      scroll-snap-type: none;
+    }
+
+    .slide,
+    .slide:last-child {
+      margin-inline-end: 0;
+    }
+
+    .card {
+      min-block-size: var(--cc-card-height-desktop);
+    }
+
+    .card-title {
+      font-size: var(--font-size-24);
+      line-height: var(--line-height-20);
+    }
+
+    .dots {
+      display: none;
+    }
+  }
+
+  /*
+   * Desktop with a mouse: title-only cards. On hover or keyboard focus the
+   * title rolls up and the text rolls in, and the image zooms. Touch screens
+   * and reduced-motion users keep both title and text visible at all times.
+   */
+  @media (min-width: 62rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    .card-copy {
+      display: grid;
+      overflow: hidden;
+    }
+
+    /* Both share one cell, so the slot is as tall as the longer of the two. */
+    .card-title,
+    .card-text {
+      grid-area: 1 / 1;
+      transition: transform var(--cc-motion-roll) var(--cc-ease-roll);
+    }
+
+    .card-text {
+      transform: translateY(100%);
+    }
+
+    .card:hover .card-title,
+    .card:focus-within .card-title {
+      transform: translateY(-100%);
+    }
+
+    .card:hover .card-text,
+    .card:focus-within .card-text {
+      transform: translateY(0);
+    }
+
+    .card-image {
+      transition: transform var(--cc-motion-zoom) ease;
+    }
+
+    .card:hover .card-image,
+    .card:focus-within .card-image {
+      transform: scale(1.12);
+    }
+  }
+</style>

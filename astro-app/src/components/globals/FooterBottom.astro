@@ -94,8 +94,10 @@ const socialIcons: Record<string, string> = {
     gap: var(--size-4, 16px);
   }
 
+  /* Small print follows live's phone root (12.45px below 768px): see
+     --phone-rem-scale in typography.css. */
   .footer-copyright {
-    font-size: var(--font-size-14);
+    font-size: calc(var(--font-size-14) * var(--phone-rem-scale));
     line-height: var(--line-height-21);
     color: var(--neutral-white);
   }
@@ -103,7 +105,7 @@ const socialIcons: Record<string, string> = {
   .footer-legal-link {
     color: var(--neutral-10);
     text-decoration: none;
-    font-size: var(--font-size-14);
+    font-size: calc(var(--font-size-14) * var(--phone-rem-scale));
     line-height: var(--line-height-21);
     transition: opacity 0.2s ease;
   }
@@ -118,7 +120,7 @@ const socialIcons: Record<string, string> = {
   }
 
   .footer-social-text {
-    font-size: var(--font-size-14);
+    font-size: calc(var(--font-size-14) * var(--phone-rem-scale));
     line-height: var(--line-height-21);
     color: var(--neutral-white);
     text-align: right;
@@ -160,7 +162,7 @@ const socialIcons: Record<string, string> = {
     background: transparent;
     border: none;
     color: var(--neutral-10);
-    font-size: var(--font-size-14);
+    font-size: calc(var(--font-size-14) * var(--phone-rem-scale));
     font-weight: var(--font-weight-600);
     line-height: var(--line-height-21);
     cursor: pointer;

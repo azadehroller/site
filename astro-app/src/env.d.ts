@@ -6,6 +6,8 @@ declare namespace App {
   interface Locals {
     abTest?: import('./utils/experiments').AbTestData;
     abTestHeadingComposition?: import('./utils/experiments').ComponentAbTestData;
-    geo?: import('./utils/experiments').GeoData;
+    geo?: import('./utils/geo').GeoData;
+    /** Set by a page that renders region-specific HTML; middleware adds `Vary: X-Vercel-IP-Country`. */
+    geoVary?: boolean;
   }
 }

@@ -12,6 +12,7 @@
  *   Disabled mixes the button colour 45% with white.
  *   An outside icon circle darkens on hover and the gap grows from 8px to 12px.
  */
+import { safeHref } from '@utils/safeHref';
 import ArrowIcon from './ArrowIcon.astro';
 import {
   resolveButtonIcon,
@@ -38,6 +39,8 @@ interface Props {
   openInNewTab?: boolean;
   noFollow?: boolean;
   id?: string;
+  /** Id of an element that describes the button, e.g. a card title behind a generic "Learn more". */
+  describedBy?: string;
   editAttrs?: Record<string, string>;
 }
 
@@ -54,6 +57,7 @@ const {
   openInNewTab = false,
   noFollow = false,
   id,
+  describedBy,
   editAttrs,
 } = Astro.props;
 
@@ -65,16 +69,11 @@ const isOutside = icon === 'outsideLeading' || icon === 'outsideTrailing';
 const showIcon = kind === 'icon' || icon !== 'none';
 const visibleLabel = kind !== 'icon' ? label : '';
 
-let safeHref = href || '';
-if (safeHref) {
-  try {
-    new URL(safeHref, 'https://example.com');
-  } catch {
-    safeHref = '#';
-  }
-}
+// Only allowlisted schemes become links (utils/safeHref). An unsafe or
+// unparseable href renders the same non-link button as a missing href.
+const linkHref = safeHref(href);
 
-const isLink = Boolean(safeHref) && !disabled;
+const isLink = Boolean(linkHref) && !disabled;
 const relParts: string[] = [];
 if (noFollow) relParts.push('nofollow');
 if (openInNewTab) relParts.push('noopener');
@@ -93,11 +92,12 @@ const classes = [
 {isLink ? (
   <a
     class={classes}
-    href={safeHref}
+    href={linkHref}
     id={id}
     target={openInNewTab ? '_blank' : undefined}
     rel={relParts.length ? relParts.join(' ') : undefined}
     aria-label={kind === 'icon' ? label || 'Button' : undefined}
+    aria-describedby={describedBy}
     {...editAttrs}
   >
     {visibleLabel && <span class="btn-label">{visibleLabel}</span>}
@@ -121,6 +121,7 @@ const classes = [
     disabled={disabled}
     aria-disabled={disabled ? 'true' : undefined}
     aria-label={kind === 'icon' ? label || 'Button' : undefined}
+    aria-describedby={describedBy}
     {...editAttrs}
   >
     {visibleLabel && <span class="btn-label">{visibleLabel}</span>}
@@ -463,8 +464,10 @@ const classes = [
     opacity: 0.45;
   }
 
-  /* Pill buttons can fill a narrow parent container. */
-  @container (width < 40rem) {
+  /* Pill buttons can fill a narrow parent container. 569px = the previous
+     40rem at the old 14.224px root (px, because rem in a container query
+     follows the root font size). */
+  @container (width < 569px) {
     .btn--stretch {
       width: 100%;
     }

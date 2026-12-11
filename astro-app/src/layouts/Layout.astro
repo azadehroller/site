@@ -170,6 +170,15 @@ const organizationJsonLd = {
     <!-- Sanity CDN serves all CMS images — preconnect saves ~100-200ms on first image load -->
     <link rel="preconnect" href="https://cdn.sanity.io" crossorigin />
     <link rel="dns-prefetch" href="https://cdn.sanity.io" />
+
+    <!-- Adobe Fonts (Typekit) web project alp3nnm: proxima-nova 400/600/800 + italics, same kit as roller.software.
+         font-display: swap is set in the kit itself (Adobe Fonts project settings), not here.
+         Loaded non-blocking (media="print" swap); the kit's p.css @import is Adobe's page-view ping.
+         Do not self-host or commit the font files: the licence covers this hosted kit only. -->
+    <link rel="preconnect" href="https://use.typekit.net" crossorigin />
+    <link rel="preconnect" href="https://p.typekit.net" />
+    <link rel="stylesheet" href="https://use.typekit.net/alp3nnm.css" media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href="https://use.typekit.net/alp3nnm.css" /></noscript>
     <!-- Usercentrics preconnect disabled. -->
     {enableThirdPartyScripts && (
       <>

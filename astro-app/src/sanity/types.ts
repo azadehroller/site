@@ -1,6 +1,11 @@
 import type { PortableTextBlock } from "@portabletext/types";
 import type { Slug } from "@sanity/types";
 import type { StandaloneTwoColumnProps } from "../components/standaloneTwoColumn/variants";
+import type { CardsCarouselProps } from "../components/cardsCarousel/variants";
+import type { LogoCarouselProps } from "../components/logoCarousel/variants";
+import type { CtaBannerProps } from "../components/ctaBanner/variants";
+import type { ReviewBadgesProps } from "../components/reviewBadges/variants";
+import type { GlobalStatsDesign } from "../components/globalStats/options";
 
 // Column content types
 export interface TextBlock {
@@ -842,7 +847,7 @@ export interface TrustedPartner {
 // Announcement bar settings - editable object with theme, text, link, etc.
 export interface AnnouncementBarSettings {
   enabled?: boolean;
-  theme?: "default" | "new_design" | "industry_report" | "product_launch";
+  theme?: "default" | "new_design" | "industry_report" | "product_launch" | "cyan_theme";
   text?: string;
   ctaText?: string;
   link?: {
@@ -873,7 +878,7 @@ export interface Homepage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   title?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | CardsCarouselBlock | LogoCarouselBlock | CtaBannerBlock | ReviewBadgesBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1142,6 +1147,9 @@ export interface HeaderMegaFeaturedItem {
   image?: {
     asset?: {
       url: string;
+      metadata?: {
+        dimensions?: { width: number; height: number };
+      };
     };
   };
   link?: {
@@ -1366,12 +1374,52 @@ export interface StandaloneTwoColumnBlock
   _type: 'standaloneTwoColumnBlock';
 }
 
+/** Homepage "What brings you to ROLLER today?" image cards. */
+export interface CardsCarouselBlock
+  extends Omit<CardsCarouselProps, 'documentId' | 'documentType'> {
+  _type: 'cardsCarousel';
+}
+
+/** Global logo wall: "Trusted by over 3,500+ venues worldwide", regional logos by country. */
+export interface LogoCarouselBlock
+  extends Omit<LogoCarouselProps, 'documentId' | 'documentType'> {
+  _type: 'logoCarousel';
+}
+
+/** Copy, up to two buttons and a wide image below: "Run your business all from one platform". */
+export interface CtaBannerBlock
+  extends Omit<CtaBannerProps, 'documentId' | 'documentType'> {
+  _type: 'ctaBanner';
+}
+
+/** Global review awards (self-hosted badge images with links): "See what other operators have to say". */
+export interface ReviewBadgesBlock
+  extends Omit<ReviewBadgesProps, 'documentId' | 'documentType'> {
+  _type: 'reviewBadges';
+}
+
 export type GlobalStatsLanguage = 'en' | 'de' | 'fr';
+
+/** Stat icon (self-hosted SVG or image on the Sanity CDN). Only the card design shows it. */
+export interface GlobalStatsIcon {
+  asset?: {
+    _id?: string;
+    url?: string;
+    extension?: string;
+    metadata?: {
+      dimensions?: {
+        width?: number;
+        height?: number;
+      };
+    };
+  };
+}
 
 export interface GlobalStatsItem {
   _key?: string;
   value?: string;
   label?: string;
+  icon?: GlobalStatsIcon | null;
 }
 
 export interface GlobalStatsLocale {
@@ -1394,4 +1442,6 @@ export interface GlobalStatsBlock {
   _type: 'globalStatsBlock';
   _key?: string;
   language?: GlobalStatsLanguage | string;
+  /** 'map' (navy, default when unset) or 'card' (white card with icons). */
+  design?: GlobalStatsDesign | string;
 }

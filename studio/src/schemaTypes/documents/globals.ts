@@ -996,7 +996,8 @@ const megaMenuDropdown = {
       title: 'Menu Items',
       type: 'array',
       of: [megaMenuItem],
-      validation: (Rule) => Rule.max(10),
+      // Live "Why ROLLER?" menu has 12 items (3 columns x 4 rows).
+      validation: (Rule) => Rule.max(12),
     }),
     defineField({
       name: 'featuredLabel',

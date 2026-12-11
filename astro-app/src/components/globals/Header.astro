@@ -1,342 +1,423 @@
 ---
 /**
- * Header Component
- * Site-wide header with mega menu navigation
- * All content comes from Sanity globals
+ * Header
+ * Site-wide header: logo, main navigation with mega menus, CTA buttons and
+ * the mobile burger menu. Content comes from the `headerGlobal` Sanity
+ * document; the theme comes from the page (`headerTheme`).
+ *
+ * Mirrors the live HubSpot header (rolls-theme partials/header.html plus
+ * modules/mega-menu.module, modules/header-theme.module and
+ * modules/button-stack.module):
+ *   - Desktop (>= 992px): mega menus open on hover; keyboard and touch open
+ *     them from the trigger (Enter/Space/tap), Escape or an outside click
+ *     closes them.
+ *   - Mobile (< 992px): the burger opens a Popover API panel under the
+ *     header (Escape and outside tap close it natively) with accordion
+ *     sections and a "Contact sales" link.
+ *   - Past 48px of scroll the header turns white and fixed. A spacer keeps
+ *     the page from jumping when it leaves the flow.
  */
+import { stegaClean } from "@sanity/client/stega";
 import MegaMenuDropdown from "./MegaMenuDropdown.astro";
-
-interface NavItem {
-  _key?: string;
-  label: string;
-  href?: string;
-  hasMegaMenu?: boolean;
-}
-
-interface MegaMenuItem {
-  _key?: string;
-  title: string;
-  description?: string;
-  icon?: string;
-  link?: {
-    href: string;
-    openInNewTab?: boolean;
-  };
-  topFeatures?: Array<{
-    title: string;
-    link?: string;
-  }>;
-}
-
-interface MegaFeaturedItem {
-  _key?: string;
-  title: string;
-  label?: string;
-  image?: {
-    asset?: {
-      url: string;
-    };
-  };
-  link?: {
-    href: string;
-    openInNewTab?: boolean;
-  };
-}
-
-interface SubIntro {
-  _key?: string;
-  title: string;
-}
-
-interface MegaMenuConfig {
-  _key?: string;
-  parentLabel: string;
-  menuType?: 'why_roller' | 'features' | 'industries' | 'solutions';
-  useAlternateLayout?: boolean;
-  subIntros?: SubIntro[];
-  introTitle?: string;
-  introDescription?: string;
-  items?: MegaMenuItem[];
-  featuredLabel?: string;
-  featuredItems?: MegaFeaturedItem[];
-  ctaLabel?: string;
-  ctaLink?: string;
-}
-
-interface HeaderButton {
-  _key?: string;
-  label: string;
-  href: string;
-  variant?: 'primary' | 'secondary' | 'text';
-  openInNewTab?: boolean;
-}
+import type { HeaderButton, HeaderMegaMenu, HeaderNavItem } from "@utils/sanity";
 
 interface Props {
-  logo?: {
-    asset?: {
-      url: string;
-    };
-  };
-  logoDark?: {
-    asset?: {
-      url: string;
-    };
-  };
+  logo?: { asset?: { url: string } };
+  logoDark?: { asset?: { url: string } };
   logoAlt?: string;
   logoLink?: string;
-  navItems?: NavItem[];
-  megaMenus?: MegaMenuConfig[];
+  navItems?: HeaderNavItem[];
+  megaMenus?: HeaderMegaMenu[];
   buttons?: HeaderButton[];
-  headerTheme?: 'default' | 'dark' | 'light' | 'industry_report';
+  headerTheme?: "default" | "dark" | "light" | "industry_report";
+  /** Link at the foot of the mobile menu. Hardcoded on live, so not in Sanity. */
+  contactLabel?: string;
+  contactHref?: string;
 }
 
 const {
   logo,
   logoDark,
-  logoAlt = 'Roller Logo',
-  logoLink = '/',
+  logoAlt = "ROLLER Logo",
+  logoLink = "/",
   navItems = [],
   megaMenus = [],
   buttons = [],
-  headerTheme = 'light',
+  headerTheme = "light",
+  contactLabel = "Contact sales",
+  contactHref = "/get-started/",
 } = Astro.props;
 
-// Get the theme class for the header
-// Strip stega/invisible characters before comparing (Sanity Visual Editing encodes values)
-const getThemeClass = (theme: string | null | undefined): string => {
-  if (!theme) return 'light';
-  const clean = theme.replace(/[\u200B-\u200F\u2028-\u202F\u2060-\u206F\uFEFF\u180E\u00AD\uDB40-\uDBFF\uE000-\uF8FF\u0000-\u001F\u007F-\u009F]/g, '').trim();
-  switch (clean) {
-    case 'dark':
-      return 'dark';
-    case 'light':
-      return 'light';
-    case 'industry_report':
-      return 'industry_report';
-    default:
-      return '';
-  }
+// Visual Editing (stega) appends invisible characters to strings: strip them before comparing.
+const clean = (value?: string | null) => stegaClean(value ?? "").trim();
+
+const themeClasses: Record<string, string> = {
+  dark: "dark",
+  light: "light",
+  industry_report: "industry_report",
+};
+const themeClass = themeClasses[clean(headerTheme)] ?? "";
+
+const getMegaMenu = (label: string) => {
+  const wanted = clean(label).toLowerCase();
+  return megaMenus.find((menu) => clean(menu.parentLabel).toLowerCase() === wanted);
 };
 
-const themeClass = getThemeClass(headerTheme);
-
-// Strip invisible Unicode characters from a string
-const stripInvisible = (str: string): string => {
-  if (!str) return '';
-  // Remove zero-width and invisible Unicode characters
-  return str.replace(/[\u200B-\u200D\uFEFF\u2060-\u2069\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180D\u200E\u200F\u202A-\u202E]/g, '').trim();
+const currentPath = Astro.url.pathname.replace(/\/$/, "");
+const isCurrent = (href?: string) => {
+  if (!href || href.startsWith("http")) return false;
+  return href.replace(/\/$/, "") === currentPath;
 };
 
-// Find mega menu config for a nav item
-const getMegaMenu = (label: string): MegaMenuConfig | undefined => {
-  const cleanLabel = stripInvisible(label).toLowerCase();
-  return megaMenus.find(m => stripInvisible(m.parentLabel || '').toLowerCase() === cleanLabel);
+const buttonVariant = (variant?: string) => {
+  const value = clean(variant);
+  return value === "secondary" || value === "text" ? value : "primary";
 };
 
-// Default logo URLs
-const defaultLogo = 'https://www.roller.software/hubfs/ROLLER%20Logo.svg';
-const defaultLogoDark = 'https://www.roller.software/hubfs/ROLLER%20Logo%20-%20White.svg';
+// The ids live's analytics (GTM) hooks into.
+const buttonId = (label: string) => {
+  const value = clean(label).toLowerCase();
+  if (value === "login") return "button_stack_login";
+  if (value === "get started") return "button_stack_get_started";
+  return undefined;
+};
+
+const defaultLogo = "https://www.roller.software/hubfs/ROLLER%20Logo.svg";
+const defaultLogoDark = "https://www.roller.software/hubfs/ROLLER%20Logo%20-%20White.svg";
 ---
 
+<header id="header" class:list={["header", themeClass]}>
+  <a href="#main-content" class="header__skip">Skip to content</a>
+
+  <div class="inner-header">
+    <!-- Logo for dark backgrounds (dark / industry_report themes) -->
+    <div class="header__logo">
+      <a href={logoLink}>
+        <img src={logoDark?.asset?.url || defaultLogoDark} alt={logoAlt} width="187" height="33" loading="eager" />
+      </a>
+    </div>
+
+    <!-- Logo for light backgrounds (light theme, fixed header) -->
+    <div class="header__logo--secondary">
+      <a href={logoLink}>
+        <img src={logo?.asset?.url || defaultLogo} alt={logoAlt} width="187" height="31" loading="eager" />
+      </a>
+    </div>
+
+    <div class="header__main">
+      <button
+        type="button"
+        id="header__block-toggle"
+        class="header__block-toggle"
+        aria-expanded="false"
+        aria-controls="burger-submenu"
+        popovertarget="burger-submenu"
+      >
+        <span class="sr-only">Menu</span>
+        <span class="header__block-toggle-item header__block-toggle-item--s"></span>
+        <span class="header__block-toggle-item header__block-toggle-item--l"></span>
+        <span class="header__block-toggle-item header__block-toggle-item--m"></span>
+      </button>
+
+      <div id="burger-submenu" class="header__block" popover>
+        <nav class="header__nav" aria-label="Main menu">
+          <ul role="list" class="main-nav-list" id="main-nav-list">
+            {navItems.map((item, index) => {
+              const megaMenu = item.hasMegaMenu ? getMegaMenu(item.label) : undefined;
+              const panelId = `mega-panel-${index + 1}`;
+              return megaMenu ? (
+                <li class="main-nav__item mega-link menu-drop">
+                  <button
+                    type="button"
+                    class="drop-trigger"
+                    id={`${panelId}-trigger`}
+                    aria-expanded="false"
+                    aria-controls={panelId}
+                  >
+                    <span class="main-nav__item-label">{item.label}</span>
+                    <svg class="main-nav__item-icon" aria-hidden="true" focusable="false" viewBox="0 0 19 18">
+                      <path d="M9.1878 13.2325L4.1811 8.22575C3.93963 7.98428 3.93963 7.59279 4.1811 7.35135L4.76505 6.7674C5.00611 6.52634 5.39679 6.52588 5.63842 6.76637L9.62501 10.7343L13.6116 6.76637C13.8532 6.52588 14.2439 6.52634 14.4849 6.7674L15.0689 7.35135C15.3104 7.59282 15.3104 7.9843 15.0689 8.22575L10.0622 13.2325C9.82075 13.4739 9.42927 13.4739 9.1878 13.2325Z" />
+                    </svg>
+                  </button>
+                  <MegaMenuDropdown megaMenu={megaMenu} id={panelId} />
+                </li>
+              ) : (
+                <li class="main-nav__item">
+                  <a href={item.href || "#"} aria-current={isCurrent(item.href) ? "page" : undefined}>
+                    <span class="main-nav__item-text">{item.label}</span>
+                  </a>
+                </li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        {contactLabel && contactHref && (
+          <div class="header__contact">
+            <a href={contactHref} class="header__contact-link">
+              <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+                <path fill-rule="evenodd" clip-rule="evenodd" d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2l.01-12c0-1.1.89-2 1.99-2Zm8 9 8-5V6l-8 5-8-5v2l8 5Z" />
+              </svg>
+              <span>{contactLabel}</span>
+            </a>
+          </div>
+        )}
+      </div>
+    </div>
+
+    {buttons.length > 0 && (
+      <div class="header__cta">
+        <ul id="js-button-stack" role="list" class="header__cta-list">
+          {buttons.map((button) => (
+            <li class="header__cta-item">
+              <a
+                href={button.href}
+                class:list={["header__cta-btn", `header__cta-btn--${buttonVariant(button.variant)}`]}
+                id={buttonId(button.label)}
+                target={button.openInNewTab ? "_blank" : undefined}
+                rel={button.openInNewTab ? "noopener" : undefined}
+              >
+                <span>{clean(button.label)}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </div>
+</header>
+<div class="header__spacer" aria-hidden="true"></div>
+
 <style>
-  /* Header Base Styles */
+  /* ─── Scale ────────────────────────────────────────────────────────────
+     Live sets the root font size to 16px from 768px up and 0.889 x 16px
+     (14.224px) below. Our root is 16px at every width (reset.css), so
+     below 768px rem-based sizes in the header are scaled down to live's
+     with the global --phone-rem-scale (typography.css):
+       --header-scale  x a rem token = the size live renders it at
+       --header-rem    = one live rem
+     Values live sets in px (nav labels, buttons) use the plain token.
+     Breakpoints: live's theme switches at 624 / 720 / 721 / 860 / 1031 /
+     1141px as well as the project's 768 / 992 / 1440px. They are kept here,
+     inside the header only, so it matches live at every width.
+
+     Timings are live's (theme + mega-menu.module). */
   .header {
+    --header-scale: var(--phone-rem-scale);
+    --header-rem: calc(1rem * var(--header-scale));
+    --header-panel-fade: 400ms;
+    --header-accordion-duration: 600ms;
+    --header-hover-duration: 200ms;
+    --header-badge-duration: 300ms;
+    --header-bg-duration: 150ms;
+
     position: relative;
     top: 0;
-    width: 100%;
-    transition: background-color 150ms ease-in-out 0s;
     z-index: 1000;
+    width: 100%;
+    font-family: var(--font-family-brand);
+    transition: background-color var(--header-bg-duration) ease-in-out;
   }
 
-  .header.dark {
-    background: var(--blue-30);
-  }
-
-  .header.dark .header__logo {
-    display: block;
-  }
-
-  .header.dark .header__logo--secondary {
-    display: none;
-  }
-
-  /* Dark theme - mobile */
-  .header.dark .main-nav__item button,
-  .header.dark .main-nav__item:last-child a {
-    color: var(--blue-30);
-  }
-
-  /* Dark theme - desktop */
-  @media (min-width: 992px) {
-    .header.dark .main-nav__item button,
-    .header.dark .main-nav__item a,
-    .header.dark .main-nav__item:last-child a {
-      color: var(--neutral-white, #ffffff);
-    }
-    .header.dark .main-nav__item button:hover,
-    .header.dark .main-nav__item a:hover,
-    .header.dark .main-nav__item:last-child a:hover {
-      color: var(--neutral-white, #ffffff);
-    }
-  }
-
-  .header.dark .main-nav__item-icon {
-    fill: var(--neutral-white, #ffffff);
-  }
-
-  .header.dark .header__block-toggle {
-    color: var(--neutral-white, #ffffff);
-  }
-
-  /* Dark theme toggle items - bg-neutral-white class already handles this */
-
-  .header.light .header__logo {
-    display: none;
-  }
-
-  .header.light .header__logo--secondary {
-    display: block;
-  }
-
-  .header.industry_report {
-    background: var(--blue-10);
-  }
-
-  .header.industry_report .header__logo {
-    display: block;
-  }
-
-  .header.industry_report .header__logo--secondary {
-    display: none;
-  }
-
-  /* Industry report theme - mobile */
-  .header.industry_report .main-nav__item button,
-  .header.industry_report .main-nav__item:last-child a {
-    color: var(--blue-10);
-  }
-
-  /* Industry report theme - desktop */
-  @media (min-width: 992px) {
-    .header.industry_report .main-nav__item button,
-    .header.industry_report .main-nav__item a,
-    .header.industry_report .main-nav__item:last-child a {
-      color: var(--neutral-white, #ffffff);
-    }
-    .header.industry_report .main-nav__item button:hover,
-    .header.industry_report .main-nav__item a:hover,
-    .header.industry_report .main-nav__item:last-child a:hover {
-      color: var(--neutral-white, #ffffff);
-    }
-  }
-
-  .header.industry_report .header__block-toggle {
-    color: var(--neutral-white, #ffffff);
-  }
-
-  /* Industry report theme toggle items - bg-neutral-white class already handles this */
-
-  .header .header__logo {
-    display: none;
-  }
-
-  .header .header__logo--secondary {
-    display: block;
-  }
+  /* ─── Themes ───────────────────────────────────────────────────────── */
+  .header.dark { background-color: var(--primary-50); }
+  .header.industry_report { background-color: var(--blue-10); }
 
   .header.is-fixed {
-    background: var(--neutral-white, #ffffff);
-    left: 0;
     position: fixed;
     top: 0;
-    z-index: 1000;
-    box-shadow: 0 2px 8px var(--black-alpha-10);
+    left: 0;
+    background-color: var(--neutral-white);
   }
 
-  .header.is-fixed .header__logo {
-    display: none;
+  .header__spacer { display: none; }
+  .header.is-fixed + .header__spacer { display: block; }
+
+  /* ─── Skip link ────────────────────────────────────────────────────── */
+  .header__skip {
+    position: absolute;
+    top: -1000px;
+    left: -1000px;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    text-align: start;
+    font-size: calc(var(--font-size-16) * var(--header-scale));
   }
 
-  .header.is-fixed .header__logo--secondary {
-    display: block;
+  .header__skip:focus {
+    top: 0;
+    left: 0;
+    width: auto;
+    height: auto;
+    overflow: visible;
+    z-index: 1;
+    padding: var(--spacing-2) var(--spacing-4);
+    background-color: var(--primary-50);
+    color: var(--neutral-white);
   }
 
-  .header.is-fixed .main-nav__item a,
-  .header.is-fixed .main-nav__item button {
-    color: var(--blue-30);
+  /* ─── Bar layout ───────────────────────────────────────────────────── */
+  .inner-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    max-width: var(--container-xl);
+    margin-inline: auto;
+    padding-block: calc(1.5 * var(--header-rem));
+    padding-inline: var(--spacing-8);
   }
 
-  .header.is-fixed .main-nav__item-icon {
-    fill: var(--blue-30);
+  @media (min-width: 721px) {
+    .inner-header { padding-inline: var(--spacing-12); }
   }
 
-  .header.is-fixed .header__block-toggle-item {
-    background-color: var(--blue-30) !important;
+  @media (min-width: 992px) {
+    .inner-header { padding-block: var(--spacing-2); }
   }
 
-  /* Logo sizing */
+  @media (min-width: 1440px) {
+    .inner-header { padding-inline: 0; }
+  }
+
+  /* ─── Logo ─────────────────────────────────────────────────────────── */
   .header__logo,
   .header__logo--secondary {
-    width: 160px;
     flex-shrink: 0;
+    width: 160px;
+    margin-inline-end: var(--spacing-2);
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: 624px) {
     .header__logo,
     .header__logo--secondary { width: 192px; }
   }
 
-  .header__logo * ,
-  .header__logo--secondary * {
+  .header__logo a,
+  .header__logo--secondary a,
+  .header__logo img,
+  .header__logo--secondary img {
     display: block;
   }
 
   .header__logo img,
   .header__logo--secondary img {
+    max-width: 100%;
     height: auto;
-    width: 100%;
   }
 
-  .header__logo a::before,
-  .header__logo--secondary a::before {
-    display: none;
-  }
+  .header__logo { display: none; }
 
-  /* Skip link */
-  .header__skip {
-    height: 1px;
-    left: -1000px;
-    overflow: hidden;
-    position: absolute;
-    text-align: left;
-    top: -1000px;
-    width: 1px;
-  }
+  .header:is(.dark, .industry_report):not(.is-fixed) .header__logo { display: block; }
+  .header:is(.dark, .industry_report):not(.is-fixed) .header__logo--secondary { display: none; }
 
-  .header__skip:focus {
-    height: auto;
-    left: 0;
-    overflow: visible;
-    top: 0;
-    width: auto;
-    background: var(--blue-30);
-    color: white;
-    padding: var(--spacing-2) 16px;
-    z-index: 9999;
-  }
-
-  /* Inner header */
-  .inner-header {
-    padding-block-end: var(--spacing-6);
-    padding-block-start: var(--spacing-6);
-    width: 100%;
+  /* ─── Burger toggle ────────────────────────────────────────────────── */
+  .header__main {
+    display: flex;
+    align-items: center;
+    order: 3;
+    margin-inline-start: var(--header-rem);
   }
 
   @media (min-width: 992px) {
-    .inner-header {
-      padding-block-end: var(--spacing-2);
-      padding-block-start: var(--spacing-2);
+    .header__main {
+      order: 0;
+      margin-inline-start: 0;
     }
+  }
+
+  .header__block-toggle {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-around;
+    width: 30px;
+    height: 30px;
+    padding: 3px;
+    border: 0;
+    background: transparent;
+    color: var(--primary-50);
+    cursor: pointer;
+    transform: translateY(0) rotate(0deg);
+    transition: transform 0.3s ease-in-out;
+  }
+
+  .header__block-toggle-item {
+    width: 100%;
+    height: 2px;
+    background-color: var(--primary-50);
+    transition:
+      transform 0.2s ease-in-out 0.2s,
+      background-color 0.2s ease-in-out;
+  }
+
+  .header:is(.dark, .industry_report):not(.is-fixed) .header__block-toggle { color: var(--neutral-white); }
+  .header:is(.dark, .industry_report):not(.is-fixed) .header__block-toggle-item { background-color: var(--neutral-white); }
+
+  /* Open: the three bars fold into an X and the button turns a quarter. */
+  .header__block-toggle[aria-expanded="true"] { transform: rotate(90deg); }
+  .header__block-toggle[aria-expanded="true"] .header__block-toggle-item--s { transform: translateY(6px) scale(0); }
+  .header__block-toggle[aria-expanded="true"] .header__block-toggle-item--l { transform: translateY(0) rotate(45deg); }
+  .header__block-toggle[aria-expanded="true"] .header__block-toggle-item--m { transform: translateY(-8px) rotate(-45deg); }
+
+  @media (min-width: 992px) {
+    .header__block-toggle { display: none; }
+  }
+
+  /* ─── Menu block: burger popover below 992px, inline nav above ─────── */
+  .header__block {
+    /* Undo the UA popover box. */
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    background-color: var(--neutral-white);
+  }
+
+  @media (max-width: 991px) {
+    .header__block {
+      display: none;
+      position: fixed;
+      inset: var(--header-block-top, var(--content-offset-mobile)) 0 auto;
+      width: 100%;
+      max-width: none;
+      height: calc(100vh - var(--header-block-top, var(--content-offset-mobile)));
+      height: calc(100dvh - var(--header-block-top, var(--content-offset-mobile)));
+      max-height: none;
+      padding-block: calc(1.875 * var(--header-rem));
+      /* Clear the home indicator / notch (0 unless the page opts into viewport-fit=cover). */
+      padding-block-end: calc(1.875 * var(--header-rem) + env(safe-area-inset-bottom, 0px));
+      padding-inline: env(safe-area-inset-left, 0px) env(safe-area-inset-right, 0px);
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      z-index: 20;
+    }
+
+    /* Separate rules: an unknown :popover-open would drop the whole rule. */
+    .header__block:popover-open { display: block; }
+    .header__block.is-open { display: block; }
+  }
+
+  @media (min-width: 992px) {
+    .header__block {
+      display: flex;
+      flex-direction: row;
+      flex-grow: 1;
+      position: static;
+      inset: auto;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      background-color: transparent;
+    }
+  }
+
+  /* ─── Navigation list ──────────────────────────────────────────────── */
+  .header__nav {
+    display: flex;
+    align-items: center;
   }
 
   @media (min-width: 992px) {
@@ -346,659 +427,584 @@ const defaultLogoDark = 'https://www.roller.software/hubfs/ROLLER%20Logo%20-%20W
     }
   }
 
-  /* Mobile menu toggle */
-  .header__block-toggle {
-    align-items: flex-start;
-    color: var(--blue-30);
-    cursor: pointer;
-    display: flex;
-    flex-direction: column;
-    height: 30px;
-    justify-content: space-around;
-    padding: 3px;
-    transform: translateY(0) rotate(0deg);
-    transition: all 0.3s ease-in-out;
-    width: 30px;
-    background: transparent;
-    border: none;
-  }
-
-  .header__block-toggle-item {
-    height: 2px;
-    transition: all 0.2s ease-in-out;
-    transition-delay: 0.2s;
-    width: 100%;
-  }
-
-  /* Default toggle item background when not using Tailwind class */
-  .header__block-toggle-item:not(.bg-neutral-white) {
-    background-color: var(--blue-30);
-  }
-
-  /* Toggle reverse animation - X state */
-  .js-header__block-toggle--reverse {
-    transform: rotate(90deg);
-  }
-
-  .js-header__block-toggle--reverse .header__block-toggle-item--s {
-    transform: translateY(6px) scale(0);
-  }
-
-  .js-header__block-toggle--reverse .header__block-toggle-item--l {
-    transform: translateY(0) rotate(45deg);
-  }
-
-  .js-header__block-toggle--reverse .header__block-toggle-item--m {
-    transform: translateY(-8px) rotate(-45deg);
-    width: 100%;
-  }
-
-  /* is-active state (alternate class name) */
-  .header__block-toggle.is-active {
-    transform: rotate(90deg);
-  }
-
-  .header__block-toggle.is-active .header__block-toggle-item--s {
-    transform: translateY(6px) scale(0);
-  }
-
-  .header__block-toggle.is-active .header__block-toggle-item--l {
-    transform: translateY(0) rotate(45deg);
-  }
-
-  .header__block-toggle.is-active .header__block-toggle-item--m {
-    transform: translateY(-8px) rotate(-45deg);
-  }
-
-  @media (min-width: 1024px) {
-    .header__block-toggle {
-      display: none;
-    }
-  }
-
-  /* Header block (mobile menu container) */
-  .header__block {
-    background-color: var(--neutral-white, #ffffff);
-    padding: 0;
-    display: none;
-  }
-
-  .header__block.is-active {
-    display: block;
-  }
-
-  @media screen and (max-width: 1023px) {
-    .header__block {
-      margin: 0;
-      left: 0;
-      overflow-y: auto;
-      padding-block-start: 1.875rem;
-      padding-block-end: 1.875rem;
-      position: fixed;
-      right: 0;
-      top: calc(var(--announcement-bar-height, 0px) + 72px);
-      z-index: 20;
-      height: calc(100vh - 72px);
-    }
-  }
-  @media screen and (max-width: 991px) {
-   .header:not(.is-fixed) .header__block {
-          top: calc(var(--announcement-bar-height, 0px) + var(--header-height, 0px));
-    }
-}
-  @media (min-width: 1024px) {
-    .header__block {
-      background-color: transparent;
-      display: flex;
-      flex-direction: row;
-      flex-grow: 1;
-      justify-content: space-between;
-      position: static;
-      width: inherit;
-      height: inherit;
-      overflow: inherit;
-    }
-
-    .header__block.is-active {
-      flex-direction: row;
-      height: auto;
-      min-height: auto;
-      justify-content: initial;
-      overflow: initial;
-      padding: 0;
-      position: static;
-    }
-
-    .header__block.is-active .mega-link .main-nav__item-label {
-      color: var(--blue-30);
-    }
-  }
-
-  /* Main navigation */
   .main-nav-list {
     display: flex;
     flex-direction: column;
-    list-style: none;
+    width: 100%;
     margin: 0;
     padding: 0;
-    width: 100%;
+    list-style: none;
   }
 
   @media (min-width: 992px) {
     .main-nav-list {
-      background-color: transparent;
       flex-direction: row;
-      justify-content: center;
       align-items: center;
-      position: static;
-      height: auto;
+      justify-content: center;
     }
   }
 
   .main-nav__item {
-    cursor: pointer;
-    flex-grow: 0;
-    margin-inline-start: 0.45em;
-    margin-inline-end: 0.45em;
-    line-height: var(--line-height-16);
     position: relative;
+    margin-inline: 0.45em;
     padding: 0.5em 0 0.5em 1em;
+    font-size: calc(var(--font-size-21) * var(--header-scale));
+    line-height: var(--line-height-16);
+    cursor: pointer;
   }
 
-  .main-nav__item,
-  .main-nav__item button {
-    font-size: var(--font-size-21);
+  .main-nav__item.menu-drop {
+    position: static;
+    padding: 0;
+  }
+
+  @media (max-width: 991px) {
+    .main-nav__item.mega-link {
+      padding-inline-start: 1em;
+      padding-block-end: 0.5em;
+    }
+
+    .main-nav__item:last-child {
+      padding: 0.5em 0 2em 1em;
+    }
+  }
+
+  @media (min-width: 860px) {
+    .main-nav__item { margin-inline: 1em; }
   }
 
   @media (min-width: 992px) {
-    .main-nav__item {
-      font-size: var(--font-size-14);
-      padding: 0.2em 0;
-      margin-inline-start: 1em;
-      margin-inline-end: 1em;
-    }
-
-    .main-nav__item button {
-      font-size: var(--font-size-14);
-      padding-block-start: 0.25em;
-      padding-block-end: 0.25em;
+    .main-nav__item,
+    .main-nav__item:last-child {
+      display: flex;
+      align-items: center;
+      height: 72px;
+      margin-inline: 5px;
+      padding: 0;
+      font-size: calc(var(--font-size-16) * var(--header-scale));
     }
   }
 
-  .main-nav__item button,
-  .main-nav__item .drop-trigger {
+  @media (min-width: 1141px) {
+    .main-nav__item,
+    .main-nav__item:last-child { margin-inline: var(--spacing-4); }
+  }
+
+  .drop-trigger {
     display: flex;
     align-items: center;
     padding: 0.5em 0;
-    text-align: inherit;
+    border: 0;
     background: transparent;
-    border: none;
+    color: var(--primary-50);
+    font: inherit;
+    text-align: inherit;
     cursor: pointer;
-    color: inherit;
+  }
+
+  @media (min-width: 992px) {
+    .drop-trigger { padding-block: 0.25em; }
+  }
+
+  .main-nav__item-label,
+  .main-nav__item-text {
+    font-size: calc(var(--font-size-21) * var(--header-scale));
     font-weight: var(--font-weight-600);
-    fill: var(--header-nav-color, currentColor);
-  }
-
-  .main-nav__item > button {
-    fill: var(--header-nav-color, currentColor);
-  }
-
-  .main-nav__item a {
-    color: var(--blue-30);
-    text-decoration: none;
-    font-weight: var(--font-weight-600);
-  }
-
-  .main-nav__item a:hover,
-  .main-nav__item button:hover {
-    color: var(--secondary-50, #ff290c);
-  }
-
-  .main-nav__item.mega-link {
-    position: static;
   }
 
   .main-nav__item-label {
-    font-size: var(--font-size-21);
-    font-weight: var(--font-weight-600);
-    margin: 0;
+    display: block;
+    margin-inline-end: calc(0.5 * var(--header-rem));
+    letter-spacing: var(--letter-spacing);
+    line-height: var(--line-height-22);
   }
 
   @media (min-width: 992px) {
-    .main-nav__item-label {
-      font-size: var(--font-size-16);
-    }
+    .main-nav__item-label,
+    .main-nav__item-text { font-size: var(--font-size-14); }
+  }
+
+  @media (min-width: 1031px) {
+    .main-nav__item-label,
+    .main-nav__item-text { font-size: var(--font-size-16); }
+  }
+
+  .main-nav__item > a {
+    color: var(--primary-50);
+    text-decoration: none;
   }
 
   .main-nav__item-icon {
-    margin-inline-start: 0.2em;
+    display: inline-block;
     width: 1em;
-    transition: transform 0.2s ease;
+    height: auto;
+    margin-inline-end: 0.2em;
     fill: currentColor;
+    transition: transform 0.2s ease;
   }
 
-  /* Icon rotation - mobile: only on is-active */
   .main-nav__item.is-active .main-nav__item-icon {
-    transform: translateY(1px) rotate(180deg);
+    transform: translateY(2px) rotate(180deg);
   }
 
-  /* Icon rotation - desktop: also on hover */
   @media (min-width: 992px) {
-    .main-nav__item:hover .main-nav__item-icon {
+    .main-nav__item-icon { margin-inline-end: 0; }
+
+    .main-nav__item.is-active .main-nav__item-icon {
+      transform: translateY(1px) rotate(180deg);
+    }
+
+    .main-nav__item > :is(.drop-trigger, a):hover {
+      color: var(--secondary-50);
+    }
+
+    .header:is(.dark, .industry_report):not(.is-fixed) .main-nav__item > :is(.drop-trigger, a),
+    .header:is(.dark, .industry_report):not(.is-fixed) .main-nav__item > :is(.drop-trigger, a):hover {
+      color: var(--neutral-white);
+    }
+  }
+
+  @media (min-width: 992px) and (hover: hover) {
+    .main-nav__item:not(.is-dismissed):hover .main-nav__item-icon {
       transform: translateY(1px) rotate(180deg);
     }
   }
 
-  /* Mega dropdown visibility — triggered by parent .main-nav__item state */
-  /* Mobile: dropdown opens ONLY on click via is-active class */
-  .main-nav__item.is-active :global(.menu-drop-panel) {
-    height: auto;
-    visibility: visible;
-    opacity: 1;
+  /* ─── "Contact sales" (mobile menu only) ───────────────────────────── */
+  .header__contact {
+    display: flex;
+    width: 100%;
+    padding: calc(1.5 * var(--header-rem)) calc(2 * var(--header-rem));
+    border-block-start: 1px solid var(--primary-40);
+    background-color: var(--neutral-white);
   }
 
-  /* Desktop: dropdown opens on hover OR is-active */
   @media (min-width: 992px) {
-    .main-nav__item:hover :global(.menu-drop-panel),
-    .main-nav__item.is-active :global(.menu-drop-panel) {
-      height: auto;
-      visibility: visible;
-      opacity: 1;
-    }
+    .header__contact { display: none; }
   }
 
-  /* Header CTA buttons */
-  .header__cta {
-    gap: var(--spacing-2);
+  .header__contact-link {
+    display: flex;
+    align-items: center;
+    color: var(--primary-50);
+    font-size: calc(var(--font-size-24) * var(--header-scale));
+    font-weight: var(--font-weight-600);
+    line-height: calc(2 * var(--header-rem));
+    text-decoration: none;
   }
 
-  @media (min-width: 768px) {
-    .header__cta {
-      flex-shrink: 0;
-    }
+  .header__contact-link svg {
+    flex-shrink: 0;
+    margin-inline-end: calc(0.5 * var(--header-rem));
+    fill: var(--primary-50);
+  }
+
+  /* ─── CTA buttons (live button-stack.module) ───────────────────────── */
+  .header__cta { margin-inline-start: auto; }
+
+  .header__cta-list {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--header-rem);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 624px) {
+    .header__cta-list { flex-direction: row; }
+  }
+
+  .header__cta-item { display: none; }
+
+  @media (min-width: 720px) {
+    .header__cta-list { width: auto; }
+    .header__cta-item { display: block; }
   }
 
   .header__cta-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    padding: var(--spacing-2) 1.5rem;
-    border-radius: 980px;
+    padding: var(--spacing-2) var(--spacing-6);
+    border-radius: var(--radius-pill);
     font-size: var(--font-size-16);
     font-weight: var(--font-weight-600);
+    line-height: calc(1.5 * var(--header-rem));
+    letter-spacing: -0.02em;
     text-decoration: none;
-    transition: all 0.2s ease;
+    white-space: nowrap;
+    cursor: pointer;
+    user-select: none;
+    transition:
+      background-color var(--header-badge-duration) cubic-bezier(0.4, 0, 0.2, 1),
+      color var(--header-badge-duration) cubic-bezier(0.4, 0, 0.2, 1),
+      border-color var(--header-badge-duration) cubic-bezier(0.4, 0, 0.2, 1);
   }
 
   .header__cta-btn--primary {
-    background-color: var(--secondary-50, #ff290c);
-    color: var(--neutral-white, #ffffff);
+    background-color: var(--secondary-50);
+    color: var(--neutral-white);
   }
 
-  .header__cta-btn--primary:hover {
-    background-color: var(--secondary-70, #991200);
-  }
+  .header__cta-btn--primary:hover { background-color: var(--secondary-70); }
 
   .header__cta-btn--secondary {
-    background-color: transparent;
-    color: var(--blue-30);
-    border: 1px solid var(--blue-30);
+    border: 1px solid currentColor;
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
   }
 
-  .header__cta-btn--secondary:hover {
-    background-color: var(--blue-30);
-    color: var(--neutral-white, #ffffff);
+  .header__cta-btn--secondary:hover { background-color: var(--neutral-20); }
+
+  .header.industry_report:not(.is-fixed) .header__cta-btn--secondary {
+    border-color: var(--neutral-white);
+    background-color: transparent;
+    color: var(--neutral-white);
+  }
+
+  .header.industry_report:not(.is-fixed) .header__cta-btn--secondary:is(:hover, :focus-visible) {
+    background-color: var(--white-alpha-15);
   }
 
   .header__cta-btn--text {
     background-color: transparent;
-    color: var(--blue-30);
+    color: var(--primary-50);
   }
 
-  .header__cta-btn--text:hover {
-    color: var(--secondary-50, #ff290c);
+  .header__cta-btn--text:hover { color: var(--secondary-50); }
+
+  .header:is(.dark, .industry_report):not(.is-fixed) .header__cta-btn--text { color: var(--neutral-white); }
+
+  /* ─── Fixed (scrolled) header: white bar, navy nav ─────────────────── */
+  @media (min-width: 992px) {
+    .header.is-fixed .main-nav__item > :is(.drop-trigger, a) { color: var(--primary-50); }
+    .header.is-fixed .main-nav__item > :is(.drop-trigger, a):hover { color: var(--secondary-50); }
   }
 
-  /* Dark theme button overrides */
-  .header.dark .header__cta-btn--secondary {
-    color: var(--neutral-white, #ffffff);
-    border-color: var(--neutral-white, #ffffff);
+  /* ─── Focus ────────────────────────────────────────────────────────────
+     Keyboard focus only. White on the dark bar, navy everywhere else. */
+  .header :is(a, button):focus:not(:focus-visible) { outline: none; }
+
+  .header :is(a, button):focus-visible {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
   }
 
-  .header.dark .header__cta-btn--secondary:hover {
-    background-color: var(--neutral-white, #ffffff);
-    color: var(--blue-30);
+  .header:is(.dark, .industry_report):not(.is-fixed) :is(.header__logo a, .header__block-toggle, .header__cta-btn):focus-visible {
+    outline-color: var(--neutral-white);
   }
 
-  .header.dark .header__cta-btn--text {
-    color: var(--neutral-white, #ffffff);
-  }
-  .header  .header__block-toggle-item{
-    background-color:  var(--blue-30);
-  }
-  .header.dark  .header__block-toggle-item{
-    background-color: var(--neutral-white, #ffffff);
-  }
-  /* No scrollbar utility */
-  .no-scrollbar {
-    -ms-overflow-style: none;
-    scrollbar-width: none;
-  }
-
-  .no-scrollbar::-webkit-scrollbar {
-    display: none;
-  }
-
-  /* Header__main ordering */
-  .header__main {
-    order: 3;
-  }
-
-  @media (min-width: 1024px) {
-    .header__main { order: 2; }
-  }
-
-  /* Screen-reader-only span in burger button */
-  .header__sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border-width: 0;
-  }
-
-  /* Nav item: flex on mobile with fixed height, inline-block at md */
-  .main-nav__item {
-    display: flex;
-    align-items: center;
-    height: 72px;
-  }
-
-  @media (min-width: 768px) {
-    .main-nav__item {
-      display: inline-block;
-      height: auto;
+  @media (min-width: 992px) {
+    .header:is(.dark, .industry_report):not(.is-fixed) .main-nav__item > :is(.drop-trigger, a):focus-visible {
+      outline-color: var(--neutral-white);
     }
   }
 
-  /* CTA buttons wrapper: hidden on mobile, flex at md, ordered at lg */
-  .header__cta-wrapper {
-    display: none;
-    order: 2;
-  }
-
-  @media (min-width: 768px) {
-    .header__cta-wrapper { display: flex; }
-  }
-
-  @media (min-width: 1024px) {
-    .header__cta-wrapper { order: 3; }
-  }
-
-  /* Inline padding matches .dnd-column (page content sections) so the
-     header logo aligns vertically with the content edges below. */
-  .inner-header { padding-inline: var(--spacing-8); }
-
-  @media (min-width: 768px) {
-    .header__main { margin-inline-start: var(--spacing-3); }
+  @media (prefers-reduced-motion: reduce) {
+    .header,
+    .header__block-toggle,
+    .header__block-toggle-item,
+    .main-nav__item-icon,
+    .header__cta-btn {
+      transition: none;
+    }
   }
 </style>
 
-<header id="header" class:list={["header", themeClass]}>
-  <a href="#main-content" class="header__skip">Skip to content</a>
+<script>
+  const DESKTOP_QUERY = "(min-width: 992px)";
+  const SCROLL_THRESHOLD = 48;
 
-  <div class="inner-header container padding-block-4 flex-between">
-    <!-- Logo (Dark Background) -->
-    <div class="header__logo margin-inline-end-2">
-      <a href={logoLink}>
-        <img 
-          src={logoDark?.asset?.url || defaultLogoDark} 
-          alt={logoAlt}
-          width="187"
-          height="31"
-          loading="eager"
-        />
-      </a>
-    </div>
-    
-    <!-- Logo (Light Background) -->
-    <div class="header__logo--secondary margin-inline-end-2">
-      <a href={logoLink}>
-        <img 
-          src={logo?.asset?.url || defaultLogo} 
-          alt={logoAlt}
-          width="187"
-          height="31"
-          loading="eager"
-        />
-      </a>
-    </div>
+  type ToggleStateEvent = Event & { newState?: string };
 
-    <div class="header__main flex items-center margin-inline-start-0">
-      <!-- Mobile menu trigger -->
-      <button 
-        id="header__block-toggle" 
-        class="header__block-toggle" 
-        aria-expanded="false" 
-        aria-controls="burger-submenu"
-      >
-        <span class="header__sr-only">Menu</span>
-        <span class="header__block-toggle-item header__block-toggle-item--s bg-neutral-white"></span>
-        <span class="header__block-toggle-item header__block-toggle-item--l bg-neutral-white"></span>
-        <span class="header__block-toggle-item header__block-toggle-item--m bg-neutral-white"></span>
-      </button>
+  /*
+   * Query parameters the header CTAs (Login, Get started) pass on to their
+   * destination, so campaign attribution survives the click.
+   *
+   * Live (HubSpot button-stack.module) appends the whole query string. We only
+   * forward this allowlist, so a crafted link can't push redirect targets or
+   * personal data (returnUrl, redirect, next, email, token, ...) onto links
+   * that leave the site. Matching ignores case.
+   *   - utm_*                       standard campaign tags
+   *   - hsa_*                       HubSpot ads tracking
+   *   - _hsenc, _hsmi, hsctatracking HubSpot email / CTA tracking
+   *   - __hstc, __hssc, __hsfp       HubSpot cross-domain visitor tracking
+   *   - gclid, gbraid, wbraid, dclid Google Ads / Campaign Manager click ids
+   *   - fbclid, msclkid, ttclid, twclid, li_fat_id  Meta, Microsoft, TikTok, X, LinkedIn click ids
+   */
+  const FORWARDED_PARAMS = new Set([
+    "_hsenc", "_hsmi", "hsctatracking", "__hstc", "__hssc", "__hsfp",
+    "gclid", "gbraid", "wbraid", "dclid",
+    "fbclid", "msclkid", "ttclid", "twclid", "li_fat_id",
+  ]);
+  const FORWARDED_PREFIXES = ["utm_", "hsa_"];
 
-      <!-- Navigation block -->
-      <div id="burger-submenu" class="header__block no-scrollbar">
-        <nav class="header__nav flex items-center shrink-0 grow-0" aria-label="Main menu">
-          <ul role="list" class="main-nav-list" id="main-nav-list">
-            {navItems.map((item) => {
-              const megaMenu = item.hasMegaMenu ? getMegaMenu(item.label) : undefined;
-              const itemClasses = megaMenu
-                ? 'main-nav__item no-underline mega-link menu-drop'
-                : 'main-nav__item no-underline';
-              
-              return (
-                <li class={itemClasses}>
-                  {megaMenu ? (
-                    <>
-                      <button class="drop-trigger no-underline flex items-center">
-                        <p class="main-nav__item-label font-semibold margin-block-start-0 margin-block-end-0 margin-inline-start-0 margin-inline-end-2">{item.label}</p>
-                        <svg class="main-nav__item-icon fill-white inline-block" viewBox="0 0 19 18" fill="currentColor">
-                          <path d="M9.1878 13.2325L4.1811 8.22575C3.93963 7.98428 3.93963 7.59279 4.1811 7.35135L4.76505 6.7674C5.00611 6.52634 5.39679 6.52588 5.63842 6.76637L9.62501 10.7343L13.6116 6.76637C13.8532 6.52588 14.2439 6.52634 14.4849 6.7674L15.0689 7.35135C15.3104 7.59282 15.3104 7.9843 15.0689 8.22575L10.0622 13.2325C9.82075 13.4739 9.42927 13.4739 9.1878 13.2325Z"/>
-                        </svg>
-                      </button>
-                      <MegaMenuDropdown megaMenu={megaMenu} />
-                    </>
-                  ) : (
-                    <a href={item.href || '#'} class="no-underline">
-                      <span class="font-semibold">{item.label}</span>
-                    </a>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
-      </div>
-    </div>
+  function isForwardedParam(key: string): boolean {
+    const name = key.toLowerCase();
+    return FORWARDED_PARAMS.has(name) || FORWARDED_PREFIXES.some((prefix) => name.startsWith(prefix));
+  }
 
-    <!-- Header CTA buttons -->
-    {buttons.length > 0 && (
-      <div class="header__cta-wrapper margin-inline-start-auto">
-        <ul
-          id="js-button-stack"
-          class="flex flex-row list-none gap-3 margin-0"
-        >
-            {buttons.map((button) => {
-              const cleanLabel = stripInvisible(button.label || '');
-              const labelLower = cleanLabel.toLowerCase();
-              return (
-                <li class="margin-inline-start-0">
-                  <a
-                    href={button.href}
-                    class={[
-                      "header__cta-btn",
-                      button.variant === "primary" || !button.variant
-                        ? "header__cta-btn--primary"
-                        : "header__cta-btn--secondary"
-                    ].join(" ")}
-                    id={labelLower === "login" ? "button_stack_login" : labelLower === "get started" ? "button_stack_get_started" : undefined}
-                    target={button.openInNewTab ? "_blank" : undefined}
-                    rel={button.openInNewTab ? "noopener" : undefined}
-                  >
-                    <span>{cleanLabel}</span>
-                  </a>
-                </li>
-              );
-            })}
-        </ul>
-      </div>
-    )}
-  </div>
-</header>
+  let teardown: AbortController | undefined;
 
-<script is:inline>
-(() => {
-  const toggle = document.querySelector(".header__block-toggle");
-  const block = document.querySelector(".header__block");
-  const header = document.getElementById("header");
+  function initHeader(): void {
+    teardown?.abort();
+    const header = document.getElementById("header");
+    if (!header) return;
 
-  if (!toggle || !block || !header) return;
+    const controller = new AbortController();
+    teardown = controller;
+    const { signal } = controller;
 
-  // State management
-  let timeout = null;
-  let rafId = null;
-  const scrollThreshold = 48;
-  const mobileBreakpoint = 992;
+    const desktop = window.matchMedia(DESKTOP_QUERY);
+    const hoverCapable = window.matchMedia("(hover: hover)");
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const toggle = header.querySelector<HTMLButtonElement>(".header__block-toggle");
+    const block = header.querySelector<HTMLElement>(".header__block");
+    const spacer = header.nextElementSibling instanceof HTMLElement && header.nextElementSibling.matches(".header__spacer")
+      ? header.nextElementSibling
+      : null;
+    const items = Array.from(header.querySelectorAll<HTMLElement>(".main-nav__item.mega-link"));
+    const triggerOf = (item: HTMLElement) => item.querySelector<HTMLButtonElement>(".drop-trigger");
+    const panelOf = (item: HTMLElement) => item.querySelector<HTMLElement>(".menu-drop-panel");
 
-  // Check if we're on mobile
-  const isMobile = () => window.innerWidth < mobileBreakpoint;
+    /* ── Fixed header on scroll ─────────────────────────────────────── */
+    let scrollFrame = 0;
+    const updateFixed = () => {
+      scrollFrame = 0;
+      const fixed = window.scrollY > SCROLL_THRESHOLD;
+      if (fixed === header.classList.contains("is-fixed")) return;
+      // Reserve the header's height so the page doesn't jump when it leaves the flow.
+      if (fixed && spacer) spacer.style.height = `${header.offsetHeight}px`;
+      header.classList.toggle("is-fixed", fixed);
+    };
+    window.addEventListener("scroll", () => {
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(updateFixed);
+    }, { passive: true, signal });
+    updateFixed();
 
-  // Measure header height when menu is not active and store in CSS variable
-  const updateHeaderHeight = () => {
-    // Only measure when menu is NOT active to get the collapsed header height
-    if (!block.classList.contains("is-active")) {
-      const height = header.offsetHeight;
-      block.style.setProperty('--header-height', height + 'px');
-    }
-  };
-
-  // Initial measurement
-  updateHeaderHeight();
-
-  const handleScroll = () => {
-    const currentScrollPosition = window.scrollY;
-
-    clearTimeout(timeout);
-    timeout = setTimeout(() => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        header.classList.toggle("is-fixed", currentScrollPosition > scrollThreshold);
-      });
-    }, 80);
-  };
-
-  const handleClick = () => {
-    const isActive = block.classList.contains("is-active");
-    toggle.classList.toggle("is-active");
-    block.classList.toggle("is-active");
-    document.body.classList.toggle("overflow-hidden", !isActive);
-    toggle.setAttribute("aria-expanded", String(!isActive));
-    
-    // Close all open dropdowns when closing mobile menu
-    if (isActive) {
-      closeAllDropdowns();
-      // Update header height after menu closes
-      setTimeout(updateHeaderHeight, 50);
-    }
-  };
-
-  // =====================
-  // DROPDOWN CLICK HANDLING (for mobile)
-  // =====================
-  
-  const dropTriggers = document.querySelectorAll(".drop-trigger");
-  const megaLinks = document.querySelectorAll(".main-nav__item.mega-link");
-
-  // Close all dropdowns
-  const closeAllDropdowns = () => {
-    megaLinks.forEach(item => {
-      item.classList.remove("is-active");
-    });
-  };
-
-  // Handle dropdown trigger click
-  const handleDropdownClick = (e) => {
-    // On desktop, let hover handle it - only intercept on mobile
-    if (!isMobile()) return;
-
-    e.preventDefault();
-    e.stopPropagation();
-
-    const parentItem = e.currentTarget.closest(".main-nav__item");
-    if (!parentItem) return;
-
-    const isCurrentlyActive = parentItem.classList.contains("is-active");
-
-    // Close all other dropdowns first
-    closeAllDropdowns();
-
-    // Toggle the clicked dropdown
-    if (!isCurrentlyActive) {
-      parentItem.classList.add("is-active");
-    }
-  };
-
-  // Handle click outside to close dropdowns (mobile)
-  const handleDocumentClick = (e) => {
-    if (!isMobile()) return;
-
-    // Don't close if clicking inside a mega menu
-    if (e.target.closest(".main-nav__item.mega-link")) return;
-    if (e.target.closest(".header__block-toggle")) return;
-
-    closeAllDropdowns();
-  };
-
-  // Add event listeners to all dropdown triggers
-  dropTriggers.forEach(trigger => {
-    trigger.addEventListener("click", handleDropdownClick);
-  });
-
-  // Close dropdowns when clicking outside
-  document.addEventListener("click", handleDocumentClick);
-
-  // Event listeners
-  window.addEventListener("scroll", handleScroll, { passive: true });
-  toggle.addEventListener("click", handleClick);
-
-  // Handle window resize - close dropdowns when switching between mobile/desktop
-  let resizeTimeout;
-  window.addEventListener("resize", () => {
-    clearTimeout(resizeTimeout);
-    resizeTimeout = setTimeout(() => {
-      if (!isMobile()) {
-        closeAllDropdowns();
+    /* ── Mega menus: accordion (mobile) / disclosure (desktop) ──────── */
+    const setItemOpen = (item: HTMLElement, open: boolean, animate = true) => {
+      const trigger = triggerOf(item);
+      const panel = panelOf(item);
+      if (!trigger || !panel) return;
+      item.classList.toggle("is-active", open);
+      trigger.setAttribute("aria-expanded", String(open));
+      if (desktop.matches) {
+        panel.style.height = "";
+        return;
       }
-      // Update header height on resize
-      updateHeaderHeight();
-    }, 150);
-  });
+      if (!animate || reducedMotion.matches) {
+        panel.style.height = open ? "auto" : "";
+        return;
+      }
+      // Animate between 0 and the content height, then settle on auto (see transitionend).
+      panel.style.height = `${panel.scrollHeight}px`;
+      if (!open) {
+        void panel.offsetHeight;
+        panel.style.height = "0px";
+      }
+    };
 
-  // Cleanup on page unload
-  window.addEventListener('unload', () => {
-    window.removeEventListener("scroll", handleScroll);
-    toggle.removeEventListener("click", handleClick);
-    document.removeEventListener("click", handleDocumentClick);
-    dropTriggers.forEach(trigger => {
-      trigger.removeEventListener("click", handleDropdownClick);
+    const closeOthers = (keep?: HTMLElement) => {
+      items.forEach((other) => {
+        if (other !== keep && other.classList.contains("is-active")) setItemOpen(other, false);
+      });
+    };
+
+    let lastPointerType = "";
+    header.addEventListener("pointerdown", (event) => {
+      lastPointerType = event.pointerType;
+    }, { capture: true, signal });
+
+    items.forEach((item, index) => {
+      const trigger = triggerOf(item);
+      const panel = panelOf(item);
+      if (!trigger || !panel) return;
+
+      trigger.addEventListener("click", (event) => {
+        // On desktop a mouse opens panels by hovering, as on live; clicks are for keyboard and touch.
+        const mouseClick = event.detail > 0 && lastPointerType === "mouse";
+        if (desktop.matches && mouseClick && hoverCapable.matches) return;
+        const open = !item.classList.contains("is-active");
+        closeOthers(item);
+        setItemOpen(item, open);
+      }, { signal });
+
+      // Mobile: arrow keys move between the accordion triggers (live mega-menu.module).
+      trigger.addEventListener("keydown", (event) => {
+        if (desktop.matches) return;
+        const last = items.length - 1;
+        const target = { ArrowDown: index === last ? 0 : index + 1, ArrowUp: index === 0 ? last : index - 1, Home: 0, End: last }[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        triggerOf(items[target])?.focus();
+      }, { signal });
+
+      panel.addEventListener("transitionend", (event) => {
+        if (event.target !== panel || event.propertyName !== "height" || desktop.matches) return;
+        panel.style.height = item.classList.contains("is-active") ? "auto" : "";
+      }, { signal });
+
+      // Desktop hover: keep aria-expanded in step with what is on screen.
+      item.addEventListener("pointerenter", (event) => {
+        if (event.pointerType !== "mouse" || !desktop.matches) return;
+        closeOthers(item);
+        trigger.setAttribute("aria-expanded", "true");
+      }, { signal });
+
+      item.addEventListener("pointerleave", (event) => {
+        if (event.pointerType !== "mouse") return;
+        item.classList.remove("is-dismissed");
+        if (!item.classList.contains("is-active")) trigger.setAttribute("aria-expanded", "false");
+      }, { signal });
+
+      // Desktop keyboard: close a panel once focus has left it.
+      item.addEventListener("focusout", (event) => {
+        if (!desktop.matches || !item.classList.contains("is-active")) return;
+        const next = event.relatedTarget;
+        if (next instanceof Node && item.contains(next)) return;
+        setItemOpen(item, false);
+      }, { signal });
     });
-  });
-})();
-</script>
 
+    // Desktop: Escape closes the open panel, including a hovered one, until the pointer leaves.
+    document.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !desktop.matches) return;
+      items.forEach((item) => {
+        const hovered = hoverCapable.matches && item.matches(":hover");
+        if (!item.classList.contains("is-active") && !hovered) return;
+        const trigger = triggerOf(item);
+        const focusInside = item.contains(document.activeElement);
+        if (hovered) item.classList.add("is-dismissed");
+        setItemOpen(item, false);
+        if (focusInside) trigger?.focus();
+      });
+    }, { signal });
+
+    // Desktop: a click or tap outside the navigation closes an open panel.
+    document.addEventListener("pointerdown", (event) => {
+      if (!desktop.matches) return;
+      const target = event.target;
+      if (target instanceof Element && target.closest(".main-nav__item.mega-link")) return;
+      closeOthers();
+    }, { signal });
+
+    /* ── Burger menu (Popover API, class fallback) ──────────────────── */
+    const supportsPopover = "popover" in HTMLElement.prototype;
+    const isMenuOpen = () => {
+      if (!block) return false;
+      return supportsPopover ? block.matches(":popover-open") : block.classList.contains("is-open");
+    };
+
+    const placeMenu = () => {
+      // Sit flush under the header wherever it is (announcement bar visible, page scrolled, fixed).
+      block?.style.setProperty("--header-block-top", `${Math.max(0, Math.round(header.getBoundingClientRect().bottom))}px`);
+    };
+
+    const syncMenuState = (open: boolean) => {
+      toggle?.setAttribute("aria-expanded", String(open));
+      document.body.classList.toggle("overflow-hidden", open);
+    };
+
+    const closeMenu = () => {
+      if (!block || !isMenuOpen()) return;
+      if (supportsPopover) {
+        block.hidePopover();
+      } else {
+        block.classList.remove("is-open");
+        syncMenuState(false);
+      }
+    };
+
+    if (block && toggle) {
+      if (supportsPopover) {
+        block.addEventListener("beforetoggle", (event) => {
+          if ((event as ToggleStateEvent).newState === "open") placeMenu();
+        }, { signal });
+        block.addEventListener("toggle", (event) => {
+          syncMenuState((event as ToggleStateEvent).newState === "open");
+        }, { signal });
+      } else {
+        toggle.addEventListener("click", () => {
+          const open = !block.classList.contains("is-open");
+          if (open) placeMenu();
+          block.classList.toggle("is-open", open);
+          syncMenuState(open);
+        }, { signal });
+        document.addEventListener("keydown", (event) => {
+          if (event.key !== "Escape" || !isMenuOpen()) return;
+          closeMenu();
+          toggle.focus();
+        }, { signal });
+      }
+
+      // Following a link closes the menu (also covers same-page anchors).
+      block.addEventListener("click", (event) => {
+        if (desktop.matches) return;
+        if (event.target instanceof Element && event.target.closest("a[href]")) closeMenu();
+      }, { signal });
+
+      // While the menu is open, keep Tab inside the header so focus can't reach the page behind it.
+      header.addEventListener("keydown", (event) => {
+        if (event.key !== "Tab" || !isMenuOpen()) return;
+        const focusable = Array.from(header.querySelectorAll<HTMLElement>("a[href], button:not([disabled])"))
+          .filter((element) => element.getClientRects().length > 0 && getComputedStyle(element).visibility !== "hidden" && !element.classList.contains("header__skip"));
+        if (focusable.length === 0) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (!event.shiftKey && document.activeElement === last) {
+          event.preventDefault();
+          first.focus();
+        } else if (event.shiftKey && document.activeElement === first) {
+          event.preventDefault();
+          last.focus();
+        }
+      }, { signal });
+    }
+
+    /* ── Breakpoint changes and resizes ─────────────────────────────── */
+    desktop.addEventListener("change", () => {
+      closeMenu();
+      items.forEach((item) => {
+        item.classList.remove("is-dismissed");
+        setItemOpen(item, false, false);
+      });
+    }, { signal });
+
+    let resizeFrame = 0;
+    window.addEventListener("resize", () => {
+      if (resizeFrame) return;
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        if (isMenuOpen()) placeMenu();
+        if (spacer && header.classList.contains("is-fixed")) spacer.style.height = `${header.offsetHeight}px`;
+      });
+    }, { passive: true, signal });
+
+    /* ── CTA buttons carry the page's campaign parameters (live button-stack.module) ── */
+    const params = [...new URLSearchParams(window.location.search)].filter(([key]) => isForwardedParam(key));
+    if (params.length > 0) {
+      header.querySelectorAll<HTMLAnchorElement>(".header__cta-btn[href]").forEach((link) => {
+        const href = link.getAttribute("href");
+        if (!href || href.startsWith("#") || link.dataset.paramsApplied === "true") return;
+        try {
+          const url = new URL(href, window.location.href);
+          params.forEach(([key, value]) => {
+            if (!url.searchParams.has(key)) url.searchParams.append(key, value);
+          });
+          link.href = url.toString();
+          link.dataset.paramsApplied = "true";
+        } catch {
+          // Leave unparseable hrefs untouched.
+        }
+      });
+    }
+  }
+
+  initHeader();
+  // View transitions swap the header without reloading this module.
+  document.addEventListener("astro:after-swap", initHeader);
+</script>

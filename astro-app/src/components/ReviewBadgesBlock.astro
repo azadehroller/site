@@ -1,0 +1,368 @@
+---
+/**
+ * Review Badges Block
+ * Third-party review awards (G2, Capterra, Software Advice…) with a short
+ * intro (live homepage section "See what other operators have to say").
+ *
+ * Badges come from a global Review Badges document, so an award is updated
+ * once and every page follows. They are self-hosted images (Sanity CDN) with
+ * plain links: no review-site embed scripts or third-party requests. Each link
+ * is named by the badge's alt text. No client JS.
+ */
+import { cleanStega } from '@utils/stega';
+import { safeHref, WEB_LINK_PROTOCOLS } from '@utils/safeHref';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import type { ReviewBadge, ReviewBadgesProps } from './reviewBadges/variants';
+import {
+  REVIEW_BADGES_DEFAULTS,
+  REVIEW_BADGES_LIMITS,
+  isReviewBadgesDarkTheme,
+  resolveReviewBadgesAlignment,
+  resolveReviewBadgesBackground,
+  resolveReviewBadgesEyebrowColor,
+  resolveReviewBadgesHeadingLevel,
+  resolveReviewBadgesLayout,
+  resolveReviewBadgesPadding,
+  resolveReviewBadgesTextColor,
+  resolveReviewBadgesTheme,
+} from './reviewBadges/variants';
+
+export type Props = ReviewBadgesProps;
+
+const {
+  _key: blockKey,
+  theme: rawTheme,
+  background: rawBackground,
+  textColor: rawTextColor,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  alignment: rawAlignment,
+  layout: rawLayout,
+  eyebrow,
+  heading,
+  text,
+  badgeSet,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const theme = resolveReviewBadgesTheme(cleanStega(rawTheme), cleanStega(rawBackground));
+const background = resolveReviewBadgesBackground(cleanStega(rawBackground), theme);
+const textColor = resolveReviewBadgesTextColor(cleanStega(rawTextColor), theme);
+const eyebrowColor = resolveReviewBadgesEyebrowColor(cleanStega(eyebrow?.color), theme);
+const paddingTop = resolveReviewBadgesPadding(cleanStega(rawPaddingTop));
+const paddingBottom = resolveReviewBadgesPadding(cleanStega(rawPaddingBottom));
+const alignment = resolveReviewBadgesAlignment(cleanStega(rawAlignment));
+const layout = resolveReviewBadgesLayout(cleanStega(rawLayout));
+const HeadingTag = resolveReviewBadgesHeadingLevel(cleanStega(heading?.level));
+const isDark = isReviewBadgesDarkTheme(theme);
+
+// A badge needs an image and a description; anything else would be an unnamed link.
+const badges = (badgeSet?.badges ?? [])
+  .filter((badge): badge is ReviewBadge => Boolean(badge?.image?.asset && cleanStega(badge.alt)))
+  .slice(0, REVIEW_BADGES_LIMITS.maxBadges);
+
+const hasEyebrow = Boolean(cleanStega(eyebrow?.text));
+const hasHeading = Boolean(cleanStega(heading?.text));
+const hasText = Boolean(cleanStega(text));
+
+const idBase = `review-badges-${
+  cleanStega(blockKey).replace(/[^a-zA-Z0-9_-]/g, '') || Math.random().toString(36).slice(2, 10)
+}`;
+const headingId = `${idBase}-heading`;
+
+// ─── Visual editing ────────────────────────────────────────────────────────
+const blockPath =
+  documentId && documentType && blockKey ? `sections[_key=="${blockKey}"]` : null;
+
+function blockEditAttrs(field: string): Record<string, string> {
+  if (!documentId || !documentType || !blockPath) return {};
+  const info: SanityEditInfo = { id: documentId, type: documentType, path: `${blockPath}.${field}` };
+  return createDataSanityAttrs(info);
+}
+
+/** Badges live on the global document, so edits open it. */
+function badgeSetEditAttrs(path: string): Record<string, string> {
+  const id = cleanStega(badgeSet?._id);
+  if (!id) return {};
+  return createDataSanityAttrs({ id, type: cleanStega(badgeSet?._type) || 'reviewBadgesGlobal', path });
+}
+
+/** Badge slot is 80px wide (live module); 1x, 2x and 3x candidates. */
+const BADGE_IMAGE_WIDTHS = [80, 160, 240] as const;
+
+/** Only web links; anything else renders the badge without a link. */
+function badgeHref(raw: string | undefined): string | undefined {
+  return safeHref(cleanStega(raw), WEB_LINK_PROTOCOLS);
+}
+
+const sectionClass = [
+  `bg-${background}`,
+  `text-${textColor}`,
+  isDark ? 'dark' : 'light',
+  `align-${alignment}`,
+  `layout-${layout}`,
+  paddingTop !== 'default' && `pt-${paddingTop}`,
+  paddingBottom !== 'default' && `pb-${paddingBottom}`,
+].filter(Boolean).join(' ');
+---
+
+{badges.length > 0 && (
+  <section
+    class={sectionClass}
+    aria-labelledby={hasHeading ? headingId : undefined}
+    aria-label={hasHeading ? undefined : 'Customer review awards'}
+    {...(blockPath ? createDataSanityAttrs({ id: documentId!, type: documentType!, path: blockPath }) : {})}
+  >
+    <div class="inner">
+      <div class="panel">
+        {(hasEyebrow || hasHeading || hasText) && (
+          <div class="intro">
+            {hasEyebrow && (
+              <p class={`eyebrow eyebrow--${eyebrowColor}`} {...blockEditAttrs('eyebrow')}>{eyebrow?.text}</p>
+            )}
+            {hasHeading && (
+              <HeadingTag id={headingId} class="heading" {...blockEditAttrs('heading')}>{heading?.text}</HeadingTag>
+            )}
+            {hasText && <p class="text" {...blockEditAttrs('text')}>{text}</p>}
+          </div>
+        )}
+
+        {/* role="list" keeps list semantics in Safari once list-style is removed. */}
+        <ul class="badges" role="list">
+          {badges.map((badge) => {
+            const image = buildResponsiveImage(badge.image, BADGE_IMAGE_WIDTHS);
+            const alt = cleanStega(badge.alt);
+            const href = badgeHref(badge.href);
+            const newTab = badge.openInNewTab ?? REVIEW_BADGES_DEFAULTS.openInNewTab;
+            const editAttrs = badge._key ? badgeSetEditAttrs(`badges[_key=="${badge._key}"]`) : {};
+            const img = image && (
+              <img
+                class="badge-image"
+                src={image.src}
+                srcset={image.srcset}
+                sizes={image.srcset ? '5rem' : undefined}
+                alt={alt}
+                width={image.width}
+                height={image.height}
+                loading="lazy"
+                decoding="async"
+              />
+            );
+
+            return image && (
+              <li class="badge" {...editAttrs}>
+                {href ? (
+                  <a
+                    class="badge-link"
+                    href={href}
+                    target={newTab ? '_blank' : undefined}
+                    rel={newTab ? 'noopener' : undefined}
+                  >
+                    {img}
+                    {newTab && <span class="sr-only"> (opens in a new tab)</span>}
+                  </a>
+                ) : (
+                  img
+                )}
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  /* ─── Section root ──────────────────────────────────────────────────────
+     Badge slot and card sizes come from the live HubSpot modules
+     (widget-trusted-partner + user-review-badges), in rem.               */
+  section {
+    /* 80px badge slot. */
+    --rb-badge: 5rem;
+
+    display: flex;
+    justify-content: center;
+    padding-block: var(--spacing-20);
+    padding-inline: var(--spacing-12);
+  }
+
+  @media (min-width: 48rem) {
+    section {
+      padding-inline: var(--spacing-16);
+    }
+  }
+
+  /* Same spacing steps as the other homepage sections. */
+  section.pt-small { padding-block-start: var(--spacing-10); }
+  section.pt-none  { padding-block-start: 0; }
+  section.pb-small { padding-block-end: var(--spacing-10); }
+  section.pb-none  { padding-block-end: 0; }
+
+  section.bg-white     { background-color: var(--neutral-white); }
+  section.bg-lightBlue { background-color: var(--blue-99); }
+  section.bg-navy      { background-color: var(--primary-50); }
+  section.bg-darkBlue  { background-color: var(--blue-10); }
+
+  section.text-navy      { color: var(--primary-50); }
+  section.text-dark      { color: var(--blue-10); }
+  section.text-white     { color: var(--neutral-white); }
+  section.text-lightBlue { color: var(--primary-20); }
+
+  .inner {
+    width: 100%;
+    max-width: var(--container-xl);
+    min-width: 0;
+  }
+
+  /* ─── Panel (card or plain) ─────────────────────────────────────────────── */
+  .panel {
+    container: rb-panel / inline-size;
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+  }
+
+  section.align-center .panel {
+    align-items: center;
+    text-align: center;
+  }
+
+  section.layout-card .panel {
+    padding: var(--spacing-6);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadown-ondark-blue-40);
+  }
+
+  section.layout-card.dark .panel {
+    background-color: var(--white-alpha-10);
+    box-shadow: none;
+  }
+
+  /* ─── Copy ──────────────────────────────────────────────────────────────── */
+  .intro {
+    display: flex;
+    flex-direction: column;
+    align-items: inherit;
+    gap: var(--spacing-4);
+    width: 100%;
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  .eyebrow--red       { color: var(--secondary-50); }
+  .eyebrow--blue      { color: var(--blue-50); }
+  .eyebrow--navy      { color: var(--primary-50); }
+  .eyebrow--dark      { color: var(--blue-10); }
+  .eyebrow--lightBlue { color: var(--primary-20); }
+  .eyebrow--white     { color: var(--neutral-white); }
+  .eyebrow--gradient {
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background: linear-gradient(90deg, var(--primary-50), var(--secondary-50));
+    background-clip: text;
+  }
+
+  /* Fluid 32px → 48px, the live h2 scale (same as the other homepage sections). */
+  .heading {
+    margin: 0;
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+    overflow-wrap: break-word;
+    color: inherit;
+  }
+
+  .text {
+    margin: 0;
+    max-inline-size: var(--container-lg);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    overflow-wrap: break-word;
+    color: inherit;
+  }
+
+  /* ─── Badges ────────────────────────────────────────────────────────────
+     Two per row on phones, three on tablets, one row when there is room
+     (the live module's grid → flex steps).                                 */
+  .badges {
+    display: grid;
+    grid-template-columns: repeat(2, var(--rb-badge));
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-6) var(--spacing-10);
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  section.align-left .badges {
+    justify-content: start;
+  }
+
+  /* Container thresholds in px: rem here would follow the root font size.
+     341px / 626px = the previous 24rem / 44rem at the old 14.224px root,
+     so the switches stay where they were. */
+  @container rb-panel (min-width: 341px) {
+    .badges {
+      grid-template-columns: repeat(3, var(--rb-badge));
+    }
+  }
+
+  @container rb-panel (min-width: 626px) {
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      column-gap: var(--spacing-8);
+    }
+  }
+
+  .badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--rb-badge);
+  }
+
+  .badge-link {
+    display: block;
+    inline-size: 100%;
+    border-radius: var(--radius-md);
+    color: inherit;
+  }
+
+  .badge-image {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .badge-link:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .badge-link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .badge-link {
+      transition: transform 200ms ease-out;
+    }
+
+    .badge-link:hover {
+      transform: translateY(calc(-1 * var(--spacing-1)));
+    }
+  }
+</style>

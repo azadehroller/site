@@ -70,6 +70,27 @@ export const STANDALONE_TWO_COLUMN_HEADING_SIZES = [
   { title: 'Bigger', value: 'bigger' },
 ] as const;
 
+/**
+ * Document outline level, separate from the visual size above. H1 is for the
+ * page hero only (one per page); H2 is the default for every other section.
+ */
+export const STANDALONE_TWO_COLUMN_HEADING_LEVELS = [
+  { title: 'H1 (page hero only)', value: 'h1' },
+  { title: 'H2', value: 'h2' },
+  { title: 'H3', value: 'h3' },
+] as const;
+
+/**
+ * Section padding steps. `default` is the original block spacing; `small`
+ * and `none` let consecutive rows sit close together (live homepage feature
+ * rows, hero that runs into the logo wall).
+ */
+export const STANDALONE_TWO_COLUMN_PADDINGS = [
+  { title: 'Default', value: 'default' },
+  { title: 'Small', value: 'small' },
+  { title: 'None', value: 'none' },
+] as const;
+
 export const STANDALONE_TWO_COLUMN_BODY_SIZES = [
   { title: 'Small', value: 'small' },
   { title: 'Normal', value: 'normal' },
@@ -95,6 +116,8 @@ export const STANDALONE_TWO_COLUMN_BUTTON_STYLES = [
   { title: 'Transparent with blue arrow', value: 'transparentBlueArrow', kind: 'arrow' },
   { title: 'Red', value: 'red', kind: 'pill' },
   { title: 'Blue', value: 'blue', kind: 'pill' },
+  { title: 'Blue with arrow', value: 'blueArrow', kind: 'pill' },
+  { title: 'White (for dark backgrounds)', value: 'white', kind: 'pill' },
   { title: 'Outlined', value: 'outlined', kind: 'pill' },
 ] as const;
 
@@ -107,6 +130,8 @@ export const STANDALONE_TWO_COLUMN_DEFAULTS = {
   mediaSide: 'left',
   mediaType: 'image',
   headingSize: 'normal',
+  headingLevel: 'h2',
+  padding: 'default',
   bodySize: 'normal',
   eyebrowColor: 'red',
   imageLoading: 'lazy',
@@ -127,6 +152,8 @@ export type StandaloneTwoColumnImageLoading = OptionValue<typeof STANDALONE_TWO_
 export type StandaloneTwoColumnStatPlacement = OptionValue<typeof STANDALONE_TWO_COLUMN_STAT_PLACEMENTS>;
 export type StandaloneTwoColumnEyebrowColor = OptionValue<typeof STANDALONE_TWO_COLUMN_EYEBROW_COLORS>;
 export type StandaloneTwoColumnHeadingSize = OptionValue<typeof STANDALONE_TWO_COLUMN_HEADING_SIZES>;
+export type StandaloneTwoColumnHeadingLevel = OptionValue<typeof STANDALONE_TWO_COLUMN_HEADING_LEVELS>;
+export type StandaloneTwoColumnPadding = OptionValue<typeof STANDALONE_TWO_COLUMN_PADDINGS>;
 export type StandaloneTwoColumnBodySize = OptionValue<typeof STANDALONE_TWO_COLUMN_BODY_SIZES>;
 export type StandaloneTwoColumnButtonStyle = OptionValue<typeof STANDALONE_TWO_COLUMN_BUTTON_STYLES>;
 export type StandaloneTwoColumnButtonKind = (typeof STANDALONE_TWO_COLUMN_BUTTON_STYLES)[number]['kind'];
@@ -316,6 +343,26 @@ export function resolveStandaloneTwoColumnHeadingSize(
   );
 }
 
+export function resolveStandaloneTwoColumnHeadingLevel(
+  raw: string | undefined,
+): StandaloneTwoColumnHeadingLevel {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_HEADING_LEVELS,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.headingLevel,
+  );
+}
+
+export function resolveStandaloneTwoColumnPadding(
+  raw: string | undefined,
+): StandaloneTwoColumnPadding {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_PADDINGS,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.padding,
+  );
+}
+
 export function resolveStandaloneTwoColumnBodySize(
   raw: string | undefined,
 ): StandaloneTwoColumnBodySize {
@@ -363,7 +410,7 @@ export function standaloneTwoColumnButtonAppearance(
 ): {
   kind: 'primary' | 'tertiary' | 'quaternary';
   tone: 'red' | 'blue' | 'navy' | 'white' | 'inherit';
-  icon: 'none' | 'outsideTrailing';
+  icon: 'none' | 'trailing' | 'outsideTrailing';
   iconTone?: 'red' | 'blue';
   stretch: boolean;
 } {
@@ -372,6 +419,10 @@ export function standaloneTwoColumnButtonAppearance(
       return { kind: 'primary', tone: 'red', icon: 'none', stretch: true };
     case 'blue':
       return { kind: 'primary', tone: 'blue', icon: 'none', stretch: true };
+    case 'blueArrow':
+      return { kind: 'primary', tone: 'blue', icon: 'trailing', stretch: true };
+    case 'white':
+      return { kind: 'primary', tone: 'white', icon: 'none', stretch: true };
     case 'outlined':
       return {
         kind: 'tertiary',

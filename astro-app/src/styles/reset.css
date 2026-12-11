@@ -67,8 +67,15 @@ h1, h2, h3, h4, h5, h6 {
    separate file because they are still element-level base rules and are
    read alongside the resets above. */
 
+/* Root = 16px at every width, so 1rem = 16px and every token suffix in
+   typography.css / spacings.css is the px it renders at.
+   Live (HubSpot) uses 0.889 x 16px = 14.224px below 768px and 16px from
+   768px up. We match live from 768px up; below 768px the 16px root keeps
+   body copy at 16px on phones (a deliberate change from live), and the
+   few places that must still match live's smaller phone sizes (header,
+   announcement bar) scale themselves down there. */
 html {
-  font-size: calc(0.889 * var(--base-font-size));
+  font-size: var(--base-font-size);
   scroll-behavior: smooth;
 }
 

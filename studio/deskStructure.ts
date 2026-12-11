@@ -20,6 +20,11 @@ import {LinkIcon} from '@sanity/icons/Link'
 import {PresentationIcon} from '@sanity/icons/Presentation'
 import {EditIcon} from '@sanity/icons/Edit'
 import {CubeIcon} from '@sanity/icons/Cube'
+import {CommentIcon} from '@sanity/icons/Comment'
+import {BookIcon} from '@sanity/icons/Book'
+import {BarChartIcon} from '@sanity/icons/BarChart'
+import {CalendarIcon} from '@sanity/icons/Calendar'
+import {PlayIcon} from '@sanity/icons/Play'
 
 export const deskStructure: StructureResolver = (S) =>
   S.list()
@@ -50,6 +55,14 @@ export const deskStructure: StructureResolver = (S) =>
                   S.document()
                     .schemaType('getStartedPage')
                     .documentId('getStartedPage')
+                ),
+              S.listItem()
+                .title('Demo')
+                .icon(PlayIcon)
+                .child(
+                  S.document()
+                    .schemaType('demoPage')
+                    .documentId('demoPage')
                 ),
               S.listItem()
                 .title('Blog Landing')
@@ -219,6 +232,77 @@ export const deskStructure: StructureResolver = (S) =>
             .title('Competitors')
         ),
 
+      // ==========================================
+      // CUSTOMER STORIES - Hub + Customer Story Pages
+      // ==========================================
+      S.listItem()
+        .title('Customer Stories')
+        .icon(CommentIcon)
+        .child(
+          S.list()
+            .title('Customer Stories')
+            .items([
+              S.listItem()
+                .title('Customer Stories Landing')
+                .icon(CommentIcon)
+                .child(
+                  S.document()
+                    .schemaType('customerStoriesLandingPage')
+                    .documentId('customerStoriesLandingPage')
+                ),
+              S.listItem()
+                .title('All Customer Stories')
+                .icon(DocumentsIcon)
+                .child(
+                  S.documentTypeList('customerStory')
+                    .title('Customer Stories')
+                ),
+            ])
+        ),
+
+      // ==========================================
+      // RESOURCES - Resources Hub
+      // ==========================================
+      S.listItem()
+        .title('Resources')
+        .icon(BookIcon)
+        .child(
+          S.list()
+            .title('Resources')
+            .items([
+              S.listItem()
+                .title('Resources Landing')
+                .icon(BookIcon)
+                .child(
+                  S.document()
+                    .schemaType('resourcesLandingPage')
+                    .documentId('resourcesLandingPage')
+                ),
+            ])
+        ),
+
+      // ==========================================
+      // REPORTS - Report Pages
+      // ==========================================
+      S.listItem()
+        .title('Reports')
+        .icon(BarChartIcon)
+        .child(
+          S.documentTypeList('reportPage')
+            .title('Reports')
+        ),
+
+      // ==========================================
+      // EVENTS - Event Pages
+      // ==========================================
+      S.listItem()
+        .title('Events')
+        .icon(CalendarIcon)
+        .child(
+          S.documentTypeList('eventPage')
+            .title('Events')
+        ),
+
       S.divider(),
 
       // ==========================================
@@ -283,6 +367,15 @@ export const deskStructure: StructureResolver = (S) =>
                   S.document()
                     .schemaType('widgetStats')
                     .documentId('widgetStats')
+                ),
+              S.listItem()
+                .title('Review Badges')
+                .icon(TagIcon)
+                .child(
+                  S.document()
+                    .schemaType('reviewBadgesGlobal')
+                    .documentId('reviewBadgesGlobal')
+                    .title('Review Badges')
                 ),
               S.listItem()
                 .title('Widget User Reviews')

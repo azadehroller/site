@@ -28,6 +28,7 @@ export default defineType({
           {title: 'Pulse Report 2025', value: 'new_design'},
           {title: 'Industry Report', value: 'industry_report'},
           {title: 'Product Launch', value: 'product_launch'},
+          {title: 'Cyan', value: 'cyan_theme'},
         ],
         layout: 'dropdown',
       },

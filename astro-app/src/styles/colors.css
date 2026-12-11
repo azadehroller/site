@@ -131,6 +131,13 @@
   --bg-blue-99:    #f5f8ff;  /* = --blue-99 */
   --bg-white-blue: #e7effe;  /* slightly tinted white */
 
+  /* Section background gradients (semantic, built from the tokens above) */
+  /* White at the top fading to light blue: leads into a light-blue section
+     below (live homepage "Run your business all from one platform").    */
+  --gradient-white-to-light-blue: linear-gradient(to bottom, var(--neutral-white), var(--blue-99));
+  /* Announcement bar "Cyan" theme (live announcement.module, cyan_theme). */
+  --gradient-announcement-cyan: linear-gradient(90deg, #b2cdfc 0%, #8fb8fa 22%, #a4dafe 50%, #aef2fe 70%, #b9f9ff 90%, #c7fcff 100%);
+
   --bg-purple-96:  #f5f3ff;
   --bg-purple-97:  #f4ebff;
   --bg-purple-98:  #fbf8ff;
@@ -156,6 +163,7 @@
   --blue-bright-alpha-95:  rgba(9, 96, 246, 0.95);
 
   --white-alpha-10:    rgba(255, 255, 255, 0.10);
+  --white-alpha-15:    rgba(255, 255, 255, 0.15);  /* header Login hover on industry_report */
   --white-alpha-20:    rgba(255, 255, 255, 0.20);
   --white-alpha-24:    rgba(255, 255, 255, 0.24);
   --white-alpha-30:    rgba(255, 255, 255, 0.30);

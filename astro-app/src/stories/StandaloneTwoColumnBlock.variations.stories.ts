@@ -5,9 +5,11 @@ import {
   STANDALONE_TWO_COLUMN_BODY_SIZES,
   STANDALONE_TWO_COLUMN_BUTTON_STYLES,
   STANDALONE_TWO_COLUMN_EYEBROW_COLORS,
+  STANDALONE_TWO_COLUMN_HEADING_LEVELS,
   STANDALONE_TWO_COLUMN_HEADING_SIZES,
   STANDALONE_TWO_COLUMN_LAYOUTS,
   STANDALONE_TWO_COLUMN_MEDIA_SIDES,
+  STANDALONE_TWO_COLUMN_PADDINGS,
   STANDALONE_TWO_COLUMN_TEXT_COLORS,
   STANDALONE_TWO_COLUMN_THEMES,
   defaultStandaloneTwoColumnBackground,
@@ -38,11 +40,19 @@ function itemsFrom<T extends { title: string; value: string }>(
 
 export const ButtonStyles: Story = {
   args: {
-    items: itemsFrom(STANDALONE_TWO_COLUMN_BUTTON_STYLES, (style) => ({
-      ...baseStandaloneTwoColumnProps,
-      heading: { text: `Button: ${style.title}`, size: 'normal' },
-      buttons: [{ label: 'Learn more', style: style.value, link: { href: '#' } }],
-    })),
+    items: itemsFrom(STANDALONE_TWO_COLUMN_BUTTON_STYLES, (style) => {
+      // The white pill is for dark backgrounds only.
+      const theme: StandaloneTwoColumnTheme = style.value === 'white' ? 'dark' : 'light';
+      return {
+        ...baseStandaloneTwoColumnProps,
+        theme,
+        background: defaultStandaloneTwoColumnBackground(theme),
+        textColor: defaultStandaloneTwoColumnTextColor(theme),
+        eyebrow: { text: 'Button style', color: defaultStandaloneTwoColumnEyebrowColor(theme) },
+        heading: { text: `Button: ${style.title}`, size: 'normal' },
+        buttons: [{ label: 'Learn more', style: style.value, link: { href: '#' } }],
+      };
+    }),
   },
 };
 
@@ -177,6 +187,28 @@ export const MediaSides: Story = {
       mediaSide: side.value,
       mediaOnTopMobile: side.value === 'left',
       heading: { text: `Media on the ${side.title.toLowerCase()}`, size: 'normal' },
+    })),
+  },
+};
+
+/** Outline level only: every item looks the same, the rendered tag differs. */
+export const HeadingLevels: Story = {
+  args: {
+    items: itemsFrom(STANDALONE_TWO_COLUMN_HEADING_LEVELS, (level) => ({
+      ...baseStandaloneTwoColumnProps,
+      heading: { text: `Rendered as ${level.value.toUpperCase()}`, size: 'normal', level: level.value },
+    })),
+  },
+};
+
+export const Paddings: Story = {
+  args: {
+    items: itemsFrom(STANDALONE_TWO_COLUMN_PADDINGS, (padding) => ({
+      ...baseStandaloneTwoColumnProps,
+      background: 'lightBlue',
+      paddingTop: padding.value,
+      paddingBottom: padding.value,
+      heading: { text: `Space above and below: ${padding.title}`, size: 'normal' },
     })),
   },
 };

@@ -262,14 +262,14 @@ const variations = [
 ---
 
 <Layout title="Standalone Two Column Block — preview" layoutSanity={layoutSanity}>
-  <main>
+  <div>
     {variations.map((variation, index) => (
       <div>
         <p class="preview-label">{index + 1}. {variation.label}</p>
         <StandaloneTwoColumnBlock {...variation.props} />
       </div>
     ))}
-  </main>
+  </div>
 </Layout>
 
 <style>

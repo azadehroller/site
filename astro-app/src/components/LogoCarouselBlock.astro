@@ -1,0 +1,521 @@
+---
+/**
+ * Logo Carousel Block
+ * The "Trusted by over 3,500+ venues worldwide" logo wall. Logos come from a
+ * global Logo Set document (one list per region: AMER, APAC, EMEA, UK), so a
+ * logo is changed once and every page follows.
+ *
+ * Region: `region: 'auto'` shows the visitor's region, resolved on the server
+ * from their country (utils/geo.ts). Only ONE region is rendered, so there is
+ * no flash of the wrong logos and it works without JS. The page must call
+ * `markResponseVariesByGeo(Astro.locals)` (it adds `Vary: X-Vercel-IP-Country`);
+ * without it this block safely shows the fallback region to everyone.
+ *
+ * Motion: server HTML is a static, wrapping grid of logos. With JS and no
+ * reduced-motion preference it becomes the live marquee: hidden, inert copies
+ * fill the row and it pauses on hover. A Pause button is rendered and wired
+ * up, but hidden with `visibility: hidden` to match live (see the `.toggle`
+ * rule): keyboard and screen reader users currently can't stop the motion.
+ */
+import { cleanStega } from '@utils/stega';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import { getCacheSafeGeo } from '@utils/geo';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import type { LogoCarouselLogo, LogoCarouselLogoRegion, LogoCarouselProps } from './logoCarousel/variants';
+import {
+  LOGO_CAROUSEL_DEFAULTS,
+  LOGO_CAROUSEL_LOGO_REGIONS,
+  isLogoCarouselDarkTheme,
+  logoRegionFromGeo,
+  resolveLogoCarouselAlignment,
+  resolveLogoCarouselBackground,
+  resolveLogoCarouselHeadingLevel,
+  resolveLogoCarouselPadding,
+  resolveLogoCarouselRegionMode,
+  resolveLogoCarouselTextColor,
+  resolveLogoCarouselTheme,
+} from './logoCarousel/variants';
+
+export type Props = LogoCarouselProps;
+
+const {
+  _key: blockKey,
+  theme: rawTheme,
+  background: rawBackground,
+  textColor: rawTextColor,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  alignment: rawAlignment,
+  region: rawRegion,
+  heading,
+  logoSet,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const theme = resolveLogoCarouselTheme(cleanStega(rawTheme), cleanStega(rawBackground));
+const background = resolveLogoCarouselBackground(cleanStega(rawBackground), theme);
+const textColor = resolveLogoCarouselTextColor(cleanStega(rawTextColor), theme);
+const paddingTop = resolveLogoCarouselPadding(cleanStega(rawPaddingTop));
+const paddingBottom = resolveLogoCarouselPadding(cleanStega(rawPaddingBottom));
+const alignment = resolveLogoCarouselAlignment(cleanStega(rawAlignment));
+const HeadingTag = resolveLogoCarouselHeadingLevel(cleanStega(heading?.level));
+const regionMode = resolveLogoCarouselRegionMode(cleanStega(rawRegion));
+const isDark = isLogoCarouselDarkTheme(theme);
+
+// ─── Region ────────────────────────────────────────────────────────────────
+const geo = getCacheSafeGeo(Astro.locals);
+if (import.meta.env.DEV && regionMode === 'auto' && !Astro.locals.geoVary) {
+  console.warn(
+    `[LogoCarousel] ${Astro.url.pathname}: showing the fallback region. Call markResponseVariesByGeo(Astro.locals) in the page frontmatter to show the visitor's region.`,
+  );
+}
+
+const logoLists = logoSet?.logos ?? {};
+const logosFor = (region: LogoCarouselLogoRegion | undefined): LogoCarouselLogo[] =>
+  (region ? logoLists[region] ?? [] : []).filter((logo) => Boolean(logo?.image?.asset));
+
+const requestedRegion = regionMode === 'auto' ? logoRegionFromGeo(geo.region) : regionMode;
+// Requested region, then the fallback, then any region that has logos.
+const shownRegion = [
+  requestedRegion,
+  LOGO_CAROUSEL_DEFAULTS.fallbackRegion,
+  ...LOGO_CAROUSEL_LOGO_REGIONS.map((option) => option.value),
+].find((region) => logosFor(region).length > 0);
+const logos = logosFor(shownRegion);
+const logoField = LOGO_CAROUSEL_LOGO_REGIONS.find((option) => option.value === shownRegion)?.field;
+
+// ─── Heading ───────────────────────────────────────────────────────────────
+// Block heading first; the global Logo Set's own title when left empty.
+// Stega is kept in the visible text for click-to-edit.
+const usesBlockHeading = Boolean(cleanStega(heading?.text));
+const headingText = usesBlockHeading ? heading?.text : logoSet?.title;
+const hasHeading = Boolean(cleanStega(headingText));
+
+const idBase = `logo-carousel-${
+  cleanStega(blockKey).replace(/[^a-zA-Z0-9_-]/g, '') || Math.random().toString(36).slice(2, 10)
+}`;
+const headingId = `${idBase}-heading`;
+
+// ─── Visual editing ────────────────────────────────────────────────────────
+const blockPath =
+  documentId && documentType && blockKey ? `sections[_key=="${blockKey}"]` : null;
+
+function blockEditAttrs(field: string): Record<string, string> {
+  if (!documentId || !documentType || !blockPath) return {};
+  const info: SanityEditInfo = { id: documentId, type: documentType, path: `${blockPath}.${field}` };
+  return createDataSanityAttrs(info);
+}
+
+/** Logos and the fallback title live on the global document, so edits open it. */
+function logoSetEditAttrs(path: string): Record<string, string> {
+  const id = cleanStega(logoSet?._id);
+  if (!id) return {};
+  return createDataSanityAttrs({ id, type: cleanStega(logoSet?._type) || 'logoSetGlobal', path });
+}
+
+const headingEditAttrs = usesBlockHeading ? blockEditAttrs('heading') : logoSetEditAttrs('customTitle');
+
+/** Logo slots are 194px wide (live module); 1x and 2x candidates. */
+const LOGO_IMAGE_WIDTHS = [194, 388] as const;
+
+const sectionClass = [
+  `bg-${background}`,
+  `text-${textColor}`,
+  isDark ? 'dark' : 'light',
+  `align-${alignment}`,
+  paddingTop !== 'default' && `pt-${paddingTop}`,
+  paddingBottom !== 'default' && `pb-${paddingBottom}`,
+].filter(Boolean).join(' ');
+---
+
+{logos.length > 0 && (
+  <section
+    class={sectionClass}
+    aria-labelledby={hasHeading ? headingId : undefined}
+    aria-label={hasHeading ? undefined : 'Customer logos'}
+    data-logo-carousel
+    data-region={shownRegion}
+    {...(blockPath ? createDataSanityAttrs({ id: documentId!, type: documentType!, path: blockPath }) : {})}
+  >
+    <div class="inner">
+      <div class="header">
+        {hasHeading && (
+          <HeadingTag id={headingId} class="heading" {...headingEditAttrs}>{headingText}</HeadingTag>
+        )}
+        {/* Shown by the script only while the logos move. */}
+        <button type="button" class="toggle" aria-pressed="false" hidden data-logo-carousel-toggle>
+          <svg class="icon icon-pause" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+            <rect x="2" y="1.5" width="2.5" height="9" rx="0.5" />
+            <rect x="7.5" y="1.5" width="2.5" height="9" rx="0.5" />
+          </svg>
+          <svg class="icon icon-play" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+            <path d="M3 1.5v9l7.5-4.5z" />
+          </svg>
+          <span class="sr-only">Pause logo animation</span>
+        </button>
+      </div>
+
+      <div class="viewport" data-logo-carousel-viewport>
+        <div class="track" data-logo-carousel-track>
+          {/* role="list" keeps list semantics in Safari once list-style is removed. */}
+          <ul class="group" role="list" data-logo-carousel-group>
+            {logos.map((logo) => {
+              const image = buildResponsiveImage(logo.image, LOGO_IMAGE_WIDTHS);
+              const editAttrs =
+                logo._key && logoField ? logoSetEditAttrs(`${logoField}[_key=="${logo._key}"]`) : {};
+              return image && (
+                <li class="logo" {...editAttrs}>
+                  <img
+                    src={image.src}
+                    srcset={image.srcset}
+                    sizes={image.srcset ? '12.125rem' : undefined}
+                    alt={cleanStega(logo.alt)}
+                    width={image.width}
+                    height={image.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  /**
+   * Turns the static logo grid into the live marquee. Skipped entirely when
+   * the visitor prefers reduced motion (and undone if that changes).
+   *   - copies of the list are added until the row is always full; copies are
+   *     aria-hidden and inert, so screen readers hear each company once
+   *   - the row moves one list-width per cycle at the live speed
+   *   - the Pause button stops and restarts it; hovering pauses it too
+   *     (the button is currently visibility: hidden to match live, see CSS)
+   *
+   * The site uses Astro's ClientRouter, so this module runs once per full page
+   * load. Carousels are (re)initialised on every `astro:page-load` and torn
+   * down before each swap: one AbortController removes all listeners
+   * (including the global reduced-motion one) and disconnects the
+   * ResizeObservers, so nothing leaks across navigations.
+   */
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  /** Live HubSpot module: one six-logo list (1,356px incl. gap) every 40s. */
+  const PIXELS_PER_SECOND = 1356 / 40;
+
+  let teardown = new AbortController();
+  let initialised = new WeakSet<HTMLElement>();
+
+  function initLogoCarousel(root: HTMLElement, signal: AbortSignal) {
+    const viewport = root.querySelector<HTMLElement>('[data-logo-carousel-viewport]');
+    const track = root.querySelector<HTMLElement>('[data-logo-carousel-track]');
+    const group = root.querySelector<HTMLElement>('[data-logo-carousel-group]');
+    const toggle = root.querySelector<HTMLButtonElement>('[data-logo-carousel-toggle]');
+    if (!viewport || !track || !group || !toggle) return;
+
+    const clones: HTMLElement[] = [];
+
+    const makeClone = () => {
+      const clone = group.cloneNode(true) as HTMLElement;
+      clone.setAttribute('aria-hidden', 'true');
+      clone.inert = true;
+      clone.removeAttribute('data-logo-carousel-group');
+      // One click-to-edit overlay per logo is enough.
+      clone.querySelectorAll('[data-sanity]').forEach((el) => el.removeAttribute('data-sanity'));
+      clone.querySelectorAll('img').forEach((img) => img.setAttribute('alt', ''));
+      return clone;
+    };
+
+    const stop = () => {
+      delete root.dataset.animated;
+      clones.splice(0).forEach((clone) => clone.remove());
+      track.style.removeProperty('--lc-shift');
+      track.style.removeProperty('--lc-duration');
+      toggle.hidden = true;
+    };
+
+    const layout = () => {
+      if (reducedMotion.matches) {
+        stop();
+        return;
+      }
+      root.dataset.animated = 'true';
+      const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+      const shift = group.getBoundingClientRect().width + gap;
+      if (shift <= gap) return;
+      // Enough lists that the row still fills the viewport after moving one list-width.
+      const needed = Math.max(2, 1 + Math.ceil(viewport.clientWidth / shift));
+      while (clones.length < needed - 1) {
+        const clone = makeClone();
+        track.append(clone);
+        clones.push(clone);
+      }
+      while (clones.length > needed - 1) clones.pop()?.remove();
+      track.style.setProperty('--lc-shift', `${shift}px`);
+      track.style.setProperty('--lc-duration', `${(shift / PIXELS_PER_SECOND).toFixed(2)}s`);
+      toggle.hidden = false;
+    };
+
+    toggle.addEventListener('click', () => {
+      const paused = toggle.getAttribute('aria-pressed') !== 'true';
+      toggle.setAttribute('aria-pressed', String(paused));
+      if (paused) root.dataset.paused = 'true';
+      else delete root.dataset.paused;
+    }, { signal });
+
+    let frame = 0;
+    let lastWidth = -1;
+    const schedule = () => {
+      if (frame || signal.aborted) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        layout();
+      });
+    };
+
+    const resizeObserver = new ResizeObserver(() => {
+      // Height changes (images loading into fixed slots) don't need a relayout.
+      if (viewport.clientWidth === lastWidth) return;
+      lastWidth = viewport.clientWidth;
+      schedule();
+    });
+    resizeObserver.observe(viewport);
+    reducedMotion.addEventListener('change', schedule, { signal });
+    signal.addEventListener('abort', () => {
+      resizeObserver.disconnect();
+      cancelAnimationFrame(frame);
+    }, { once: true });
+    layout();
+  }
+
+  /** Sets up carousels not yet initialised on this page (safe to call repeatedly). */
+  function initLogoCarousels() {
+    document.querySelectorAll<HTMLElement>('[data-logo-carousel]').forEach((root) => {
+      if (initialised.has(root)) return;
+      initialised.add(root);
+      initLogoCarousel(root, teardown.signal);
+    });
+  }
+
+  /** Removes every listener and observer before the page is swapped out. */
+  function destroyLogoCarousels() {
+    teardown.abort();
+    teardown = new AbortController();
+    initialised = new WeakSet();
+  }
+
+  initLogoCarousels();
+  document.addEventListener('astro:page-load', initLogoCarousels);
+  document.addEventListener('astro:before-swap', destroyLogoCarousels);
+</script>
+
+<style>
+  /* ─── Section root ──────────────────────────────────────────────────────
+     Logo slot, gap and heading sizes come from the live HubSpot module
+     (logo-set) and are in rem so they scale with the user's font size.    */
+  section {
+    --lc-pad-inline: var(--spacing-12);
+    /* 194 × 106px logo slot. */
+    --lc-logo-width: 12.125rem;
+    --lc-logo-ratio: 194 / 106;
+    /* Narrowest logo in the static grid: two per row on a 360px phone
+       (2 x 112px + 24px gap fits the 264px content box at the 16px root). */
+    --lc-logo-min: 7rem;
+    --lc-gap: var(--spacing-8);
+    /*
+     * Light theme: the global logo artwork is drawn for dark backgrounds
+     * (white wordmarks), so logos become one-colour dark silhouettes. Softened
+     * so they sit below the heading in the hierarchy.
+     */
+    --lc-mono-opacity: 0.7;
+
+    container-type: inline-size;
+    display: flex;
+    justify-content: center;
+    padding-block: var(--spacing-16);
+    padding-inline: var(--lc-pad-inline);
+  }
+
+  @media (min-width: 48rem) {
+    section {
+      --lc-pad-inline: var(--spacing-16);
+    }
+  }
+
+  /* Same spacing steps as the other homepage sections. */
+  section.pt-small { padding-block-start: var(--spacing-10); }
+  section.pt-none  { padding-block-start: 0; }
+  section.pb-small { padding-block-end: var(--spacing-10); }
+  section.pb-none  { padding-block-end: 0; }
+
+  section.bg-white     { background-color: var(--neutral-white); }
+  section.bg-lightBlue { background-color: var(--blue-99); }
+  section.bg-navy      { background-color: var(--primary-50); }
+  section.bg-darkBlue  { background-color: var(--blue-10); }
+
+  section.text-navy      { color: var(--primary-50); }
+  section.text-dark      { color: var(--blue-10); }
+  section.text-white     { color: var(--neutral-white); }
+  section.text-lightBlue { color: var(--primary-20); }
+
+  .inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-8);
+    width: 100%;
+    max-width: var(--container-xl);
+    min-width: 0;
+  }
+
+  /* ─── Heading row ───────────────────────────────────────────────────────── */
+  .header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--spacing-4);
+  }
+
+  /* Centred: equal side columns keep the heading truly centred beside the button. */
+  section.align-center .header {
+    grid-template-columns: var(--spacing-6) minmax(0, 1fr) var(--spacing-6);
+    text-align: center;
+  }
+
+  section.align-center .heading {
+    grid-column: 2;
+  }
+
+  .heading {
+    margin: 0;
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    overflow-wrap: break-word;
+    color: inherit;
+  }
+
+  /* 24px target; the icon is the only visible label, the name is in sr-only text. */
+  .toggle {
+    grid-column: -2;
+    display: grid;
+    place-items: center;
+    inline-size: var(--spacing-6);
+    block-size: var(--spacing-6);
+    padding: 0;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    /* Known gap, decided with the product owner (Dec 2026): hidden to match live;
+       fails WCAG 2.2.2 for keyboard/AT users; revisit when visual optimisation
+       starts. Remove this line to bring the Pause button back. */
+    visibility: hidden;
+  }
+
+  .toggle[hidden] {
+    display: none;
+  }
+
+  .toggle .icon {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    fill: currentColor;
+  }
+
+  .toggle .icon-play,
+  .toggle[aria-pressed='true'] .icon-pause {
+    display: none;
+  }
+
+  .toggle[aria-pressed='true'] .icon-play {
+    display: block;
+  }
+
+  .toggle:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .toggle:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* ─── Logos: static grid (no JS, or reduced motion) ─────────────────────── */
+  .group {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(var(--lc-logo-min), 100%), 1fr));
+    gap: var(--spacing-4) var(--spacing-6);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 100%;
+    max-inline-size: var(--lc-logo-width);
+    aspect-ratio: var(--lc-logo-ratio);
+    justify-self: center;
+  }
+
+  .logo img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  section.light .logo img {
+    filter: brightness(0);
+    opacity: var(--lc-mono-opacity);
+  }
+
+  /* ─── Logos: marquee (set by the script) ────────────────────────────────── */
+  section[data-animated] .viewport {
+    overflow: hidden;
+    /* Fade both edges like the live module (alpha mask, not a colour). */
+    mask-image: linear-gradient(to right, transparent, black 20%, black 80%, transparent);
+  }
+
+  section[data-animated] .track {
+    display: flex;
+    gap: var(--lc-gap);
+    inline-size: max-content;
+  }
+
+  section[data-animated] .group {
+    display: flex;
+    flex-shrink: 0;
+    gap: var(--lc-gap);
+  }
+
+  section[data-animated] .logo {
+    flex-shrink: 0;
+    inline-size: var(--lc-logo-width);
+    max-inline-size: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    section[data-animated] .track {
+      animation: lc-scroll var(--lc-duration, 40s) linear infinite;
+    }
+
+    section[data-animated] .viewport:hover .track,
+    section[data-paused] .track {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes lc-scroll {
+    to {
+      transform: translateX(calc(-1 * var(--lc-shift, 50%)));
+    }
+  }
+</style>

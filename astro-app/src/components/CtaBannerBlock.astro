@@ -1,0 +1,289 @@
+---
+/**
+ * CTA Banner Block
+ * Eyebrow, heading, short text and up to two buttons, with an optional wide
+ * image underneath (live homepage section "Run your business all from one
+ * platform": copy above, product dashboard below, on a white-to-light-blue fade).
+ *
+ * Buttons use the same editor styles as the Standalone Two Column hero, mapped
+ * onto the foundation Button. No client JS.
+ */
+import { cleanStega } from '@utils/stega';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import Button from '@components/foundation/Button.astro';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import type { CtaBannerButton, CtaBannerProps } from './ctaBanner/variants';
+import {
+  CTA_BANNER_LIMITS,
+  ctaBannerButtonAppearance,
+  isCtaBannerDarkTheme,
+  resolveCtaBannerAlignment,
+  resolveCtaBannerBackground,
+  resolveCtaBannerButtonStyle,
+  resolveCtaBannerEyebrowColor,
+  resolveCtaBannerHeadingLevel,
+  resolveCtaBannerImageLoading,
+  resolveCtaBannerPadding,
+  resolveCtaBannerTextColor,
+  resolveCtaBannerTheme,
+} from './ctaBanner/variants';
+
+export type Props = CtaBannerProps;
+
+const {
+  _key: blockKey,
+  theme: rawTheme,
+  background: rawBackground,
+  textColor: rawTextColor,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  alignment: rawAlignment,
+  eyebrow,
+  heading,
+  text,
+  buttons = [],
+  image,
+  imageLoading: rawImageLoading,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const theme = resolveCtaBannerTheme(cleanStega(rawTheme), cleanStega(rawBackground));
+const background = resolveCtaBannerBackground(cleanStega(rawBackground), theme);
+const textColor = resolveCtaBannerTextColor(cleanStega(rawTextColor), theme);
+const eyebrowColor = resolveCtaBannerEyebrowColor(cleanStega(eyebrow?.color), theme);
+const paddingTop = resolveCtaBannerPadding(cleanStega(rawPaddingTop));
+const paddingBottom = resolveCtaBannerPadding(cleanStega(rawPaddingBottom));
+const alignment = resolveCtaBannerAlignment(cleanStega(rawAlignment));
+const HeadingTag = resolveCtaBannerHeadingLevel(cleanStega(heading?.level));
+const imageLoading = resolveCtaBannerImageLoading(cleanStega(rawImageLoading));
+const isDark = isCtaBannerDarkTheme(theme);
+
+const hasEyebrow = Boolean(cleanStega(eyebrow?.text));
+const hasHeading = Boolean(cleanStega(heading?.text));
+const hasText = Boolean(cleanStega(text));
+const visibleButtons = (buttons || [])
+  .filter((btn): btn is CtaBannerButton => Boolean(cleanStega(btn?.label)))
+  .slice(0, CTA_BANNER_LIMITS.maxButtons);
+
+/** Full content width (1312px) at 1x and 2x; never upscaled past the original. */
+const IMAGE_WIDTHS = [640, 960, 1312, 1920, 2624] as const;
+const picture = buildResponsiveImage(image, IMAGE_WIDTHS);
+const imageAlt = cleanStega(image?.alt);
+const imageSizes = '(min-width: 1440px) 1312px, 100vw';
+
+const hasContent = hasEyebrow || hasHeading || hasText || visibleButtons.length > 0 || Boolean(picture);
+
+const idBase = `cta-banner-${
+  cleanStega(blockKey).replace(/[^a-zA-Z0-9_-]/g, '') || Math.random().toString(36).slice(2, 10)
+}`;
+const headingId = `${idBase}-heading`;
+
+const blockPath =
+  documentId && documentType && blockKey ? `sections[_key=="${blockKey}"]` : null;
+
+function editAttrs(field: string): Record<string, string> {
+  if (!documentId || !documentType || !blockPath) return {};
+  const info: SanityEditInfo = { id: documentId, type: documentType, path: `${blockPath}.${field}` };
+  return createDataSanityAttrs(info);
+}
+
+const sectionClass = [
+  `bg-${background}`,
+  `text-${textColor}`,
+  isDark ? 'dark' : 'light',
+  `align-${alignment}`,
+  paddingTop !== 'default' && `pt-${paddingTop}`,
+  paddingBottom !== 'default' && `pb-${paddingBottom}`,
+].filter(Boolean).join(' ');
+---
+
+{hasContent && (
+  <section
+    class={sectionClass}
+    aria-labelledby={hasHeading ? headingId : undefined}
+    {...(blockPath ? createDataSanityAttrs({ id: documentId!, type: documentType!, path: blockPath }) : {})}
+  >
+    <div class="inner">
+      {(hasEyebrow || hasHeading || hasText) && (
+        <div class="intro">
+          {hasEyebrow && (
+            <p class={`eyebrow eyebrow--${eyebrowColor}`} {...editAttrs('eyebrow')}>{eyebrow?.text}</p>
+          )}
+          {hasHeading && (
+            <HeadingTag id={headingId} class="heading" {...editAttrs('heading')}>{heading?.text}</HeadingTag>
+          )}
+          {hasText && <p class="text" {...editAttrs('text')}>{text}</p>}
+        </div>
+      )}
+
+      {visibleButtons.length > 0 && (
+        <div class="actions">
+          {visibleButtons.map((btn) => {
+            const style = resolveCtaBannerButtonStyle(cleanStega(btn.style));
+            return (
+              <Button
+                label={btn.label}
+                href={cleanStega(btn.link?.href) || undefined}
+                openInNewTab={btn.link?.openInNewTab ?? false}
+                noFollow={btn.link?.noFollow ?? false}
+                editAttrs={btn._key ? editAttrs(`buttons[_key=="${btn._key}"]`) : {}}
+                {...ctaBannerButtonAppearance(style, theme)}
+              />
+            );
+          })}
+        </div>
+      )}
+
+      {picture && (
+        <figure class="media" {...editAttrs('image')}>
+          <img
+            class="image"
+            src={picture.src}
+            srcset={picture.srcset}
+            sizes={picture.srcset ? imageSizes : undefined}
+            alt={imageAlt}
+            width={picture.width}
+            height={picture.height}
+            loading={imageLoading}
+            decoding={imageLoading === 'eager' ? undefined : 'async'}
+            fetchpriority={imageLoading === 'eager' ? 'high' : undefined}
+          />
+        </figure>
+      )}
+    </div>
+  </section>
+)}
+
+<style>
+  /* ─── Section root ──────────────────────────────────────────────────────── */
+  section {
+    container-type: inline-size;
+    display: flex;
+    justify-content: center;
+    padding-block: var(--spacing-20);
+    padding-inline: var(--spacing-12);
+  }
+
+  @media (min-width: 48rem) {
+    section {
+      padding-inline: var(--spacing-16);
+    }
+  }
+
+  /* Same spacing steps as the other homepage sections. */
+  section.pt-small { padding-block-start: var(--spacing-10); }
+  section.pt-none  { padding-block-start: 0; }
+  section.pb-small { padding-block-end: var(--spacing-10); }
+  section.pb-none  { padding-block-end: 0; }
+
+  section.bg-white     { background-color: var(--neutral-white); }
+  section.bg-lightBlue { background-color: var(--blue-99); }
+  section.bg-navy      { background-color: var(--primary-50); }
+  section.bg-darkBlue  { background-color: var(--blue-10); }
+  section.bg-whiteToLightBlue {
+    background-color: var(--blue-99);
+    background-image: var(--gradient-white-to-light-blue);
+  }
+
+  section.text-navy      { color: var(--primary-50); }
+  section.text-dark      { color: var(--blue-10); }
+  section.text-white     { color: var(--neutral-white); }
+  section.text-lightBlue { color: var(--primary-20); }
+
+  .inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+    width: 100%;
+    max-width: var(--container-xl);
+    min-width: 0;
+  }
+
+  section.align-center .inner {
+    align-items: center;
+    text-align: center;
+  }
+
+  /* ─── Copy ──────────────────────────────────────────────────────────────── */
+  .intro {
+    display: flex;
+    flex-direction: column;
+    align-items: inherit;
+    gap: var(--spacing-4);
+    width: 100%;
+  }
+
+  .eyebrow {
+    margin: 0;
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  .eyebrow--red       { color: var(--secondary-50); }
+  .eyebrow--blue      { color: var(--blue-50); }
+  .eyebrow--navy      { color: var(--primary-50); }
+  .eyebrow--dark      { color: var(--blue-10); }
+  .eyebrow--lightBlue { color: var(--primary-20); }
+  .eyebrow--white     { color: var(--neutral-white); }
+  .eyebrow--gradient {
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background: linear-gradient(90deg, var(--primary-50), var(--secondary-50));
+    background-clip: text;
+  }
+
+  /* Fluid 32px → 48px, the live h2-heading scale (same as the Standalone Two Column heading). */
+  .heading {
+    margin: 0;
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+    overflow-wrap: break-word;
+    color: inherit;
+  }
+
+  .text {
+    margin: 0;
+    max-inline-size: var(--container-lg);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    overflow-wrap: break-word;
+    /* Keeps line breaks typed in Studio. */
+    white-space: pre-line;
+    color: inherit;
+  }
+
+  /* ─── Actions ───────────────────────────────────────────────────────────── */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-4);
+    width: 100%;
+  }
+
+  section.align-center .actions {
+    justify-content: center;
+  }
+
+  /* ─── Image ─────────────────────────────────────────────────────────────── */
+  .media {
+    align-self: stretch;
+    margin: 0;
+  }
+
+  /* Intrinsic width (from the width/height attributes), capped at the content
+     width, so a smaller image is centred instead of upscaled. */
+  .image {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    margin-inline: auto;
+  }
+</style>

@@ -44,7 +44,7 @@ export async function getHeader(request?: Request) {
           _key,
           title,
           label,
-          image{ asset->{ url } },
+          image{ asset->{ url, metadata{ dimensions{ width, height } } } },
           link{
             href,
             openInNewTab
@@ -166,7 +166,7 @@ export async function getLayoutData(request?: Request) {
             _key,
             title,
             label,
-            image{ asset->{ url } },
+            image{ asset->{ url, metadata{ dimensions{ width, height } } } },
             link{
               href,
               openInNewTab
@@ -287,7 +287,15 @@ const globalStatsLocaleFields = groq`
   stats[]{
     _key,
     value,
-    label
+    label,
+    icon{
+      asset->{
+        _id,
+        url,
+        extension,
+        metadata{ dimensions{ width, height } }
+      }
+    }
   }
 `;
 
