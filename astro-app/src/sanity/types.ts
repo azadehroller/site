@@ -1073,24 +1073,41 @@ export interface Post {
 
 // Footer Global Types
 export interface FooterLink {
+  _key?: string;
   label: string;
   url: string;
+  /** "Open in New Tab" in the Studio. */
   isExternal?: boolean;
 }
 
 export interface QuickLink extends FooterLink {
+  /** Raw SVG markup, decorative. */
   icon?: string;
 }
 
 export interface FooterColumn {
+  _key?: string;
   title: string;
-  links: FooterLink[];
+  links?: FooterLink[];
 }
 
+export type SocialPlatform = 'linkedin' | 'youtube' | 'facebook' | 'twitter' | 'instagram';
+
 export interface SocialLink {
-  platform: 'linkedin' | 'youtube' | 'facebook' | 'twitter' | 'instagram';
+  _key?: string;
+  platform: SocialPlatform;
   url: string;
   icon?: string;
+}
+
+/** Country codes the footer can show a "Contact Sales" phone link for. */
+export type FooterSalesCountry = 'US' | 'GB' | 'AU';
+
+export interface FooterSalesContact {
+  _key?: string;
+  country: FooterSalesCountry;
+  /** E.164, e.g. +18334514741. */
+  phoneNumber: string;
 }
 
 export interface FooterGlobal {
@@ -1103,6 +1120,9 @@ export interface FooterGlobal {
   newsletterPlaceholder?: string;
   // Quick links
   quickLinks?: QuickLink[];
+  // Region-specific "Contact Sales" quick link
+  salesContactLabel?: string;
+  salesContacts?: FooterSalesContact[];
   // Navigation columns
   columns?: FooterColumn[];
   // Bottom bar

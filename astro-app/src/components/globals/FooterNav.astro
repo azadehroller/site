@@ -1,194 +1,304 @@
 ---
-interface QuickLink {
-  _key?: string;
-  label: string;
-  url: string;
-  icon?: string;
-  isExternal?: boolean;
-}
-
-interface FooterLink {
-  _key?: string;
-  label: string;
-  url: string;
-  isExternal?: boolean;
-}
-
-interface FooterColumn {
-  _key?: string;
-  title: string;
-  links: FooterLink[];
-}
+/**
+ * Footer navigation: the icon quick links row and the link columns.
+ *
+ * Phones (under 768px): each column collapses into an accordion once JS runs
+ * (a <button aria-expanded> inside the column heading). Without JS every list
+ * stays open, so all links are always reachable. Tablets get a 3-column grid
+ * and desktops (1024px+) live's 5 columns. Below 1024px every link is at
+ * least 44px tall for touch.
+ */
+import type { FooterColumn, QuickLink } from '../../sanity/types';
 
 interface Props {
+  /** Already filtered to safe hrefs (see footer/footerContent.ts). */
   quickLinks?: QuickLink[];
   columns?: FooterColumn[];
 }
 
 const { quickLinks = [], columns = [] } = Astro.props;
+
+const newTabProps = (isExternal?: boolean) =>
+  isExternal ? { target: '_blank', rel: 'noopener' } : {};
 ---
 
-{quickLinks.length > 0 && (
-  <>
-    <div class="footer-quick-links flex flex-wrap">
-      {quickLinks.map((link) => (
-        <a
-          href={link.url}
-          class="footer-quick-link flex items-center"
-          target={link.isExternal ? '_blank' : undefined}
-          rel={link.isExternal ? 'noopener noreferrer' : undefined}
-        >
-          {link.icon && (
-            <span class="footer-quick-link__icon flex-center" set:html={link.icon}></span>
-          )}
-          {link.label}
-        </a>
-      ))}
-    </div>
-    <div class="footer-divider"></div>
-  </>
-)}
+{(quickLinks.length > 0 || columns.length > 0) && (
+  <nav class="footer-nav" aria-label="Footer">
+    {quickLinks.length > 0 && (
+      <ul class="footer-quick">
+        {quickLinks.map((link) => (
+          <li>
+            <a href={link.url} class="footer-quick__link" {...newTabProps(link.isExternal)}>
+              {link.icon && <span class="footer-quick__icon" aria-hidden="true" set:html={link.icon} />}
+              <span>{link.label}</span>
+              {link.isExternal && <span class="sr-only"> (opens in a new tab)</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
 
-{columns.length > 0 && (
-  <nav class="footer-nav grid grid-cols-5" aria-label="Footer Navigation">
-    {columns.map((column) => (
-      <div class="footer-nav-column stack">
-        <h3 class="footer-nav-column__title inline-block">{column.title}</h3>
-        {column.links && column.links.length > 0 && (
-          <div class="footer-nav-column__links stack">
-            {column.links.map((link) => (
-              <a
-                href={link.url}
-                class="footer-nav-link block"
-                target={link.isExternal ? '_blank' : undefined}
-                rel={link.isExternal ? 'noopener noreferrer' : undefined}
-              >
-                {link.label}
-              </a>
-            ))}
-          </div>
-        )}
-      </div>
-    ))}
+    {columns.length > 0 && (
+      <ul class="footer-columns">
+        {columns.map((column, index) => {
+          const panelId = `footer-column-${index}`;
+          return (
+            <li class="footer-column" data-footer-column>
+              <h2 class="footer-column__title">
+                <span class="footer-column__label" data-footer-column-label>{column.title}</span>
+                <button
+                  type="button"
+                  class="footer-column__toggle"
+                  aria-expanded="false"
+                  aria-controls={panelId}
+                  data-footer-column-toggle
+                  hidden
+                >
+                  <span>{column.title}</span>
+                  <svg class="footer-column__chevron" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                    <path d="m4 6 4 4 4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </button>
+              </h2>
+              <ul class="footer-column__links" id={panelId} data-footer-column-panel>
+                {column.links?.map((link) => (
+                  <li>
+                    <a href={link.url} class="footer-column__link" {...newTabProps(link.isExternal)}>
+                      {link.label}
+                      {link.isExternal && <span class="sr-only"> (opens in a new tab)</span>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          );
+        })}
+      </ul>
+    )}
   </nav>
 )}
 
-<style>
-  .footer-divider {
-    height: 1px;
-    background: var(--white-alpha-30);
-    width: 100%;
+<script>
+  /*
+   * Phone accordion for the footer columns. Server HTML keeps every list open;
+   * under 768px this swaps each heading's text for its toggle button and
+   * closes the lists. At 768px+ the plain heading and open lists come back.
+   */
+  const phoneQuery = window.matchMedia('(max-width: 767.98px)');
+
+  function syncFooterColumns(): void {
+    const collapsible = phoneQuery.matches;
+    document.querySelectorAll<HTMLElement>('[data-footer-column]').forEach((column) => {
+      const label = column.querySelector<HTMLElement>('[data-footer-column-label]');
+      const toggle = column.querySelector<HTMLButtonElement>('[data-footer-column-toggle]');
+      const panel = column.querySelector<HTMLElement>('[data-footer-column-panel]');
+      if (!label || !toggle || !panel) return;
+      label.hidden = collapsible;
+      toggle.hidden = !collapsible;
+      panel.hidden = collapsible && toggle.getAttribute('aria-expanded') !== 'true';
+    });
   }
 
-  .footer-quick-links {
-    gap: var(--spacing-6);
-    padding: var(--spacing-4) 0;
+  document.addEventListener('click', (event) => {
+    if (!(event.target instanceof Element)) return;
+    const toggle = event.target.closest<HTMLButtonElement>('[data-footer-column-toggle]');
+    const panelId = toggle?.getAttribute('aria-controls');
+    const panel = panelId ? document.getElementById(panelId) : null;
+    if (!toggle || !panel) return;
+    const expanded = toggle.getAttribute('aria-expanded') === 'true';
+    toggle.setAttribute('aria-expanded', String(!expanded));
+    panel.hidden = expanded;
+  });
+
+  phoneQuery.addEventListener('change', syncFooterColumns);
+  syncFooterColumns();
+  // View transitions swap the footer without re-running this module.
+  document.addEventListener('astro:after-swap', syncFooterColumns);
+</script>
+
+<style>
+  /* Values in comments are live www.roller.software at 1280px. */
+  .footer-quick,
+  .footer-columns,
+  .footer-column__links {
     list-style: none;
     margin: 0;
+    padding: 0;
   }
 
-  .footer-quick-link {
-    gap: var(--spacing-1);
+  .footer-nav a {
     color: var(--neutral-white);
     text-decoration: none;
-    /* Live small print: 0.875rem, i.e. 12.45px on phones (--phone-rem-scale). */
-    font-size: calc(var(--font-size-14) * var(--phone-rem-scale));
-    line-height: var(--line-height-21);
-    transition: opacity 0.2s ease;
   }
 
-  .footer-quick-link:hover {
-    opacity: 0.8;
+  .footer-nav a:hover {
     text-decoration: underline;
   }
 
-  .footer-quick-link__icon {
-    width: 16px;
-    height: 16px;
+  /* ─── Quick links (Pricing, Get started, Contact Support) ────────── */
+  .footer-quick {
+    border-block-start: 1px solid var(--neutral-white);
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--spacing-4);
+    padding-block: var(--spacing-1);
   }
 
-  .footer-nav {
-    gap: var(--spacing-8);
+  .footer-quick__link {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
     font-size: var(--font-size-14);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-22);
+    min-block-size: var(--touch-target-min);
   }
 
-  .footer-nav-column {
-    gap: var(--spacing-4);
+  .footer-quick__icon {
+    display: flex;
+    flex-shrink: 0;
+    inline-size: var(--spacing-4);
+    block-size: var(--spacing-4);
   }
 
-  .footer-nav-column__title {
+  .footer-quick__icon :global(svg) {
+    inline-size: 100%;
+    block-size: 100%;
+  }
+
+  /* ─── Columns ────────────────────────────────────────────────────── */
+  .footer-columns {
+    border-block-start: 1px solid var(--neutral-white);
+    padding-block: var(--spacing-2);
+  }
+
+  .footer-column + .footer-column {
+    border-block-start: 1px solid var(--white-alpha-30);
+  }
+
+  .footer-column__title {
+    color: var(--neutral-white);
     font-size: var(--font-size-14);
     font-weight: var(--font-weight-800);
-    line-height: var(--line-height-21);
-    color: var(--neutral-white);
-    margin: 0;
-    cursor: auto;
-    margin-block-end: var(--size-3, 12px);
-  }
-
-  .footer-nav-column__title:hover {
-    text-decoration: none;
-  }
-
-  .footer-nav-column__links {
-    gap: var(--spacing-1);
-    margin-block-end: var(--size-3, 12px);
-  }
-
-  .footer-nav-column__links a {
+    letter-spacing: normal;
     line-height: var(--line-height-24);
-    padding: 0.125rem 0;
+    margin: 0;
   }
 
-  .footer-nav-link {
-    color: var(--neutral-10);
-    text-decoration: none;
+  .footer-column__label {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--touch-target-min);
+  }
+
+  .footer-column__toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    inline-size: 100%;
+    min-block-size: var(--spacing-12);
+    padding: 0;
+    background: none;
+    border: 0;
+    color: inherit;
+    cursor: pointer;
+    font: inherit;
+    text-align: start;
+  }
+
+  .footer-column__chevron {
+    flex-shrink: 0;
+    transition: transform var(--transition-duration) var(--transition-easing);
+  }
+
+  .footer-column__toggle[aria-expanded='true'] .footer-column__chevron {
+    transform: rotate(180deg);
+  }
+
+  .footer-column__links {
+    padding-block-end: var(--spacing-2);
+  }
+
+  .footer-column__link {
+    display: flex;
+    align-items: center;
     font-size: var(--font-size-14);
-    line-height: var(--line-height-21);
-    transition: opacity 0.2s ease;
+    line-height: var(--line-height-24);
+    min-block-size: var(--touch-target-min);
   }
 
-  .footer-nav-link:hover {
-    opacity: 0.8;
-    text-decoration: underline;
+  /* Author display rules would otherwise override the hidden attribute. */
+  .footer-column__label[hidden],
+  .footer-column__toggle[hidden],
+  .footer-column__links[hidden] {
+    display: none;
   }
 
-  @media (max-width: 1024px) {
-    .footer-nav {
-      grid-template-columns: repeat(3, 1fr);
+  @media (prefers-reduced-motion: reduce) {
+    .footer-column__chevron {
+      transition: none;
     }
   }
 
-  @media (max-width: 768px) {
-    .footer-nav {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
-    .footer-quick-links {
-      flex-direction: column;
-      gap: var(--spacing-3);
-    }
-  }
-
-  @media (max-width: 480px) {
-    .footer-nav {
-      grid-template-columns: 1fr;
-    }
-  }
-
+  /* ─── Tablet (768px+): one quick-links row, 3-column grid ────────── */
   @media (min-width: 768px) {
-    .footer-quick-links {
+    .footer-quick {
       display: flex;
-      gap: var(--size-6, 24px);
+      flex-wrap: wrap;
+      column-gap: var(--spacing-12); /* 48px */
     }
 
-    .footer-nav {
-      grid-template-columns: repeat(5, 1fr);
-      font-size: var(--font-size-14);
+    .footer-columns {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--spacing-6) var(--spacing-8);
+      padding-block: var(--spacing-8) var(--spacing-6);
     }
 
-    .footer-nav-column__links a {
-      padding: 0.125rem 0;
+    .footer-column + .footer-column {
+      border-block-start: 0;
+    }
+
+    .footer-column__label {
+      min-block-size: 0;
+      margin-block-end: var(--spacing-1);
+    }
+  }
+
+  /* ─── Desktop (1024px+): live layout ─────────────────────────────── */
+  @media (min-width: 1024px) {
+    .footer-quick {
+      padding-block: var(--spacing-4); /* 16px */
+    }
+
+    .footer-quick__link {
+      align-items: flex-start;
+      min-block-size: 0;
+    }
+
+    .footer-columns {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0 var(--spacing-8); /* column gap 32px */
+      /* 48px line to headings. Bottom: the lists' 16px plus live's global
+         ul margin (1.34rem, typography.css) = 37.4px to the bottom bar. */
+      padding-block: var(--spacing-12) 1.34rem;
+    }
+
+    .footer-column__label {
+      display: inline-block;
+      padding-block: 2px;
+      margin-block-end: var(--spacing-4); /* 16px */
+    }
+
+    .footer-column__links {
+      padding-block-end: var(--spacing-4); /* 16px */
+    }
+
+    .footer-column__link {
+      display: block;
+      min-block-size: 0;
+      padding-block: 2px; /* 21px line + 4px = 25px rows */
     }
   }
 </style>

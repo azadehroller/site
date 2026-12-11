@@ -11,22 +11,3 @@
  * layout, color utilities, vendor integrations, …) put it there, NOT here.
  * ---------------------------------------------------------------------------
  */
-
-/* ===================================
-   Footer overrides
-   ===================================
-   Element-level overrides scoped to the .footer subtree. These are global
-   rather than scoped to Footer.astro because they target plain <a>/<ul>/<li>
-   elements within HubSpot-rendered footer content. */
-
-.footer a:hover {
-  text-decoration: underline;
-}
-
-.footer ul {
-  list-style-type: none;
-}
-
-.footer li {
-  margin-left: 0;
-}

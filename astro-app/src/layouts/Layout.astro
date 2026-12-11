@@ -416,22 +416,7 @@ const organizationJsonLd = {
         <slot />
       </main>
     </div>
-    <Footer
-      newsletterTitle={footerData?.newsletterTitle}
-      newsletterDescription={footerData?.newsletterDescription}
-      newsletterButtonText={footerData?.newsletterButtonText}
-      newsletterPlaceholder={footerData?.newsletterPlaceholder}
-      quickLinks={footerData?.quickLinks}
-      columns={footerData?.columns}
-      copyrightText={footerData?.copyrightText}
-      legalLinks={footerData?.legalLinks}
-      socialLinks={footerData?.socialLinks}
-      socialText={footerData?.socialText}
-      showFloatingButton={false}
-      floatingButtonUrl={footerData?.floatingButtonUrl}
-      floatingButtonPrimaryText={footerData?.floatingButtonPrimaryText}
-      floatingButtonSecondaryText={footerData?.floatingButtonSecondaryText}
-    />
+    <Footer data={footerData} showFloatingButton={false} />
     {chatbotConfig?.enabled && <ChatWidget config={chatbotConfig} />}
     {/* View Transitions at end of body so script doesn't block head / above-the-fold parse */}
     {viewTransitionsEnabled && <ClientRouter />}

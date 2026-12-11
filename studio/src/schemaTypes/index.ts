@@ -16,7 +16,7 @@ import advancedImage from './objects/advancedImage'
 import trustedPartner from './objects/trustedPartner'
 import statsSet from './objects/statsSet'
 import quoteBlock from './objects/quoteBlock'
-import { footerGlobal, footerLink, quickLink, footerColumn, socialLink } from './objects/footerGlobal'
+import { footerGlobal, footerLink, quickLink, footerColumn, socialLink, footerSalesContact } from './objects/footerGlobal'
 import post from './documents/post'
 import page from './documents/page'
 import blogTopic from './documents/blogTopic'
@@ -173,6 +173,7 @@ export const schemaTypes = [
   quickLink,
   footerColumn,
   socialLink,
+  footerSalesContact,
   // Forms
   hubspotForm,
   hubspotFormReference,
