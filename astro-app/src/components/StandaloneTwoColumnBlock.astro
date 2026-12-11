@@ -10,6 +10,7 @@ import { cleanStega } from '@utils/stega';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
 import MediaVideo from '@components/ui/MediaVideo.astro';
 import Button from '@components/foundation/Button.astro';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
 import type {
   StandaloneTwoColumnButton,
   StandaloneTwoColumnContentReference,
@@ -23,11 +24,13 @@ import {
   resolveStandaloneTwoColumnBodySize,
   resolveStandaloneTwoColumnButtonStyle,
   resolveStandaloneTwoColumnEyebrowColor,
+  resolveStandaloneTwoColumnHeadingLevel,
   resolveStandaloneTwoColumnHeadingSize,
   resolveStandaloneTwoColumnImageLoading,
   resolveStandaloneTwoColumnLayout,
   resolveStandaloneTwoColumnMediaSide,
   resolveStandaloneTwoColumnMediaType,
+  resolveStandaloneTwoColumnPadding,
   resolveStandaloneTwoColumnRowMode,
   resolveStandaloneTwoColumnStatPlacement,
   resolveStandaloneTwoColumnTextColor,
@@ -44,12 +47,16 @@ const {
   textColor: rawTextColor,
   layout: rawLayout,
   rowMode: rawRowMode,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
   columnLoop = [],
   mediaSide: rawMediaSide,
   mediaOnTopMobile: rawMediaOnTopMobile,
   mediaType: rawMediaType,
   image,
+  mobileImage,
   imageLoading: rawImageLoading,
+  imageShadow,
   wistiaId,
   posterImage,
   stat,
@@ -72,6 +79,10 @@ const isColumnLoop = isStandaloneTwoColumnLoop(layout, rowMode);
 const mediaSide = resolveStandaloneTwoColumnMediaSide(cleanStega(rawMediaSide));
 const mediaType = resolveStandaloneTwoColumnMediaType(cleanStega(rawMediaType));
 const headingSize = resolveStandaloneTwoColumnHeadingSize(cleanStega(heading?.size));
+// Outline level is independent of visual size (hero can be an H1 styled like an H2).
+const HeadingTag = resolveStandaloneTwoColumnHeadingLevel(cleanStega(heading?.level));
+const paddingTop = resolveStandaloneTwoColumnPadding(cleanStega(rawPaddingTop));
+const paddingBottom = resolveStandaloneTwoColumnPadding(cleanStega(rawPaddingBottom));
 const bodySize = resolveStandaloneTwoColumnBodySize(cleanStega(rawBodySize));
 const eyebrowColor = resolveStandaloneTwoColumnEyebrowColor(cleanStega(eyebrow?.color), theme);
 const imageLoading = resolveStandaloneTwoColumnImageLoading(cleanStega(rawImageLoading));
@@ -137,22 +148,33 @@ function buttonHref(btn: StandaloneTwoColumnButton): string {
   return href;
 }
 
-const imageAsset = image?.asset;
-const imageSrc =
-  imageAsset?.url ||
-  (imageAsset?._ref ? urlFor(image as Parameters<typeof urlFor>[0]).width(1200).auto('format').url() : '');
+const desktopImage = buildResponsiveImage(image);
+// Art-directed image below 768px (live hero pattern). Falls back to the main image.
+const phoneImage = buildResponsiveImage(mobileImage);
+const imageSrc = phoneImage?.src || desktopImage?.src || '';
 const imageAlt = cleanStega(image?.alt) || '';
+// Rendered media width for a full-width section, so the browser picks the
+// smallest candidate that covers it. Derived from the CSS below:
+//   - section padding-inline: 48px each side, 64px from 768px (--spacing-12 / --spacing-16)
+//   - columns start at a 768px viewport (live's desktop breakpoint);
+//     column gap 32px (--spacing-8); layout max 1312px
+//   - equal: (container - gap) / 2; biggerLeft: min(26rem = 416px, 38% of container)
+// The same list serves the phone <img> and the desktop <source>: each only uses
+// the part of the range where it applies. Inside narrower parents these are
+// upper bounds, which is safe.
+const imageSizes =
+  layout === 'biggerLeft'
+    ? '(min-width: 1223px) 416px, (min-width: 768px) calc(38vw - 48px), calc(100vw - 96px)'
+    : '(min-width: 1440px) 640px, (min-width: 768px) calc(50vw - 80px), calc(100vw - 96px)';
 
-const logoAsset = quote?.quoterLogo?.asset;
-const logoSrc =
-  logoAsset?.url ||
-  (logoAsset?._ref
-    ? urlFor(quote?.quoterLogo as Parameters<typeof urlFor>[0]).width(120).auto('format').url()
-    : '');
+// Logo renders at up to 130px wide (live quote signature), so 1x–3x candidates.
+const logo = buildResponsiveImage(quote?.quoterLogo, [130, 260, 390]);
+const logoSrc = logo?.src || '';
 const logoAlt = cleanStega(quote?.quoterLogo?.alt) || '';
 const rawLogoAlt = quote?.quoterLogo?.alt;
 
 const hasStat = Boolean(stat?.number || stat?.label);
+const statSuffix = stat?.suffix?.trim() ? stat.suffix : '';
 const showContentStat = hasStat && statPlacement === 'content';
 const showMediaStat = hasStat && statPlacement === 'mediaOverlay';
 const visibleButtons = (buttons || []).filter((btn) => btn?.label);
@@ -172,6 +194,10 @@ function loopImageSrc(item: StandaloneTwoColumnLoopItem): string {
 // Modifier classes on the section — no prefix needed with Astro scoped CSS.
 const sectionClass = [
   `bg-${background}`,
+  paddingTop !== 'default' && `pt-${paddingTop}`,
+  paddingBottom !== 'default' && `pb-${paddingBottom}`,
+  // GROQ returns null for unset fields: only an explicit `false` turns the shadow off.
+  imageShadow === false && 'no-shadow',
   isDark ? 'dark' : 'light',
   `text-${textColor}`,
   isColumnLoop ? 'loop' : layout,
@@ -222,9 +248,9 @@ const sectionClass = [
           )}
 
           {heading?.text && (
-            <h2 class={`heading heading--${headingSize}`} {...createDataSanityAttrs(fieldInfo('heading'))}>
+            <HeadingTag class={`heading heading--${headingSize}`} {...createDataSanityAttrs(fieldInfo('heading'))}>
               {heading.text}
-            </h2>
+            </HeadingTag>
           )}
 
           {body && body.length > 0 && (
@@ -236,19 +262,22 @@ const sectionClass = [
       )}
 
       {showContentStat && (
-        <dl class="stat" {...createDataSanityAttrs(fieldInfo('stat'))}>
-          <div class="stat-item">
-            <dd class="stat-number">
-              {stat?.number}
-              <span class="stat-arrow" aria-hidden="true">
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none">
-                  <path d="M8 3.3 4.5 8h2.3v4.7h2.4V8h2.3L8 3.3Z" fill="currentColor"/>
-                </svg>
-              </span>
-            </dd>
-            {stat?.label && <dt class="stat-label">{stat.label}</dt>}
-          </div>
-        </dl>
+        <div class="stat" {...createDataSanityAttrs(fieldInfo('stat'))}>
+          {stat?.number && (
+            <p class="stat-number">
+              <span>{stat.number}</span>
+              <svg class="stat-arrow" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" fill="none">
+                <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M20 13.333v8h-8v-8H6.667L16 4l9.333 9.333H20Zm5.333 13.334V24H6.667v2.667h18.666Z"/>
+              </svg>
+            </p>
+          )}
+          {(stat?.label || statSuffix) && (
+            <p class="stat-label">
+              {stat?.label && <strong>{stat.label}</strong>}
+              {statSuffix && <span>{` ${statSuffix}`}</span>}
+            </p>
+          )}
+        </div>
       )}
 
       {hasQuote && (
@@ -258,8 +287,19 @@ const sectionClass = [
             <footer class="quote-footer">
               {logoSrc && (
                 <figure class="logo-wrap" {...createDataSanityAttrs(fieldInfo('quote.quoterLogo'))}>
-                  <img class="logo" src={logoSrc} alt={logoAlt} loading="lazy" width="91" height="48" />
-                  {rawLogoAlt && <span class="sr-only">{rawLogoAlt}</span>}
+                  <img
+                    class="logo"
+                    src={logoSrc}
+                    srcset={logo?.srcset}
+                    sizes={logo?.srcset ? '130px' : undefined}
+                    alt={logoAlt}
+                    width={logo?.width}
+                    height={logo?.height}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                  {/* Carries stega for click-to-edit only; hidden so screen readers don't hear the alt twice. */}
+                  {rawLogoAlt && <span class="sr-only" aria-hidden="true">{rawLogoAlt}</span>}
                 </figure>
               )}
               <div class="attribution">
@@ -272,7 +312,7 @@ const sectionClass = [
       )}
 
       {visibleButtons.length > 0 && (
-        <nav class="actions" aria-label="Actions">
+        <div class="actions">
           {visibleButtons.map((btn) => {
             const style = resolveStandaloneTwoColumnButtonStyle(cleanStega(btn.style));
             const href = buttonHref(btn);
@@ -292,7 +332,7 @@ const sectionClass = [
               />
             );
           })}
-        </nav>
+        </div>
       )}
     </div>
 
@@ -300,15 +340,31 @@ const sectionClass = [
       <div class="media">
         {mediaType === 'image' && imageSrc && (
           <figure class="figure" {...createDataSanityAttrs(fieldInfo('image'))}>
-            <img
-              class="image"
-              src={imageSrc}
-              alt={imageAlt}
-              loading={imageLoading}
-              decoding="async"
-              fetchpriority={imageLoading === 'eager' ? 'high' : undefined}
-            />
-            {image?.alt && <span class="sr-only">{image.alt}</span>}
+            <picture class="picture">
+              {phoneImage && desktopImage && (
+                <source
+                  media="(min-width: 768px)"
+                  srcset={desktopImage.srcset ?? desktopImage.src}
+                  sizes={desktopImage.srcset ? imageSizes : undefined}
+                  width={desktopImage.width}
+                  height={desktopImage.height}
+                />
+              )}
+              <img
+                class="image"
+                src={imageSrc}
+                srcset={(phoneImage ?? desktopImage)?.srcset}
+                sizes={(phoneImage ?? desktopImage)?.srcset ? imageSizes : undefined}
+                alt={imageAlt}
+                width={(phoneImage ?? desktopImage)?.width}
+                height={(phoneImage ?? desktopImage)?.height}
+                loading={imageLoading}
+                decoding={imageLoading === 'eager' ? undefined : 'async'}
+                fetchpriority={imageLoading === 'eager' ? 'high' : undefined}
+              />
+            </picture>
+            {/* Carries stega for click-to-edit only; hidden so screen readers don't hear the alt twice. */}
+            {image?.alt && <span class="sr-only" aria-hidden="true">{image.alt}</span>}
           </figure>
         )}
         {mediaType === 'wistia' && (
@@ -344,6 +400,13 @@ const sectionClass = [
       padding-inline: var(--spacing-16);
     }
   }
+
+  /* Padding steps (default = --spacing-20 above). Lets stacked rows sit close
+     together and lets a hero run straight into the next section. */
+  section.pt-small { padding-block-start: var(--spacing-10); }
+  section.pt-none  { padding-block-start: 0; }
+  section.pb-small { padding-block-end: var(--spacing-10); }
+  section.pb-none  { padding-block-end: 0; }
 
   /* ─── Surface tokens ─────────────────────────────────────────────────────
      Each modifier class sets the section background and cascades color to
@@ -386,7 +449,7 @@ const sectionClass = [
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--spacing-6);
+    gap: var(--spacing-4);
     width: 100%;
     min-width: 0;
   }
@@ -397,30 +460,36 @@ const sectionClass = [
   section.content-top .content { order: 1; }
   section.content-top .media   { order: 2; }
 
-  @container (min-width: 36rem) {
-    section.equal .layout {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    }
+  /* Two columns from a 768px viewport, stacked below (live's breakpoint).
+     The section is the container, but its padding grows at 768px, so its
+     width alone cannot express that switch: the viewport query sets it and
+     the container query keeps the block stacked in a narrow parent. */
+  @media (min-width: 48rem) {
+    @container (min-width: 512px) {
+      section.equal .layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      }
 
-    section.biggerLeft.media-right .layout {
-      grid-template-columns: minmax(0, 1fr) minmax(0, min(26rem, 38%));
-    }
+      section.biggerLeft.media-right .layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, min(26rem, 38%));
+      }
 
-    section.biggerLeft.media-left .layout {
-      grid-template-columns: minmax(0, min(26rem, 38%)) minmax(0, 1fr);
-    }
+      section.biggerLeft.media-left .layout {
+        grid-template-columns: minmax(0, min(26rem, 38%)) minmax(0, 1fr);
+      }
 
-    section.equal.media-left .media,
-    section.biggerLeft.media-left .media    { order: 1; }
-    section.equal.media-left .content,
-    section.biggerLeft.media-left .content  { order: 2; }
-    section.equal.media-right .content,
-    section.biggerLeft.media-right .content { order: 1; }
-    section.equal.media-right .media,
-    section.biggerLeft.media-right .media   { order: 2; }
+      section.equal.media-left .media,
+      section.biggerLeft.media-left .media    { order: 1; }
+      section.equal.media-left .content,
+      section.biggerLeft.media-left .content  { order: 2; }
+      section.equal.media-right .content,
+      section.biggerLeft.media-right .content { order: 1; }
+      section.equal.media-right .media,
+      section.biggerLeft.media-right .media   { order: 2; }
 
-    .content {
-      gap: var(--spacing-12);
+      .content {
+        gap: var(--spacing-10);
+      }
     }
   }
 
@@ -491,42 +560,46 @@ const sectionClass = [
     border-inline-start-color: var(--white-alpha-24);
   }
 
-  @container (min-width: 36rem) {
-    .loop-items {
-      gap: 0;
-    }
+  /* Same 768px switch as the two-column layout above. */
+  @media (min-width: 48rem) {
+    @container (min-width: 512px) {
+      .loop-items {
+        gap: 0;
+      }
 
-    .row {
-      grid-template-columns: minmax(0, 1fr) minmax(0, min(26rem, 38%));
-      align-items: center;
-      gap: var(--spacing-8);
-      padding-block: var(--spacing-6);
-      padding-inline-start: 0;
-      border-inline-start: 0;
-      border-block-start: 1px solid var(--blue-90, #cedffd);
-    }
+      .row {
+        grid-template-columns: minmax(0, 1fr) minmax(0, min(26rem, 38%));
+        align-items: center;
+        gap: var(--spacing-8);
+        padding-block: var(--spacing-6);
+        padding-inline-start: 0;
+        border-inline-start: 0;
+        border-block-start: 1px solid var(--blue-90, #cedffd);
+      }
 
-    .row:last-child {
-      border-block-end: 1px solid var(--blue-90, #cedffd);
-    }
+      .row:last-child {
+        border-block-end: 1px solid var(--blue-90, #cedffd);
+      }
 
-    section.dark .row {
-      border-block-start-color: var(--white-alpha-24);
-      border-block-end-color: var(--white-alpha-24);
-    }
+      section.dark .row {
+        border-block-start-color: var(--white-alpha-24);
+        border-block-end-color: var(--white-alpha-24);
+      }
 
-    .row-media {
-      width: 100%;
-      max-width: none;
-      justify-content: center;
-    }
+      .row-media {
+        width: 100%;
+        max-width: none;
+        justify-content: center;
+      }
 
-    .row-img {
-      max-height: 16.25rem;
+      .row-img {
+        max-height: 16.25rem;
+      }
     }
   }
 
-  @container (min-width: 52rem) {
+  /* 740px = the previous 52rem at the old 14.224px root (unchanged switch). */
+  @container (min-width: 740px) {
     .row-heading {
       font-size: var(--font-size-48);
     }
@@ -546,7 +619,7 @@ const sectionClass = [
     line-height: var(--line-height-24);
   }
 
-  .eyebrow--red       { color: var(--red-55); }
+  .eyebrow--red       { color: var(--secondary-50); }
   .eyebrow--blue      { color: var(--blue-50); }
   .eyebrow--navy      { color: var(--primary-50); }
   .eyebrow--dark      { color: var(--blue-10); }
@@ -568,19 +641,26 @@ const sectionClass = [
   }
 
   /* Note: --big and --bigger currently match --normal visually.
-     Differentiate here once design specs for those sizes are confirmed. */
+     Differentiate here once design specs for those sizes are confirmed.
+     Fluid 32px → 48px, the same scale as the live site's h2-heading. */
   .heading--normal,
   .heading--big,
   .heading--bigger {
-    font-size: var(--font-size-32);
+    font-size: var(--font-size-fluid-48);
     line-height: var(--line-height-20);
   }
 
-  @container (min-width: 40rem) {
-    .heading--normal,
-    .heading--big,
-    .heading--bigger {
-      font-size: var(--font-size-48);
+  /* As the page h1 (the hero) it follows live's h1: 2.5rem on phones
+     (35.56px, live's phone root), then the fluid 32 → 48px scale with a
+     tighter 1.12 line height from 768px. */
+  h1.heading {
+    font-size: calc(var(--size-5) * var(--phone-rem-scale));
+  }
+
+  @media (min-width: 48rem) {
+    h1.heading {
+      font-size: var(--font-size-fluid-48);
+      line-height: var(--line-height-18);
     }
   }
 
@@ -592,7 +672,17 @@ const sectionClass = [
 
   .body--small  { font-size: var(--font-size-14); line-height: var(--line-height-24); }
   .body--normal { font-size: var(--font-size-16); line-height: var(--line-height-24); }
-  .body--large  { font-size: var(--font-size-18); line-height: var(--line-height-24); }
+  .body--large  { font-size: var(--font-size-16); line-height: var(--line-height-24); }
+
+  /* 18px from 768px, 16px below: live's text-lg (1.125rem on its
+     14.224px / 16px root). */
+  @media (min-width: 48rem) {
+    .body--large { font-size: var(--font-size-18); }
+  }
+
+  /* Paragraphs take the body size above instead of the base p rule
+     (typography.css), which would pin them to 16px. */
+  .body :global(p) { font-size: inherit; }
 
   .body :global(p),
   .body :global(ul),
@@ -630,51 +720,60 @@ const sectionClass = [
 
   /* ─── Stat ──────────────────────────────────────────────────────────────── */
   .stat {
-    padding-inline-start: var(--spacing-4);
-    border-inline-start: 2px solid var(--red-55);
-  }
-
-  .stat-item {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-1);
+    padding-inline-start: var(--spacing-3);
+    border-inline-start: 2px solid var(--secondary-50);
   }
 
   .stat-number {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     gap: var(--spacing-2);
-    font-size: var(--font-size-48);
-    font-weight: var(--font-weight-800);
-    line-height: var(--line-height-20);
+    margin: 0;
+    font-size: var(--font-size-40);
+    font-weight: var(--font-weight-700);
+    line-height: var(--line-height-16);
     letter-spacing: var(--letter-spacing-snug);
     color: inherit;
   }
 
-  .stat-arrow { color: var(--green-60); }
+  .stat-arrow {
+    flex-shrink: 0;
+    width: var(--spacing-8);
+    height: var(--spacing-8);
+    color: var(--green-60);
+  }
 
   .stat-label {
+    margin: 0;
     font-size: var(--font-size-16);
     line-height: var(--line-height-24);
+    color: inherit;
+  }
+
+  .stat-label strong {
+    font-weight: var(--font-weight-700);
   }
 
   /* ─── Quote ─────────────────────────────────────────────────────────────── */
   .quote {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-4);
+    gap: var(--spacing-3);
     margin: 0;
-    padding-inline-start: var(--spacing-4);
+    padding-inline-start: var(--spacing-3);
     /* Reset physical border-left from global blockquote styles; use logical property. */
     border-left: 0;
-    border-inline-start: 2px solid var(--red-55);
+    border-inline-start: 2px solid var(--secondary-50);
     width: 100%;
   }
 
   .quote-text {
     margin: 0;
-    font-size: inherit;
-    line-height: inherit;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
     font-style: normal;
     color: inherit;
   }
@@ -683,22 +782,24 @@ const sectionClass = [
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: var(--spacing-4);
+    gap: var(--spacing-3);
   }
 
+  /* Logo keeps its own aspect ratio, capped at the live signature width. */
   .logo-wrap {
+    --s2c-logo-max: 8.125rem; /* 130px, live quote logo */
     position: relative;
     display: block;
     margin: 0;
     flex-shrink: 0;
-    width: 91px;
-    height: 48px;
+    max-inline-size: var(--s2c-logo-max);
   }
 
   .logo {
     display: block;
-    width: 91px;
-    height: 48px;
+    inline-size: auto;
+    max-inline-size: 100%;
+    block-size: auto;
     object-fit: contain;
   }
 
@@ -742,12 +843,21 @@ const sectionClass = [
     width: 100%;
   }
 
+  .picture {
+    display: block;
+  }
+
   .image {
     display: block;
     width: 100%;
     max-width: 100%;
     height: auto;
     box-shadow: var(--shadow-image);
+  }
+
+  /* Transparent product shots (live homepage) carry their own depth. */
+  section.no-shadow .image {
+    box-shadow: none;
   }
 
   .media-stat {

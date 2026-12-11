@@ -6,11 +6,13 @@ import type {
   StandaloneTwoColumnBodySize,
   StandaloneTwoColumnButtonStyle,
   StandaloneTwoColumnEyebrowColor,
+  StandaloneTwoColumnHeadingLevel,
   StandaloneTwoColumnHeadingSize,
   StandaloneTwoColumnImageLoading,
   StandaloneTwoColumnLayout,
   StandaloneTwoColumnMediaSide,
   StandaloneTwoColumnMediaType,
+  StandaloneTwoColumnPadding,
   StandaloneTwoColumnRowMode,
   StandaloneTwoColumnStatPlacement,
   StandaloneTwoColumnTextColor,
@@ -18,13 +20,19 @@ import type {
 } from './options';
 
 export interface StandaloneTwoColumnAsset {
+  _id?: string;
   _ref?: string;
   url?: string;
+  metadata?: {
+    dimensions?: { width?: number; height?: number };
+  };
 }
 
 export interface StandaloneTwoColumnImage {
   asset?: StandaloneTwoColumnAsset;
   alt?: string;
+  crop?: { top?: number; bottom?: number; left?: number; right?: number };
+  hotspot?: { x?: number; y?: number; width?: number; height?: number };
 }
 
 export interface StandaloneTwoColumnContentReference {
@@ -64,17 +72,25 @@ export interface StandaloneTwoColumnProps {
   textColor?: StandaloneTwoColumnTextColor;
   layout?: StandaloneTwoColumnLayout;
   rowMode?: StandaloneTwoColumnRowMode;
+  paddingTop?: StandaloneTwoColumnPadding;
+  paddingBottom?: StandaloneTwoColumnPadding;
   columnLoop?: StandaloneTwoColumnLoopItem[];
   mediaSide?: StandaloneTwoColumnMediaSide;
   mediaOnTopMobile?: boolean;
   mediaType?: StandaloneTwoColumnMediaType;
   image?: StandaloneTwoColumnImage;
+  /** Optional art-directed image for viewports below 768px. Uses the main image alt. */
+  mobileImage?: StandaloneTwoColumnImage;
   imageLoading?: StandaloneTwoColumnImageLoading;
+  /** Soft drop shadow behind the image. Defaults to on (original block look). */
+  imageShadow?: boolean;
   wistiaId?: string;
   posterImage?: StandaloneTwoColumnImage;
   stat?: {
     number?: string;
     label?: string;
+    /** Regular-weight text after the bold label, e.g. "with ROLLER". */
+    suffix?: string;
     placement?: StandaloneTwoColumnStatPlacement;
   };
   eyebrow?: {
@@ -84,6 +100,7 @@ export interface StandaloneTwoColumnProps {
   heading?: {
     text?: string;
     size?: StandaloneTwoColumnHeadingSize;
+    level?: StandaloneTwoColumnHeadingLevel;
   };
   body?: PortableTextBlock[];
   bodySize?: StandaloneTwoColumnBodySize;

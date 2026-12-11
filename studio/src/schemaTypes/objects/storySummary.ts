@@ -146,6 +146,59 @@ export default defineType({
           return true
         }),
     }),
+    defineField({
+      name: 'customerDescription',
+      title: 'About the Customer',
+      type: 'text',
+      rows: 3,
+      description: 'Short description of the customer, shown beside the logo.',
+    }),
+    defineField({
+      name: 'jumpLinks',
+      title: 'Jump Links',
+      type: 'array',
+      description:
+        'Links to the Story Sections on this page. Each anchor must match the Anchor ID of a Story Section.',
+      of: [
+        {
+          type: 'object',
+          name: 'storySummaryJumpLink',
+          title: 'Jump Link',
+          fields: [
+            defineField({
+              name: 'label',
+              title: 'Label',
+              type: 'string',
+              description: 'For example "The Challenge for Area 51".',
+              validation: (Rule) => Rule.required(),
+            }),
+            defineField({
+              name: 'anchorId',
+              title: 'Anchor ID',
+              type: 'string',
+              description: 'The Anchor ID of the Story Section to jump to, for example "problem".',
+              validation: (Rule) =>
+                Rule.required().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+                  name: 'lowercase letters, numbers and hyphens',
+                }),
+            }),
+          ],
+          preview: {
+            select: {
+              label: 'label',
+              anchorId: 'anchorId',
+            },
+            prepare({label, anchorId}: {label?: string; anchorId?: string}) {
+              return {
+                title: label || 'Untitled link',
+                subtitle: anchorId ? `#${anchorId}` : 'No anchor yet',
+              }
+            },
+          },
+        },
+      ],
+      validation: (Rule) => Rule.max(6),
+    }),
   ],
   preview: {
     select: {

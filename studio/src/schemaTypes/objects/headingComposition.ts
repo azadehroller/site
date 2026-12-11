@@ -269,7 +269,7 @@ export default defineType({
               type: 'array',
               of: [{type: 'string'}],
               description:
-                'Leave empty to show to all regions. Select one or more to restrict this variant to visitors from those regions.',
+                'Leave empty to show to all regions. Select one or more to restrict this variant to visitors from those regions. Note: region targeting currently only works on pages that opt in to location-based content. Today that is the homepage, and only while it has a Logo Carousel set to the visitor\'s region (auto). On every other page, region-targeted variants are never shown and visitors see the default or an all-regions variant.',
               options: {
                 list: [
                   {title: 'Americas (AMER)', value: 'AMER'},

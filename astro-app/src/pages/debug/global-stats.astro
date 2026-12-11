@@ -24,11 +24,11 @@ const previews = [
 ---
 
 <Layout title="Global Stats preview" layoutSanity={layoutSanity}>
-  <main>
+  <div>
     {
       previews.map((preview) => (
         <GlobalStatsBlock content={preview.content} />
       ))
     }
-  </main>
+  </div>
 </Layout>

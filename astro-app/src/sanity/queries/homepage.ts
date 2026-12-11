@@ -2,6 +2,10 @@ import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
 import type { Homepage } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
+import { cardsCarouselFields } from "./cardsCarousel";
+import { logoCarouselFields } from "./logoCarousel";
+import { ctaBannerFields } from "./ctaBanner";
+import { reviewBadgesFields } from "./reviewBadges";
 
 export async function getHomepage(request?: Request, experimentParams?: { experiment: string; variant: string }) {
   return await loadQuery<Homepage | null>({
@@ -17,6 +21,18 @@ export async function getHomepage(request?: Request, experimentParams?: { experi
         ...,
         _type == 'standaloneTwoColumnBlock' => {
           ${standaloneTwoColumnFields}
+        },
+        _type == 'cardsCarousel' => {
+          ${cardsCarouselFields}
+        },
+        _type == 'logoCarousel' => {
+          ${logoCarouselFields}
+        },
+        _type == 'ctaBanner' => {
+          ${ctaBannerFields}
+        },
+        _type == 'reviewBadges' => {
+          ${reviewBadgesFields}
         },
         _type == 'columnsBlock' => {
           _type,

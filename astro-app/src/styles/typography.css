@@ -7,6 +7,14 @@
  *   The number suffix on every token = the value in pixels
  *   (computed at the 16px root font-size).
  *
+ * Root font size and the 768px breakpoint:
+ *   The root is 16px at every width (reset.css), so a token renders at the
+ *   px in its name everywhere. From 768px up that is exactly live
+ *   (roller.software). Below 768px live's root is 0.889 x 16px = 14.224px;
+ *   we keep 16px there so body copy stays 16px on phones, and headings
+ *   (plus the header and footer small print) multiply their rem size by
+ *   --phone-rem-scale to keep live's phone sizes. Body copy never uses it.
+ *
  *   --font-size-24   ->  24px  (1.5rem)
  *   --line-height-24 ->  1.5   (unitless ratio that renders 24px at 16px text)
  *   --font-weight-600 -> 600
@@ -39,6 +47,7 @@
   --font-size-20: 1.25rem;     /* 20px — text-xl                            */
   --font-size-21: 1.33rem;     /* ~21px — main nav                          */
   --font-size-24: 1.5rem;      /* 24px — text-2xl, HubSpot h3               */
+  --font-size-28: 1.75rem;     /* 28px — GlobalStatsCard heading floor      */
   --font-size-29: 1.8rem;      /* ~29px — global.css h3, BlogPost h3        */
   --font-size-30: 1.875rem;    /* 30px — text-3xl                           */
   --font-size-32: 2rem;        /* 32px — h2, blog headings                  */
@@ -48,8 +57,10 @@
   --font-size-48: 3rem;        /* 48px — text-5xl                           */
   --font-size-64: 4rem;        /* 64px — StatsSet desktop, --size-7         */
 
-  /* Fluid sizes — suffix = max pixel value the clamp resolves to. */
-  --font-size-fluid-48: clamp(2em,  3.5vw, 3rem);   /* 32 → 48 — h2 desktop */
+  /* Fluid sizes — suffix = max pixel value the clamp resolves to.
+     fluid-48's floor follows --phone-rem-scale: 28.45px on phones (live's
+     2rem h2 at its 14.224px phone root), 32px from 768px. */
+  --font-size-fluid-48: clamp(calc(2em * var(--phone-rem-scale)), 3.5vw, 3rem); /* 32 → 48 — h2 */
   --font-size-fluid-64: clamp(2rem, 4vw,   4rem);   /* 32 → 64 — h1 desktop */
   --font-size-fluid-96: clamp(4rem, 6vw,   6rem);   /* 64 → 96 — display    */
 
@@ -94,6 +105,14 @@
   --letter-spacing-1px:    1px;     /* BlogPost eyebrow (only fixed-px use) */
 
 
+  /* ─── PHONE SCALE ─────────────────────────────────────────────────────── */
+  /* Multiply a rem size by this where the element must match live's phone
+     size (live renders rem at 14.224px below 768px). 1 from 768px up.
+     Headings, header, announcement bar and footer small print use it;
+     paragraphs and other body copy must not (they stay 16px on phones). */
+  --phone-rem-scale: 1;
+
+
   /* ─── PROJECT ALIASES ─────────────────────────────────────────────────── */
   /* Older naming kept for backwards compatibility with existing components. */
   --fontFamily:        var(--font-family-brand);
@@ -117,6 +136,13 @@
 }
 
 
+@media (max-width: 767.98px) {
+  :where(html) {
+    --phone-rem-scale: 0.889;
+  }
+}
+
+
 /* ===========================================================================
  * BASE TYPOGRAPHY — element defaults
  * Element-level rules that apply typography tokens to the document. Kept in
@@ -137,10 +163,11 @@ h1, h2, h3, h4, h5, h6 {
   line-height: var(--font-lineheight-1);
 }
 
-h1 { font-size: var(--size-5); }
-h2 { font-size: var(--font-size-32); }
-h3 { font-size: var(--font-size-29); }
-h4 { font-size: var(--size-4); }
+/* Phone sizes match live's (rem x --phone-rem-scale); 768px+ below. */
+h1 { font-size: calc(var(--size-5) * var(--phone-rem-scale)); }
+h2 { font-size: calc(var(--font-size-32) * var(--phone-rem-scale)); }
+h3 { font-size: calc(var(--font-size-29) * var(--phone-rem-scale)); }
+h4 { font-size: calc(var(--size-4) * var(--phone-rem-scale)); }
 
 @media (min-width: 768px) {
   h1 {

@@ -1,6 +1,7 @@
 import type { MiddlewareHandler } from 'astro';
 import { resolveAbTest, resolveComponentAbTest, resolveGeo } from './utils/experiments';
 import { isValidPreviewCookieValue, PREVIEW_COOKIE } from '@utils/previewSession';
+import { GEO_VARY_HEADER } from '@utils/geo';
 
 // Enable logging in development to see caching behavior
 const DEBUG_CACHE = import.meta.env.DEV;
@@ -93,6 +94,15 @@ export const onRequest: MiddlewareHandler = async (context, next) => {
   }
 
   const response = await next();
+
+  // Pages that render region-specific HTML (e.g. a Logo Carousel showing the
+  // visitor's regional logos) set locals.geoVary in their frontmatter. Vercel's
+  // edge adds X-Vercel-IP-Country to the request BEFORE the CDN cache lookup,
+  // so varying on it gives each country its own cache entry. Only these pages
+  // pay the cache fan-out; every other page keeps one entry per URL.
+  if (context.locals.geoVary) {
+    appendHeader(response.headers, 'Vary', GEO_VARY_HEADER);
+  }
 
   // Set cookies for new visitors after the response is created
   if (context.locals.abTest?.isNew) {

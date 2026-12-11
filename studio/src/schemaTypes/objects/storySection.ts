@@ -27,6 +27,17 @@ export default defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'anchorId',
+      title: 'Anchor ID',
+      type: 'string',
+      description:
+        'Optional. Lets the Story Summary jump links point here, for example "problem". Lowercase letters, numbers and hyphens; unique on the page.',
+      validation: (Rule) =>
+        Rule.regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/, {
+          name: 'lowercase letters, numbers and hyphens',
+        }),
+    }),
+    defineField({
       name: 'body',
       title: 'Body',
       type: 'array',

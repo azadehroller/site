@@ -1,4 +1,4 @@
-import {defineField, defineType} from 'sanity'
+import {defineField, defineType, type PreviewValue} from 'sanity'
 
 /**
  * Global Stats
@@ -75,15 +75,27 @@ function statItem() {
         description: 'The words under the figure.',
         validation: (Rule) => Rule.required(),
       }),
+      defineField({
+        name: 'icon',
+        title: 'Icon',
+        type: 'image',
+        description:
+          'Optional. Shown above the figure in the "Card with icons" design only; the map design ignores it. Upload a square SVG (48 × 48) with no scripts or links inside. It is decorative, so it needs no alt text. Add it in each language you use: you can pick the same file again from the media library.',
+        options: {
+          accept: 'image/svg+xml,image/png,image/webp',
+        },
+      }),
     ],
     preview: {
       select: {
         value: 'value',
         label: 'label',
+        media: 'icon',
       },
-      prepare({value, label}: {value?: string; label?: string}) {
+      prepare({value, label, media}: {value?: string; label?: string; media?: PreviewValue['media']}) {
         return {
           title: [value, label].filter(Boolean).join(' ') || 'Stat',
+          media,
         }
       },
     },

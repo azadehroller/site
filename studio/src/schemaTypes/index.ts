@@ -88,12 +88,18 @@ import btn from './objects/btn'
 import twoColumnSection from './objects/twoColumn/twoColumn'
 import standaloneTwoColumnBlock from './objects/standaloneTwoColumnBlock'
 import globalStatsBlock from './objects/globalStatsBlock'
+import cardsCarousel from './objects/cardsCarousel'
+import logoCarousel from './objects/logoCarousel'
+import ctaBanner from './objects/ctaBanner'
+import reviewBadges from './objects/reviewBadges'
+import { reviewBadgesGlobal } from './documents/reviewBadgesGlobal'
 import storySummary from './objects/storySummary'
 import storySection from './objects/storySection'
 import featureIntroduction from './objects/featureIntroduction'
 import launchCard from './objects/launchCard'
 import eventProgramme from './objects/eventProgramme'
 import speakerList from './objects/speakerList'
+import videoHero from './objects/videoHero'
 
 // Export an array of all the schema types.  This is used in the Sanity Studio configuration. https://www.sanity.io/docs/schema-types
 
@@ -223,6 +229,14 @@ export const schemaTypes = [
   // Standalone Two Column Block — independent page section (not Columns, not TwoColumnSection)
   standaloneTwoColumnBlock,
   globalStatsBlock,
+  cardsCarousel,
+  // Global logo wall, regional logos by visitor country
+  logoCarousel,
+  // Copy + buttons with a wide image below (homepage platform CTA)
+  ctaBanner,
+  // Global review awards: block + the global document it references
+  reviewBadges,
+  reviewBadgesGlobal,
   // Customer story blocks (BLK-23)
   storySummary,
   storySection,
@@ -232,4 +246,6 @@ export const schemaTypes = [
   // Event blocks (BLK-25)
   eventProgramme,
   speakerList,
+  // Hero blocks (BLK-01)
+  videoHero,
 ]

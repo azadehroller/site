@@ -79,6 +79,8 @@ const regularBlocks = [
   // Events
   {type: 'eventProgramme', title: '🗓️ Event Programme', icon: ThListIcon},
   {type: 'speakerList', title: '🎤 Speaker List', icon: UsersIcon},
+  // Heroes
+  {type: 'videoHero', title: '🎬 Video Hero', icon: ComposeIcon},
 ]
 
 // Global Blocks (references to singleton documents)

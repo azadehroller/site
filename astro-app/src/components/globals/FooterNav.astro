@@ -91,7 +91,8 @@ const { quickLinks = [], columns = [] } = Astro.props;
     gap: var(--spacing-1);
     color: var(--neutral-white);
     text-decoration: none;
-    font-size: var(--font-size-14);
+    /* Live small print: 0.875rem, i.e. 12.45px on phones (--phone-rem-scale). */
+    font-size: calc(var(--font-size-14) * var(--phone-rem-scale));
     line-height: var(--line-height-21);
     transition: opacity 0.2s ease;
   }

@@ -90,7 +90,7 @@ const documentType = 'solution';
     } else if (section._type === "standaloneTwoColumnBlock") {
       return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "globalStatsBlock") {
-        return <GlobalStatsBlock language={section.language} />;
+        return <GlobalStatsBlock language={section.language} design={section.design} />;
     } else if (section._type === "twoColumnSection") {
       return <TwoColumnSection {...section} documentId={documentId} documentType={documentType} />;
     }

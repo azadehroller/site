@@ -369,6 +369,15 @@ export const deskStructure: StructureResolver = (S) =>
                     .documentId('widgetStats')
                 ),
               S.listItem()
+                .title('Review Badges')
+                .icon(TagIcon)
+                .child(
+                  S.document()
+                    .schemaType('reviewBadgesGlobal')
+                    .documentId('reviewBadgesGlobal')
+                    .title('Review Badges')
+                ),
+              S.listItem()
                 .title('Widget User Reviews')
                 .icon(TagIcon)
                 .child(

@@ -1,0 +1,313 @@
+---
+/**
+ * Global Stats: "Card with icons" design.
+ *
+ * Matches the live roller.software homepage module (global-4-stats): a white
+ * rounded card on a light blue band, copy panel on the left (stacked on
+ * smaller screens), and the stats in three columns with an icon above each
+ * figure. Data and language handling come from GlobalStatsBlock, so this
+ * design shows exactly the same words as the map design.
+ *
+ * Icons are decorative (the figure and label carry the meaning), so they have
+ * empty alt text. SVGs are served as-is from the Sanity CDN in <img>, which
+ * never runs scripts inside the file. No client JS.
+ */
+import { cleanStega } from '@utils/stega';
+import { urlFor } from '@utils/image';
+import { stableId } from '@utils/stableId';
+import type { GlobalStatsIcon, GlobalStatsItem } from '../../sanity/types';
+
+interface Props {
+  eyebrow?: string;
+  heading?: string;
+  text?: string;
+  stats: GlobalStatsItem[];
+}
+
+const { eyebrow = '', heading = '', text = '', stats } = Astro.props;
+
+/** Icons render in a 48px box (live module size); raster files get a 2x source. */
+const ICON_SIZE = 48;
+
+interface IconSource {
+  src: string;
+  width: number;
+  height: number;
+}
+
+function iconSource(icon: GlobalStatsIcon | null | undefined): IconSource | null {
+  const asset = icon?.asset;
+  const url = cleanStega(asset?.url);
+  if (!asset || !url) return null;
+
+  const width = asset.metadata?.dimensions?.width ?? ICON_SIZE;
+  const height = asset.metadata?.dimensions?.height ?? ICON_SIZE;
+  const isSvg = cleanStega(asset.extension) === 'svg' || url.endsWith('.svg');
+
+  if (isSvg || !asset._id) return { src: url, width, height };
+
+  const src = urlFor({ _type: 'image', asset: { _type: 'reference', _ref: asset._id } })
+    .width(ICON_SIZE * 2)
+    .fit('max')
+    .auto('format')
+    .url();
+  return { src, width, height };
+}
+
+const items = stats.map((stat) => ({ ...stat, iconSource: iconSource(stat.icon) }));
+// Keep figures aligned across a row: reserve the icon slot when any stat has one.
+const hasIcons = items.some((item) => item.iconSource);
+
+// Derived from the content so the id is the same on every render. Two cards
+// with identical content on one page would share an id, but their headings
+// are identical too, so aria-labelledby still names each card correctly.
+const headingId = stableId(
+  'global-stats-card',
+  cleanStega(eyebrow),
+  cleanStega(heading),
+  cleanStega(text),
+  ...stats.flatMap((stat) => [cleanStega(stat.value), cleanStega(stat.label)]),
+);
+const hasCopy = Boolean(eyebrow || heading || text);
+---
+
+<section
+  class="global-stats-card"
+  aria-labelledby={heading ? headingId : undefined}
+  aria-label={heading ? undefined : eyebrow || 'Global stats'}
+>
+  <div class="inner">
+    <div class="card">
+      <div class="layout">
+        {hasCopy && (
+          <div class="copy">
+            {eyebrow && <p class="eyebrow">{eyebrow}</p>}
+            {heading && <h2 id={headingId} class="heading">{heading}</h2>}
+            {text && <p class="text">{text}</p>}
+          </div>
+        )}
+        {items.length > 0 && (
+          <div class="stats">
+            {/* role="list" keeps list semantics in Safari once list-style is removed. */}
+            <ul class="stats-list" role="list">
+              {items.map((item) => (
+                <li class="stat">
+                  {hasIcons && (
+                    <span class="icon">
+                      {item.iconSource && (
+                        <img
+                          src={item.iconSource.src}
+                          alt=""
+                          width={item.iconSource.width}
+                          height={item.iconSource.height}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      )}
+                    </span>
+                  )}
+                  {item.value && <span class="value">{item.value}</span>}
+                  {item.label && <span class="label">{item.label}</span>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* ─── Section ───────────────────────────────────────────────────────────
+     Light blue band, same inline spacing and container as the Review Badges
+     block that sits above it on the homepage, so the two cards line up.
+     Small top step: on the live page this card follows the review badges
+     card inside one band. The bottom leaves room for the card's shadow.
+     Assumption: the 24px top padding (--spacing-6) matches live only because
+     this block follows the Review Badges block on the same light blue band
+     (live homepage order). Placed after anything else it will look tight. */
+  .global-stats-card {
+    display: flex;
+    justify-content: center;
+    padding-block: var(--spacing-6) var(--spacing-20);
+    padding-inline: var(--spacing-12);
+    background-color: var(--blue-99);
+    color: var(--primary-50);
+  }
+
+  @media (min-width: 768px) {
+    .global-stats-card {
+      padding-inline: var(--spacing-16);
+    }
+  }
+
+  .inner {
+    width: 100%;
+    max-width: var(--container-xl);
+    min-width: 0;
+  }
+
+  /* ─── Card ──────────────────────────────────────────────────────────────
+     Live module: 32px outer radius with the soft blue "onlight" shadow, and
+     a 16px clip on the inner grid (the copy panel's corners).             */
+  .card {
+    border-radius: var(--radius-xl);
+    background-color: var(--neutral-white);
+    box-shadow: var(--shadown-onlight);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+  }
+
+  @media (min-width: 1024px) {
+    .layout {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .copy,
+  .stats {
+    padding: var(--spacing-6);
+  }
+
+  @media (min-width: 768px) {
+    .copy,
+    .stats {
+      padding: var(--spacing-12);
+    }
+  }
+
+  /* ─── Copy panel ────────────────────────────────────────────────────── */
+  .copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--spacing-4);
+    background-color: var(--blue-99);
+  }
+
+  .eyebrow,
+  .heading,
+  .text {
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  .eyebrow {
+    font-family: var(--font-family-brand);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+    color: var(--secondary-50);
+  }
+
+  /* Fluid 32px → 48px, the live h2 scale (same as the other homepage sections). */
+  .heading {
+    font-family: var(--font-family-brand);
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+    color: inherit;
+  }
+
+  /* Live's heading sits in a 14px (text-sm) wrapper, so its 2em floor is
+     28px from 768px rather than the 32px of the other sections. */
+  @media (min-width: 48rem) {
+    .heading {
+      font-size: clamp(var(--font-size-28), 3.5vw, var(--font-size-48));
+    }
+  }
+
+  .text {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    color: inherit;
+  }
+
+  /* ─── Stats ─────────────────────────────────────────────────────────────
+     Sized by the panel, not the viewport: the panel is full width when the
+     card stacks and half width beside the copy. Live uses three columns and
+     48px figures at every width from 720px, which overflows on phones and
+     around 1024–1380px; here a figure only grows when a third of the panel
+     can hold "3,500+" at 48px.
+       < 284px panel : two columns, 30px figures (26.67px on phones)
+       ≥ 284px       : three columns (live layout)
+       ≥ 455px       : roomier gaps and 48px figures (live desktop)
+     Thresholds are px: rem in a container query follows the root font
+     size. These are the old 20rem / 32rem at the former 14.224px root, so
+     the switches stay where they were checked against live.               */
+  .stats {
+    container: global-stats-panel / inline-size;
+  }
+
+  .stats-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @container global-stats-panel (min-width: 284px) {
+    .stats-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @container global-stats-panel (min-width: 455px) {
+    .stats-list {
+      gap: var(--spacing-6) var(--spacing-8);
+    }
+  }
+
+  .stat {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .icon {
+    display: block;
+    inline-size: var(--spacing-12);
+    block-size: var(--spacing-12);
+    margin-block-end: var(--spacing-1);
+  }
+
+  .icon img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .value {
+    font-family: var(--font-family-brand);
+    /* 26.67px on phones (live's 1.875rem at its 14.224px phone root), 30px
+       from 768px until the panel is wide enough for 48px. */
+    font-size: calc(var(--font-size-30) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-700);
+    line-height: var(--line-height-19);
+    overflow-wrap: anywhere;
+  }
+
+  .label {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    overflow-wrap: break-word;
+  }
+
+  @container global-stats-panel (min-width: 455px) {
+    .value {
+      font-size: var(--font-size-48);
+      line-height: var(--line-height-16);
+    }
+  }
+</style>

@@ -1,271 +1,616 @@
 ---
+/**
+ * MegaMenuDropdown
+ * One mega-menu panel for a main-nav item. Mirrors the live HubSpot
+ * mega-menu.module (modules/mega-menu.module/module.html), which has one
+ * layout per menu:
+ *   - features:    intro | icon rows with "Top features" badges + CTA | featured cards
+ *   - industries:  intro | 2-column icon grid + CTA                    | featured cards
+ *   - solutions:   intro | icon rows with descriptions (no featured column)
+ *   - why_roller:  3-column grid with column headings                 | featured cards
+ *
+ * Desktop (>= 992px): full-width panel under the header. Opens on hover
+ * (CSS) or from the trigger via keyboard/touch (`.is-active`, Header script).
+ * Mobile (< 992px): accordion panel inside the burger menu. Only the item
+ * titles and the CTA show, in two columns; the Header script animates the
+ * panel height.
+ *
+ * Sizes use `--header-scale` / `--header-rem`, set on `.header`: see the
+ * note at the top of Header.astro's styles.
+ */
+import { stegaClean } from "@sanity/client/stega";
 import type { HeaderMegaMenu } from "@utils/sanity";
 
 interface Props {
   megaMenu: HeaderMegaMenu;
+  /** Panel id, referenced by the trigger's aria-controls. */
+  id: string;
 }
 
-const { megaMenu } = Astro.props;
+const { megaMenu, id } = Astro.props;
+
+type Layout = NonNullable<HeaderMegaMenu["menuType"]>;
+const layouts: readonly Layout[] = ["features", "industries", "solutions", "why_roller"];
+
+// Visual Editing (stega) appends invisible characters to strings: strip them before comparing.
+const clean = (value?: string | null) => stegaClean(value ?? "").trim();
+
+const isLayout = (value: string): value is Layout => (layouts as readonly string[]).includes(value);
+const menuType = clean(megaMenu.menuType);
+const layout: Layout = isLayout(menuType)
+  ? menuType
+  : megaMenu.useAlternateLayout
+    ? (megaMenu.introTitle ? "industries" : "why_roller")
+    : "features";
+
+const items = (megaMenu.items ?? []).filter((item) => item?.title);
+const featuredItems = (megaMenu.featuredItems ?? []).filter((item) => item?.title);
+const hasFeatured = layout !== "solutions" && featuredItems.length > 0;
+const hasCta = Boolean(megaMenu.ctaLabel && megaMenu.ctaLink);
+
+const linkTarget = (openInNewTab?: boolean) => (openInNewTab ? { target: "_blank", rel: "noopener" } : {});
+
+// Featured images render 256px wide: request 2x from the Sanity CDN, not the original.
+const featuredSrc = (url?: string) => {
+  if (!url) return undefined;
+  try {
+    const src = new URL(url);
+    if (src.hostname === "cdn.sanity.io") {
+      src.searchParams.set("w", "512");
+      src.searchParams.set("fit", "max");
+      src.searchParams.set("auto", "format");
+    }
+    return src.toString();
+  } catch {
+    return url;
+  }
+};
 ---
 
-<style is:global>
-  /* Mega dropdown panel */
+<div class:list={["menu-drop-panel", "mega-drop", `mega-drop--${layout}`]} id={id}>
+  <div class="mega-drop-wrapper">
+    <div class="mega-drop__container">
+      {layout === "why_roller" ? (
+        <div class:list={["mega-drop__main", "mega-drop__main--grid", { "mega-drop__main--separated": hasFeatured }]}>
+          {megaMenu.subIntros?.map((subIntro) => (
+            <div class="mega-drop__subintro">
+              <p>{subIntro.title}</p>
+            </div>
+          ))}
+          {items.map((item) => (
+            <a href={item.link?.href || "#"} class="mega-drop__item mega-drop__item--link" {...linkTarget(item.link?.openInNewTab)}>
+              <span class="mega-drop__item-title">{item.title}</span>
+              {item.description && <span class="mega-drop__item-desc">{item.description}</span>}
+            </a>
+          ))}
+          {hasCta && (
+            <a href={megaMenu.ctaLink} class="mega-drop__cta">
+              {megaMenu.ctaLabel}
+              <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M8 0 6.59 1.41 12.17 7H0v2h12.17l-5.58 5.59L8 16l8-8-8-8Z" /></svg>
+            </a>
+          )}
+        </div>
+      ) : (
+        <div class:list={["mega-drop__main", { "mega-drop__main--separated": hasFeatured }]}>
+          {megaMenu.introTitle && (
+            <div class="mega-drop__intro">
+              <p class="mega-drop__intro-title">{megaMenu.introTitle}</p>
+              {megaMenu.introDescription && <p class="mega-drop__intro-desc">{megaMenu.introDescription}</p>}
+            </div>
+          )}
+
+          <div class:list={["mega-drop__list", `mega-drop__list--${layout}`]}>
+            {layout === "features" && items.map((item) => {
+              const topFeatures = (item.topFeatures ?? []).filter((feature) => feature?.title && feature?.link);
+              return (
+                <div class="mega-drop__item">
+                  <div class="mega-drop__item-row">
+                    {item.icon && <span class="mega-drop__icon" aria-hidden="true" set:html={item.icon} />}
+                    <div class="mega-drop__item-body">
+                      <a href={item.link?.href || "#"} class="mega-drop__item-link" {...linkTarget(item.link?.openInNewTab)}>
+                        <span class="mega-drop__item-title">{item.title}</span>
+                      </a>
+                      {topFeatures.length > 0 ? (
+                        <div class="mega-drop__badges">
+                          <span class="mega-drop__badges-label">{item.description || "Top features:"}</span>
+                          {topFeatures.map((feature) => (
+                            <a href={feature.link} class="mega-drop__badge">{feature.title}</a>
+                          ))}
+                        </div>
+                      ) : (
+                        item.description && <p class="mega-drop__item-desc">{item.description}</p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+
+            {layout !== "features" && items.map((item) => (
+              <a href={item.link?.href || "#"} class="mega-drop__item mega-drop__item--link" {...linkTarget(item.link?.openInNewTab)}>
+                <span class="mega-drop__item-row">
+                  {item.icon && <span class="mega-drop__icon" aria-hidden="true" set:html={item.icon} />}
+                  <span class="mega-drop__item-body">
+                    <span class="mega-drop__item-title">{item.title}</span>
+                    {item.description && <span class="mega-drop__item-desc">{item.description}</span>}
+                  </span>
+                </span>
+              </a>
+            ))}
+
+            {hasCta && (
+              <a href={megaMenu.ctaLink} class="mega-drop__cta">
+                {megaMenu.ctaLabel}
+                <svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"><path d="M8 0 6.59 1.41 12.17 7H0v2h12.17l-5.58 5.59L8 16l8-8-8-8Z" /></svg>
+              </a>
+            )}
+          </div>
+        </div>
+      )}
+
+      {hasFeatured && (
+        <div class="mega-drop__featured">
+          {megaMenu.featuredLabel && <p class="mega-drop__featured-label">{megaMenu.featuredLabel}</p>}
+          {featuredItems.map((featured) => {
+            const dimensions = featured.image?.asset?.metadata?.dimensions;
+            const src = featuredSrc(featured.image?.asset?.url);
+            return (
+              <div class="mega-drop__card">
+                <a href={featured.link?.href || "#"} class="mega-drop__card-link" {...linkTarget(featured.link?.openInNewTab)}>
+                  {src && (
+                    <img
+                      src={src}
+                      class="mega-drop__card-image"
+                      alt=""
+                      width={dimensions?.width}
+                      height={dimensions?.height}
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  )}
+                  <span class="mega-drop__card-body">
+                    <span class="mega-drop__card-title">{featured.title}</span>
+                    {featured.label && <span class="mega-drop__card-label">{featured.label}</span>}
+                  </span>
+                </a>
+              </div>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  </div>
+</div>
+
+<style>
+  /* ─── Panel open / close ──────────────────────────────────────────────
+     Closed panels keep height 0 so nothing inside is focusable. Mobile
+     heights are animated by the Header script; desktop only fades, like
+     live (its height snaps open and shut). */
   .menu-drop-panel {
-    overflow: hidden;
-    transition: all 0.4s ease;
     height: 0;
-    cursor: auto;
+    overflow: hidden;
     visibility: hidden;
-    opacity: 0;
+    cursor: auto;
   }
 
+  @media (max-width: 991px) {
+    :global(.main-nav__item.is-active) > .menu-drop-panel {
+      visibility: visible;
+    }
+  }
+
+  @media (min-width: 992px) {
+    .menu-drop-panel {
+      opacity: 0;
+    }
+
+    :global(.main-nav__item.is-active) > .menu-drop-panel {
+      height: auto;
+      visibility: visible;
+    }
+
+    :global(.main-nav__item.is-active) > .menu-drop-panel {
+      opacity: 1;
+    }
+  }
+
+  /* Hover opens only where hover is real (not sticky touch-hover on tablets).
+     `.is-dismissed` is set by Escape until the pointer leaves the item. */
+  @media (min-width: 992px) and (hover: hover) {
+    :global(.main-nav__item:not(.is-dismissed):hover) > .menu-drop-panel {
+      height: auto;
+      visibility: visible;
+    }
+
+    :global(.main-nav__item:not(.is-dismissed):hover) > .menu-drop-panel {
+      opacity: 1;
+    }
+  }
+
+  /* Motion (live timings), only when reduced motion isn't requested. */
+  @media (max-width: 991px) and (prefers-reduced-motion: no-preference) {
+    .menu-drop-panel {
+      transition:
+        height var(--header-accordion-duration) ease,
+        visibility var(--header-accordion-duration) ease;
+    }
+  }
+
+  @media (min-width: 992px) and (prefers-reduced-motion: no-preference) {
+    .menu-drop-panel {
+      transition:
+        opacity var(--header-panel-fade) ease,
+        visibility var(--header-panel-fade) ease;
+    }
+  }
+
+  /* ─── Panel frame ───────────────────────────────────────────────────── */
   .mega-drop {
     position: static;
     width: 100vw;
+    font-family: var(--font-family-brand);
+    text-align: start;
   }
 
   @media (min-width: 992px) {
     .mega-drop {
       position: absolute;
-      top: 80px;
-      left: 0;
+      /* 80px from the header top, like live: overlaps the 88px header's bottom padding. */
+      top: var(--content-offset-desktop);
+      inset-inline: 0;
+      width: auto;
       z-index: 9;
     }
   }
 
-  .mega-drop-wrapper {
-    background: var(--neutral-white, #ffffff);
-    padding: var(--spacing-4);
+  /* Live sets -0.01em on every <p>; these spans were <p>s there.
+     Zero specificity so the margins below win. */
+  :where(.mega-drop p, .mega-drop__item-title, .mega-drop__item-desc, .mega-drop__card-title, .mega-drop__card-label) {
+    margin: 0;
+    letter-spacing: var(--letter-spacing);
+    text-wrap: wrap;
   }
 
   @media (min-width: 992px) {
     .mega-drop-wrapper {
-      padding: var(--spacing-12) 2rem 4rem;
-      box-shadow: 0 10px 40px var(--black-alpha-10);
+      background-color: var(--neutral-white);
+      padding: var(--spacing-12) var(--spacing-8) var(--spacing-16);
     }
   }
 
-  .mega-drop-container {
+  .mega-drop__container {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--spacing-8);
-    max-width: 1312px;
-    margin: 0 auto;
+    gap: var(--spacing-20);
+    width: 100%;
+    max-width: var(--container-xl);
+    margin-inline: auto;
   }
 
-  /* ── Top-level flex wrapper ── */
-  .mega-drop-inner {
+  .mega-drop__main {
+    position: relative;
     display: flex;
-    gap: var(--spacing-8);
-    align-items: flex-start;
-    max-width: 1312px;
-    margin: 0 auto;
-  }
-
-  .mega-drop__intro {
-    max-width: 305px;
-    display: none;
+    flex: 1 1 auto;
+    min-width: 0;
+    gap: var(--spacing-6) var(--spacing-20);
   }
 
   @media (min-width: 992px) {
-    .mega-drop__intro {
+    .mega-drop__main { column-gap: 0; }
+  }
+
+  @media (min-width: 1440px) {
+    .mega-drop__main { column-gap: var(--spacing-20); }
+  }
+
+  /* Vertical rule halfway between the content and the featured column. */
+  .mega-drop__main--separated::after {
+    content: "";
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: calc(-1 * var(--spacing-10));
+    width: 1px;
+    background-color: var(--primary-40);
+  }
+
+  /* ─── Intro (desktop only) ──────────────────────────────────────────── */
+  .mega-drop__intro {
+    display: none;
+    max-width: 305px;
+  }
+
+  @media (min-width: 992px) {
+    .mega-drop__intro { display: block; }
+  }
+
+  /* Live's Industries intro sits one line lower (an empty intro paragraph
+     from the HubSpot data comes first). */
+  .mega-drop--industries .mega-drop__intro {
+    padding-block-start: var(--header-rem);
+  }
+
+  .mega-drop__intro-title {
+    color: var(--primary-50);
+    font-size: calc(var(--font-size-36) * var(--header-scale));
+    font-weight: var(--font-weight-800);
+    line-height: calc(var(--font-size-40) * var(--header-scale));
+    margin-block-end: var(--header-rem);
+  }
+
+  .mega-drop__intro-desc {
+    color: var(--primary-50);
+    font-size: calc(var(--font-size-16) * var(--header-scale));
+    line-height: var(--line-height-24);
+    margin-block-end: var(--header-rem);
+  }
+
+  /* ─── Item lists ────────────────────────────────────────────────────── */
+  .mega-drop__list {
+    display: grid;
+    flex-grow: 1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mega-drop__list--industries {
+    grid-auto-rows: min-content;
+    column-gap: calc(1.5 * var(--header-rem));
+  }
+
+  @media (min-width: 992px) {
+    .mega-drop__list--features,
+    .mega-drop__list--solutions {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .mega-drop__list--industries {
+      row-gap: calc(0.5 * var(--header-rem));
+    }
+  }
+
+  .mega-drop__item {
+    display: block;
+    width: 170px;
+    margin-block-end: calc(0.5 * var(--header-rem));
+    color: var(--primary-50);
+    text-decoration: none;
+  }
+
+  .mega-drop--solutions .mega-drop__item {
+    width: auto;
+    max-width: 520px;
+  }
+
+  .mega-drop--why_roller .mega-drop__item {
+    margin-block-end: 0;
+  }
+
+  @media (min-width: 992px) {
+    .mega-drop__item {
+      width: auto;
+      margin-block-end: calc(1.5 * var(--header-rem));
+    }
+
+    .mega-drop--industries .mega-drop__item {
+      width: fit-content;
+    }
+  }
+
+  .mega-drop__item-row {
+    display: flex;
+    align-items: center;
+    column-gap: calc(1.5 * var(--header-rem));
+  }
+
+  .mega-drop--industries .mega-drop__item-row {
+    align-items: stretch;
+  }
+
+  @media (min-width: 992px) {
+    .mega-drop--features .mega-drop__item-row,
+    .mega-drop--solutions .mega-drop__item-row {
+      column-gap: calc(0.25 * var(--header-rem));
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .mega-drop--features .mega-drop__item-row,
+    .mega-drop--solutions .mega-drop__item-row {
+      column-gap: calc(1.5 * var(--header-rem));
+    }
+  }
+
+  .mega-drop__icon {
+    display: none;
+    flex-shrink: 0;
+  }
+
+  @media (min-width: 992px) {
+    .mega-drop__icon { display: block; }
+  }
+
+  /* CMS icons render at their intrinsic size, like live. */
+  .mega-drop__icon :global(svg) {
+    display: block;
+    max-width: none;
+  }
+
+  .mega-drop__item-body {
+    display: block;
+    flex-grow: 1;
+  }
+
+  .mega-drop__item-link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .mega-drop__item-title {
+    display: block;
+    color: var(--primary-50);
+    font-size: calc(var(--font-size-16) * var(--header-scale));
+    font-weight: var(--font-weight-400);
+    line-height: calc(1 * var(--header-rem));
+    margin-block-end: calc(0.5 * var(--header-rem));
+    transition: color var(--header-hover-duration) ease;
+  }
+
+  @media (max-width: 991px) {
+    /* Live pads mobile item titles by 0.8em above and below. */
+    .mega-drop__item-title {
+      padding-block: 0.8em;
+    }
+  }
+
+  @media (min-width: 720px) {
+    .mega-drop__item-title { font-weight: var(--font-weight-600); }
+  }
+
+  @media (min-width: 992px) {
+    .mega-drop__item-title {
+      line-height: calc(1.75 * var(--header-rem));
+    }
+  }
+
+  @media (min-width: 1032px) {
+    .mega-drop--solutions .mega-drop__item-title {
+      font-size: calc(var(--font-size-18) * var(--header-scale));
+    }
+  }
+
+  :is(.mega-drop__item-link, .mega-drop__item--link):is(:hover, :focus-visible) .mega-drop__item-title {
+    color: var(--secondary-50);
+  }
+
+  .mega-drop__item-desc {
+    display: none;
+    color: var(--primary-50);
+    font-size: calc(var(--font-size-14) * var(--header-scale));
+    line-height: calc(1.25 * var(--header-rem));
+    margin-block-end: var(--header-rem);
+  }
+
+  @media (min-width: 992px) {
+    .mega-drop--why_roller .mega-drop__item-desc,
+    .mega-drop--features .mega-drop__item-desc {
       display: block;
     }
   }
 
-  .mega-drop__intro-title {
-    font-size: var(--font-size-36);
-    font-weight: var(--font-weight-800);
-    color: var(--primary-50, #033180);
-    line-height: var(--line-height-18);
-    margin-block-end: var(--spacing-3);
-  }
-
-  .mega-drop__intro-desc {
-    font-size: var(--font-size-16);
-    color: var(--primary-50, #033180);
-  }
-
-  /* ── Alt-grid layout (Why ROLLER? / Solutions without intro): 3-col grid ── */
-  .mega-drop__layout-alt {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--spacing-3);
-    flex: 1;
-  }
-
-  @media (min-width: 768px) {
-    .mega-drop__layout-alt {
-      grid-template-columns: repeat(3, 1fr);
-      column-gap: var(--spacing-8);
+  @media (min-width: 1032px) {
+    .mega-drop--solutions .mega-drop__item-desc {
+      display: block;
+      color: var(--primary-40);
     }
   }
 
-  /* CTA inside the alt grid spans all columns */
-  .mega-drop__layout-alt .mega-drop__cta {
-    grid-column: 1 / -1;
-    margin-block-start: var(--spacing-2);
+  /* ─── "Top features" badges (desktop only) ──────────────────────────── */
+  .mega-drop__badges {
+    display: none;
+    color: var(--primary-50);
+    font-size: calc(var(--font-size-14) * var(--header-scale));
+    line-height: calc(1.25 * var(--header-rem));
   }
 
-  /* Subintro headings — each occupies its own grid cell as a column header */
+  @media (min-width: 992px) {
+    .mega-drop__badges { display: flex; }
+  }
+
+  .mega-drop__badges-label {
+    display: flex;
+    align-items: center;
+    margin-inline-end: calc(0.25 * var(--header-rem));
+  }
+
+  .mega-drop__badge {
+    display: flex;
+    align-items: center;
+    margin-inline: calc(0.25 * var(--header-rem));
+    padding: calc(0.25 * var(--header-rem)) calc(0.5 * var(--header-rem));
+    border-radius: var(--radius-pill);
+    background-color: var(--primary-10);
+    color: var(--primary-40);
+    font-weight: var(--font-weight-600);
+    text-align: start;
+    text-decoration: none;
+    transition: background-color var(--header-badge-duration) cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  @media (min-width: 992px) and (max-width: 1439px) {
+    .mega-drop__badge { text-align: center; }
+  }
+
+  .mega-drop__badge:is(:hover, :focus-visible) {
+    background-color: var(--primary-30);
+  }
+
+  /* ─── "See all …" link ──────────────────────────────────────────────── */
+  .mega-drop__cta {
+    display: flex;
+    align-items: center;
+    grid-column: 1 / -1;
+    margin-block: var(--header-rem);
+    color: var(--primary-50);
+    font-weight: var(--font-weight-600);
+    text-decoration: none;
+  }
+
+  @media (min-width: 992px) {
+    .mega-drop__cta { margin-block: calc(3 * var(--header-rem)); }
+  }
+
+  .mega-drop__cta svg {
+    flex-shrink: 0;
+    margin-inline: var(--header-rem);
+    fill: var(--primary-50);
+  }
+
+  .mega-drop__cta:is(:hover, :focus-visible) { color: var(--secondary-50); }
+  .mega-drop__cta:is(:hover, :focus-visible) svg { fill: var(--secondary-50); }
+
+  /* ─── Why ROLLER?: 3-column grid with column headings ───────────────── */
+  .mega-drop__main--grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0;
+  }
+
+  @media (min-width: 992px) {
+    .mega-drop__main--grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      column-gap: var(--spacing-20);
+    }
+  }
+
   .mega-drop__subintro {
     display: none;
   }
 
-  @media (min-width: 768px) {
+  .mega-drop__subintro p {
+    margin: 0;
+  }
+
+  @media (min-width: 992px) {
     .mega-drop__subintro { display: block; }
   }
 
-  /* Item description text in the alt-grid layout */
-  .mega-drop__item-subdesc {
-    font-size: var(--font-size-14);
-    color: var(--neutral-50, #808080);
-    line-height: var(--line-height-21);
-    margin-block-start: var(--spacing-1);
+  .mega-drop__subintro p,
+  .mega-drop__featured-label {
+    color: var(--secondary-50);
+    font-size: calc(var(--font-size-16) * var(--header-scale));
+    font-weight: var(--font-weight-800);
+    line-height: calc(1.75 * var(--header-rem));
   }
 
-  /* ── Alt-items container for layouts with intro (Industries): 2-col grid ── */
-  .mega-drop__alt-items {
-    flex: 1;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--spacing-1) var(--spacing-3);
-    align-content: start;
-  }
-
-  /* ── Default layout wrapper: intro + items side by side at desktop ── */
-  .mega-drop__layout-default {
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-4);
-  }
-
-  @media (min-width: 992px) {
-    .mega-drop__layout-default {
-      flex-direction: row;
-      align-items: flex-start;
-      gap: var(--spacing-8);
-    }
-  }
-
-  /* ── Items: single column list ── */
-  .mega-drop__items-container {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    gap: var(--spacing-2);
-  }
-
-  /* ── Separator: thin vertical line before featured panel ── */
-  .mega-drop__separator {
-    position: relative;
-  }
-
-  .mega-drop__separator::after {
-    content: '';
-    position: absolute;
-    width: 1px;
-    height: 100%;
-    background-color: var(--neutral-20, #e5e7eb);
-    top: 0;
-    right: calc(-1 * var(--spacing-4));
-  }
-
-  /* ── Individual item row ── */
-  .mega-drop__item {
-    display: flex;
-    align-items: center;
-    gap: var(--spacing-4);
-    text-decoration: none;
-    padding: var(--spacing-2) var(--spacing-3);
-    border-radius: 10px;
-    transition: background-color 0.2s ease;
-  }
-
-  .mega-drop__item:hover {
-    background-color: var(--blue-99, #f5f8ff);
-  }
-
-  /* ── Icon circle ── */
-  .mega-drop__item-icon {
-    flex-shrink: 0;
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
-    background-color: var(--primary-10, #cedffd);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
-  }
-
-  .mega-drop__item-icon :global(svg),
-  .mega-drop__item-icon :global(img) {
-    width: 28px;
-    height: 28px;
-  }
-
-  .mega-drop__item-text { flex: 1; }
-
-  .mega-drop__item-title {
-    font-size: var(--font-size-16);
-    font-weight: var(--font-weight-700);
-    color: var(--primary-50, #033180);
-    margin-block-end: var(--spacing-1);
-    transition: color 0.2s ease;
-  }
-
-  .mega-drop__item:hover .mega-drop__item-title {
-    color: var(--secondary-50, #ff290c);
-  }
-
-  /* ── Inline feature row: "Top features: [badge] [badge]" ── */
-  .mega-drop__item-desc {
-    display: none;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: var(--spacing-2);
-    margin-block-start: var(--spacing-1);
-  }
-
-  @media (min-width: 992px) {
-    .mega-drop__item-desc { display: flex; }
-  }
-
-  /* "Top features:" inline label */
-  .mega-drop__item-desc > span {
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-500);
-    color: var(--neutral-50, #808080);
-    white-space: nowrap;
-  }
-
-  /* ── Feature badge: inline pill ── */
-  .mega-drop__feature-badge {
-    display: inline-flex;
-    align-items: center;
-    font-size: var(--font-size-13);
-    font-weight: var(--font-weight-500);
-    color: var(--primary-50, #033180);
-    text-decoration: none;
-    padding: 2px var(--spacing-2);
-    background: var(--blue-99, #f0f4ff);
-    border: 1px solid var(--primary-10, #cedffd);
-    border-radius: 999px;
-    transition: background-color 0.2s ease, color 0.2s ease;
-    white-space: nowrap;
-  }
-
-  .mega-drop__feature-badge:hover {
-    background: var(--primary-10, #cedffd);
-    color: var(--primary-50, #033180);
-  }
-
-  /* ── Featured sidebar panel ── */
+  /* ─── Featured column (desktop only) ────────────────────────────────── */
   .mega-drop__featured {
-    width: 240px;
-    flex-shrink: 0;
     display: none;
+    max-width: 256px;
+  }
+
+  .mega-drop--features .mega-drop__featured {
+    max-width: none;
+    min-width: 256px;
   }
 
   @media (min-width: 992px) {
@@ -273,257 +618,49 @@ const { megaMenu } = Astro.props;
   }
 
   .mega-drop__featured-label {
-    font-size: var(--font-size-12);
-    font-weight: var(--font-weight-800);
-    color: var(--secondary-50, #ff290c);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    margin-block-end: var(--spacing-3);
+    margin-block-end: var(--header-rem);
   }
 
-  .mega-drop__featured-item {
+  .mega-drop__card {
+    width: 256px;
+    margin-block-end: var(--header-rem);
+    border-radius: calc(var(--radius-xs) * var(--header-scale));
+    background-color: var(--primary-10);
+  }
+
+  .mega-drop__card-link {
     display: block;
-    background: var(--primary-10, #cedffd);
-    border-radius: 10px;
-    margin-block-end: var(--spacing-3);
+    color: var(--primary-50);
     text-decoration: none;
-    overflow: hidden;
-    transition: box-shadow 0.2s ease;
   }
 
-  .mega-drop__featured-item:hover {
-    box-shadow: 0 4px 16px rgba(3, 49, 128, 0.12);
-  }
-
-  .mega-drop__featured-item img {
+  .mega-drop__card-image {
+    display: block;
     width: 100%;
     height: auto;
-    display: block;
   }
 
-  .mega-drop__featured-item-content {
-    padding: var(--spacing-3);
+  .mega-drop__card-body {
     display: flex;
     flex-direction: column;
-    gap: var(--spacing-1);
+    gap: calc(0.5 * var(--header-rem));
+    padding: var(--header-rem);
+    background-color: var(--blue-95);
   }
 
-  .mega-drop__featured-item-title {
-    font-size: var(--font-size-15);
+  .mega-drop__card-title {
+    font-size: calc(var(--font-size-16) * var(--header-scale));
     font-weight: var(--font-weight-600);
-    color: var(--primary-50, #033180);
-    line-height: var(--line-height-22);
-    margin-block-end: var(--spacing-1);
+    line-height: calc(1.5 * var(--header-rem));
   }
 
-  .mega-drop__featured-item-label {
-    font-size: var(--font-size-12);
-    font-weight: var(--font-weight-500);
-    color: var(--primary-40, #074dc5);
-  }
-
-  /* ── CTA link ── */
-  .mega-drop__cta {
-    display: inline-flex;
-    align-items: center;
-    gap: var(--spacing-2);
-    font-size: var(--font-size-14);
+  .mega-drop__card-label {
+    font-size: calc(var(--font-size-12) * var(--header-scale));
     font-weight: var(--font-weight-600);
-    color: var(--primary-50, #033180);
-    text-decoration: none;
-    margin-block-start: var(--spacing-4);
-    transition: color 0.2s ease;
+    line-height: var(--header-rem);
   }
 
-  .mega-drop__cta:hover { color: var(--secondary-50, #ff290c); }
-
-  .mega-drop__cta svg {
-    transition: transform 0.2s ease;
-  }
-
-  .mega-drop__cta:hover svg { transform: translateX(4px); }
-
-  .mega-drop__cta:hover svg path { fill: var(--secondary-50, #ff290c); }
-
-  /* CTA inside the 2-col grid spans both columns */
-  .mega-drop__items-container .mega-drop__cta {
-    grid-column: 1 / -1;
-    margin-block-start: var(--spacing-2);
-  }
-
-  /* Industries alt-layout CTA spans the 2-col grid */
-  .mega-drop__alt-items .mega-drop__alt-cta {
-    grid-column: 1 / -1;
-    margin-block-start: var(--spacing-2);
-  }
-
-  /* Prevent browser default link underline on items used as <a> */
-  a.mega-drop__item,
-  a.mega-drop__item:hover {
-    text-decoration: none;
+  .mega-drop__card-link:is(:hover, :focus-visible) .mega-drop__card-title {
+    color: var(--secondary-50);
   }
 </style>
-
-<div class="menu-drop-panel mega-drop">
-  <div class="mega-drop-wrapper">
-    <div class="mega-drop-inner">
-      <div class:list={[
-        (megaMenu.useAlternateLayout && !megaMenu.introTitle)
-          ? "mega-drop__layout-alt"
-          : "mega-drop__layout-default",
-        "mega-drop__separator"
-      ]}>
-        {/* Intro panel — shown when introTitle is set (Features + Industries) */}
-        {megaMenu.introTitle && (
-          <div class="mega-drop__intro">
-            <p class="mega-drop__intro-title">{megaMenu.introTitle}</p>
-            {megaMenu.introDescription && (
-              <p class="mega-drop__intro-desc">{megaMenu.introDescription}</p>
-            )}
-          </div>
-        )}
-
-        {/* ── Default layout (Features): single-col, icon + title + description + badges ── */}
-        {!megaMenu.useAlternateLayout && (
-          <div class="mega-drop__items-container">
-            {megaMenu.items?.map((menuItem) => (
-              <div class="mega-drop__item">
-                {menuItem.icon && (
-                  <div class="mega-drop__item-icon" set:html={menuItem.icon}></div>
-                )}
-                <div class="mega-drop__item-text">
-                  <a
-                    href={menuItem.link?.href || '#'}
-                    target={menuItem.link?.openInNewTab ? '_blank' : undefined}
-                  >
-                    <p class="mega-drop__item-title">{menuItem.title}</p>
-                  </a>
-                  <div class="mega-drop__item-desc">
-                    {menuItem.description && (
-                      <span>{menuItem.description}</span>
-                    )}
-                    {Array.isArray(menuItem.topFeatures) && menuItem.topFeatures.length > 0 && (
-                      <>
-                        {menuItem.topFeatures.map((feature) => {
-                          if (feature.link && feature.title) {
-                            return (
-                              <a href={feature.link} class="mega-drop__feature-badge">
-                                {feature.title}
-                              </a>
-                            );
-                          }
-                          return null;
-                        })}
-                      </>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
-
-            {megaMenu.ctaLabel && megaMenu.ctaLink && (
-              <a href={megaMenu.ctaLink} class="mega-drop__cta">
-                {megaMenu.ctaLabel}
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none">
-                  <path fill="var(--blue-30)" d="M8 0 6.59 1.41 12.17 7H0v2h12.17l-5.58 5.59L8 16l8-8-8-8Z"/>
-                </svg>
-              </a>
-            )}
-          </div>
-        )}
-
-        {/* ── Alt layout WITH intro (Industries): 2-col grid, icon + title ── */}
-        {megaMenu.useAlternateLayout && megaMenu.introTitle && (
-          <div class="mega-drop__alt-items">
-            {megaMenu.items?.map((menuItem) => (
-              <a
-                href={menuItem.link?.href || '#'}
-                class="mega-drop__item"
-                target={menuItem.link?.openInNewTab ? '_blank' : undefined}
-              >
-                {menuItem.icon && (
-                  <div class="mega-drop__item-icon" set:html={menuItem.icon}></div>
-                )}
-                <p class="mega-drop__item-title">{menuItem.title}</p>
-              </a>
-            ))}
-            {megaMenu.ctaLabel && megaMenu.ctaLink && (
-              <a href={megaMenu.ctaLink} class="mega-drop__cta mega-drop__alt-cta">
-                {megaMenu.ctaLabel}
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none">
-                  <path fill="var(--blue-30)" d="M8 0 6.59 1.41 12.17 7H0v2h12.17l-5.58 5.59L8 16l8-8-8-8Z"/>
-                </svg>
-              </a>
-            )}
-          </div>
-        )}
-
-        {/* ── Alt layout WITHOUT intro (Why ROLLER? / Solutions): 3-col grid, subIntros as column headers ── */}
-        {megaMenu.useAlternateLayout && !megaMenu.introTitle && (
-          <>
-            {megaMenu.subIntros?.map((subIntro) => (
-              <div class="mega-drop__subintro">
-                <p class="text-base font-extrabold text-secondary-50 margin-0">{subIntro.title}</p>
-              </div>
-            ))}
-            {megaMenu.items?.map((menuItem) => (
-              <a
-                href={menuItem.link?.href || '#'}
-                class="mega-drop__item"
-                target={menuItem.link?.openInNewTab ? '_blank' : undefined}
-              >
-                <div class="mega-drop__item-text">
-                  <p class="mega-drop__item-title">{menuItem.title}</p>
-                  {menuItem.description && (
-                    <p class="mega-drop__item-subdesc">{menuItem.description}</p>
-                  )}
-                </div>
-              </a>
-            ))}
-            {megaMenu.ctaLabel && megaMenu.ctaLink && (
-              <a href={megaMenu.ctaLink} class="mega-drop__cta">
-                {megaMenu.ctaLabel}
-                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none">
-                  <path fill="var(--blue-30)" d="M8 0 6.59 1.41 12.17 7H0v2h12.17l-5.58 5.59L8 16l8-8-8-8Z"/>
-                </svg>
-              </a>
-            )}
-          </>
-        )}
-      </div>
-
-      {/* Featured section */}
-      {megaMenu.featuredItems && megaMenu.featuredItems.length > 0 && (
-        <div class="mega-drop__featured">
-          {megaMenu.featuredLabel && (
-            <p class="mega-drop__featured-label">{megaMenu.featuredLabel}</p>
-          )}
-          {megaMenu.featuredItems.map((featured) => (
-            <div class="mega-drop__featured-item">
-              <a
-                href={featured.link?.href || '#'}
-                class="font-serif"
-                target={featured.link?.openInNewTab ? '_blank' : undefined}
-              >
-                {featured.image?.asset?.url && (
-                  <img
-                    src={featured.image.asset.url}
-                    class="card__image"
-                    alt={featured.title}
-                    loading="lazy"
-                  />
-                )}
-                <div class="mega-drop__featured-item-content">
-                  <p class="mega-drop__featured-item-title margin-0">{featured.title}</p>
-                  {featured.label && (
-                    <p class="mega-drop__featured-item-label margin-0">{featured.label}</p>
-                  )}
-                </div>
-              </a>
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
-  </div>
-</div>

@@ -3,6 +3,8 @@
  * Mirrors the Next.js implementation pattern from @sanity/personalization-plugin
  */
 
+import { resolveGeoFromRequest, type GeoData } from './geo';
+
 type Experiment = Record<
   string,
   { label: string; variants: { id: string; label: string }[] }
@@ -131,51 +133,18 @@ export function pickVariantIndex(bucketValue: number, variantCount: number): num
 // Geo-region detection
 // ---------------------------------------------------------------------------
 
-const REGION_MAP: Record<string, string> = {
-  // Americas
-  US: 'AMER', CA: 'AMER', MX: 'AMER', BR: 'AMER', AR: 'AMER', CL: 'AMER',
-  CO: 'AMER', PE: 'AMER', VE: 'AMER', EC: 'AMER', CR: 'AMER', PA: 'AMER',
-  PR: 'AMER', DO: 'AMER', GT: 'AMER', UY: 'AMER', PY: 'AMER', BO: 'AMER',
-  // UK (separate from EMEA so editors can target UK specifically)
-  GB: 'UK',
-  // EMEA (Europe, Middle East, Africa — excluding UK)
-  DE: 'EMEA', FR: 'EMEA', ES: 'EMEA', IT: 'EMEA', NL: 'EMEA', BE: 'EMEA',
-  CH: 'EMEA', AT: 'EMEA', SE: 'EMEA', NO: 'EMEA', DK: 'EMEA', FI: 'EMEA',
-  PL: 'EMEA', PT: 'EMEA', IE: 'EMEA', CZ: 'EMEA', RO: 'EMEA', GR: 'EMEA',
-  HU: 'EMEA', IL: 'EMEA', AE: 'EMEA', SA: 'EMEA', ZA: 'EMEA', EG: 'EMEA',
-  NG: 'EMEA', KE: 'EMEA', TR: 'EMEA', UA: 'EMEA', RU: 'EMEA',
-  // Asia Pacific
-  AU: 'APAC', NZ: 'APAC', JP: 'APAC', KR: 'APAC', CN: 'APAC', IN: 'APAC',
-  SG: 'APAC', HK: 'APAC', TW: 'APAC', TH: 'APAC', MY: 'APAC', ID: 'APAC',
-  PH: 'APAC', VN: 'APAC', PK: 'APAC', BD: 'APAC',
-};
-
-export type GeoData = {
-  countryCode: string;
-  region: string;
-};
+// Country → region mapping and header handling live in ./geo (Vercel's
+// x-vercel-ip-country first; full HubSpot country list). Re-exported here so
+// existing imports keep working.
+export type { GeoData };
 
 /**
- * Resolve the visitor's country from Netlify's geo headers.
- * Falls back to 'XX' / 'UNKNOWN' when running locally or when
- * the header is missing.
+ * Resolve the visitor's country and region from the platform geo headers.
+ * Returns `XX` / `UNKNOWN` locally or when the header is missing. Components
+ * must read it through `getCacheSafeGeo` (./geo) so cached pages stay safe.
  */
 export function resolveGeo(request: Request): GeoData {
-  // Netlify provides X-Country; Cloudflare uses CF-IPCountry
-  const countryCode = (
-    request.headers.get('x-country') ||
-    request.headers.get('cf-ipcountry') ||
-    ''
-  ).toUpperCase();
-
-  if (!countryCode) {
-    return { countryCode: 'XX', region: 'UNKNOWN' };
-  }
-
-  return {
-    countryCode,
-    region: REGION_MAP[countryCode] || 'UNKNOWN',
-  };
+  return resolveGeoFromRequest(request);
 }
 
 /**

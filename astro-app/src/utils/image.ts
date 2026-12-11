@@ -1,4 +1,4 @@
-import { createImageUrlBuilder } from "@sanity/image-url";
+import { createImageUrlBuilder, type SanityImageSource } from "@sanity/image-url";
 import type { Image } from "@sanity/types";
 import { sanityClient } from "sanity:client";
 
@@ -22,6 +22,8 @@ export function isImageReady(source: any): source is Image {
   return !!(source.asset || source._ref);
 }
 
-export function urlFor(source: Image) {
+// Accepts any source the builder understands (Sanity image objects, plain
+// asset stubs with only a `url`), so callers don't need casts.
+export function urlFor(source: SanityImageSource) {
   return builder.image(source);
 }

@@ -8,6 +8,7 @@ import { PortableText } from "astro-portabletext";
 import type { PortableTextBlock } from "@portabletext/types";
 import { cleanStega } from '@utils/stega';
 import { pickVariantIndex, variantMatchesGeo } from '@utils/experiments';
+import { getCacheSafeGeo } from '@utils/geo';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
 import RawHtml from "@components/ui/RawHtml.astro";
 
@@ -81,10 +82,12 @@ const textEditAttrs    = editInfo ? createDataSanityAttrs({ ...editInfo, path: `
 // 1. Filter variants to those matching the visitor's region
 // 2. Among the matching set, use the bucket value to pick one (0 = control)
 const hcAbTest = Astro.locals.abTestHeadingComposition;
-const geo = Astro.locals.geo;
+// UNKNOWN unless the page varies its cache by country (see utils/geo.ts), so a
+// region-targeted variant is never cached and served to other countries.
+const geo = getCacheSafeGeo(Astro.locals);
 
 const eligibleVariants = (experimentActive && variants.length > 0)
-  ? variants.filter((v) => variantMatchesGeo(v.targetRegions, geo ?? { countryCode: 'XX', region: 'UNKNOWN' }))
+  ? variants.filter((v) => variantMatchesGeo(v.targetRegions, geo))
   : [];
 
 const variantIndex = (eligibleVariants.length > 0 && hcAbTest)

@@ -6,11 +6,13 @@ import {
   STANDALONE_TWO_COLUMN_BUTTON_STYLES,
   STANDALONE_TWO_COLUMN_DEFAULTS,
   STANDALONE_TWO_COLUMN_EYEBROW_COLORS,
+  STANDALONE_TWO_COLUMN_HEADING_LEVELS,
   STANDALONE_TWO_COLUMN_HEADING_SIZES,
   STANDALONE_TWO_COLUMN_IMAGE_LOADING,
   STANDALONE_TWO_COLUMN_LAYOUTS,
   STANDALONE_TWO_COLUMN_MEDIA_SIDES,
   STANDALONE_TWO_COLUMN_MEDIA_TYPES,
+  STANDALONE_TWO_COLUMN_PADDINGS,
   STANDALONE_TWO_COLUMN_ROW_MODES,
   STANDALONE_TWO_COLUMN_STAT_PLACEMENTS,
   STANDALONE_TWO_COLUMN_TEXT_COLORS,
@@ -25,6 +27,29 @@ import {
 
 function isColumnLoop(parent: {layout?: string; rowMode?: string} | undefined) {
   return parent?.layout === 'biggerLeft' && parent?.rowMode === 'loop'
+}
+
+/**
+ * True when this array item is a Standalone Two Column Block whose heading the
+ * site actually renders as an <h1>: not a column-loop layout (that layout
+ * renders only its rows), level set to H1, and non-empty heading text.
+ * Mirrors StandaloneTwoColumnBlock.astro; used by page-level H1 checks.
+ */
+export function rendersStandaloneTwoColumnH1(item: unknown): boolean {
+  if (!item || typeof item !== 'object') return false
+  const block = item as {
+    _type?: string
+    layout?: string
+    rowMode?: string
+    heading?: {level?: string; text?: string}
+  }
+  return (
+    block._type === 'standaloneTwoColumnBlock' &&
+    !isColumnLoop(block) &&
+    block.heading?.level === 'h1' &&
+    typeof block.heading.text === 'string' &&
+    block.heading.text.trim().length > 0
+  )
 }
 
 const contentReferences = [
@@ -179,6 +204,34 @@ export default defineType({
       hidden: ({parent}) => parent?.layout !== 'biggerLeft',
     }),
     defineField({
+      name: 'paddingTop',
+      title: 'Space above',
+      type: 'string',
+      group: 'layout',
+      description:
+        'Default suits a standalone section. Small or None lets this row sit close to the section above (for example, stacked feature rows on the same background).',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_PADDINGS),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.padding,
+    }),
+    defineField({
+      name: 'paddingBottom',
+      title: 'Space below',
+      type: 'string',
+      group: 'layout',
+      description:
+        'Use None when the next section continues the same background (for example, a hero followed by the logo wall).',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_PADDINGS),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.padding,
+    }),
+    defineField({
       name: 'mediaSide',
       title: 'Media side (desktop)',
       type: 'string',
@@ -231,11 +284,32 @@ export default defineType({
       hidden: ({parent}) => isColumnLoop(parent) || parent?.mediaType !== 'image',
     }),
     defineField({
+      name: 'mobileImage',
+      title: 'Mobile image (optional)',
+      type: 'image',
+      group: 'media',
+      description:
+        'Shown below 768px instead of the main image. Use it for a crop that reads better on phones. It uses the main image alt text, so show the same content.',
+      options: {hotspot: true},
+      hidden: ({parent}) => isColumnLoop(parent) || parent?.mediaType !== 'image',
+    }),
+    defineField({
+      name: 'imageShadow',
+      title: 'Image shadow',
+      type: 'boolean',
+      group: 'media',
+      description:
+        'Soft shadow behind the image. Turn off for transparent product shots that already have their own depth.',
+      initialValue: true,
+      hidden: ({parent}) => isColumnLoop(parent) || parent?.mediaType !== 'image',
+    }),
+    defineField({
       name: 'imageLoading',
       title: 'Image loading',
       type: 'string',
       group: 'media',
-      description: 'Lazy is the default. Eager also sets fetchpriority to high automatically.',
+      description:
+        'Lazy is the default. Use Eager only for the first section on the page (the hero image): it also sets fetchpriority to high.',
       options: {
         list: toSanityList(STANDALONE_TWO_COLUMN_IMAGE_LOADING),
         layout: 'radio',
@@ -284,6 +358,13 @@ export default defineType({
           name: 'label',
           title: 'Label',
           type: 'string',
+          description: 'Shown in bold under the number, e.g. "increase in average online revenue".',
+        }),
+        defineField({
+          name: 'suffix',
+          title: 'Label suffix (optional)',
+          type: 'string',
+          description: 'Regular-weight text after the label, e.g. "with ROLLER".',
         }),
         defineField({
           name: 'placement',
@@ -345,6 +426,19 @@ export default defineType({
             layout: 'radio',
           },
           initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.headingSize,
+        }),
+        defineField({
+          name: 'level',
+          title: 'Heading level',
+          type: 'string',
+          description:
+            'Sets the page outline, not the look (use Size for that). Choose H1 only for the hero at the top of the page: every page needs exactly one H1. Everything else stays H2.',
+          options: {
+            list: toSanityList(STANDALONE_TWO_COLUMN_HEADING_LEVELS),
+            layout: 'radio',
+            direction: 'horizontal',
+          },
+          initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.headingLevel,
         }),
       ],
       hidden: ({parent}) => isColumnLoop(parent),
@@ -554,6 +648,7 @@ export default defineType({
   preview: {
     select: {
       heading: 'heading.text',
+      headingLevel: 'heading.level',
       eyebrow: 'eyebrow.text',
       firstLoop: 'columnLoop.0.heading',
       layout: 'layout',
@@ -561,13 +656,14 @@ export default defineType({
       theme: 'theme',
       background: 'background',
     },
-    prepare({heading, eyebrow, firstLoop, layout, rowMode, theme, background}) {
+    prepare({heading, headingLevel, eyebrow, firstLoop, layout, rowMode, theme, background}) {
       const isLoop = layout === 'biggerLeft' && rowMode === 'loop'
       const split = layout === 'biggerLeft' ? 'bigger left' : 'equal'
       const mode = isLoop ? 'column loop' : split
+      const level = !isLoop && headingLevel === 'h1' ? 'H1 · ' : ''
       return {
         title: (isLoop ? firstLoop : heading) || eyebrow || 'Standalone Two Column Block',
-        subtitle: `${theme || 'light'} · ${background || 'white'} · ${mode}`,
+        subtitle: `${level}${theme || 'light'} · ${background || 'white'} · ${mode}`,
       }
     },
   },

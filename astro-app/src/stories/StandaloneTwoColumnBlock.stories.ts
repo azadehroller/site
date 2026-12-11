@@ -1,6 +1,14 @@
 import type { Meta, StoryObj } from 'astrobook';
 import StandaloneTwoColumnBlock from '@components/StandaloneTwoColumnBlock.astro';
-import { baseStandaloneTwoColumnProps, storyImage, storyLogo, storyParagraph } from './standaloneTwoColumn/fixtures';
+import {
+  baseStandaloneTwoColumnProps,
+  homepageFeatureRows,
+  homepageHeroProps,
+  homepageLaunchRowProps,
+  storyImage,
+  storyLogo,
+  storyParagraph,
+} from './standaloneTwoColumn/fixtures';
 
 const meta: Meta<typeof StandaloneTwoColumnBlock> = {
   title: 'Standalone Two Column Block',
@@ -135,5 +143,38 @@ export const ColumnLoop: Story = {
         image: storyImage,
       },
     ],
+  },
+};
+
+/* ─── Live homepage sections ─────────────────────────────────────────────── */
+
+/** Hero: H1 styled at the normal (H2) size, white secondary button, no bottom padding. */
+export const HomepageHero: Story = {
+  args: homepageHeroProps,
+};
+
+export const HomepageLaunchRow: Story = {
+  args: homepageLaunchRowProps,
+};
+
+/** Stat with bold label and regular suffix, plus quote signature with logo. */
+export const HomepageFeatureOnlineBooking: Story = {
+  args: homepageFeatureRows[0],
+};
+
+export const HomepageFeaturePointOfSale: Story = {
+  args: homepageFeatureRows[1],
+};
+
+export const HomepageFeatureMultiVenue: Story = {
+  args: homepageFeatureRows[2],
+};
+
+export const WithMobileImage: Story = {
+  args: {
+    ...baseStandaloneTwoColumnProps,
+    heading: { text: 'Different image below 768px', size: 'normal' },
+    image: storyImage,
+    mobileImage: { asset: { url: '/images/family-fun.png' } },
   },
 };

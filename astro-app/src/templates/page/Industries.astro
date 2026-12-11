@@ -53,7 +53,7 @@ const getDividerBgClass = (divider: DividerType): string => {
 ---
 
 <Layout title={seoTitle} headerTheme={headerTheme} announcementBar={page?.announcementBar} layoutSanity={layoutSanity}>
-  <main class="industries-landing-page">
+  <div class="industries-landing-page">
     {sections.length > 0 ? (
       sections.map((section) => {
         if (section._type === 'columnsBlock') {
@@ -116,7 +116,7 @@ const getDividerBgClass = (divider: DividerType): string => {
         } else if (section._type === "standaloneTwoColumnBlock") {
           return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
         } else if (section._type === "globalStatsBlock") {
-            return <GlobalStatsBlock language={section.language} />;
+            return <GlobalStatsBlock language={section.language} design={section.design} />;
         } else if (section._type === "twoColumnSection") {
           return <TwoColumnSection {...section} documentId={documentId} documentType={documentType} />;
         } else if (section._type === 'divider') {
@@ -148,7 +148,7 @@ const getDividerBgClass = (divider: DividerType): string => {
         </p>
       </section>
     )}
-  </main>
+  </div>
 </Layout>
 
 <style>
