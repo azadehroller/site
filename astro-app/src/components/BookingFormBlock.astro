@@ -1,0 +1,434 @@
+---
+/**
+ * Booking Form Block
+ * Live roller.software/get-started hero ("ROLLER in 30 seconds"): H1 and rich
+ * copy on the left, the HubSpot demo form on the right. Layout, spacing and
+ * type copy the live HubSpot template (heading-composition + region-based-calenldy
+ * modules); values that have no exact token are the live px values.
+ *
+ * The form comes from a `hubspotForm` global. It renders on production hosts,
+ * and on local `astro dev` (explicit request, see `isLocalDevHost`). Staging
+ * and Vercel previews show the same placeholder as every other HubSpot form.
+ *
+ * After HubSpot accepts a submission the block dispatches a bubbling
+ * `booking-form:submitted` event with email, first and last name and phone.
+ * The scheduler container stays hidden and empty: the region-based scheduler
+ * (batch B2) plugs in there. Until then HubSpot's own success message shows.
+ */
+import { PortableText } from 'astro-portabletext';
+import { cleanStega } from '@utils/stega';
+import { isLocalDevHost, isProductionHost } from '@utils/host';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import type { BookingFormProps } from './bookingForm/variants';
+import { resolveBookingFormAnchorId } from './bookingForm/variants';
+// Global HubSpot form rules, shared with HubspotForm.astro (Vite bundles one copy per page).
+import './blocks/hubspot-form.css';
+
+export type Props = BookingFormProps;
+
+const {
+  _key: blockKey,
+  heading,
+  body,
+  form,
+  anchorId: rawAnchorId,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const anchorId = resolveBookingFormAnchorId(cleanStega(rawAnchorId));
+const hasHeading = Boolean(cleanStega(heading));
+const hasBody = Array.isArray(body) && body.length > 0;
+
+const portalId = cleanStega(form?.portalId);
+const formId = cleanStega(form?.formId);
+const region = cleanStega(form?.region) || 'na1';
+const formName = cleanStega(form?.name);
+const hasForm = Boolean(portalId && formId);
+
+// Same gate as every HubSpot form (staging submissions land in the real CRM),
+// plus local `astro dev` for this block only.
+const hostname = Astro.url.hostname;
+const formAllowed = isProductionHost(hostname) || isLocalDevHost(hostname);
+
+const safeKey = cleanStega(blockKey).replace(/[^a-zA-Z0-9_-]/g, '');
+const idBase = `booking-form-${safeKey || formId.replace(/[^a-zA-Z0-9]/g, '').slice(0, 12) || 'block'}`;
+const targetId = `${idBase}-target`;
+
+const blockPath =
+  documentId && documentType && blockKey ? `sections[_key=="${blockKey}"]` : null;
+
+function fieldInfo(field: string): SanityEditInfo | null {
+  if (!documentId || !documentType || !blockPath) return null;
+  return { id: documentId, type: documentType, path: `${blockPath}.${field}` };
+}
+---
+
+<section
+  id={anchorId}
+  class="booking-form"
+  data-booking-form
+  {...createDataSanityAttrs(blockPath ? { id: documentId!, type: documentType!, path: blockPath } : null)}
+>
+  <div class="row">
+    <div class="col col--copy">
+      {(hasHeading || hasBody) && (
+        <div class="copy">
+          {hasHeading && (
+            <h1 class="heading" {...createDataSanityAttrs(fieldInfo('heading'))}>{heading}</h1>
+          )}
+          {hasBody && (
+            <div class="body" {...createDataSanityAttrs(fieldInfo('body'))}>
+              <PortableText value={body} />
+            </div>
+          )}
+        </div>
+      )}
+    </div>
+
+    <div class="col col--form" {...createDataSanityAttrs(fieldInfo('form'))}>
+      {hasForm && formAllowed ? (
+        <div
+          id={targetId}
+          class="form-target"
+          data-booking-form-target
+          data-portal-id={portalId}
+          data-form-id={formId}
+          data-region={region}
+        ></div>
+      ) : (
+        <div class="form-placeholder" data-staging-placeholder>
+          <p class="form-placeholder__text">
+            {hasForm
+              ? `HubSpot form${formName ? ` "${formName}"` : ''} disabled on non-production hosts.`
+              : 'Choose a HubSpot form for this block in Studio.'}
+          </p>
+        </div>
+      )}
+      {/* Region-based scheduler (batch B2) renders here after a submission. */}
+      <div class="scheduler" data-booking-scheduler hidden></div>
+    </div>
+  </div>
+</section>
+
+<style>
+  /* Values in comments are live roller.software/get-started (HubSpot template). */
+
+  /* ─── Section ─────────────────────────────────────────────────────────────
+     Live: 52.34px below 768px (module setting), then the template's fluid
+     section padding 48px + 32px x (viewport / 737 - 0.50882), capped at 80px
+     from 1032px. */
+  .booking-form {
+    padding-block: 52.3419px;
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+    /* Live sets Proxima Nova on the whole hero, form included (the site body
+       font is Inter, which would also apply to <strong>). */
+    font-family: var(--font-family-brand);
+  }
+
+  @media (min-width: 768px) {
+    .booking-form {
+      padding-block: calc(var(--spacing-12) + (100vw - 375px) * 32 / 737);
+    }
+  }
+
+  @media (min-width: 1032px) {
+    .booking-form {
+      padding-block: var(--spacing-20);
+    }
+  }
+
+  /* ─── Row and columns ─────────────────────────────────────────────────────
+     Live grid: two span6 columns (48.936% + 2.127% gutter) from 768px,
+     max 1312px. Column padding 32px, 48px from 721px, none from 1440px; the
+     form column has 32px start padding below 768px and 64px from 768px. */
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    max-width: var(--container-xl);
+    margin-inline: auto;
+  }
+
+  .col {
+    min-width: 0;
+    padding-inline: var(--spacing-8);
+  }
+
+  .col--copy {
+    padding-block-end: var(--spacing-8);
+  }
+
+  @media (min-width: 721px) {
+    .col {
+      padding-inline: var(--spacing-12);
+    }
+
+    .col--form {
+      padding-inline-start: var(--spacing-8);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 2.127%;
+    }
+
+    .col--copy {
+      padding-block-end: 0;
+    }
+
+    .col--form {
+      padding-inline-start: var(--spacing-16);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .col {
+      padding-inline: 0;
+    }
+
+    .col--form {
+      padding-inline-start: var(--spacing-16);
+    }
+  }
+
+  /* ─── Copy (live heading-composition, H1 style "s8") ─────────────────── */
+  .copy {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+    text-align: start;
+  }
+
+  /* Phones: the base h1 (40px x phone scale, 1.25). From 768px: 64px → 96px
+     fluid (6vw), line height 1.12. */
+  .heading {
+    margin: 0;
+    color: inherit;
+    font-weight: var(--font-weight-800);
+    letter-spacing: var(--letter-spacing-snug);
+    overflow-wrap: break-word;
+    text-wrap: balance;
+  }
+
+  @media (min-width: 768px) {
+    .heading {
+      font-size: var(--font-size-fluid-96);
+      line-height: var(--line-height-18);
+    }
+  }
+
+  .body {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    overflow-wrap: break-word;
+  }
+
+  /* Live: 16px / 24px on phones, 18px / 27px from 768px; every paragraph
+     (the last one too) keeps its 1rem bottom margin. */
+  .body :global(p) {
+    margin: 0 0 calc(1rem * var(--phone-rem-scale));
+    color: inherit;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  @media (min-width: 768px) {
+    .body :global(p) {
+      font-size: var(--font-size-18);
+      line-height: var(--line-height-24);
+    }
+  }
+
+  .body :global(strong) {
+    font-weight: var(--font-weight-700);
+  }
+
+  /* ─── Form ────────────────────────────────────────────────────────────────
+     HubSpot markup is styled by the shared rules in blocks/hubspot-form.css
+     (same as HubspotForm.astro). Below: only where live's get-started page
+     differs from those rules. Live sizes these in rem, and its root is
+     14.224px below 768px, so rem values are multiplied by --phone-rem-scale
+     (1 from 768px). Live px values stay px. */
+  .form-target {
+    width: 100%;
+  }
+
+  .col--form :global(form) {
+    margin-block-start: calc(var(--spacing-8) * var(--phone-rem-scale));
+  }
+
+  @media (min-width: 992px) {
+    .col--form :global(form) {
+      margin-block-start: 0;
+    }
+  }
+
+  .col--form :global(.hs-form-field) {
+    margin-block-end: calc(var(--spacing-6) * var(--phone-rem-scale));
+  }
+
+  .col--form :global(form label) {
+    font-size: calc(var(--font-size-14) * var(--phone-rem-scale));
+    line-height: calc(1.125rem * var(--phone-rem-scale));
+  }
+
+  /* Live page rules: email and phone each take a full row (first/last name
+     and company/industry stay side by side). Specificity beats HubSpot's
+     injected `fieldset.form-columns-2 .hs-form-field { width: 50% }`. */
+  .col--form :global(fieldset.form-columns-2 :is(.hs_email, .hs_phone)) {
+    width: 100%;
+  }
+
+  .col--form :global(fieldset.form-columns-2 .hs_email .input) {
+    margin-inline-end: 0;
+  }
+
+  /* Live's base styles zero every border, so single-line fields keep only
+     the bottom rule (no browser default top and side borders). */
+  .col--form :global(form :is(input:not([type='checkbox'], [type='radio'], [type='submit']), select)) {
+    border-block-start: 0;
+    border-inline: 0;
+    padding-block: calc(0.5rem * var(--phone-rem-scale));
+  }
+
+  .col--form :global(form textarea) {
+    height: calc(9rem * var(--phone-rem-scale));
+    margin-block: calc(0.5rem * var(--phone-rem-scale));
+    padding: calc(0.5rem * var(--phone-rem-scale)) calc(0.75rem * var(--phone-rem-scale));
+    border-radius: calc(0.375rem * var(--phone-rem-scale));
+  }
+
+  .col--form :global(.hs-error-msg) {
+    margin-block-start: calc(0.35rem * var(--phone-rem-scale));
+  }
+
+  .col--form :global(form .hs_recaptcha) {
+    margin: 24px 0 48px;
+  }
+
+  .col--form :global(form input[type='submit']) {
+    border: 0;
+    border-radius: calc(1.5rem * var(--phone-rem-scale));
+  }
+
+  @media (max-width: 432px) {
+    .col--form :global(.hs-fieldtype-intl-phone.hs-input) {
+      gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+      margin-block-end: calc(var(--spacing-6) * var(--phone-rem-scale) * -1);
+    }
+  }
+
+  /* Live inline success message ("Thanks for submitting the form."): the
+     global integrations.css rule (centred, 16px, 800, navy) plus live's
+     20px block padding and 27px line height. */
+  .col--form :global(.submitted-message) {
+    padding-block: 20px;
+    line-height: 27px;
+  }
+
+  /* Same look as the HubspotForm.astro placeholder. */
+  .form-placeholder__text {
+    margin: 0;
+    padding: var(--spacing-4);
+    border: 1px dashed currentColor;
+    border-radius: 0.375rem;
+    font-size: var(--font-size-14);
+    opacity: 0.8;
+  }
+
+  .scheduler[hidden] {
+    display: none;
+  }
+</style>
+
+<script>
+  import { initHubSpotForm } from '@utils/hubspot-loader';
+  import {
+    BOOKING_FORM_SUBMITTED_EVENT,
+    type BookingFormSubmission,
+  } from '@components/bookingForm/variants';
+
+  /**
+   * Creates the HubSpot form in each booking block and reports successful
+   * submissions. Runs once per full page load (Astro ClientRouter); blocks are
+   * initialised on every `astro:page-load`. Each swap brings fresh elements,
+   * so the per-element guards here and in the loader need no reset, and a call
+   * still waiting for the HubSpot script gives up if its element was swapped out.
+   *
+   * No values are logged or stored: they live in this closure until HubSpot
+   * confirms the submission, then go out in the event's `detail`.
+   */
+  const initialised = new WeakSet<HTMLElement>();
+
+  function text(value: unknown): string {
+    return typeof value === 'string' ? value.trim() : '';
+  }
+
+  /** Reads the submitted fields from HubSpot's form markup. */
+  function readFields(target: HTMLElement): BookingFormSubmission {
+    const value = (name: string) =>
+      text(target.querySelector<HTMLInputElement>(`[name="${name}"]`)?.value);
+    return {
+      email: value('email'),
+      firstName: value('firstname'),
+      lastName: value('lastname'),
+      // The intl phone widget writes the full number into the hidden `phone` input.
+      phone: value('phone') || value('mobilephone'),
+    };
+  }
+
+  function initBookingForm(root: HTMLElement) {
+    const target = root.querySelector<HTMLElement>('[data-booking-form-target]');
+    const portalId = target?.dataset.portalId;
+    const formId = target?.dataset.formId;
+    if (!target || !portalId || !formId) return;
+
+    let captured: BookingFormSubmission | null = null;
+
+    void initHubSpotForm({
+      portalId,
+      formId,
+      region: target.dataset.region || 'na1',
+      target,
+      // Live creates this form without a custom class.
+      cssClass: 'hs-form',
+      // Fires after validation, before HubSpot sends the data: the fields are still in the DOM.
+      onFormSubmit: () => {
+        captured = readFields(target);
+      },
+      onFormSubmitted: (_form, data) => {
+        const values = data?.submissionValues ?? {};
+        const detail: BookingFormSubmission = {
+          email: text(values.email) || captured?.email || '',
+          firstName: text(values.firstname) || captured?.firstName || '',
+          lastName: text(values.lastname) || captured?.lastName || '',
+          phone: text(values.phone) || text(values.mobilephone) || captured?.phone || '',
+        };
+        captured = null;
+        // The page may have been swapped since the form was created.
+        if (!root.isConnected) return;
+        root.dispatchEvent(
+          new CustomEvent<BookingFormSubmission>(BOOKING_FORM_SUBMITTED_EVENT, {
+            bubbles: true,
+            detail,
+          }),
+        );
+      },
+    });
+  }
+
+  function initBookingForms() {
+    document.querySelectorAll<HTMLElement>('[data-booking-form]').forEach((root) => {
+      if (initialised.has(root)) return;
+      initialised.add(root);
+      initBookingForm(root);
+    });
+  }
+
+  initBookingForms();
+  document.addEventListener('astro:page-load', initBookingForms);
+</script>

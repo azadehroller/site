@@ -4,6 +4,7 @@ import type { StandaloneTwoColumnProps } from "../components/standaloneTwoColumn
 import type { CardsCarouselProps } from "../components/cardsCarousel/variants";
 import type { LogoCarouselProps } from "../components/logoCarousel/variants";
 import type { CtaBannerProps } from "../components/ctaBanner/variants";
+import type { BookingFormProps } from "../components/bookingForm/variants";
 import type { ReviewBadgesProps } from "../components/reviewBadges/variants";
 import type { GlobalStatsDesign } from "../components/globalStats/options";
 
@@ -888,7 +889,7 @@ export interface GetStartedPage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   title?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | BookingFormBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1410,6 +1411,12 @@ export interface LogoCarouselBlock
 export interface CtaBannerBlock
   extends Omit<CtaBannerProps, 'documentId' | 'documentType'> {
   _type: 'ctaBanner';
+}
+
+/** Get Started hero: H1 and copy beside a HubSpot form (`hubspotForm` global). */
+export interface BookingFormBlock
+  extends Omit<BookingFormProps, 'documentId' | 'documentType'> {
+  _type: 'bookingFormBlock';
 }
 
 /** Global review awards (self-hosted badge images with links): "See what other operators have to say". */

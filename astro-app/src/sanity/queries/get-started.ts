@@ -2,6 +2,7 @@ import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
 import type { GetStartedPage } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
+import { bookingFormFields } from "./bookingForm";
 
 export async function getGetStartedPage(request?: Request) {
   return await loadQuery<GetStartedPage | null>({
@@ -11,10 +12,16 @@ export async function getGetStartedPage(request?: Request) {
       title,
       seoTitle,
       seoDescription,
+      seoImage{ asset->{ _id, url }, alt },
+      noIndex,
+      canonicalUrl,
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {
           ${standaloneTwoColumnFields}
+        },
+        _type == 'bookingFormBlock' => {
+          ${bookingFormFields}
         },
         _type == 'columnsBlock' => {
           _type,
