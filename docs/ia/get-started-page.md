@@ -290,6 +290,7 @@ I have not edited those documents. Say if you want them corrected.
 ### Decisions (2026-12-15)
 
 - **Header:** the Get Started header must **not** be dark. Keep `headerTheme = light`. This overrides the `dark` mapping in sections 3, 4 and 7 (B0).
+- **Q12 (testimonial carousel):** reuse the existing `testimonialCarousel` global through `testimonialCarouselReference`, allowed at page level. No new standalone block. Styling still matches live.
 
 ## 10. Assumptions
 

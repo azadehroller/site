@@ -372,6 +372,25 @@ const testimonialItem = {
       options: {
         hotspot: true,
       },
+      // Older entries already store `alt` on the logo (seed script); this makes
+      // it visible and editable. Optional so existing documents stay valid.
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alt text',
+          type: 'string',
+          description:
+            'Name the company for people who cannot see the logo, e.g. "Jago Town". Without it, the author\'s name is used.',
+          validation: (Rule) =>
+            Rule.custom((alt, context) => {
+              const logo = context.parent as {asset?: unknown} | undefined
+              if (logo?.asset && !(typeof alt === 'string' && alt.trim())) {
+                return 'Add alt text: the company name shown in the logo.'
+              }
+              return true
+            }).warning(),
+        }),
+      ],
     }),
     defineField({
       name: 'link',

@@ -114,6 +114,10 @@ export default defineType({
         {
           type: 'statsRowBlock',
         },
+        // The shared global carousel, placed as its own section (live S4).
+        {
+          type: 'testimonialCarouselReference',
+        },
       ],
     }),
     // Settings

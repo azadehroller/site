@@ -1,0 +1,60 @@
+---
+/**
+ * Testimonial Carousel Block
+ * A page-level `testimonialCarouselReference`: the shared global testimonial
+ * carousel placed as a section of its own (live roller.software/get-started
+ * S4, HubSpot `testimonial-carousel` module). Content lives in the global
+ * document; this block only adds the section around it.
+ *
+ * Live row: background gradient top to bottom #F5F8FF to #EBF2FE
+ * (.dnd_area-row-3-background-layers), padding 0 (.dnd_area-row-3-padding);
+ * all spacing comes from the module, rendered by TestimonialCarousel's
+ * `section` layout. No heading on live: the eyebrow is a label, not a heading.
+ */
+import TestimonialCarousel from '@components/globals/TestimonialCarousel.astro';
+import { cleanStega } from '@utils/stega';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import type { TestimonialCarouselReference } from '@utils/sanity';
+
+export interface Props extends Partial<Omit<TestimonialCarouselReference, '_type'>> {
+  _type?: 'testimonialCarouselReference';
+  documentId?: string;
+  documentType?: string;
+}
+
+const { _key: blockKey, reference, documentId, documentType } = Astro.props;
+
+const testimonials = (Array.isArray(reference?.testimonials) ? reference.testimonials : []).filter(
+  (item) => item && (cleanStega(item.content) || cleanStega(item.author)),
+);
+
+const sectionKey = cleanStega(blockKey) || undefined;
+const blockPath = documentId && documentType && sectionKey ? `sections[_key=="${sectionKey}"]` : null;
+// Same as LogoCarouselBlock: keep the `drafts.` prefix so Presentation opens
+// the perspective the content was fetched in (see createBlockEditInfo).
+const globalDocumentId = cleanStega(reference?._id) || undefined;
+const globalDocumentType = cleanStega(reference?._type) || 'testimonialCarousel';
+---
+
+{testimonials.length > 0 && (
+  <div
+    class="testimonial-carousel-block"
+    {...createDataSanityAttrs(blockPath ? { id: documentId!, type: documentType!, path: blockPath } : null)}
+  >
+    <TestimonialCarousel
+      layout="section"
+      eyebrow={reference?.eyebrow}
+      testimonials={testimonials}
+      globalDocumentId={globalDocumentId}
+      globalDocumentType={globalDocumentType}
+    />
+  </div>
+)}
+
+<style>
+  /* Live: linear-gradient(to bottom, rgba(245, 248, 255), rgba(235, 242, 254)),
+     no row padding. */
+  .testimonial-carousel-block {
+    background-image: linear-gradient(to bottom, var(--blue-99), var(--blue-95));
+  }
+</style>

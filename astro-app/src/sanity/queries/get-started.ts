@@ -5,6 +5,7 @@ import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { bookingFormFields } from "./bookingForm";
 import { trustedByFields } from "./trustedBy";
 import { statsRowFields } from "./statsRow";
+import { testimonialCarouselReferenceFields } from "./testimonialCarousel";
 
 export async function getGetStartedPage(request?: Request) {
   return await loadQuery<GetStartedPage | null>({
@@ -30,6 +31,9 @@ export async function getGetStartedPage(request?: Request) {
         },
         _type == 'statsRowBlock' => {
           ${statsRowFields}
+        },
+        _type == 'testimonialCarouselReference' => {
+          ${testimonialCarouselReferenceFields}
         },
         _type == 'columnsBlock' => {
           _type,

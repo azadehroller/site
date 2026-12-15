@@ -715,7 +715,9 @@ export interface TestimonialItem {
   author?: string;
   position?: string;
   logo?: {
-    asset?: { _ref?: string; url?: string };
+    asset?: { _id?: string; _ref?: string; url?: string };
+    /** Company name for screen readers (projected at page level only). */
+    alt?: string;
   };
   link?: TestimonialLink;
 }
@@ -891,7 +893,7 @@ export interface GetStartedPage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   title?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | BookingFormBlock | TrustedByBlock | StatsRowBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | BookingFormBlock | TrustedByBlock | StatsRowBlock | TestimonialCarouselReference)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }

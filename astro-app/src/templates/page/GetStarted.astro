@@ -11,6 +11,7 @@ import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
 import BookingFormBlock from "@components/BookingFormBlock.astro";
 import TrustedByBlock from "@components/TrustedByBlock.astro";
 import StatsRowBlock from "@components/StatsRowBlock.astro";
+import TestimonialCarouselBlock from "@components/TestimonialCarouselBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Divider from "@components/blocks/Divider.astro";
 import type { GetStartedPage, ColumnsBlock, Divider as DividerType, LayoutSanityResult } from "@utils/sanity";
@@ -120,6 +121,8 @@ const getDividerBgClass = (divider: DividerType): string => {
           return <TrustedByBlock {...section} documentId={documentId} documentType={documentType} />;
         } else if (section._type === "statsRowBlock") {
           return <StatsRowBlock {...section} documentId={documentId} documentType={documentType} />;
+        } else if (section._type === "testimonialCarouselReference") {
+          return <TestimonialCarouselBlock {...section} documentId={documentId} documentType={documentType} />;
         } else if (section._type === "standaloneTwoColumnBlock") {
           return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
         } else if (section._type === "globalStatsBlock") {
