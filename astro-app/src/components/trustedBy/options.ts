@@ -1,0 +1,81 @@
+/**
+ * Single source of truth for Trusted By Block options.
+ *
+ * Read by the Astro component, the Storybook fixtures and the Sanity schema.
+ * Theme, background and section spacing reuse the Standalone Two Column lists
+ * so every new standalone block shares one constrained palette. Defaults match
+ * the live roller.software/get-started section "Trusted by over 3,500 venues
+ * worldwide": light theme on light blue (#F5F8FF, token --blue-99), normal
+ * space above, none below (the logo wall sits on the bottom edge).
+ */
+import {
+  STANDALONE_TWO_COLUMN_BACKGROUNDS,
+  STANDALONE_TWO_COLUMN_PADDINGS,
+  STANDALONE_TWO_COLUMN_THEMES,
+  defaultStandaloneTwoColumnBackground,
+  isStandaloneTwoColumnDarkTheme,
+  resolveStandaloneTwoColumnPadding,
+  resolveStandaloneTwoColumnTheme,
+  standaloneTwoColumnOptionsForTheme,
+  toSanityList,
+  type StandaloneTwoColumnBackground,
+  type StandaloneTwoColumnPadding,
+  type StandaloneTwoColumnTheme,
+} from '../standaloneTwoColumn/options';
+
+export { toSanityList };
+
+export const TRUSTED_BY_THEMES = STANDALONE_TWO_COLUMN_THEMES;
+export const TRUSTED_BY_BACKGROUNDS = STANDALONE_TWO_COLUMN_BACKGROUNDS;
+export const TRUSTED_BY_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
+
+/** Editor limits, shared by schema validation and the component. */
+export const TRUSTED_BY_LIMITS = {
+  headingMax: 90,
+  /** Soft limit: longer quotes still render. */
+  quoteRecommendedMax: 400,
+} as const;
+
+export const TRUSTED_BY_DEFAULTS = {
+  theme: 'light',
+  background: 'lightBlue',
+  paddingTop: 'default',
+  paddingBottom: 'none',
+  /** Live hides the logo wall below 768px. */
+  hideImageOnPhones: true,
+} as const;
+
+export type TrustedByTheme = StandaloneTwoColumnTheme;
+export type TrustedByBackground = StandaloneTwoColumnBackground;
+export type TrustedByPadding = StandaloneTwoColumnPadding;
+
+export const resolveTrustedByTheme = resolveStandaloneTwoColumnTheme;
+export const resolveTrustedByPadding = resolveStandaloneTwoColumnPadding;
+export const isTrustedByDarkTheme = isStandaloneTwoColumnDarkTheme;
+
+/**
+ * Default background for a theme: the schema's initial value (light blue)
+ * when it suits the theme, otherwise the shared theme default (navy for dark).
+ */
+export function defaultTrustedByBackground(theme: TrustedByTheme): TrustedByBackground {
+  const schemaDefault = TRUSTED_BY_DEFAULTS.background;
+  return standaloneTwoColumnOptionsForTheme(TRUSTED_BY_BACKGROUNDS, theme).some(
+    (option) => option.value === schemaDefault,
+  )
+    ? schemaDefault
+    : defaultStandaloneTwoColumnBackground(theme);
+}
+
+/**
+ * Background for the theme. Unset, unknown, or from the other theme: falls
+ * back to the theme's default, which matches the schema's initial value.
+ */
+export function resolveTrustedByBackground(
+  raw: string | undefined,
+  theme: TrustedByTheme,
+): TrustedByBackground {
+  const allowed = standaloneTwoColumnOptionsForTheme(TRUSTED_BY_BACKGROUNDS, theme);
+  return allowed.some((option) => option.value === raw)
+    ? (raw as TrustedByBackground)
+    : defaultTrustedByBackground(theme);
+}

@@ -5,6 +5,7 @@ import type { CardsCarouselProps } from "../components/cardsCarousel/variants";
 import type { LogoCarouselProps } from "../components/logoCarousel/variants";
 import type { CtaBannerProps } from "../components/ctaBanner/variants";
 import type { BookingFormProps } from "../components/bookingForm/variants";
+import type { TrustedByProps } from "../components/trustedBy/variants";
 import type { ReviewBadgesProps } from "../components/reviewBadges/variants";
 import type { GlobalStatsDesign } from "../components/globalStats/options";
 
@@ -889,7 +890,7 @@ export interface GetStartedPage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   title?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | BookingFormBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | BookingFormBlock | TrustedByBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1417,6 +1418,12 @@ export interface CtaBannerBlock
 export interface BookingFormBlock
   extends Omit<BookingFormProps, 'documentId' | 'documentType'> {
   _type: 'bookingFormBlock';
+}
+
+/** Get Started "Trusted by": H2, one customer quote, static logo wall image. */
+export interface TrustedByBlock
+  extends Omit<TrustedByProps, 'documentId' | 'documentType'> {
+  _type: 'trustedByBlock';
 }
 
 /** Global review awards (self-hosted badge images with links): "See what other operators have to say". */

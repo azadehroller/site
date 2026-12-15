@@ -108,6 +108,9 @@ export default defineType({
         {
           type: 'bookingFormBlock',
         },
+        {
+          type: 'trustedByBlock',
+        },
       ],
     }),
     // Settings

@@ -92,6 +92,7 @@ import cardsCarousel from './objects/cardsCarousel'
 import logoCarousel from './objects/logoCarousel'
 import ctaBanner from './objects/ctaBanner'
 import bookingFormBlock from './objects/bookingFormBlock'
+import trustedByBlock from './objects/trustedByBlock'
 import reviewBadges from './objects/reviewBadges'
 import { reviewBadgesGlobal } from './documents/reviewBadgesGlobal'
 import storySummary from './objects/storySummary'
@@ -238,6 +239,8 @@ export const schemaTypes = [
   ctaBanner,
   // Get Started hero: H1 + copy with a HubSpot form (scheduler step comes later)
   bookingFormBlock,
+  // Get Started "Trusted by": H2, one quote, static logo wall image
+  trustedByBlock,
   // Global review awards: block + the global document it references
   reviewBadges,
   reviewBadgesGlobal,

@@ -3,6 +3,7 @@ import { loadQuery } from "../../utils/loadQuery";
 import type { GetStartedPage } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { bookingFormFields } from "./bookingForm";
+import { trustedByFields } from "./trustedBy";
 
 export async function getGetStartedPage(request?: Request) {
   return await loadQuery<GetStartedPage | null>({
@@ -22,6 +23,9 @@ export async function getGetStartedPage(request?: Request) {
         },
         _type == 'bookingFormBlock' => {
           ${bookingFormFields}
+        },
+        _type == 'trustedByBlock' => {
+          ${trustedByFields}
         },
         _type == 'columnsBlock' => {
           _type,
