@@ -6,6 +6,7 @@ import type { LogoCarouselProps } from "../components/logoCarousel/variants";
 import type { CtaBannerProps } from "../components/ctaBanner/variants";
 import type { BookingFormProps } from "../components/bookingForm/variants";
 import type { TrustedByProps } from "../components/trustedBy/variants";
+import type { StatsRowProps } from "../components/statsRow/variants";
 import type { ReviewBadgesProps } from "../components/reviewBadges/variants";
 import type { GlobalStatsDesign } from "../components/globalStats/options";
 
@@ -890,7 +891,7 @@ export interface GetStartedPage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   title?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | BookingFormBlock | TrustedByBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | BookingFormBlock | TrustedByBlock | StatsRowBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1424,6 +1425,12 @@ export interface BookingFormBlock
 export interface TrustedByBlock
   extends Omit<TrustedByProps, 'documentId' | 'documentType'> {
   _type: 'trustedByBlock';
+}
+
+/** Get Started stats row: 2 to 4 typed figures with labels, no heading. */
+export interface StatsRowBlock
+  extends Omit<StatsRowProps, 'documentId' | 'documentType'> {
+  _type: 'statsRowBlock';
 }
 
 /** Global review awards (self-hosted badge images with links): "See what other operators have to say". */

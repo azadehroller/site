@@ -93,6 +93,7 @@ import logoCarousel from './objects/logoCarousel'
 import ctaBanner from './objects/ctaBanner'
 import bookingFormBlock from './objects/bookingFormBlock'
 import trustedByBlock from './objects/trustedByBlock'
+import statsRowBlock from './objects/statsRowBlock'
 import reviewBadges from './objects/reviewBadges'
 import { reviewBadgesGlobal } from './documents/reviewBadgesGlobal'
 import storySummary from './objects/storySummary'
@@ -241,6 +242,8 @@ export const schemaTypes = [
   bookingFormBlock,
   // Get Started "Trusted by": H2, one quote, static logo wall image
   trustedByBlock,
+  // Get Started stats row: 2 to 4 typed figures with labels
+  statsRowBlock,
   // Global review awards: block + the global document it references
   reviewBadges,
   reviewBadgesGlobal,

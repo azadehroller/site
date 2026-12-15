@@ -1,0 +1,302 @@
+---
+/**
+ * Stats Row Block
+ * Live roller.software/get-started stats row (HubSpot `stats-set` module,
+ * non-global): 2 to 4 stats, each a typed figure ("1.5x larger", "50%") over
+ * a short label. Stacked with 2px rules between them below 1032px, one row
+ * with 2px vertical rules from 1032px. No heading (live has none).
+ *
+ * Layout, spacing and type copy the live HubSpot template CSS
+ * (template_index.css Tailwind utilities; module_stats-set.min.css adds
+ * nothing that applies here) and the page's inline row styles. Values
+ * without an exact token are the live rem or px values. No client JS.
+ *
+ * Markup: a list (`ul` + `li`), one item per stat. Live uses div > strong + p;
+ * the list is the only semantic change and it is invisible.
+ */
+import { cleanStega } from '@utils/stega';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import type { StatsRowProps } from './statsRow/variants';
+import {
+  STATS_ROW_DEFAULTS,
+  STATS_ROW_LIMITS,
+  isStatsRowDarkTheme,
+  resolveStatsRowBackground,
+  resolveStatsRowPadding,
+  resolveStatsRowTheme,
+} from './statsRow/variants';
+
+export type Props = StatsRowProps;
+
+const {
+  _key: blockKey,
+  theme: rawTheme,
+  background: rawBackground,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  noSpaceAboveOnPhones = STATS_ROW_DEFAULTS.noSpaceAboveOnPhones,
+  items,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const theme = resolveStatsRowTheme(cleanStega(rawTheme), cleanStega(rawBackground));
+const background = resolveStatsRowBackground(cleanStega(rawBackground), theme);
+const paddingTop = resolveStatsRowPadding(cleanStega(rawPaddingTop) || STATS_ROW_DEFAULTS.paddingTop);
+const paddingBottom = resolveStatsRowPadding(
+  cleanStega(rawPaddingBottom) || STATS_ROW_DEFAULTS.paddingBottom,
+);
+const isDark = isStatsRowDarkTheme(theme);
+
+/** Items with something to show, capped at the schema maximum. */
+const stats = (Array.isArray(items) ? items : [])
+  .filter((item) => item && (cleanStega(item.number) || cleanStega(item.label)))
+  .slice(0, STATS_ROW_LIMITS.itemsMax);
+
+const blockPath =
+  documentId && documentType && blockKey ? `sections[_key=="${blockKey}"]` : null;
+
+function fieldInfo(field: string): SanityEditInfo | null {
+  if (!documentId || !documentType || !blockPath) return null;
+  return { id: documentId, type: documentType, path: `${blockPath}.${field}` };
+}
+
+function itemFieldInfo(itemKey: string | undefined, field: string): SanityEditInfo | null {
+  if (!itemKey) return null;
+  return fieldInfo(`items[_key=="${itemKey}"].${field}`);
+}
+
+const sectionClass = [
+  'stats-row',
+  `bg-${background}`,
+  isDark ? 'dark' : 'light',
+  `pt-${paddingTop}`,
+  `pb-${paddingBottom}`,
+  noSpaceAboveOnPhones !== false ? 'no-top-phone' : '',
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+{/* A div, not a section: live has no heading to name it, and an unnamed
+    section is not a landmark anyway. */}
+{stats.length > 0 && (
+  <div
+    class={sectionClass}
+    {...createDataSanityAttrs(blockPath ? { id: documentId!, type: documentType!, path: blockPath } : null)}
+  >
+    <div class="inner">
+      {/* role="list": Safari drops list semantics when list-style is none. */}
+      <ul class="stats" role="list" {...createDataSanityAttrs(fieldInfo('items'))}>
+        {stats.map((item) => {
+          const itemKey = cleanStega(item._key) || undefined;
+          return (
+            <li
+              class="stat"
+              {...createDataSanityAttrs(itemKey ? fieldInfo(`items[_key=="${itemKey}"]`) : null)}
+            >
+              {cleanStega(item.number) && (
+                <p class="stat__number" {...createDataSanityAttrs(itemFieldInfo(itemKey, 'number'))}>
+                  {item.number}
+                </p>
+              )}
+              {cleanStega(item.label) && (
+                <p class="stat__label" {...createDataSanityAttrs(itemFieldInfo(itemKey, 'label'))}>
+                  {item.label}
+                </p>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  </div>
+)}
+
+<style>
+  /* Values in comments are live roller.software/get-started (HubSpot
+     template_index.css and the page's inline <style>). Live's Tailwind scale
+     is custom (gap-2 = .5rem, ps-4/pe-4 = 1.5rem, py-6 = 3rem, py-4 =
+     1.5rem), md: is 720px and lg: is 1032px. Live's rem is 14.224px below
+     768px, so rem values multiply by --phone-rem-scale. */
+
+  /* ─── Section ─────────────────────────────────────────────────────────────
+     Live inline: .dnd_area-row-2-padding { padding-top/bottom: 80px
+     !important } at every width (px, so no phone scale), and below 768px
+     (@media (max-width: 767px)) padding-top: 0. Background
+     .dnd_area-row-2-background-layers rgba(235, 242, 254) = #EBF2FE.
+     Live sets Proxima Nova on body (.font-body; the app's body font is Inter). */
+  .stats-row {
+    padding-block: var(--spacing-20);
+    font-family: var(--font-family-brand);
+    /* body.leading-snug on live */
+    line-height: 1.375; /* live value, no token */
+    overflow-wrap: break-word; /* body.break-words on live */
+  }
+
+  .stats-row.pt-small { padding-block-start: var(--spacing-10); }
+  .stats-row.pt-none  { padding-block-start: 0; }
+  .stats-row.pb-small { padding-block-end: var(--spacing-10); }
+  .stats-row.pb-none  { padding-block-end: 0; }
+
+  /* After the padding modifiers so it wins on phones. */
+  @media (max-width: 767.98px) {
+    .stats-row.no-top-phone { padding-block-start: 0; }
+  }
+
+  /* Shared section backgrounds (same values as the other new blocks) plus
+     soft blue, the live stats row colour. */
+  .stats-row.bg-white     { background-color: var(--neutral-white); }
+  .stats-row.bg-lightBlue { background-color: var(--blue-99); }
+  .stats-row.bg-softBlue  { background-color: var(--blue-95); }
+  .stats-row.bg-navy      { background-color: var(--primary-50); }
+  .stats-row.bg-darkBlue  { background-color: var(--blue-10); }
+
+  /* Live: .text-primary-50 (#033180) on every stat. */
+  .stats-row.light { color: var(--primary-50); }
+  .stats-row.dark  { color: var(--neutral-white); }
+
+  /* ─── Container ───────────────────────────────────────────────────────────
+     Live: .dnd-section > .row-fluid max-width var(--container-xl) (1312px);
+     .dnd-section .dnd-column padding 0 48px from 721px, none from 1440px.
+     Below 768px the page inline .cell_16980391228345-padding sets left and
+     right to 0, so the stats run edge to edge on phones. */
+  .inner {
+    max-width: var(--container-xl);
+    margin-inline: auto;
+    padding-inline: 0;
+  }
+
+  @media (min-width: 768px) {
+    .inner {
+      padding-inline: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .inner {
+      padding-inline: 0;
+    }
+  }
+
+  /* ─── List ────────────────────────────────────────────────────────────────
+     Live .stats-set-non-global: flex flex-col justify-center content-center
+     m-auto w-full gap-y-0; md:grid md:grid-cols-1 (720px); lg:flex
+     md:flex-row (1032px, row only takes effect once it is flex again). */
+  .stats {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-content: center;
+    row-gap: 0;
+    inline-size: 100%;
+    margin: 0 auto;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 720px) {
+    .stats {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+
+  @media (min-width: 1032px) {
+    .stats {
+      display: flex;
+      flex-direction: row;
+    }
+  }
+
+  /* ─── Stat ────────────────────────────────────────────────────────────────
+     Live .stats-set: flex flex-col items-center gap-2 ps-4 pe-4 text-center
+     py-6 md:py-4 lg:py-0. Rules between stats: divide-y-2 below 1032px,
+     lg:divide-x-2 from 1032px, colour divide-navy-80 rgb(157 191 251) =
+     #9DBFFB (--primary-20). */
+  .stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: calc(var(--spacing-2) * var(--phone-rem-scale));
+    margin: 0;
+    padding-block: calc(var(--spacing-12) * var(--phone-rem-scale));
+    padding-inline: calc(var(--spacing-6) * var(--phone-rem-scale));
+    /* Keep live's body 1.375 (set on .stats-row) instead of the global
+       li line-height, which the number inherits below 720px. */
+    line-height: inherit;
+    text-align: center;
+  }
+
+  .stat + .stat {
+    border-block-start: 2px solid var(--primary-20);
+  }
+
+  @media (min-width: 720px) {
+    .stat {
+      padding-block: calc(var(--spacing-6) * var(--phone-rem-scale));
+    }
+  }
+
+  @media (min-width: 1032px) {
+    .stat {
+      padding-block: 0;
+    }
+
+    .stat + .stat {
+      border-block-start: 0;
+      border-inline-start: 2px solid var(--primary-20);
+    }
+  }
+
+  /* ─── Number ──────────────────────────────────────────────────────────────
+     Live <strong>: font-bold text-[2.5rem] lg:text-[4rem]
+     md:leading-[3.75rem] lg:leading-[4.5rem]; line-height below 720px is
+     inherited from body.leading-snug (1.375). One style for the whole typed
+     value: live has no separate style for suffix words like "larger".
+     No letter-spacing and no text-wrap on live (override the app's p rules). */
+  .stat__number {
+    margin: 0;
+    color: inherit;
+    font-size: calc(var(--font-size-40) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-700);
+    line-height: inherit;
+    letter-spacing: normal;
+    text-wrap: wrap;
+  }
+
+  @media (min-width: 720px) {
+    .stat__number {
+      line-height: calc(3.75rem * var(--phone-rem-scale)); /* live rem value, no token */
+    }
+  }
+
+  @media (min-width: 1032px) {
+    .stat__number {
+      font-size: var(--font-size-64);
+      line-height: 4.5rem; /* live rem value, no token */
+    }
+  }
+
+  /* ─── Label ───────────────────────────────────────────────────────────────
+     Live <p class="text-xl md:max-w-[18rem] stats-set-text">: text-xl
+     (1.25rem / 1.75rem, i.e. a 1.4 ratio = --line-height-22), plus the
+     template's p rule: letter-spacing var(--letter-spacing) (-0.01em) and
+     margin 0 0 1rem. A stat caption rather than body copy, so it keeps
+     live's phone size like the number. */
+  .stat__label {
+    margin: 0 0 calc(var(--spacing-4) * var(--phone-rem-scale));
+    color: inherit;
+    font-size: calc(var(--font-size-20) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-400);
+    line-height: var(--line-height-22);
+    letter-spacing: var(--letter-spacing-snug);
+    text-wrap: wrap;
+  }
+
+  @media (min-width: 720px) {
+    .stat__label {
+      max-inline-size: calc(18rem * var(--phone-rem-scale)); /* live rem value, no token */
+    }
+  }
+</style>

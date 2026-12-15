@@ -111,6 +111,9 @@ export default defineType({
         {
           type: 'trustedByBlock',
         },
+        {
+          type: 'statsRowBlock',
+        },
       ],
     }),
     // Settings

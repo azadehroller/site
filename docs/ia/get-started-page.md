@@ -191,7 +191,7 @@ New block fields (outline, editors never see styling beyond constrained lists):
 |---|---|
 | `bookingFormBlock` | `heading` (text, level fixed H1), `body` (rich text: normal, bold, line break, no custom colours), `form` (reference to `hubspotForm` global: portal, form ID, region), `thankYouMessage` (optional, only if the form's own message is not used), `scheduler` object: `enabled` (boolean), `regions[]` (`region` AMER/APAC/EMEA, `bookingUrl` https), `countryOverrides[]` (`country` ISO code, `bookingUrl`), `defaultRegion`, `bookedTagFormId` (HubSpot form GUID for the "calendly booked" tag), `anchorId` (string, default `book-a-demo`). Theme, background, spacing from the shared lists. |
 | `trustedByBlock` | `heading` (text, level H2), `quote` (`quote` object), `image` (+ required `alt`), theme, background, spacing. |
-| `statsRowBlock` | `items[]` (`number` text, `label` text; min 2, max 6), theme, background, spacing. |
+| `statsRowBlock` | `items[]` (`number` text, `label` text; min 2, max 4: more overflow the one-row desktop layout), theme, background, spacing. |
 | `ctaBanner` (extend) | `alignment` list gains `split`; button `link` must accept an in-page anchor (`#book-a-demo`). Check that the link field allows it. |
 
 ### `GetStarted.astro` and `get-started.ts` (Astro)
@@ -286,6 +286,10 @@ I have not edited those documents. Say if you want them corrected.
 - **Local form:** this form renders and works on localhost as well as production. Staging and preview hosts, and every other form, keep the production-only gate.
 - **Order:** B0 (partial) + B1 first: the hero and form only, then check with the user.
 - Still open: Q2, Q5 to Q9, Q11 to Q13.
+
+### Decisions (2026-12-15)
+
+- **Header:** the Get Started header must **not** be dark. Keep `headerTheme = light`. This overrides the `dark` mapping in sections 3, 4 and 7 (B0).
 
 ## 10. Assumptions
 
