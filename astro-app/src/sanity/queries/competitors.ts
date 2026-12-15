@@ -2,6 +2,7 @@ import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
 import type { Competitor, CompetitorsLandingPage } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
+import { faqBlockFields } from "./faqBlock";
 
 export async function getCompetitor(slug: string, request?: Request) {
   return await loadQuery<Competitor | null>({
@@ -14,6 +15,9 @@ export async function getCompetitor(slug: string, request?: Request) {
         ...,
         _type == 'standaloneTwoColumnBlock' => {
           ${standaloneTwoColumnFields}
+        },
+        _type == 'faqBlock' => {
+          ${faqBlockFields}
         },
         _type == 'columnsBlock' => {
           _type,
@@ -250,6 +254,9 @@ export async function getCompetitorsLandingPage(request?: Request) {
         ...,
         _type == 'standaloneTwoColumnBlock' => {
           ${standaloneTwoColumnFields}
+        },
+        _type == 'faqBlock' => {
+          ${faqBlockFields}
         },
         _type == 'columnsBlock' => {
           _type,

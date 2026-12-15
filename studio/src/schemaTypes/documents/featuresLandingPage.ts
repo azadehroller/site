@@ -45,6 +45,9 @@ export default defineType({
           type: 'standaloneTwoColumnBlock',
         },
         {
+          type: 'faqBlock',
+        },
+        {
           type: 'globalStatsBlock',
         },
         {

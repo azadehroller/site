@@ -291,6 +291,7 @@ I have not edited those documents. Say if you want them corrected.
 
 - **Header:** the Get Started header must **not** be dark. Keep `headerTheme = light`. This overrides the `dark` mapping in sections 3, 4 and 7 (B0).
 - **Q12 (testimonial carousel):** reuse the existing `testimonialCarousel` global through `testimonialCarouselReference`, allowed at page level. No new standalone block. Styling still matches live.
+- **B6 (FAQ):** not a reuse of the HubSpot-style `faqs` object (that stays as it was, nested in `columnsBlock`). S5 is a **new standalone, site-wide `faqBlock`**: required H2 `heading`, `items[]` of `question` (text) and `answer` (minimal Portable Text: paragraphs, bold, italic, links, bullet list), optional `openFirst`, and the shared theme, background and spacing lists. Markup is native `<details>`/`<summary>` with no JavaScript; one FAQPage JSON-LD per block (use one FAQ block per page). Defaults match live S5. Allowed and rendered wherever `standaloneTwoColumnBlock` is rendered. This replaces the mapping row S5 "Reuse `faqs`" in section 4.
 
 ## 10. Assumptions
 

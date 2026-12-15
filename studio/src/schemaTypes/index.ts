@@ -94,6 +94,7 @@ import ctaBanner from './objects/ctaBanner'
 import bookingFormBlock from './objects/bookingFormBlock'
 import trustedByBlock from './objects/trustedByBlock'
 import statsRowBlock from './objects/statsRowBlock'
+import faqBlock from './objects/faqBlock'
 import reviewBadges from './objects/reviewBadges'
 import { reviewBadgesGlobal } from './documents/reviewBadgesGlobal'
 import storySummary from './objects/storySummary'
@@ -244,6 +245,8 @@ export const schemaTypes = [
   trustedByBlock,
   // Get Started stats row: 2 to 4 typed figures with labels
   statsRowBlock,
+  // Site-wide FAQ: H2 + native details/summary questions, FAQPage JSON-LD
+  faqBlock,
   // Global review awards: block + the global document it references
   reviewBadges,
   reviewBadgesGlobal,

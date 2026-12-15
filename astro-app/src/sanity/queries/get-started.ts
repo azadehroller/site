@@ -2,6 +2,7 @@ import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
 import type { GetStartedPage } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
+import { faqBlockFields } from "./faqBlock";
 import { bookingFormFields } from "./bookingForm";
 import { trustedByFields } from "./trustedBy";
 import { statsRowFields } from "./statsRow";
@@ -22,6 +23,9 @@ export async function getGetStartedPage(request?: Request) {
         ...,
         _type == 'standaloneTwoColumnBlock' => {
           ${standaloneTwoColumnFields}
+        },
+        _type == 'faqBlock' => {
+          ${faqBlockFields}
         },
         _type == 'bookingFormBlock' => {
           ${bookingFormFields}

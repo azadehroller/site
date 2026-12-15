@@ -2,6 +2,7 @@ import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
 import type { FeaturesLandingPage, Feature } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
+import { faqBlockFields } from "./faqBlock";
 
 export async function getFeaturesLandingPage(request?: Request) {
   return await loadQuery<FeaturesLandingPage | null>({
@@ -14,6 +15,9 @@ export async function getFeaturesLandingPage(request?: Request) {
         ...,
         _type == 'standaloneTwoColumnBlock' => {
           ${standaloneTwoColumnFields}
+        },
+        _type == 'faqBlock' => {
+          ${faqBlockFields}
         },
         _type == 'columnsBlock' => {
           _type,
@@ -834,6 +838,9 @@ export async function getFeature(slug: string, request?: Request) {
         ...,
         _type == 'standaloneTwoColumnBlock' => {
           ${standaloneTwoColumnFields}
+        },
+        _type == 'faqBlock' => {
+          ${faqBlockFields}
         },
         _type == 'columnsBlock' => {
           _type,
