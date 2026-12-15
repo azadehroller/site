@@ -12,15 +12,21 @@
  *
  * After HubSpot accepts a submission the block dispatches a bubbling
  * `booking-form:submitted` event with email, first and last name and phone.
- * The scheduler container stays hidden and empty: the region-based scheduler
- * (batch B2) plugs in there. Until then HubSpot's own success message shows.
+ *
+ * Scheduler (optional, `scheduler.enabled` in Studio): on that event the
+ * region-based Calendly widget appears under HubSpot's thank-you message, as
+ * on live. Region rules: bookingForm/schedulerRegion.ts; runtime (country
+ * lookup via /api/geo, widget.js loaded only after submit, "Calendly booked"
+ * HubSpot tag): bookingForm/scheduler.ts. It renders only with the form, so
+ * it follows the same host gate.
  */
 import { PortableText } from 'astro-portabletext';
 import { cleanStega } from '@utils/stega';
 import { isLocalDevHost, isProductionHost } from '@utils/host';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
 import type { BookingFormProps } from './bookingForm/variants';
-import { resolveBookingFormAnchorId } from './bookingForm/variants';
+import { BOOKING_SCHEDULER_MESSAGES, resolveBookingFormAnchorId } from './bookingForm/variants';
+import { buildSchedulerConfig } from './bookingForm/schedulerConfig';
 // Global HubSpot form rules, shared with HubspotForm.astro (Vite bundles one copy per page).
 import './blocks/hubspot-form.css';
 
@@ -32,6 +38,7 @@ const {
   body,
   form,
   anchorId: rawAnchorId,
+  scheduler,
   documentId,
   documentType,
 } = Astro.props;
@@ -50,6 +57,9 @@ const hasForm = Boolean(portalId && formId);
 // plus local `astro dev` for this block only.
 const hostname = Astro.url.hostname;
 const formAllowed = isProductionHost(hostname) || isLocalDevHost(hostname);
+
+// Only built where the form renders: the scheduler is this form's next step.
+const schedulerConfig = hasForm && formAllowed ? buildSchedulerConfig(scheduler, portalId) : null;
 
 const safeKey = cleanStega(blockKey).replace(/[^a-zA-Z0-9_-]/g, '');
 const idBase = `booking-form-${safeKey || formId.replace(/[^a-zA-Z0-9]/g, '').slice(0, 12) || 'block'}`;
@@ -105,8 +115,27 @@ function fieldInfo(field: string): SanityEditInfo | null {
           </p>
         </div>
       )}
-      {/* Region-based scheduler (batch B2) renders here after a submission. */}
-      <div class="scheduler" data-booking-scheduler hidden></div>
+      {schedulerConfig && (
+        <>
+          {/* Polite announcement once the calendar is ready (or failed). */}
+          <p class="sr-only" role="status" data-booking-scheduler-status></p>
+          {/* Region-based Calendly scheduler, shown after a submission.
+              Focus moves here, so it can take programmatic focus. */}
+          <div
+            class="scheduler"
+            role="region"
+            aria-label={BOOKING_SCHEDULER_MESSAGES.regionLabel}
+            tabindex="-1"
+            data-booking-scheduler
+            data-scheduler-config={JSON.stringify(schedulerConfig)}
+            {...createDataSanityAttrs(fieldInfo('scheduler'))}
+            hidden
+          >
+            {/* Live: min-width 320px, height 700px. */}
+            <div class="scheduler__widget" data-booking-scheduler-widget></div>
+          </div>
+        </>
+      )}
     </div>
   </div>
 </section>
@@ -340,8 +369,39 @@ function fieldInfo(field: string): SanityEditInfo | null {
     opacity: 0.8;
   }
 
-  .scheduler[hidden] {
+  /* ─── Scheduler (live #calendly-wrapper / #calendly-inline-widget) ────────
+     Live: plain block under HubSpot's thank-you message, widget min-width
+     320px and height 700px. The min width is capped at the column so a 360px
+     phone does not scroll sideways (live overflows there by ~24px). */
+  .scheduler[hidden],
+  .scheduler__widget[hidden] {
     display: none;
+  }
+
+  .scheduler:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  .scheduler:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
+  .scheduler__widget {
+    min-inline-size: min(320px, 100%);
+    block-size: 700px;
+  }
+
+  .scheduler__fallback {
+    margin: 0;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .scheduler__fallback a {
+    color: inherit;
+    font-weight: var(--font-weight-700);
+    text-decoration: underline;
   }
 </style>
 
@@ -351,6 +411,7 @@ function fieldInfo(field: string): SanityEditInfo | null {
     BOOKING_FORM_SUBMITTED_EVENT,
     type BookingFormSubmission,
   } from '@components/bookingForm/variants';
+  import { initBookingScheduler } from '@components/bookingForm/scheduler';
 
   /**
    * Creates the HubSpot form in each booking block and reports successful
@@ -386,6 +447,9 @@ function fieldInfo(field: string): SanityEditInfo | null {
     const portalId = target?.dataset.portalId;
     const formId = target?.dataset.formId;
     if (!target || !portalId || !formId) return;
+
+    // Listens for this block's submitted event; no-op without a scheduler config.
+    initBookingScheduler(root);
 
     let captured: BookingFormSubmission | null = null;
 

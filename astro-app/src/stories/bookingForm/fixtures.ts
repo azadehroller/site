@@ -1,5 +1,5 @@
 import type { PortableTextBlock } from '@portabletext/types';
-import type { BookingFormProps } from '@components/bookingForm/variants';
+import type { BookingFormProps, BookingSchedulerSettings } from '@components/bookingForm/variants';
 
 /*
  * Live roller.software/get-started hero "ROLLER in 30 seconds" (December 2026).
@@ -45,10 +45,32 @@ export const getStartedBody: PortableTextBlock[] = [
   ),
 ];
 
+/*
+ * Live scheduler links (December 2026), copied as-is: the FR and DE slugs look
+ * crossed on live, and the EMEA link is the "apac-clone" event. The scheduler
+ * only renders with a form, so stories never load Calendly (a booking from a
+ * story would be a real meeting and a real HubSpot tag).
+ */
+export const getStartedScheduler: BookingSchedulerSettings = {
+  enabled: true,
+  defaultRegion: 'AMER',
+  regions: [
+    { region: 'AMER', bookingUrl: 'https://calendly.com/reachouttoroller/roller-meeting' },
+    { region: 'APAC', bookingUrl: 'https://calendly.com/reachouttoroller/roller-meeting-apac' },
+    { region: 'EMEA', bookingUrl: 'https://calendly.com/reachouttoroller/roller-meeting-apac-clone' },
+  ],
+  countryOverrides: [
+    { country: 'FR', bookingUrl: 'https://calendly.com/reachouttoroller/roller-meeting-germany-clone' },
+    { country: 'DE', bookingUrl: 'https://calendly.com/reachouttoroller/roller-meeting-emea-clone' },
+  ],
+  bookedTagFormId: '48a28f64-ceaf-4249-90c7-fbfd7a10aec3',
+};
+
 export const getStartedBookingFormProps: BookingFormProps = {
   _key: 'getStartedHero',
   heading: 'ROLLER in 30 seconds',
   body: getStartedBody,
   form: null,
   anchorId: 'book-a-demo',
+  scheduler: getStartedScheduler,
 };

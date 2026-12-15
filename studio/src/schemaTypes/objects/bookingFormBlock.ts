@@ -4,7 +4,67 @@ import {
   BOOKING_FORM_ANCHOR_PATTERN,
   BOOKING_FORM_DEFAULTS,
   BOOKING_FORM_LIMITS,
+  BOOKING_SCHEDULER_COUNTRY_CODES,
+  BOOKING_SCHEDULER_DEFAULTS,
+  BOOKING_SCHEDULER_LIMITS,
+  BOOKING_SCHEDULER_REGION_OPTIONS,
+  HUBSPOT_FORM_GUID_PATTERN,
+  isCalendlyBookingUrl,
 } from '../../../../astro-app/src/components/bookingForm/options'
+
+/** "France (FR)" style titles for the country dropdown, from the browser's Intl data. */
+const COUNTRY_OPTIONS = (() => {
+  let names: Intl.DisplayNames | null = null
+  try {
+    names = new Intl.DisplayNames(['en'], {type: 'region'})
+  } catch {
+    names = null
+  }
+  return BOOKING_SCHEDULER_COUNTRY_CODES.map((code) => ({
+    title: `${names?.of(code) ?? code} (${code})`,
+    value: code,
+  })).sort((a, b) => a.title.localeCompare(b.title))
+})()
+
+const regionTitle = (value: unknown) =>
+  BOOKING_SCHEDULER_REGION_OPTIONS.find((option) => option.value === value)?.title
+
+const countryTitle = (value: unknown) =>
+  COUNTRY_OPTIONS.find((option) => option.value === value)?.title
+
+const CALENDLY_URL_MESSAGE =
+  'Use a full https://calendly.com/… booking link (copy it from Calendly: Share → Copy link).'
+
+/** Calendly booking link: required, https, calendly.com only. */
+const bookingUrlField = defineField({
+  name: 'bookingUrl',
+  title: 'Calendly link',
+  type: 'url',
+  description: 'The Calendly event link, e.g. https://calendly.com/reachouttoroller/roller-meeting',
+  validation: (Rule) =>
+    Rule.required()
+      .uri({scheme: ['https']})
+      .custom((value) => (value === undefined || isCalendlyBookingUrl(value) ? true : CALENDLY_URL_MESSAGE)),
+})
+
+/** Duplicate values of `key` across array items (for "one row each" checks). */
+function duplicates(items: unknown, key: string): string[] {
+  if (!Array.isArray(items)) return []
+  const seen = new Set<string>()
+  const dupes = new Set<string>()
+  for (const item of items) {
+    const value = item && typeof item === 'object' ? (item as Record<string, unknown>)[key] : undefined
+    if (typeof value !== 'string') continue
+    if (seen.has(value)) dupes.add(value)
+    seen.add(value)
+  }
+  return [...dupes]
+}
+
+function schedulerEnabled(context: {parent?: unknown}): boolean {
+  const parent = context.parent as {enabled?: unknown} | undefined
+  return parent?.enabled === true
+}
 
 /**
  * True when this array item is a Booking Form Block that renders its <h1>
@@ -25,8 +85,8 @@ export function rendersBookingFormH1(item: unknown): boolean {
  * HubSpot form (from the global forms library) on the right. One fixed look,
  * copied from the live page, so there are no styling fields.
  *
- * The region-based scheduler shown after a submission is added in a later
- * batch; until then the form's own HubSpot success message shows.
+ * The optional scheduler shows a Calendly calendar, picked by the visitor's
+ * region, after the form is submitted (live /get-started behaviour).
  */
 export default defineType({
   name: 'bookingFormBlock',
@@ -36,6 +96,7 @@ export default defineType({
   groups: [
     {name: 'content', title: 'Content', default: true},
     {name: 'form', title: 'Form'},
+    {name: 'scheduler', title: 'Scheduler'},
     {name: 'settings', title: 'Settings'},
   ],
   fields: [
@@ -77,6 +138,133 @@ export default defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'scheduler',
+      title: 'Scheduler after submit',
+      type: 'object',
+      group: 'scheduler',
+      description:
+        'After the form is sent, show a Calendly calendar in its place so the visitor can book a demo straight away. The calendar is picked from the visitor’s country (Americas, Asia Pacific, or Europe, Middle East, Africa and UK). Booked meetings are real: test with care.',
+      options: {collapsible: false},
+      fields: [
+        defineField({
+          name: 'enabled',
+          title: 'Show the scheduler',
+          type: 'boolean',
+          description: 'Off: visitors see the HubSpot thank-you message only.',
+          initialValue: false,
+        }),
+        defineField({
+          name: 'regions',
+          title: 'Region calendars',
+          type: 'array',
+          description:
+            'One Calendly link per region. The UK uses the EMEA calendar. Countries not covered by a region use the default region.',
+          of: [
+            defineArrayMember({
+              type: 'object',
+              name: 'schedulerRegionLink',
+              title: 'Region calendar',
+              fields: [
+                defineField({
+                  name: 'region',
+                  title: 'Region',
+                  type: 'string',
+                  options: {list: [...BOOKING_SCHEDULER_REGION_OPTIONS], layout: 'dropdown'},
+                  validation: (Rule) => Rule.required(),
+                }),
+                bookingUrlField,
+              ],
+              preview: {
+                select: {region: 'region', url: 'bookingUrl'},
+                prepare({region, url}) {
+                  return {title: regionTitle(region) ?? 'Choose a region', subtitle: url || 'No link'}
+                },
+              },
+            }),
+          ],
+          validation: (Rule) =>
+            Rule.max(BOOKING_SCHEDULER_LIMITS.regionsMax).custom((items, context) => {
+              const dupes = duplicates(items, 'region')
+              if (dupes.length > 0) return `Each region can only appear once (${dupes.join(', ')}).`
+              if (schedulerEnabled(context) && (!Array.isArray(items) || items.length === 0)) {
+                return 'Add at least one region calendar, or turn the scheduler off.'
+              }
+              return true
+            }),
+        }),
+        defineField({
+          name: 'countryOverrides',
+          title: 'Country calendars',
+          type: 'array',
+          description:
+            'Optional. A country listed here gets its own calendar instead of its region’s (live: France and Germany).',
+          of: [
+            defineArrayMember({
+              type: 'object',
+              name: 'schedulerCountryLink',
+              title: 'Country calendar',
+              fields: [
+                defineField({
+                  name: 'country',
+                  title: 'Country',
+                  type: 'string',
+                  options: {list: COUNTRY_OPTIONS, layout: 'dropdown'},
+                  validation: (Rule) => Rule.required(),
+                }),
+                bookingUrlField,
+              ],
+              preview: {
+                select: {country: 'country', url: 'bookingUrl'},
+                prepare({country, url}) {
+                  return {title: countryTitle(country) ?? 'Choose a country', subtitle: url || 'No link'}
+                },
+              },
+            }),
+          ],
+          validation: (Rule) =>
+            Rule.max(BOOKING_SCHEDULER_LIMITS.countryOverridesMax).custom((items) => {
+              const dupes = duplicates(items, 'country')
+              return dupes.length > 0
+                ? `Each country can only appear once (${dupes.join(', ')}).`
+                : true
+            }),
+        }),
+        defineField({
+          name: 'defaultRegion',
+          title: 'Default region',
+          type: 'string',
+          description:
+            'Used when the visitor’s country is unknown or not in any region. Live uses Americas.',
+          options: {list: [...BOOKING_SCHEDULER_REGION_OPTIONS], layout: 'radio'},
+          initialValue: BOOKING_SCHEDULER_DEFAULTS.defaultRegion,
+          validation: (Rule) =>
+            Rule.custom((value, context) => {
+              if (!schedulerEnabled(context)) return true
+              if (!value) return 'Choose the default region.'
+              const parent = context.parent as {regions?: Array<{region?: string}>} | undefined
+              const hasLink = parent?.regions?.some((item) => item?.region === value)
+              return hasLink
+                ? true
+                : 'Add a region calendar for the default region, so every visitor gets a calendar.'
+            }),
+        }),
+        defineField({
+          name: 'bookedTagFormId',
+          title: '“Calendly booked” HubSpot form ID',
+          type: 'string',
+          description:
+            'When a visitor books, their email is sent to this HubSpot form (same portal as the form above) to tag the contact as Calendly booked. Leave empty to skip tagging. Live: 48a28f64-ceaf-4249-90c7-fbfd7a10aec3.',
+          validation: (Rule) =>
+            Rule.custom((value) => {
+              if (value === undefined || value === '') return true
+              return HUBSPOT_FORM_GUID_PATTERN.test(value.trim())
+                ? true
+                : 'Use the HubSpot form ID, e.g. 48a28f64-ceaf-4249-90c7-fbfd7a10aec3.'
+            }),
+        }),
+      ],
+    }),
+    defineField({
       name: 'anchorId',
       title: 'Anchor ID',
       type: 'string',
@@ -93,11 +281,11 @@ export default defineType({
     }),
   ],
   preview: {
-    select: {heading: 'heading', formName: 'form.name'},
-    prepare({heading, formName}) {
+    select: {heading: 'heading', formName: 'form.name', schedulerOn: 'scheduler.enabled'},
+    prepare({heading, formName, schedulerOn}) {
       return {
         title: heading || 'Booking Form',
-        subtitle: `Booking form · ${formName || 'No form selected'}`,
+        subtitle: `Booking form · ${formName || 'No form selected'}${schedulerOn ? ' · Scheduler on' : ''}`,
         media: CalendarIcon,
       }
     },
