@@ -11,6 +11,7 @@ export const faqBlockFields = groq`
   background,
   paddingTop,
   paddingBottom,
+  eyebrow,
   heading,
   openFirst,
   "items": items[defined(question)]{

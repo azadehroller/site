@@ -30,6 +30,7 @@ export const FAQ_BLOCK_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
 
 /** Editor limits, shared by schema validation and the component. */
 export const FAQ_BLOCK_LIMITS = {
+  eyebrowMax: 60,
   headingMax: 120,
   itemsMin: 1,
   questionMax: 200,

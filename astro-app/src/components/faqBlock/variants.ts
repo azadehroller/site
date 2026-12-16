@@ -19,6 +19,8 @@ export interface FaqBlockProps {
   background?: FaqBlockBackground;
   paddingTop?: FaqBlockPadding;
   paddingBottom?: FaqBlockPadding;
+  /** Optional line above the heading. Never a heading. */
+  eyebrow?: string;
   /** Always rendered as an H2 (the page H1 belongs to the hero). */
   heading?: string;
   items?: FaqBlockItem[] | null;

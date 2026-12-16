@@ -45,6 +45,14 @@ export default defineType({
   ],
   fields: [
     defineField({
+      name: 'eyebrow',
+      title: 'Eyebrow',
+      type: 'string',
+      group: 'content',
+      description: 'Optional short line above the heading, e.g. "NEED SOME HELP?". Shown in red capitals. Never a heading.',
+      validation: (Rule) => Rule.max(FAQ_BLOCK_LIMITS.eyebrowMax),
+    }),
+    defineField({
       name: 'heading',
       title: 'Heading',
       type: 'string',

@@ -38,6 +38,7 @@ const {
   background: rawBackground,
   paddingTop: rawPaddingTop,
   paddingBottom: rawPaddingBottom,
+  eyebrow,
   heading,
   items,
   openFirst = FAQ_BLOCK_DEFAULTS.openFirst,
@@ -79,6 +80,7 @@ const faqItems = (Array.isArray(items) ? items : [])
   .filter((item) => clean(toPlainText(item.blocks)));
 
 const hasHeading = Boolean(cleanStega(heading));
+const hasEyebrow = Boolean(cleanStega(eyebrow));
 const sectionKey = cleanStega(blockKey);
 
 const idBase = `faq-${
@@ -141,6 +143,9 @@ const sectionClass = [
     aria-labelledby={hasHeading ? headingId : undefined}
     {...createDataSanityAttrs(blockInfo)}
   >
+    {hasEyebrow && (
+      <strong class="faq-block__eyebrow" {...createDataSanityAttrs(fieldInfo('eyebrow'))}>{eyebrow}</strong>
+    )}
     {hasHeading && (
       <h2 id={headingId} class="faq-block__heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
         {heading}
@@ -225,6 +230,18 @@ const sectionClass = [
   /* Live: heading, questions, answers, rules and icons are all #033180. */
   .faq-block.light { color: var(--primary-50); }
   .faq-block.dark  { color: var(--neutral-white); }
+
+  /* Eyebrow: same as the other blocks (red, 800, uppercase), centred over the heading. */
+  .faq-block__eyebrow {
+    display: block;
+    margin: 0 0 calc(var(--spacing-2) * var(--phone-rem-scale));
+    color: var(--secondary-50);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-align: center;
+    text-transform: uppercase;
+  }
 
   /* ─── Heading (live heading-composition h2.h2-heading) ────────────────────
      2rem on phones, clamp(2em, 3.5vw, 3rem) from 768px; 800, 1.25, -0.01em;

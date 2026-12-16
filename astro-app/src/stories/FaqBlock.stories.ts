@@ -28,6 +28,15 @@ export const FirstQuestionOpen: Story = {
   },
 };
 
+/** Optional red eyebrow above the heading ("NEED SOME HELP?" on the feature pages). */
+export const WithEyebrow: Story = {
+  args: {
+    ...getStartedFaqBlockProps,
+    _key: 'withEyebrow',
+    eyebrow: 'Need some help?',
+  },
+};
+
 /** Dark theme on navy: white text, rules, icons and focus ring. */
 export const DarkNavy: Story = {
   args: {

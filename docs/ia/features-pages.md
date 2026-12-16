@@ -3,7 +3,7 @@
 - **Purpose:** list every section of the live Features index and all 29 individual feature pages, map each to a block we already have or one we still need, and give the design-engineer a build order.
 - **Inputs used:** live HTML of the 30 pages under https://www.roller.software/features (fetched 2026-12-15, one request each; section order, markup classes and inline page CSS read, nothing executed or played), `docs/ia/crawl-inventory.csv`, `section-inventory.md`, the current studio schemas and Astro blocks.
 - **Date:** 2026-12-15
-- **Status:** Draft. Decisions of 2026-12-15 applied (section 7). Two-column block extensions built, not yet checked by you. 2026-12-16 (F3): N6 `featureCategoriesBlock` built and the /features index built as a draft (section 6), uncommitted, awaiting your check in Presentation.
+- **Status:** Draft. Decisions of 2026-12-15 applied (section 7). Two-column block extensions built, not yet checked by you. 2026-12-16 (F3): N6 `featureCategoriesBlock` built and the /features index built as a draft (section 6), uncommitted, awaiting your check in Presentation. 2026-12-16 (F4a): packages, staff-permissions, stock-and-inventory-control, printer-management, pricing-strategy and guest-tabs built as drafts (section 8), awaiting your check; ai-assistant draft checked against live, complete.
 - **Rules applied:** like-for-like (same sections, order, copy, visuals). Every row and hero uses the standalone two-column block. `FeaturesStackedContent`, `columnsBlock` and the other old blocks are not used and not touched. Drafts only.
 
 ## 1. Answer: what we still have to build
@@ -123,7 +123,7 @@ Hero is not verified as no-image beyond markup; confirm when building.
 | `f3Faq` | `faqBlock` | "Frequently Asked Questions", 8 live questions and answers, light blue. |
 | `f3Testimonials` | `testimonialCarouselReference` | The global Testimonial Carousel. |
 
-Gaps on the draft (not built, see the F3 report): the heading-only sections "USER REVIEWS / See what other operators have to say" (on live this is a review-badge card: heading, text and 6 award badges, which looks like the existing `reviewBadges` block) and "CUSTOMER STORY / Grow your business with ROLLER"; the FAQ eyebrow "NEED SOME HELP?" (`faqBlock` has no eyebrow); the hero is left-aligned in the two-column block (live: centred, navy gradient); the global testimonial carousel has 5 cards on a light background (live: 10 cards on navy). Backups and rollback: `~/Documents/Frontend/sanity-backups/2026-12-16-f3/`.
+Gaps on the draft (not built, see the F3 report): the heading-only sections "USER REVIEWS / See what other operators have to say" (on live this is a review-badge card: heading, text and 6 award badges, which looks like the existing `reviewBadges` block) and "CUSTOMER STORY / Grow your business with ROLLER"; the FAQ eyebrow "NEED SOME HELP?" (`faqBlock` eyebrow field added 2026-12-16, not yet filled on the drafts); the hero is left-aligned in the two-column block (live: centred, navy gradient); the global testimonial carousel has 5 cards on a light background (live: 10 cards on navy). Backups and rollback: `~/Documents/Frontend/sanity-backups/2026-12-16-f3/`.
 
 ## 7. Decisions and open questions
 
@@ -147,9 +147,23 @@ Still open:
 | F2 | N2 slider, N3 card grid, N4 comparison list, N5 legal notice | design-engineer, then code-reviewer |
 | F3 | N6 categories block and the index page | design-engineer. **Built 2026-12-16, draft only, uncommitted; awaiting your check.** |
 | F4 | Pages with only existing blocks plus N1 (about 17 pages) | design-engineer, in groups of 5 to 6 pages |
+| F4a | packages, staff-permissions, stock-and-inventory-control, printer-management, pricing-strategy, guest-tabs (cashless-wallets left out: legacy `columnsBlock` content, separate decision). ai-assistant draft re-checked. | design-engineer. **Built 2026-12-16, drafts only, nothing published; awaiting your check.** |
 | F5 | Pages using the slider, pricing, comparison, partner grid, legal notice, customer story, video hero | design-engineer, in groups |
 
 Pages are built as drafts only, you check them in Studio Presentation, and nothing is published or committed without your go-ahead.
+
+**F4a build (2026-12-16), drafts only.** Each draft was created from its published (empty) document; the published documents were not written. Same seven sections on every page: hero (`standaloneTwoColumnBlock`, bigger-left, red eyebrow, H1 on the headline, red "Get started", live image, eager), logo carousel (global set), one `standaloneTwoColumnBlock` holding all rows (first row plus "More rows", as live groups them in one section; white with the live `Vertical-slider-wrapper-cropped.png` background, image on top on phones), `featureIndustrySelectorBlock` (live `Polygon_99+95.png` background), `globalStatsBlock` (card), `faqBlock` (live heading and answers, light blue), `ctaBandBlock` (soft blue, navy "Get a demo"). 40 live images uploaded as assets. Backups, apply and rollback: `~/Documents/Frontend/sanity-backups/2026-12-16-f4a/`.
+
+| Page | Draft id | Rows | Industries | FAQ |
+|---|---|---|---|---|
+| /features/packages | `drafts.FWoaewO3AQZvYTIacb7BKy` | 4 (row 4 with Skateworld quote) | 13 | 4 |
+| /features/staff-permissions | `drafts.Kkwf7dGhrCPgC5ftFaHwuu` | 4 | 19 | 4 |
+| /features/stock-and-inventory-control | `drafts.1vG1cAehNv3GJkhfG8wLb5` | 5 (row 2 with Amaze World quote) | 19 | 3 |
+| /features/printer-management | `drafts.FWoaewO3AQZvYTIacb7Bey` | 5 | 19 | 6 |
+| /features/pricing-strategy | `drafts.FWoaewO3AQZvYTIacb7BUy` | 5 (rows 1 and 5 with quotes) | 13 | 6 |
+| /features/guest-tabs | `drafts.1vG1cAehNv3GJkhfG8wILY` | 5 | 13 | 4 |
+
+Known gaps, same as the earlier drafts: the FAQ eyebrow "NEED SOME HELP?" (`faqBlock` eyebrow field added 2026-12-16, not yet filled on the drafts); live hero is a 7/5 split (packages 8/4), "bigger left" is the closest option. Before publishing: the two feature industry lists must be published first, and `isTemplate` (required, missing on all feature documents incl. ai-assistant) must be set.
 
 ## 9. Page by page
 
