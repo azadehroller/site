@@ -1,0 +1,247 @@
+---
+/**
+ * Legal Notice
+ * The "IMPORTANT INFORMATION" card on live roller.software/features/capital:
+ * a white rounded card with a red eyebrow, an H2, an intro line, a thin
+ * rule, then one paragraph per region (bold region name on its own line,
+ * then the text) and an optional closing paragraph. No client JS.
+ *
+ * Regions are a description list: each region name is a <dt> and its text a
+ * <dd>, so assistive tech reads them as label and value pairs. The rule is
+ * a plain <hr> (a thematic break between the intro and the regions).
+ */
+import { cleanStega } from '@utils/stega';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import type { LegalNoticeProps } from './legalNotice/variants';
+import { LEGAL_NOTICE_DEFAULTS, resolveLegalNoticePadding } from './legalNotice/variants';
+
+export type Props = LegalNoticeProps;
+
+const {
+  _key: blockKey,
+  eyebrow,
+  heading,
+  intro,
+  regions,
+  closingText,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const paddingTop = resolveLegalNoticePadding(cleanStega(rawPaddingTop) || LEGAL_NOTICE_DEFAULTS.paddingTop);
+const paddingBottom = resolveLegalNoticePadding(cleanStega(rawPaddingBottom) || LEGAL_NOTICE_DEFAULTS.paddingBottom);
+
+const items = (Array.isArray(regions) ? regions : []).filter(
+  (region) => Boolean(cleanStega(region?.label)) && Boolean(cleanStega(region?.text)),
+);
+
+const hasHeading = Boolean(cleanStega(heading));
+const hasEyebrow = Boolean(cleanStega(eyebrow));
+const hasIntro = Boolean(cleanStega(intro));
+const hasClosing = Boolean(cleanStega(closingText));
+
+const sectionKey = cleanStega(blockKey);
+const idBase = stableId('legal-notice', sectionKey || cleanStega(heading));
+const headingId = `${idBase}-heading`;
+
+const blockInfo: SanityEditInfo | null =
+  documentId && documentType && sectionKey
+    ? { id: documentId, type: documentType, path: `sections[_key=="${sectionKey}"]` }
+    : null;
+
+function fieldInfo(field: string): SanityEditInfo | null {
+  return blockInfo ? { ...blockInfo, path: `${blockInfo.path}.${field}` } : null;
+}
+
+function regionInfo(regionKey: string | undefined, field: string): SanityEditInfo | null {
+  const key = cleanStega(regionKey);
+  return blockInfo && key ? { ...blockInfo, path: `${blockInfo.path}.regions[_key=="${key}"].${field}` } : null;
+}
+
+const sectionClass = ['legal-notice', `pt-${paddingTop}`, `pb-${paddingBottom}`].join(' ');
+---
+
+{hasHeading && (
+  <section class={sectionClass} aria-labelledby={headingId} {...createDataSanityAttrs(blockInfo)}>
+    <div class="legal-notice__card">
+      <div class="legal-notice__intro">
+        {hasEyebrow && (
+          <p class="legal-notice__eyebrow" {...createDataSanityAttrs(fieldInfo('eyebrow'))}>{eyebrow}</p>
+        )}
+        <h2 id={headingId} class="legal-notice__heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
+          {heading}
+        </h2>
+        {hasIntro && (
+          <p class="legal-notice__text" {...createDataSanityAttrs(fieldInfo('intro'))}>{intro}</p>
+        )}
+      </div>
+
+      {items.length > 0 && (
+        <>
+          <hr class="legal-notice__rule" />
+          <dl class="legal-notice__regions" {...createDataSanityAttrs(fieldInfo('regions'))}>
+            {items.map((region) => (
+              <div class="legal-notice__region">
+                <dt class="legal-notice__label" {...createDataSanityAttrs(regionInfo(region._key, 'label'))}>
+                  {region.label}
+                </dt>
+                <dd class="legal-notice__text" {...createDataSanityAttrs(regionInfo(region._key, 'text'))}>
+                  {region.text}
+                </dd>
+              </div>
+            ))}
+          </dl>
+        </>
+      )}
+
+      {hasClosing && (
+        <p class="legal-notice__text" {...createDataSanityAttrs(fieldInfo('closingText'))}>{closingText}</p>
+      )}
+    </div>
+  </section>
+)}
+
+<style>
+  /* Values in comments are live roller.software/features/capital
+     (product-launch-card module and its inline styles). */
+
+  /* ─── Section ─────────────────────────────────────────────────────────────
+     Live: white, no space above, 80px below. Container: max 1312px with 32px
+     side padding, 48px from 721px, none from 1440px (same as the other new
+     blocks), done with padding so no wrapper element is needed. */
+  .legal-notice {
+    --legal-notice-gutter: var(--spacing-8);
+
+    padding-block: var(--spacing-20);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--legal-notice-gutter));
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+  }
+
+  @media (min-width: 721px) {
+    .legal-notice {
+      --legal-notice-gutter: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .legal-notice {
+      --legal-notice-gutter: 0px;
+    }
+  }
+
+  .legal-notice.pt-small { padding-block-start: var(--spacing-10); }
+  .legal-notice.pt-none  { padding-block-start: 0; }
+  .legal-notice.pb-small { padding-block-end: var(--spacing-10); }
+  .legal-notice.pb-none  { padding-block-end: 0; }
+
+  /* ─── Card ────────────────────────────────────────────────────────────────
+     Live .plc-card: white, 32px radius, 0 8px 16px / 0 24px 40px
+     rgba(7, 77, 197) shadow (= --shadown-ondark-blue-40), 32px padding,
+     48px from 768px. Paragraphs 1rem apart (live p margin). */
+  .legal-notice__card {
+    display: grid;
+    gap: var(--spacing-4);
+    padding: var(--spacing-8);
+    border-radius: var(--radius-xl);
+    background-color: var(--neutral-white);
+    box-shadow: var(--shadown-ondark-blue-40);
+  }
+
+  @media (min-width: 768px) {
+    .legal-notice__card {
+      padding: var(--spacing-12);
+    }
+  }
+
+  /* Live .plc-intro gap 12px; the intro line sits a blank line under the
+     heading (a <br> on live). */
+  .legal-notice__intro {
+    display: grid;
+    gap: var(--spacing-3);
+  }
+
+  .legal-notice__eyebrow,
+  .legal-notice__heading,
+  .legal-notice__text,
+  .legal-notice__label {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  /* Live: <strong> 18px red, uppercase copy. */
+  .legal-notice__eyebrow {
+    color: var(--secondary-50);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  /* Live .plc-description h2: 32px / 40px, 40px / 50px from 768px, 800,
+     -0.01em, navy #033180. */
+  .legal-notice__heading {
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .legal-notice__intro .legal-notice__text {
+    margin-block-start: var(--spacing-3);
+  }
+
+  /* Live .plc-description p: 16px / 1.5, 18px from 992px, navy #033180. */
+  .legal-notice__text {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  /* Live: 1px rule in #CEDFFD with a blank line either side. */
+  .legal-notice__rule {
+    margin-block: var(--spacing-2);
+    border: 0;
+    border-block-end: 1px solid var(--blue-90);
+  }
+
+  .legal-notice__regions {
+    display: grid;
+    gap: var(--spacing-4);
+    margin: 0;
+  }
+
+  .legal-notice__region {
+    display: grid;
+  }
+
+  /* Live: <strong> region name on its own line, then the text. */
+  .legal-notice__label {
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-700);
+    line-height: var(--line-height-24);
+  }
+
+  @media (min-width: 768px) {
+    .legal-notice__heading {
+      font-size: var(--font-size-40);
+    }
+  }
+
+  @media (min-width: 992px) {
+    .legal-notice__text,
+    .legal-notice__label {
+      font-size: var(--font-size-18);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .legal-notice__card {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

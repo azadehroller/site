@@ -61,6 +61,9 @@ export default defineType({
           type: 'ctaBandBlock',
         },
         {
+          type: 'cardGridBlock',
+        },
+        {
           type: 'globalStatsBlock',
         },
         {

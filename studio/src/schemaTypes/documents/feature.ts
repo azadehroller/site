@@ -89,6 +89,15 @@ export default defineType({
           type: 'ctaBandBlock',
         },
         {
+          type: 'cardGridBlock',
+        },
+        {
+          type: 'comparisonListBlock',
+        },
+        {
+          type: 'legalNoticeBlock',
+        },
+        {
           type: 'globalStatsBlock',
         },
         {

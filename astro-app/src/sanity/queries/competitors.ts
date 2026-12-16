@@ -4,6 +4,7 @@ import type { Competitor, CompetitorsLandingPage } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
+import { cardGridFields } from "./cardGrid";
 
 export async function getCompetitor(slug: string, request?: Request) {
   return await loadQuery<Competitor | null>({
@@ -22,6 +23,9 @@ export async function getCompetitor(slug: string, request?: Request) {
         },
         _type == 'ctaBandBlock' => {
           ${ctaBandFields}
+        },
+        _type == 'cardGridBlock' => {
+          ${cardGridFields}
         },
         _type == 'columnsBlock' => {
           _type,
@@ -264,6 +268,9 @@ export async function getCompetitorsLandingPage(request?: Request) {
         },
         _type == 'ctaBandBlock' => {
           ${ctaBandFields}
+        },
+        _type == 'cardGridBlock' => {
+          ${cardGridFields}
         },
         _type == 'columnsBlock' => {
           _type,

@@ -4,6 +4,9 @@ import type { FeaturesLandingPage, Feature } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
+import { cardGridFields } from "./cardGrid";
+import { comparisonListFields } from "./comparisonList";
+import { legalNoticeFields } from "./legalNotice";
 import { logoCarouselFields } from "./logoCarousel";
 import { featureIndustrySelectorFields } from "./featureIndustrySelector";
 import { featureSliderFields } from "./featureSlider";
@@ -25,6 +28,9 @@ export async function getFeaturesLandingPage(request?: Request) {
         },
         _type == 'ctaBandBlock' => {
           ${ctaBandFields}
+        },
+        _type == 'cardGridBlock' => {
+          ${cardGridFields}
         },
         _type == 'columnsBlock' => {
           _type,
@@ -851,6 +857,15 @@ export async function getFeature(slug: string, request?: Request) {
         },
         _type == 'ctaBandBlock' => {
           ${ctaBandFields}
+        },
+        _type == 'cardGridBlock' => {
+          ${cardGridFields}
+        },
+        _type == 'comparisonListBlock' => {
+          ${comparisonListFields}
+        },
+        _type == 'legalNoticeBlock' => {
+          ${legalNoticeFields}
         },
         _type == 'logoCarousel' => {
           ${logoCarouselFields}

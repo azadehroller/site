@@ -98,6 +98,9 @@ import faqBlock from './objects/faqBlock'
 import ctaBandBlock from './objects/ctaBandBlock'
 import featureIndustrySelectorBlock from './objects/featureIndustrySelectorBlock'
 import featureSliderBlock from './objects/featureSliderBlock'
+import cardGridBlock from './objects/cardGridBlock'
+import comparisonListBlock from './objects/comparisonListBlock'
+import legalNoticeBlock from './objects/legalNoticeBlock'
 import { featureIndustryList } from './documents/featureIndustryList'
 import reviewBadges from './objects/reviewBadges'
 import { reviewBadgesGlobal } from './documents/reviewBadgesGlobal'
@@ -258,6 +261,12 @@ export const schemaTypes = [
   featureIndustryList,
   // Feature pages: image slider with a tab per slide (pos and 3 others)
   featureSliderBlock,
+  // General card grid (feature plan cards, OTA partner list, …)
+  cardGridBlock,
+  // Feature pages: ROLLER vs other platforms comparison (payment-processing-software)
+  comparisonListBlock,
+  // Feature pages: regional legal notice card (capital)
+  legalNoticeBlock,
   // Global review awards: block + the global document it references
   reviewBadges,
   reviewBadgesGlobal,

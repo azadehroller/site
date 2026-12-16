@@ -4,6 +4,9 @@ import TwoColumnSection from "@components/blocks/TwoColumnSection.astro";
 import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro";
 import FaqBlock from "@components/FaqBlock.astro";
 import CtaBandBlock from "@components/CtaBandBlock.astro";
+import CardGridBlock from "@components/CardGridBlock.astro";
+import ComparisonListBlock from "@components/ComparisonListBlock.astro";
+import LegalNoticeBlock from "@components/LegalNoticeBlock.astro";
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
 import LogoCarouselBlock from "@components/LogoCarouselBlock.astro";
 import FeatureIndustrySelectorBlock from "@components/FeatureIndustrySelectorBlock.astro";
@@ -105,6 +108,12 @@ const documentType = 'feature';
       return <FaqBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "ctaBandBlock") {
       return <CtaBandBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "cardGridBlock") {
+      return <CardGridBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "comparisonListBlock") {
+      return <ComparisonListBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "legalNoticeBlock") {
+      return <LegalNoticeBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "standaloneTwoColumnBlock") {
       return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "logoCarousel") {

@@ -4,6 +4,7 @@ import type { Solution } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
+import { cardGridFields } from "./cardGrid";
 
 export async function getSolution(slug: string, request?: Request) {
   return await loadQuery<Solution | null>({
@@ -22,6 +23,9 @@ export async function getSolution(slug: string, request?: Request) {
         },
         _type == 'ctaBandBlock' => {
           ${ctaBandFields}
+        },
+        _type == 'cardGridBlock' => {
+          ${cardGridFields}
         },
         _type == 'columnsBlock' => {
           _type,
