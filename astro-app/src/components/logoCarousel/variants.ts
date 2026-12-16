@@ -5,6 +5,7 @@ import type {
   LogoCarouselAlignment,
   LogoCarouselBackground,
   LogoCarouselHeadingLevel,
+  LogoCarouselLogoColour,
   LogoCarouselLogoRegion,
   LogoCarouselPadding,
   LogoCarouselRegionMode,
@@ -38,6 +39,8 @@ export interface LogoCarouselProps {
   paddingBottom?: LogoCarouselPadding;
   alignment?: LogoCarouselAlignment;
   region?: LogoCarouselRegionMode;
+  /** Original artwork (default) or dark silhouettes on the light theme. */
+  logoColour?: LogoCarouselLogoColour;
   heading?: {
     text?: string;
     level?: LogoCarouselHeadingLevel;

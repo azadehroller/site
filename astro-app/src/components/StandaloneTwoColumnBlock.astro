@@ -7,9 +7,12 @@
 import { PortableText } from 'astro-portabletext';
 import { urlFor } from '@utils/image';
 import { cleanStega } from '@utils/stega';
-import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import { safeHref, WEB_LINK_PROTOCOLS } from '@utils/safeHref';
+import { createDataSanityAttrs, isVisualEditingEnabled, type SanityEditInfo } from '@utils/visualEditing';
 import MediaVideo from '@components/ui/MediaVideo.astro';
+import WistiaTrigger from '@components/ui/WistiaTrigger.astro';
 import Button from '@components/foundation/Button.astro';
+import StandaloneTwoColumnBlock from './StandaloneTwoColumnBlock.astro';
 import { buildResponsiveImage } from './standaloneTwoColumn/image';
 import type {
   StandaloneTwoColumnButton,
@@ -20,8 +23,11 @@ import type {
 import {
   isStandaloneTwoColumnDarkTheme,
   isStandaloneTwoColumnLoop,
-  resolveStandaloneTwoColumnBackground,
+  resolveStandaloneTwoColumnSectionBackground,
+  resolveStandaloneTwoColumnBackgroundPosition,
+  resolveStandaloneTwoColumnBackgroundSize,
   resolveStandaloneTwoColumnBodySize,
+  resolveStandaloneTwoColumnButtonAction,
   resolveStandaloneTwoColumnButtonStyle,
   resolveStandaloneTwoColumnEyebrowColor,
   resolveStandaloneTwoColumnHeadingLevel,
@@ -45,6 +51,9 @@ const {
   theme: rawTheme,
   background: rawBackground,
   textColor: rawTextColor,
+  backgroundImage,
+  backgroundPosition: rawBackgroundPosition,
+  backgroundSize: rawBackgroundSize,
   layout: rawLayout,
   rowMode: rawRowMode,
   paddingTop: rawPaddingTop,
@@ -57,6 +66,7 @@ const {
   mobileImage,
   imageLoading: rawImageLoading,
   imageShadow,
+  imageButton,
   wistiaId,
   posterImage,
   stat,
@@ -65,14 +75,21 @@ const {
   body,
   bodySize: rawBodySize,
   quote,
+  textInset,
   buttons = [],
+  reviewBadges,
+  moreRows = [],
+  embedded = false,
+  rowPath,
   documentId,
   documentType,
 } = Astro.props;
 
 const theme = resolveStandaloneTwoColumnTheme(cleanStega(rawTheme), cleanStega(rawBackground));
-const background = resolveStandaloneTwoColumnBackground(cleanStega(rawBackground), theme);
+const background = resolveStandaloneTwoColumnSectionBackground(cleanStega(rawBackground), theme);
 const textColor = resolveStandaloneTwoColumnTextColor(cleanStega(rawTextColor), theme);
+const backgroundPosition = resolveStandaloneTwoColumnBackgroundPosition(cleanStega(rawBackgroundPosition));
+const backgroundSize = resolveStandaloneTwoColumnBackgroundSize(cleanStega(rawBackgroundSize));
 const layout = resolveStandaloneTwoColumnLayout(cleanStega(rawLayout));
 const rowMode = resolveStandaloneTwoColumnRowMode(cleanStega(rawRowMode));
 const isColumnLoop = isStandaloneTwoColumnLoop(layout, rowMode);
@@ -94,7 +111,7 @@ const mediaOnTopMobile = rawMediaOnTopMobile ?? mediaSide === 'left';
 const isDark = isStandaloneTwoColumnDarkTheme(theme);
 
 const blockPath =
-  documentId && documentType && blockKey ? `sections[_key=="${blockKey}"]` : null;
+  rowPath ?? (documentId && documentType && blockKey ? `sections[_key=="${blockKey}"]` : null);
 
 function fieldInfo(field: string): SanityEditInfo | null {
   if (!documentId || !documentType || !blockPath) return null;
@@ -133,7 +150,7 @@ function resolveContentRef(ref: StandaloneTwoColumnContentReference | undefined)
   return base ? `${base}/${slug}` : `/${slug}`;
 }
 
-function buttonHref(btn: StandaloneTwoColumnButton): string {
+function buttonHref(btn: { link?: StandaloneTwoColumnButton['link'] }): string {
   const urlType = cleanStega(btn.link?.urlType) || 'EXTERNAL';
   if (urlType === 'CONTENT') return resolveContentRef(btn.link?.contentReference);
   let href = cleanStega(btn.link?.href) || '#';
@@ -167,9 +184,19 @@ const imageSizes =
     ? '(min-width: 1223px) 416px, (min-width: 768px) calc(38vw - 48px), calc(100vw - 96px)'
     : '(min-width: 1440px) 640px, (min-width: 768px) calc(50vw - 80px), calc(100vw - 96px)';
 
-// Logo renders at up to 130px wide (live quote signature), so 1x–3x candidates.
-const logo = buildResponsiveImage(quote?.quoterLogo, [130, 260, 390]);
+// Logo renders at its own size, capped at 130px wide (live quote signature).
+// SVGs are served as-is (vector, no upscaled raster); rasters get 1x–3x
+// candidates for the width they actually render at, so a small logo is
+// never stretched to the 130px cap.
+const LOGO_MAX_WIDTH = 130;
+const rawLogoUrl = cleanStega(quote?.quoterLogo?.asset?.url);
+const logoIsSvg = /\.svg($|\?)/i.test(rawLogoUrl);
+const logoDims = quote?.quoterLogo?.asset?.metadata?.dimensions;
+const logo = logoIsSvg
+  ? { src: rawLogoUrl, srcset: undefined, width: logoDims?.width, height: logoDims?.height }
+  : buildResponsiveImage(quote?.quoterLogo, [LOGO_MAX_WIDTH, LOGO_MAX_WIDTH * 2, LOGO_MAX_WIDTH * 3]);
 const logoSrc = logo?.src || '';
+const logoRenderWidth = Math.min(LOGO_MAX_WIDTH, logo?.width ?? LOGO_MAX_WIDTH);
 const logoAlt = cleanStega(quote?.quoterLogo?.alt) || '';
 const rawLogoAlt = quote?.quoterLogo?.alt;
 
@@ -178,8 +205,34 @@ const statSuffix = stat?.suffix?.trim() ? stat.suffix : '';
 const showContentStat = hasStat && statPlacement === 'content';
 const showMediaStat = hasStat && statPlacement === 'mediaOverlay';
 const visibleButtons = (buttons || []).filter((btn) => btn?.label);
+const visualEditing = isVisualEditingEnabled();
+const showImageButton = mediaType === 'image' && Boolean(imageSrc) && Boolean(imageButton?.label);
+const hasVideoButton = visibleButtons.some(
+  (btn) => resolveStandaloneTwoColumnButtonAction(cleanStega(btn.action)) === 'wistia' && cleanStega(btn.wistiaId),
+);
+
+// Optional review awards under the buttons. A badge needs an image and a description.
+const badgeSet = reviewBadges?.badgeSet;
+const badgeLabel = cleanStega(reviewBadges?.label);
+const badges = (badgeSet?.badges ?? []).filter((badge) => badge?.image?.asset && cleanStega(badge.alt));
+const BADGE_IMAGE_WIDTHS = [80, 160, 240] as const;
+function badgeHref(raw: string | undefined): string | undefined {
+  return safeHref(cleanStega(raw), WEB_LINK_PROTOCOLS);
+}
+function badgeSetEditAttrs(path: string): Record<string, string> {
+  const id = cleanStega(badgeSet?._id);
+  if (!id) return {};
+  return createDataSanityAttrs({ id, type: cleanStega(badgeSet?._type) || 'reviewBadgesGlobal', path });
+}
+
+// Decorative background image (CSS only, no alt text). The block stays two columns on top of it.
+const backgroundImageSrc = buildResponsiveImage(backgroundImage, [2000])?.src || '';
 const hasQuote = Boolean(quote?.quoteText);
 const hasMedia = (mediaType === 'image' && imageSrc) || (mediaType === 'wistia' && wistiaId);
+// "More rows": each continues this block on its background, theme, text colour and layout.
+const extraRows = embedded || isColumnLoop
+  ? []
+  : (moreRows || []).filter((row) => row && (row.heading?.text || row.eyebrow?.text || row.body?.length || row.image?.asset || row.wistiaId));
 const loopItems = (columnLoop || []).filter((item) => item?.heading || item?.body || item?.image?.asset);
 
 function loopImageSrc(item: StandaloneTwoColumnLoopItem): string {
@@ -194,22 +247,28 @@ function loopImageSrc(item: StandaloneTwoColumnLoopItem): string {
 // Modifier classes on the section — no prefix needed with Astro scoped CSS.
 const sectionClass = [
   `bg-${background}`,
+  backgroundImageSrc && 'has-bg-image',
+  backgroundImageSrc && `bgpos-${backgroundPosition}`,
+  backgroundImageSrc && `bgsize-${backgroundSize}`,
   paddingTop !== 'default' && `pt-${paddingTop}`,
   paddingBottom !== 'default' && `pb-${paddingBottom}`,
   // GROQ returns null for unset fields: only an explicit `false` turns the shadow off.
   imageShadow === false && 'no-shadow',
+  textInset === true && !isColumnLoop && 'text-inset',
   isDark ? 'dark' : 'light',
   `text-${textColor}`,
   isColumnLoop ? 'loop' : layout,
   !isColumnLoop && `media-${mediaSide}`,
   !isColumnLoop && (mediaOnTopMobile ? 'media-top' : 'content-top'),
+  embedded && 'embedded',
 ].filter(Boolean).join(' ');
 ---
 
 <section
   class={sectionClass}
-  {...createDataSanityAttrs(documentId && documentType && blockKey
-    ? { id: documentId, type: documentType, path: blockPath! }
+  style={backgroundImageSrc ? `--s2c-bg-image: url("${backgroundImageSrc}")` : undefined}
+  {...createDataSanityAttrs(documentId && documentType && blockPath
+    ? { id: documentId, type: documentType, path: blockPath }
     : null)}
 >
   {isColumnLoop ? (
@@ -237,13 +296,14 @@ const sectionClass = [
       })}
     </div>
   ) : (
+  <div class:list={['stack', extraRows.length > 0 && 'stack--rows']}>
   <div class="layout">
     <div class="content">
       {(eyebrow?.text || heading?.text || (body && body.length > 0)) && (
         <div class="copy">
           {eyebrow?.text && (
             <strong class={`eyebrow eyebrow--${eyebrowColor}`} {...createDataSanityAttrs(fieldInfo('eyebrow'))}>
-              {eyebrow.text}
+              {eyebrowColor === 'gradient' ? <span class="eyebrow__text">{eyebrow.text}</span> : eyebrow.text}
             </strong>
           )}
 
@@ -282,7 +342,7 @@ const sectionClass = [
 
       {hasQuote && (
         <blockquote class="quote" {...createDataSanityAttrs(fieldInfo('quote'))}>
-          <p class="quote-text">{quote?.quoteText}</p>
+          <p class:list={['quote-text', quote?.bold === true && 'quote-text--bold']}>{quote?.quoteText}</p>
           {(quote?.quoterName || quote?.quoterPosition || logoSrc) && (
             <footer class="quote-footer">
               {logoSrc && (
@@ -291,7 +351,7 @@ const sectionClass = [
                     class="logo"
                     src={logoSrc}
                     srcset={logo?.srcset}
-                    sizes={logo?.srcset ? '130px' : undefined}
+                    sizes={logo?.srcset ? `${logoRenderWidth}px` : undefined}
                     alt={logoAlt}
                     width={logo?.width}
                     height={logo?.height}
@@ -315,7 +375,9 @@ const sectionClass = [
         <div class="actions">
           {visibleButtons.map((btn) => {
             const style = resolveStandaloneTwoColumnButtonStyle(cleanStega(btn.style));
-            const href = buttonHref(btn);
+            const action = resolveStandaloneTwoColumnButtonAction(cleanStega(btn.action));
+            const videoId = action === 'wistia' ? cleanStega(btn.wistiaId) : '';
+            const href = videoId ? undefined : buttonHref(btn);
             const appearance = standaloneTwoColumnButtonAppearance(style, theme);
             const btnEdit = fieldInfo('buttons') && btn._key
               ? { id: documentId!, type: documentType!, path: `${blockPath}.buttons[_key=="${btn._key}"]` }
@@ -325,13 +387,61 @@ const sectionClass = [
               <Button
                 label={btn.label}
                 href={href}
-                openInNewTab={btn.link?.openInNewTab ?? false}
-                noFollow={btn.link?.noFollow ?? false}
+                openInNewTab={videoId ? false : (btn.link?.openInNewTab ?? false)}
+                noFollow={videoId ? false : (btn.link?.noFollow ?? false)}
                 editAttrs={createDataSanityAttrs(btnEdit)}
+                /* In visual editing the button stays a plain click-to-edit target (no video). */
+                extraAttrs={videoId && !visualEditing ? { 'data-video': videoId, 'aria-haspopup': 'dialog' } : undefined}
                 {...appearance}
               />
             );
           })}
+        </div>
+      )}
+
+      {badges.length > 0 && (
+        <div class="badge-strip" {...createDataSanityAttrs(fieldInfo('reviewBadges'))}>
+          {badgeLabel && <p class="badge-label">{badgeLabel}</p>}
+          {/* role="list" keeps list semantics in Safari once list-style is removed. */}
+          <ul class="badges" role="list">
+            {badges.map((badge) => {
+              const image = buildResponsiveImage(badge.image, BADGE_IMAGE_WIDTHS);
+              const alt = cleanStega(badge.alt);
+              const href = badgeHref(badge.href);
+              const newTab = badge.openInNewTab ?? true;
+              const editAttrs = badge._key ? badgeSetEditAttrs(`badges[_key=="${badge._key}"]`) : {};
+              const img = image && (
+                <img
+                  class="badge-image"
+                  src={image.src}
+                  srcset={image.srcset}
+                  sizes={image.srcset ? '5rem' : undefined}
+                  alt={alt}
+                  width={image.width}
+                  height={image.height}
+                  loading="lazy"
+                  decoding="async"
+                />
+              );
+              return image && (
+                <li class="badge" {...editAttrs}>
+                  {href ? (
+                    <a
+                      class="badge-link"
+                      href={href}
+                      target={newTab ? '_blank' : undefined}
+                      rel={newTab ? 'noopener' : undefined}
+                    >
+                      {img}
+                      {newTab && <span class="sr-only"> (opens in a new tab)</span>}
+                    </a>
+                  ) : (
+                    img
+                  )}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
     </div>
@@ -367,6 +477,19 @@ const sectionClass = [
             {image?.alt && <span class="sr-only" aria-hidden="true">{image.alt}</span>}
           </figure>
         )}
+        {showImageButton && (
+          <div class="image-button" {...createDataSanityAttrs(fieldInfo('imageButton'))}>
+            <Button
+              label={imageButton!.label}
+              href={buttonHref(imageButton!)}
+              openInNewTab={imageButton!.link?.openInNewTab ?? false}
+              noFollow={imageButton!.link?.noFollow ?? false}
+              kind="primary"
+              tone="red"
+              icon="none"
+            />
+          </div>
+        )}
         {mediaType === 'wistia' && (
           <MediaVideo wistiaId={wistiaId} posterImage={posterImage} editInfo={fieldInfo('wistiaId')} />
         )}
@@ -381,8 +504,23 @@ const sectionClass = [
       </div>
     )}
   </div>
+  {extraRows.map((row) => (
+    <StandaloneTwoColumnBlock
+      {...row}
+      embedded
+      theme={theme}
+      textColor={textColor}
+      layout={layout}
+      documentId={documentId}
+      documentType={documentType}
+      rowPath={documentId && documentType && blockPath && row._key ? `${blockPath}.moreRows[_key=="${row._key}"]` : undefined}
+    />
+  ))}
+  </div>
   )}
 </section>
+
+{hasVideoButton && !visualEditing && <WistiaTrigger />}
 
 <style>
   /* ─── Section root ──────────────────────────────────────────────────────── */
@@ -408,6 +546,29 @@ const sectionClass = [
   section.pb-small { padding-block-end: var(--spacing-10); }
   section.pb-none  { padding-block-end: 0; }
 
+  /* "More rows": one section, one background. The rows stack inside it and
+     each is an embedded section that only lays out its own two columns. */
+  .stack {
+    display: contents;
+  }
+
+  .stack--rows {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-20);
+    align-items: center;
+    width: 100%;
+    max-width: var(--container-xl, 1312px);
+    min-width: 0;
+  }
+
+  /* Doubled class: must beat the section.bg-* surface rules further down. */
+  section.embedded.embedded {
+    background: none;
+    padding: 0;
+    width: 100%;
+  }
+
   /* ─── Surface tokens ─────────────────────────────────────────────────────
      Each modifier class sets the section background and cascades color to
      all descendants via the text-* modifier below.                         */
@@ -415,6 +576,18 @@ const sectionClass = [
   section.bg-lightBlue { background-color: var(--blue-99); }
   section.bg-navy      { background-color: var(--primary-50); }
   section.bg-darkBlue  { background-color: var(--blue-10); }
+  section.bg-softBlue  { background-color: var(--blue-95); }
+
+  /* Optional decorative image over the background colour (CSS only). */
+  section.has-bg-image {
+    background-image: var(--s2c-bg-image);
+    background-repeat: no-repeat;
+  }
+  section.bgpos-center { background-position: center center; }
+  section.bgpos-top    { background-position: center top; }
+  section.bgpos-bottom { background-position: center bottom; }
+  section.bgsize-cover   { background-size: cover; }
+  section.bgsize-contain { background-size: contain; }
 
   section.text-navy      { color: var(--primary-50); }
   section.text-dark      { color: var(--blue-10); }
@@ -445,11 +618,13 @@ const sectionClass = [
     gap: var(--spacing-8);
   }
 
+  /* Live heading-composition / features-stacked header: gap-4 (1.5rem, at
+     live's 14.224px rem on phones) between eyebrow, heading and body. */
   .copy {
     display: flex;
     flex-direction: column;
     align-items: flex-start;
-    gap: var(--spacing-4);
+    gap: calc(var(--size-4) * var(--phone-rem-scale));
     width: 100%;
     min-width: 0;
   }
@@ -489,6 +664,12 @@ const sectionClass = [
 
       .content {
         gap: var(--spacing-10);
+      }
+
+      /* Optional extra side space for the text column (live hero cell
+         padding: 32px left and right on desktop). */
+      section.text-inset .content {
+        padding-inline: var(--spacing-8);
       }
     }
   }
@@ -609,6 +790,57 @@ const sectionClass = [
     }
   }
 
+  /* ─── Review badges (optional, under the buttons) ───────────────────────────
+     Same 80px badge slot as the Review Badges block (live user-review-badges). */
+  .badge-strip {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-4);
+    width: 100%;
+  }
+
+  .badge-label {
+    margin: 0;
+    font-weight: 600;
+  }
+
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-6) var(--spacing-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: 5rem;
+  }
+
+  .badge-link {
+    display: block;
+    inline-size: 100%;
+    border-radius: var(--radius-md);
+    color: inherit;
+  }
+
+  .badge-image {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .badge-link:focus:not(:focus-visible) { outline: none; }
+  .badge-link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+
   /* ─── Eyebrow ───────────────────────────────────────────────────────────── */
   .eyebrow {
     display: block;
@@ -625,11 +857,36 @@ const sectionClass = [
   .eyebrow--dark      { color: var(--blue-10); }
   .eyebrow--lightBlue { color: var(--primary-20); }
   .eyebrow--white     { color: var(--neutral-white); }
+  /* As live (and heading composition): the gradient sits on an inline span
+     inside the block eyebrow, so it runs from the first letter to the last
+     across the text as one line and wraps as slices of it, not as a block.
+     Solid red first, so the text stays visible without background-clip: text. */
   .eyebrow--gradient {
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background: linear-gradient(90deg, var(--primary-50), var(--secondary-50));
-    background-clip: text;
+    color: var(--secondary-50);
+  }
+
+  @supports ((background-clip: text) or (-webkit-background-clip: text)) {
+    .eyebrow--gradient .eyebrow__text {
+      background-image: var(--gradient-eyebrow);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+  }
+
+  @supports ((background-clip: text) or (-webkit-background-clip: text)) and (background-image: linear-gradient(in oklch, red, blue)) {
+    .eyebrow--gradient .eyebrow__text {
+      background-image: var(--gradient-eyebrow-oklch);
+    }
+  }
+
+  /* Forced colours drop background images: keep the text painted. */
+  @media (forced-colors: active) {
+    .eyebrow--gradient .eyebrow__text {
+      -webkit-text-fill-color: CanvasText;
+      color: CanvasText;
+    }
   }
 
   /* ─── Heading ───────────────────────────────────────────────────────────── */
@@ -778,6 +1035,11 @@ const sectionClass = [
     color: inherit;
   }
 
+  /* Live quote module "Bold" option (.make-bold): 800. */
+  .quote-text--bold {
+    font-weight: var(--font-weight-800);
+  }
+
   .quote-footer {
     display: flex;
     flex-wrap: wrap;
@@ -795,9 +1057,10 @@ const sectionClass = [
     max-inline-size: var(--s2c-logo-max);
   }
 
+  /* Width comes from the width attribute (the logo's own size), capped by
+     the wrapper; height follows the ratio. */
   .logo {
     display: block;
-    inline-size: auto;
     max-inline-size: 100%;
     block-size: auto;
     object-fit: contain;
@@ -858,6 +1121,15 @@ const sectionClass = [
   /* Transparent product shots (live homepage) carry their own depth. */
   section.no-shadow .image {
     box-shadow: none;
+  }
+
+  /* Optional button centred on the image (live .image-overlay-button). */
+  .image-button {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 2;
+    transform: translate(-50%, -50%);
   }
 
   .media-stat {

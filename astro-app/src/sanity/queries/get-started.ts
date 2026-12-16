@@ -3,6 +3,7 @@ import { loadQuery } from "../../utils/loadQuery";
 import type { GetStartedPage } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
+import { ctaBandFields } from "./ctaBand";
 import { bookingFormFields } from "./bookingForm";
 import { trustedByFields } from "./trustedBy";
 import { statsRowFields } from "./statsRow";
@@ -26,6 +27,9 @@ export async function getGetStartedPage(request?: Request) {
         },
         _type == 'faqBlock' => {
           ${faqBlockFields}
+        },
+        _type == 'ctaBandBlock' => {
+          ${ctaBandFields}
         },
         _type == 'bookingFormBlock' => {
           ${bookingFormFields}

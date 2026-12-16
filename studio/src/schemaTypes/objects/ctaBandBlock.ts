@@ -1,0 +1,142 @@
+import {defineType, defineField} from 'sanity'
+import {LaunchIcon} from '@sanity/icons/Launch'
+import {
+  CTA_BAND_BUTTON_COLOURS,
+  CTA_BAND_DEFAULTS,
+  CTA_BAND_LIMITS,
+  CTA_BAND_THEMES,
+  toSanityList,
+} from '../../../../astro-app/src/components/ctaBand/options'
+
+const THEME_LABELS: Record<string, string> = Object.fromEntries(
+  CTA_BAND_THEMES.map(({title, value}) => [value, title]),
+)
+
+/**
+ * Accepts #anchor, /path, http(s)://, mailto: and tel:. A path may not start
+ * with // or /\ (browsers read both as another host).
+ */
+const LINK_PATTERN = /^(#[A-Za-z][\w-]*|\/(?![/\\])\S*|https?:\/\/\S+|mailto:\S+|tel:\S+)$/
+
+/**
+ * CTA Band: a coloured band with an H2, an optional sentence and one button.
+ * Heading and text on the left, button on the right; stacked on small screens.
+ * The theme sets the background and text colour; the button is navy by
+ * default (white on the dark themes) or red. Usable on
+ * any page; the live Get Started page closes with one ("Run your business all
+ * from one platform").
+ */
+export default defineType({
+  name: 'ctaBandBlock',
+  title: 'CTA Band',
+  type: 'object',
+  icon: LaunchIcon,
+  fields: [
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      description: 'Shown as an H2.',
+      validation: (Rule) => Rule.required().max(CTA_BAND_LIMITS.headingMax),
+    }),
+    defineField({
+      name: 'text',
+      title: 'Text',
+      type: 'text',
+      rows: 3,
+      description: 'Optional. One or two sentences under the heading.',
+      validation: (Rule) =>
+        Rule.max(CTA_BAND_LIMITS.textRecommendedMax).warning(
+          `Keep it under ${CTA_BAND_LIMITS.textRecommendedMax} characters so the band stays short.`,
+        ),
+    }),
+    defineField({
+      name: 'button',
+      title: 'Button',
+      type: 'object',
+      options: {collapsible: false},
+      validation: (Rule) => Rule.required(),
+      fields: [
+        defineField({
+          name: 'label',
+          title: 'Label',
+          type: 'string',
+          description: 'Say what happens, e.g. "Get started now" (not "Click here").',
+          validation: (Rule) => Rule.required().max(CTA_BAND_LIMITS.buttonLabelMax),
+        }),
+        defineField({
+          name: 'href',
+          title: 'Link',
+          type: 'string',
+          description:
+            'A section on this page (#book-a-demo), a path (/pricing, no trailing slash) or a full URL.',
+          validation: (Rule) => [
+            Rule.required().custom((value: string | undefined) =>
+              !value || LINK_PATTERN.test(value)
+                ? true
+                : 'Use #section-id, a path starting with /, https://…, mailto: or tel:.',
+            ),
+            Rule.custom((value: string | undefined) =>
+              value && value.length > 1 && /^\/[^?#]*\/([?#]|$)/.test(value)
+                ? 'Our pages have no trailing slash: remove the last /.'
+                : true,
+            ).warning(),
+          ],
+        }),
+        defineField({
+          name: 'openInNewTab',
+          title: 'Open in new tab',
+          type: 'boolean',
+          initialValue: false,
+          validation: (Rule) =>
+            Rule.custom((value, context) => {
+              const href = (context.parent as {href?: string} | undefined)?.href
+              return value && href?.startsWith('#')
+                ? 'A #section link opens a second copy of this page in a new tab. Turn this off.'
+                : true
+            }).warning(),
+        }),
+      ],
+    }),
+    defineField({
+      name: 'buttonColour',
+      title: 'Button colour',
+      type: 'string',
+      description: 'Navy is the default. On the navy and dark blue themes a navy button shows as white so it stays visible.',
+      options: {
+        list: toSanityList(CTA_BAND_BUTTON_COLOURS),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: CTA_BAND_DEFAULTS.buttonColour,
+    }),
+    defineField({
+      name: 'theme',
+      title: 'Theme',
+      type: 'string',
+      description: 'Sets the background and text colour.',
+      options: {
+        list: toSanityList(CTA_BAND_THEMES),
+        layout: 'radio',
+      },
+      initialValue: CTA_BAND_DEFAULTS.theme,
+      validation: (Rule) => Rule.required(),
+    }),
+  ],
+  preview: {
+    select: {heading: 'heading', label: 'button.label', theme: 'theme'},
+    prepare({heading, label, theme}: {heading?: string; label?: string; theme?: string}) {
+      return {
+        title: heading || 'CTA Band',
+        subtitle: [
+          'CTA band',
+          (THEME_LABELS[theme ?? ''] || THEME_LABELS[CTA_BAND_DEFAULTS.theme]).split(' (')[0],
+          label,
+        ]
+          .filter(Boolean)
+          .join(' · '),
+        media: LaunchIcon,
+      }
+    },
+  },
+})

@@ -3,10 +3,17 @@ import Columns from "@components/blocks/Columns.astro";
 import TwoColumnSection from "@components/blocks/TwoColumnSection.astro";
 import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro";
 import FaqBlock from "@components/FaqBlock.astro";
+import CtaBandBlock from "@components/CtaBandBlock.astro";
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
+import LogoCarouselBlock from "@components/LogoCarouselBlock.astro";
+import FeatureIndustrySelectorBlock from "@components/FeatureIndustrySelectorBlock.astro";
+import FeatureSliderBlock from "@components/FeatureSliderBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
 import { getFeature, getLayoutData, type ColumnsBlock } from "@utils/sanity";
+import { cleanStega } from "@utils/stega";
+import { markResponseVariesByGeo } from "@utils/geo";
+import { logoCarouselUsesVisitorRegion } from "@components/logoCarousel/options";
 
 // SSR enabled for preview/draft mode
 export const prerender = false;
@@ -19,6 +26,12 @@ const [{ data: feature }, layoutSanity] = await Promise.all([
 
 if (!feature) {
   return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+
+// A Logo Carousel set to the visitor's region makes this page's HTML differ by
+// country: key the CDN cache on it (Vary: X-Vercel-IP-Country, see utils/geo.ts).
+if ((feature.sections ?? []).some((section) => logoCarouselUsesVisitorRegion(section, cleanStega))) {
+  markResponseVariesByGeo(Astro.locals);
 }
 
 // Document info for visual editing
@@ -90,8 +103,16 @@ const documentType = 'feature';
         );
     } else if (section._type === "faqBlock") {
       return <FaqBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "ctaBandBlock") {
+      return <CtaBandBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "standaloneTwoColumnBlock") {
       return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "logoCarousel") {
+      return <LogoCarouselBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "featureIndustrySelectorBlock") {
+      return <FeatureIndustrySelectorBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "featureSliderBlock") {
+      return <FeatureSliderBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "globalStatsBlock") {
         return <GlobalStatsBlock language={section.language} design={section.design} />;
     } else if (section._type === "twoColumnSection") {

@@ -50,7 +50,7 @@ export default defineType({
       title: 'Page Sections',
       type: 'array',
       group: 'content',
-      of: [{type: 'columnsBlock'}, {type: 'standaloneTwoColumnBlock'}, {type: 'faqBlock'}, {type: 'globalStatsBlock'}, {type: 'divider'}],
+      of: [{type: 'columnsBlock'}, {type: 'standaloneTwoColumnBlock'}, {type: 'faqBlock'}, {type: 'ctaBandBlock'}, {type: 'globalStatsBlock'}, {type: 'divider'}],
     }),
     defineField({
       name: 'announcementBar',

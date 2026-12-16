@@ -27,6 +27,35 @@ export const STANDALONE_TWO_COLUMN_BACKGROUNDS = [
   { title: 'Dark blue', value: 'darkBlue', theme: 'dark' },
 ] as const;
 
+/**
+ * Backgrounds offered by the Standalone Two Column block itself: the shared
+ * list plus soft blue (#EBF2FE, token `--blue-95`), the background of the live
+ * feature-page row sections. Kept separate so the other blocks that spread
+ * the shared list do not gain an option they have no CSS for.
+ */
+export const STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS = [
+  ...STANDALONE_TWO_COLUMN_BACKGROUNDS,
+  { title: 'Soft blue (#EBF2FE)', value: 'softBlue', theme: 'light' },
+] as const;
+
+/** Optional decorative image behind the section (CSS background, no alt text). */
+export const STANDALONE_TWO_COLUMN_BACKGROUND_POSITIONS = [
+  { title: 'Center', value: 'center' },
+  { title: 'Top', value: 'top' },
+  { title: 'Bottom', value: 'bottom' },
+] as const;
+
+export const STANDALONE_TWO_COLUMN_BACKGROUND_SIZES = [
+  { title: 'Cover', value: 'cover' },
+  { title: 'Contain', value: 'contain' },
+] as const;
+
+/** What a button does: open a link, or open a Wistia video in a popover. */
+export const STANDALONE_TWO_COLUMN_BUTTON_ACTIONS = [
+  { title: 'Open a link', value: 'link' },
+  { title: 'Play a Wistia video', value: 'wistia' },
+] as const;
+
 export const STANDALONE_TWO_COLUMN_TEXT_COLORS = [
   { title: 'Navy', value: 'navy', themes: ['light'] },
   { title: 'Dark', value: 'dark', themes: ['light'] },
@@ -137,12 +166,19 @@ export const STANDALONE_TWO_COLUMN_DEFAULTS = {
   imageLoading: 'lazy',
   statPlacement: 'content',
   buttonStyle: 'transparentRedArrow',
+  backgroundPosition: 'center',
+  backgroundSize: 'cover',
+  buttonAction: 'link',
 } as const;
 
 type OptionValue<T extends readonly { value: string }[]> = T[number]['value'];
 
 export type StandaloneTwoColumnTheme = OptionValue<typeof STANDALONE_TWO_COLUMN_THEMES>;
 export type StandaloneTwoColumnBackground = OptionValue<typeof STANDALONE_TWO_COLUMN_BACKGROUNDS>;
+export type StandaloneTwoColumnSectionBackground = OptionValue<typeof STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS>;
+export type StandaloneTwoColumnBackgroundPosition = OptionValue<typeof STANDALONE_TWO_COLUMN_BACKGROUND_POSITIONS>;
+export type StandaloneTwoColumnBackgroundSize = OptionValue<typeof STANDALONE_TWO_COLUMN_BACKGROUND_SIZES>;
+export type StandaloneTwoColumnButtonAction = OptionValue<typeof STANDALONE_TWO_COLUMN_BUTTON_ACTIONS>;
 export type StandaloneTwoColumnTextColor = OptionValue<typeof STANDALONE_TWO_COLUMN_TEXT_COLORS>;
 export type StandaloneTwoColumnLayout = OptionValue<typeof STANDALONE_TWO_COLUMN_LAYOUTS>;
 export type StandaloneTwoColumnRowMode = OptionValue<typeof STANDALONE_TWO_COLUMN_ROW_MODES>;
@@ -242,6 +278,18 @@ export function resolveStandaloneTwoColumnBackground(
     ? defaultStandaloneTwoColumnBackground(theme)
     : STANDALONE_TWO_COLUMN_DEFAULTS.background;
   return resolveOption(allowed, raw, fallback);
+}
+
+/** Standalone Two Column only: the shared backgrounds plus soft blue. */
+export function resolveStandaloneTwoColumnSectionBackground(
+  raw: string | undefined,
+  theme: StandaloneTwoColumnTheme,
+): StandaloneTwoColumnSectionBackground {
+  return resolveOption(
+    standaloneTwoColumnOptionsForTheme(STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS, theme),
+    raw,
+    defaultStandaloneTwoColumnBackground(theme),
+  );
 }
 
 export function resolveStandaloneTwoColumnTextColor(
@@ -380,6 +428,36 @@ export function resolveStandaloneTwoColumnButtonStyle(
     STANDALONE_TWO_COLUMN_BUTTON_STYLES,
     raw,
     STANDALONE_TWO_COLUMN_DEFAULTS.buttonStyle,
+  );
+}
+
+export function resolveStandaloneTwoColumnBackgroundPosition(
+  raw: string | undefined,
+): StandaloneTwoColumnBackgroundPosition {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_BACKGROUND_POSITIONS,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.backgroundPosition,
+  );
+}
+
+export function resolveStandaloneTwoColumnBackgroundSize(
+  raw: string | undefined,
+): StandaloneTwoColumnBackgroundSize {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_BACKGROUND_SIZES,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.backgroundSize,
+  );
+}
+
+export function resolveStandaloneTwoColumnButtonAction(
+  raw: string | undefined,
+): StandaloneTwoColumnButtonAction {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_BUTTON_ACTIONS,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.buttonAction,
   );
 }
 

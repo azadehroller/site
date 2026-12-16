@@ -80,4 +80,6 @@ export const lightLogoCarouselProps: LogoCarouselProps = {
   background: 'white',
   textColor: 'navy',
   paddingBottom: 'default',
+  // The fixture logos are white artwork (dark set): show them as silhouettes.
+  logoColour: 'mono',
 };

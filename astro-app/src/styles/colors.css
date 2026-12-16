@@ -137,6 +137,13 @@
   --gradient-white-to-light-blue: linear-gradient(to bottom, var(--neutral-white), var(--blue-99));
   /* Announcement bar "Cyan" theme (live announcement.module, cyan_theme). */
   --gradient-announcement-cyan: linear-gradient(90deg, #b2cdfc 0%, #8fb8fa 22%, #a4dafe 50%, #aef2fe 70%, #b9f9ff 90%, #c7fcff 100%);
+  /* Gradient eyebrow text, left to right: red, purple, blue, then cyan
+     fading out (live heading-composition / features-stacked-content
+     `.gradient > span`: hsl stops 7/100/52, 265/90/59, 218/93/50 x2,
+     183/100/61 at 60% then 100%). Live interpolates in oklch; the plain
+     version is the fallback for browsers without `in oklch`. */
+  --gradient-eyebrow: linear-gradient(to right, hsl(7 100% 52%) 0%, hsl(265 90% 59%) 22%, hsl(218 93% 50%) 42%, hsl(218 93% 50%) 82%, hsl(183 100% 61% / 0.6) 100%, hsl(183 100% 61%) 104%);
+  --gradient-eyebrow-oklch: linear-gradient(to right in oklch, hsl(7 100% 52%) 0%, hsl(265 90% 59%) 22%, hsl(218 93% 50%) 42%, hsl(218 93% 50%) 82%, hsl(183 100% 61% / 0.6) 100%, hsl(183 100% 61%) 104%);
 
   --bg-purple-96:  #f5f3ff;
   --bg-purple-97:  #f4ebff;

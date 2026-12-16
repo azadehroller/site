@@ -86,7 +86,7 @@ import quote from './objects/quote'
 import stats from './objects/stats'
 import btn from './objects/btn'
 import twoColumnSection from './objects/twoColumn/twoColumn'
-import standaloneTwoColumnBlock from './objects/standaloneTwoColumnBlock'
+import standaloneTwoColumnBlock, {standaloneTwoColumnRow} from './objects/standaloneTwoColumnBlock'
 import globalStatsBlock from './objects/globalStatsBlock'
 import cardsCarousel from './objects/cardsCarousel'
 import logoCarousel from './objects/logoCarousel'
@@ -95,6 +95,10 @@ import bookingFormBlock from './objects/bookingFormBlock'
 import trustedByBlock from './objects/trustedByBlock'
 import statsRowBlock from './objects/statsRowBlock'
 import faqBlock from './objects/faqBlock'
+import ctaBandBlock from './objects/ctaBandBlock'
+import featureIndustrySelectorBlock from './objects/featureIndustrySelectorBlock'
+import featureSliderBlock from './objects/featureSliderBlock'
+import { featureIndustryList } from './documents/featureIndustryList'
 import reviewBadges from './objects/reviewBadges'
 import { reviewBadgesGlobal } from './documents/reviewBadgesGlobal'
 import storySummary from './objects/storySummary'
@@ -233,6 +237,7 @@ export const schemaTypes = [
   twoColumnSection,
   // Standalone Two Column Block — independent page section (not Columns, not TwoColumnSection)
   standaloneTwoColumnBlock,
+  standaloneTwoColumnRow,
   globalStatsBlock,
   cardsCarousel,
   // Global logo wall, regional logos by visitor country
@@ -247,6 +252,12 @@ export const schemaTypes = [
   statsRowBlock,
   // Site-wide FAQ: H2 + native details/summary questions, FAQPage JSON-LD
   faqBlock,
+  ctaBandBlock,
+  // Feature pages: industry selector block + the global lists it references
+  featureIndustrySelectorBlock,
+  featureIndustryList,
+  // Feature pages: image slider with a tab per slide (pos and 3 others)
+  featureSliderBlock,
   // Global review awards: block + the global document it references
   reviewBadges,
   reviewBadgesGlobal,

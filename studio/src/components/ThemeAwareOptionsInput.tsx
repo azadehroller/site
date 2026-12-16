@@ -6,6 +6,7 @@ import {
   defaultStandaloneTwoColumnTextColor,
   resolveStandaloneTwoColumnTheme,
   STANDALONE_TWO_COLUMN_BACKGROUNDS,
+  STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_EYEBROW_COLORS,
   STANDALONE_TWO_COLUMN_TEXT_COLORS,
   standaloneTwoColumnOptionsForTheme,
@@ -87,4 +88,10 @@ export const ThemeAwareCtaBannerBackgroundInput = createThemeAwareOptionsInput(
 export const ThemeAwareStatsRowBackgroundInput = createThemeAwareOptionsInput(
   STATS_ROW_BACKGROUNDS,
   defaultStatsRowBackground,
+)
+
+/** Standalone Two Column backgrounds: the shared list plus soft blue (#EBF2FE). */
+export const ThemeAwareTwoColumnBackgroundInput = createThemeAwareOptionsInput(
+  STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
+  defaultStandaloneTwoColumnBackground,
 )

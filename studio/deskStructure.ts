@@ -428,6 +428,13 @@ export const deskStructure: StructureResolver = (S) =>
                     .documentId('industrySelectorGlobal')
                 ),
               S.listItem()
+                .title('Feature Industry Lists')
+                .icon(EarthGlobeIcon)
+                .child(
+                  S.documentTypeList('featureIndustryList')
+                    .title('Feature Industry Lists')
+                ),
+              S.listItem()
                 .title('Stats Set Stacked')
                 .icon(TagIcon)
                 .child(

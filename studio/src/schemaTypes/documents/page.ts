@@ -47,6 +47,7 @@ export default defineType({
         { type: 'columnsBlock' },
         { type: 'standaloneTwoColumnBlock' },
         { type: 'faqBlock' },
+        { type: 'ctaBandBlock' },
         { type: 'globalStatsBlock' },
         { type: 'twoColumnSection' },
         { type: 'divider' },

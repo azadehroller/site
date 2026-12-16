@@ -3,6 +3,10 @@ import { loadQuery } from "../../utils/loadQuery";
 import type { FeaturesLandingPage, Feature } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
+import { ctaBandFields } from "./ctaBand";
+import { logoCarouselFields } from "./logoCarousel";
+import { featureIndustrySelectorFields } from "./featureIndustrySelector";
+import { featureSliderFields } from "./featureSlider";
 
 export async function getFeaturesLandingPage(request?: Request) {
   return await loadQuery<FeaturesLandingPage | null>({
@@ -18,6 +22,9 @@ export async function getFeaturesLandingPage(request?: Request) {
         },
         _type == 'faqBlock' => {
           ${faqBlockFields}
+        },
+        _type == 'ctaBandBlock' => {
+          ${ctaBandFields}
         },
         _type == 'columnsBlock' => {
           _type,
@@ -841,6 +848,18 @@ export async function getFeature(slug: string, request?: Request) {
         },
         _type == 'faqBlock' => {
           ${faqBlockFields}
+        },
+        _type == 'ctaBandBlock' => {
+          ${ctaBandFields}
+        },
+        _type == 'logoCarousel' => {
+          ${logoCarouselFields}
+        },
+        _type == 'featureIndustrySelectorBlock' => {
+          ${featureIndustrySelectorFields}
+        },
+        _type == 'featureSliderBlock' => {
+          ${featureSliderFields}
         },
         _type == 'columnsBlock' => {
           _type,

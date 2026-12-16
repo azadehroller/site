@@ -3,6 +3,7 @@ import { loadQuery } from "../../utils/loadQuery";
 import type { IndustriesLandingPage, Industry } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
+import { ctaBandFields } from "./ctaBand";
 
 export async function getIndustriesLandingPage(request?: Request) {
   return await loadQuery<IndustriesLandingPage | null>({
@@ -19,6 +20,9 @@ export async function getIndustriesLandingPage(request?: Request) {
         },
         _type == 'faqBlock' => {
           ${faqBlockFields}
+        },
+        _type == 'ctaBandBlock' => {
+          ${ctaBandFields}
         },
         _type == 'columnsBlock' => {
           _type,
@@ -1674,6 +1678,9 @@ export async function getIndustry(slug: string, request?: Request) {
         },
         _type == 'faqBlock' => {
           ${faqBlockFields}
+        },
+        _type == 'ctaBandBlock' => {
+          ${ctaBandFields}
         },
         _type == 'columnsBlock' => {
           _type,

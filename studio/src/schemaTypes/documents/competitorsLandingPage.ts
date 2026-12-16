@@ -48,6 +48,9 @@ export default defineType({
           type: 'faqBlock',
         },
         {
+          type: 'ctaBandBlock',
+        },
+        {
           type: 'globalStatsBlock',
         },
         {

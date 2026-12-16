@@ -3,6 +3,9 @@ export * from './options';
 import type { PortableTextBlock } from '@portabletext/types';
 import type {
   StandaloneTwoColumnBackground,
+  StandaloneTwoColumnBackgroundPosition,
+  StandaloneTwoColumnBackgroundSize,
+  StandaloneTwoColumnButtonAction,
   StandaloneTwoColumnBodySize,
   StandaloneTwoColumnButtonStyle,
   StandaloneTwoColumnEyebrowColor,
@@ -54,7 +57,34 @@ export interface StandaloneTwoColumnButton {
   _key?: string;
   label?: string;
   style?: StandaloneTwoColumnButtonStyle;
+  /** Unset means a normal link. `wistia` opens the video in a popover. */
+  action?: StandaloneTwoColumnButtonAction;
+  wistiaId?: string;
   link?: StandaloneTwoColumnButtonLink;
+}
+
+/** Optional button centred on top of the image (live POS hero: "Take a tour of POS"). */
+export interface StandaloneTwoColumnImageButton {
+  label?: string;
+  link?: StandaloneTwoColumnButtonLink;
+}
+
+export interface StandaloneTwoColumnReviewBadge {
+  _key?: string;
+  alt?: string;
+  href?: string;
+  openInNewTab?: boolean;
+  image?: StandaloneTwoColumnImage;
+}
+
+/** Optional strip of review awards under the buttons (badges come from the global Review Badges document). */
+export interface StandaloneTwoColumnReviewBadges {
+  label?: string;
+  badgeSet?: {
+    _id?: string;
+    _type?: string;
+    badges?: StandaloneTwoColumnReviewBadge[];
+  };
 }
 
 export interface StandaloneTwoColumnLoopItem {
@@ -70,6 +100,10 @@ export interface StandaloneTwoColumnProps {
   theme?: StandaloneTwoColumnTheme;
   background?: StandaloneTwoColumnBackground;
   textColor?: StandaloneTwoColumnTextColor;
+  /** Decorative image behind the section. Always two columns on top of it. */
+  backgroundImage?: StandaloneTwoColumnImage;
+  backgroundPosition?: StandaloneTwoColumnBackgroundPosition;
+  backgroundSize?: StandaloneTwoColumnBackgroundSize;
   layout?: StandaloneTwoColumnLayout;
   rowMode?: StandaloneTwoColumnRowMode;
   paddingTop?: StandaloneTwoColumnPadding;
@@ -84,6 +118,7 @@ export interface StandaloneTwoColumnProps {
   imageLoading?: StandaloneTwoColumnImageLoading;
   /** Soft drop shadow behind the image. Defaults to on (original block look). */
   imageShadow?: boolean;
+  imageButton?: StandaloneTwoColumnImageButton;
   wistiaId?: string;
   posterImage?: StandaloneTwoColumnImage;
   stat?: {
@@ -109,8 +144,44 @@ export interface StandaloneTwoColumnProps {
     quoterName?: string;
     quoterPosition?: string;
     quoterLogo?: StandaloneTwoColumnImage;
+    /** Quote text in 800 (live quote module "Bold" option). */
+    bold?: boolean;
   };
+  /** Extra 32px side space for the text column on desktop (live hero cell padding). */
+  textInset?: boolean;
   buttons?: StandaloneTwoColumnButton[];
+  reviewBadges?: StandaloneTwoColumnReviewBadges;
+  /** Extra rows that continue this block on the same background, theme and layout. */
+  moreRows?: StandaloneTwoColumnRow[];
+  /** Internal: set by the block when it renders a "More rows" item. */
+  embedded?: boolean;
+  /** Internal: Sanity path of the row being rendered (embedded only). */
+  rowPath?: string;
   documentId?: string;
   documentType?: string;
 }
+
+/** A "More rows" item: the block's content fields only. Background, theme, text colour and layout come from the block. */
+export type StandaloneTwoColumnRow = Pick<
+  StandaloneTwoColumnProps,
+  | '_key'
+  | 'mediaSide'
+  | 'mediaOnTopMobile'
+  | 'mediaType'
+  | 'image'
+  | 'mobileImage'
+  | 'imageLoading'
+  | 'imageShadow'
+  | 'imageButton'
+  | 'wistiaId'
+  | 'posterImage'
+  | 'stat'
+  | 'eyebrow'
+  | 'heading'
+  | 'body'
+  | 'bodySize'
+  | 'quote'
+  | 'textInset'
+  | 'buttons'
+  | 'reviewBadges'
+>;

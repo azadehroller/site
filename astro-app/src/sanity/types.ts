@@ -8,7 +8,10 @@ import type { BookingFormProps } from "../components/bookingForm/variants";
 import type { TrustedByProps } from "../components/trustedBy/variants";
 import type { StatsRowProps } from "../components/statsRow/variants";
 import type { FaqBlockProps } from "../components/faqBlock/variants";
+import type { CtaBandProps } from "../components/ctaBand/variants";
 import type { ReviewBadgesProps } from "../components/reviewBadges/variants";
+import type { FeatureIndustrySelectorProps } from "../components/featureIndustrySelector/variants";
+import type { FeatureSliderProps } from "../components/featureSlider/variants";
 import type { GlobalStatsDesign } from "../components/globalStats/options";
 
 // Column content types
@@ -884,7 +887,7 @@ export interface Homepage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   title?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | CardsCarouselBlock | LogoCarouselBlock | CtaBannerBlock | ReviewBadgesBlock | FaqBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | CardsCarouselBlock | LogoCarouselBlock | CtaBannerBlock | ReviewBadgesBlock | FaqBlock | CtaBandBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -894,7 +897,7 @@ export interface GetStartedPage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   title?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | BookingFormBlock | TrustedByBlock | StatsRowBlock | TestimonialCarouselReference | FaqBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | BookingFormBlock | TrustedByBlock | StatsRowBlock | TestimonialCarouselReference | FaqBlock | CtaBandBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -904,7 +907,7 @@ export interface IndustriesLandingPage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   title?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -914,7 +917,7 @@ export interface Page extends SEOFields {
   title?: string;
   slug: Slug;
   headerTheme?: "default" | "dark" | "light" | "industry_report";
-  sections?: (ColumnsBlock | Divider | Post | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock)[];
+  sections?: (ColumnsBlock | Divider | Post | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock)[];
 }
 
 export interface Feature extends SEOFields {
@@ -923,7 +926,7 @@ export interface Feature extends SEOFields {
   title?: string;
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | LogoCarouselBlock | FeatureIndustrySelectorBlock | FeatureSliderBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -933,7 +936,7 @@ export interface ProductPage extends SEOFields {
   title?: string;
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -943,7 +946,7 @@ export interface Industry extends SEOFields {
   title?: string;
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -956,7 +959,7 @@ export interface FeaturesLandingPage {
   _type: "featuresLandingPage";
   title?: string;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -968,7 +971,7 @@ export interface ProductLandingPage {
   _type: "productLandingPage";
   title?: string;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -979,7 +982,7 @@ export interface Partner extends SEOFields {
   title?: string;
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -988,7 +991,7 @@ export interface PartnersLandingPage extends SEOFields {
   _id: string;
   title?: string;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -999,7 +1002,7 @@ export interface Competitor extends SEOFields {
   title?: string;
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -1008,7 +1011,7 @@ export interface CompetitorsLandingPage extends SEOFields {
   _id: string;
   title?: string;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1243,7 +1246,7 @@ export interface LandingPage extends SEOFields {
   title: string;
   slug: { current: string };
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1254,7 +1257,7 @@ export interface Solution extends SEOFields {
   title: string;
   slug: { current: string };
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -1440,6 +1443,24 @@ export interface StatsRowBlock
 export interface FaqBlock
   extends Omit<FaqBlockProps, 'documentId' | 'documentType'> {
   _type: 'faqBlock';
+}
+
+/** Site-wide CTA band: H2, optional text and one button; one theme sets the colours. */
+export interface CtaBandBlock
+  extends Omit<CtaBandProps, 'documentId' | 'documentType'> {
+  _type: 'ctaBandBlock';
+}
+
+/** Feature pages "TAILORED FOR YOUR INDUSTRY": H2 and industry links from a global Feature Industry List. */
+export interface FeatureIndustrySelectorBlock
+  extends Omit<FeatureIndustrySelectorProps, 'documentId' | 'documentType'> {
+  _type: 'featureIndustrySelectorBlock';
+}
+
+/** Feature pages image slider: H2, then 2 or 3 crossfading images with a tab per slide. */
+export interface FeatureSliderBlock
+  extends Omit<FeatureSliderProps, 'documentId' | 'documentType'> {
+  _type: 'featureSliderBlock';
 }
 
 /** Global review awards (self-hosted badge images with links): "See what other operators have to say". */

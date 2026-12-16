@@ -258,6 +258,38 @@ const variations = [
       ],
     },
   },
+  {
+    label: 'More rows — one block, shared background, three rows',
+    props: {
+      background: 'softBlue',
+      mediaSide: 'right',
+      mediaType: 'image',
+      image: placeholder(1011),
+      eyebrow: { text: 'Update bookings instantly', color: 'red' },
+      heading: { text: 'Take action in moments', size: 'bigger' },
+      body: paragraph('The first row owns the background, theme and spacing.'),
+      moreRows: [
+        {
+          _key: 'r1',
+          mediaSide: 'left',
+          mediaType: 'image',
+          image: placeholder(1012),
+          eyebrow: { text: 'See how you compare', color: 'red' },
+          heading: { text: 'Second row, same background', size: 'bigger' },
+          body: paragraph('Rows keep their own text and media.'),
+        },
+        {
+          _key: 'r2',
+          mediaSide: 'right',
+          mediaType: 'image',
+          image: placeholder(1013),
+          eyebrow: { text: 'Always on', color: 'red' },
+          heading: { text: 'Third row', size: 'bigger' },
+          body: paragraph('No gap between sections.'),
+        },
+      ],
+    },
+  },
 ];
 ---
 

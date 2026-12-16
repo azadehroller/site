@@ -3,6 +3,7 @@ import { loadQuery } from "../../utils/loadQuery";
 import type { Homepage } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
+import { ctaBandFields } from "./ctaBand";
 import { cardsCarouselFields } from "./cardsCarousel";
 import { logoCarouselFields } from "./logoCarousel";
 import { ctaBannerFields } from "./ctaBanner";
@@ -25,6 +26,9 @@ export async function getHomepage(request?: Request, experimentParams?: { experi
         },
         _type == 'faqBlock' => {
           ${faqBlockFields}
+        },
+        _type == 'ctaBandBlock' => {
+          ${ctaBandFields}
         },
         _type == 'cardsCarousel' => {
           ${cardsCarouselFields}

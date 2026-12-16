@@ -86,7 +86,19 @@ export default defineType({
           type: 'faqBlock',
         },
         {
+          type: 'ctaBandBlock',
+        },
+        {
           type: 'globalStatsBlock',
+        },
+        {
+          type: 'logoCarousel',
+        },
+        {
+          type: 'featureIndustrySelectorBlock',
+        },
+        {
+          type: 'featureSliderBlock',
         },
         {
           type: 'divider',
