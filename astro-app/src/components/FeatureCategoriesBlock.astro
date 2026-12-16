@@ -1,0 +1,603 @@
+---
+/**
+ * Feature Categories
+ * The Features index section "Explore all ROLLER features": an optional
+ * eyebrow and an H2, then one white rounded card per group. Each group has an
+ * eyebrow, an H3, a sentence and feature cards (64px icon, H4 title, text,
+ * one "Read more about …" link). Matches live roller.software/features
+ * (heading-composition + five features-detail modules).
+ *
+ * Group layouts (featureCategories/options.ts):
+ *   - stacked: heading above, cards 1 / 2 / 4 per row at 640 / 1024px.
+ *   - beside: heading left, cards right from 1024px (live AI group).
+ *
+ * "Show more" on phones: a native <details>/<summary>, no JavaScript. The
+ * browser handles Enter/Space, the expanded state for screen readers and
+ * find-in-page. The summary comes first in the DOM (announced before the
+ * cards it reveals) and is drawn as live's red pill on the card's bottom
+ * edge. From 640px the cards always show: `::details-content` is made
+ * visible and the pill is hidden. Browsers without `::details-content` keep
+ * the pill at every width, so nothing is ever unreachable.
+ *
+ * Live's AI group shows its cards on phones and also a "Show more" button
+ * that does nothing (its list never collapses). Here a group either
+ * collapses (pill) or shows its cards (no pill): "Collapse on phones".
+ *
+ * Images with empty alt are decorative (the title names the feature), as on
+ * live. SVGs are served as-is from the Sanity CDN in <img>, which never runs
+ * their scripts.
+ */
+import { cleanStega } from '@utils/stega';
+import { safeHref } from '@utils/safeHref';
+import { urlFor } from '@utils/image';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import type { StandaloneTwoColumnImage } from './standaloneTwoColumn/variants';
+import type { FeatureCategoriesProps } from './featureCategories/variants';
+import {
+  FEATURE_CATEGORIES_DEFAULTS,
+  FEATURE_CATEGORIES_ICON_SIZE,
+  FEATURE_CATEGORIES_TOGGLE_LABELS,
+  resolveFeatureCategoriesAnchorId,
+  resolveFeatureCategoriesBackground,
+  resolveFeatureCategoriesGroupLayout,
+  resolveFeatureCategoriesPadding,
+} from './featureCategories/variants';
+
+export type Props = FeatureCategoriesProps;
+
+const {
+  _key: blockKey,
+  eyebrow,
+  heading,
+  groups,
+  background: rawBackground,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const background = resolveFeatureCategoriesBackground(cleanStega(rawBackground));
+const paddingTop = resolveFeatureCategoriesPadding(cleanStega(rawPaddingTop) || FEATURE_CATEGORIES_DEFAULTS.paddingTop);
+const paddingBottom = resolveFeatureCategoriesPadding(
+  cleanStega(rawPaddingBottom) || FEATURE_CATEGORIES_DEFAULTS.paddingBottom,
+);
+
+const isSvg = (url: string) => /\.svg($|\?)/i.test(url);
+
+function iconSrc(image: StandaloneTwoColumnImage | null | undefined): string | undefined {
+  const asset = image?.asset;
+  const url = cleanStega(asset?.url);
+  if (!asset || !url) return undefined;
+  const id = asset._id ?? asset._ref;
+  if (isSvg(url) || !id) return url;
+  return urlFor({ _type: 'image', asset: { _type: 'reference', _ref: id } })
+    .width(FEATURE_CATEGORIES_ICON_SIZE * 2)
+    .fit('max')
+    .auto('format')
+    .url();
+}
+
+/** Sanity `_key` made safe for an id, or the index. */
+const keyPart = (key: string | undefined, index: number) =>
+  cleanStega(key).replace(/[^a-zA-Z0-9_-]/g, '') || String(index);
+
+const sectionKey = cleanStega(blockKey);
+const idBase = stableId('feature-categories', sectionKey || cleanStega(heading));
+const headingId = `${idBase}-heading`;
+
+// A group needs a heading and at least one card with a title.
+const items = (Array.isArray(groups) ? groups : [])
+  .map((group, groupIndex) => {
+    const groupId = `${idBase}-group-${keyPart(group?._key, groupIndex)}`;
+    const cards = (Array.isArray(group?.cards) ? group.cards : [])
+      .filter((card) => Boolean(cleanStega(card?.title)))
+      .map((card) => {
+        const href = safeHref(cleanStega(card.linkHref));
+        return {
+          ...card,
+          src: iconSrc(card.icon),
+          alt: cleanStega(card.icon?.alt),
+          hasText: Boolean(cleanStega(card.text)),
+          href,
+          hasLink: Boolean(href) && Boolean(cleanStega(card.linkLabel)),
+        };
+      });
+    return {
+      ...group,
+      layout: resolveFeatureCategoriesGroupLayout(cleanStega(group?.layout)),
+      // Unset (older content) means on, as live.
+      collapsible: group?.collapseOnPhones !== false,
+      anchorId: resolveFeatureCategoriesAnchorId(cleanStega(group?.anchorId)),
+      headingId: `${groupId}-heading`,
+      hasEyebrow: Boolean(cleanStega(group?.eyebrow)),
+      hasText: Boolean(cleanStega(group?.text)),
+      cards,
+    };
+  })
+  .filter((group) => Boolean(cleanStega(group.heading)) && group.cards.length > 0);
+
+const hasHeading = Boolean(cleanStega(heading));
+const hasEyebrow = Boolean(cleanStega(eyebrow));
+
+const blockInfo: SanityEditInfo | null =
+  documentId && documentType && sectionKey
+    ? { id: documentId, type: documentType, path: `sections[_key=="${sectionKey}"]` }
+    : null;
+
+function fieldInfo(field: string): SanityEditInfo | null {
+  return blockInfo ? { ...blockInfo, path: `${blockInfo.path}.${field}` } : null;
+}
+
+function groupInfo(groupKey: string | undefined, field?: string): SanityEditInfo | null {
+  const key = cleanStega(groupKey);
+  if (!blockInfo || !key) return null;
+  const path = `${blockInfo.path}.groups[_key=="${key}"]`;
+  return { ...blockInfo, path: field ? `${path}.${field}` : path };
+}
+
+function cardInfo(groupKey: string | undefined, cardKey: string | undefined, field?: string): SanityEditInfo | null {
+  const group = groupInfo(groupKey);
+  const key = cleanStega(cardKey);
+  if (!group || !key) return null;
+  const path = `${group.path}.cards[_key=="${key}"]`;
+  return { ...group, path: field ? `${path}.${field}` : path };
+}
+
+const sectionClass = ['feature-categories', `bg-${background}`, `pt-${paddingTop}`, `pb-${paddingBottom}`].join(' ');
+---
+
+{hasHeading && items.length > 0 && (
+  <section class={sectionClass} aria-labelledby={headingId} {...createDataSanityAttrs(blockInfo)}>
+    <div class="feature-categories__header">
+      {hasEyebrow && (
+        <p class="feature-categories__eyebrow" {...createDataSanityAttrs(fieldInfo('eyebrow'))}>{eyebrow}</p>
+      )}
+      <h2 id={headingId} class="feature-categories__heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
+        {heading}
+      </h2>
+    </div>
+
+    <div class="feature-categories__groups">
+      {items.map((group) => {
+        const Body = group.collapsible ? 'details' : 'div';
+        return (
+          <div
+            class:list={['feature-categories__group', `feature-categories__group--${group.layout}`]}
+            id={group.anchorId}
+            {...createDataSanityAttrs(groupInfo(group._key))}
+          >
+            <div class="feature-categories__group-header">
+              {group.hasEyebrow && (
+                <p class="feature-categories__group-eyebrow" {...createDataSanityAttrs(groupInfo(group._key, 'eyebrow'))}>
+                  {group.eyebrow}
+                </p>
+              )}
+              <h3
+                id={group.headingId}
+                class="feature-categories__group-heading"
+                {...createDataSanityAttrs(groupInfo(group._key, 'heading'))}
+              >
+                {group.heading}
+              </h3>
+              {group.hasText && (
+                <p class="feature-categories__group-text" {...createDataSanityAttrs(groupInfo(group._key, 'text'))}>
+                  {group.text}
+                </p>
+              )}
+            </div>
+
+            <Body class="feature-categories__body">
+              {group.collapsible && (
+                <summary class="feature-categories__toggle" aria-describedby={group.headingId}>
+                  <span class="feature-categories__toggle-more">{FEATURE_CATEGORIES_TOGGLE_LABELS.more}</span>
+                  <span class="feature-categories__toggle-less">{FEATURE_CATEGORIES_TOGGLE_LABELS.less}</span>
+                  <svg
+                    class="feature-categories__chevron"
+                    xmlns="http://www.w3.org/2000/svg"
+                    width="24"
+                    height="24"
+                    viewBox="0 0 24 24"
+                    aria-hidden="true"
+                    focusable="false"
+                  >
+                    <path fill="currentColor" d="m7.41 8.295 4.59 4.58 4.59-4.58L18 9.705l-6 6-6-6 1.41-1.41Z" />
+                  </svg>
+                </summary>
+              )}
+              <ul class="feature-categories__cards" role="list">
+                {group.cards.map((card) => (
+                  <li class="feature-categories__card" {...createDataSanityAttrs(cardInfo(group._key, card._key))}>
+                    {card.src && (
+                      <img
+                        class="feature-categories__icon"
+                        src={card.src}
+                        alt={card.alt || ''}
+                        width={FEATURE_CATEGORIES_ICON_SIZE}
+                        height={FEATURE_CATEGORIES_ICON_SIZE}
+                        loading="lazy"
+                        decoding="async"
+                        {...createDataSanityAttrs(cardInfo(group._key, card._key, 'icon'))}
+                      />
+                    )}
+                    <h4
+                      class="feature-categories__card-title"
+                      {...createDataSanityAttrs(cardInfo(group._key, card._key, 'title'))}
+                    >
+                      {card.title}
+                    </h4>
+                    {card.hasText && (
+                      <p
+                        class="feature-categories__card-text"
+                        {...createDataSanityAttrs(cardInfo(group._key, card._key, 'text'))}
+                      >
+                        {card.text}
+                      </p>
+                    )}
+                    {card.hasLink && (
+                      <p class="feature-categories__card-action">
+                        <a
+                          class="feature-categories__card-link"
+                          href={card.href}
+                          {...createDataSanityAttrs(cardInfo(group._key, card._key, 'linkLabel'))}
+                        >
+                          {card.linkLabel}
+                        </a>
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </Body>
+          </div>
+        );
+      })}
+    </div>
+  </section>
+)}
+
+<style>
+  /* Values in comments are live roller.software/features: heading-composition
+     and features-detail modules (module.css, module.html) plus the theme's
+     Tailwind classes. Live's spacing scale follows the --size-* tokens
+     (2 = 0.5rem, 3 = 1rem, 4 = 1.5rem, 5 = 2.5rem, 6 = 3rem). Breakpoints are
+     live's viewport ones (sm 640px, md 768px, lg 1024px): the block is always
+     full width, so viewport queries match live exactly. */
+
+  /* ─── Section ─────────────────────────────────────────────────────────────
+     Live .s-layout: 80px above and below. Background: white fading to a
+     faint blue wash. Container: max 1312px with 32px side padding, 48px from
+     721px, none from 1440px (same as the other new blocks). */
+  .feature-categories {
+    --fc-gutter: var(--spacing-8);
+    /* Space between group cards. Phones leave room for the "Show more" pill
+       that hangs below each card; from 640px live's my-2 on each card (1rem). */
+    --fc-group-gap: var(--size-5);
+    /* Live .btn-expand: bottom-[-18px]. */
+    --fc-toggle-overhang: 18px;
+
+    display: grid;
+    gap: var(--size-5);
+    padding-block: var(--spacing-20);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--fc-gutter));
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+  }
+
+  .feature-categories.bg-whiteToBlue { background-image: var(--gradient-white-to-blue-wash); }
+  .feature-categories.bg-white       { background-color: var(--neutral-white); }
+  .feature-categories.bg-lightBlue   { background-color: var(--blue-99); }
+  .feature-categories.bg-softBlue    { background-color: var(--blue-95); }
+
+  .feature-categories.pt-small { padding-block-start: var(--spacing-10); }
+  .feature-categories.pt-none  { padding-block-start: 0; }
+  .feature-categories.pb-small { padding-block-end: var(--spacing-10); }
+  .feature-categories.pb-none  { padding-block-end: 0; }
+
+  @media (min-width: 640px) {
+    .feature-categories {
+      --fc-group-gap: var(--size-3);
+    }
+  }
+
+  @media (min-width: 721px) {
+    .feature-categories {
+      --fc-gutter: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .feature-categories {
+      --fc-gutter: 0px;
+    }
+  }
+
+  /* ─── Section header (live heading-composition, centred, gap-4) ─────────── */
+  .feature-categories__header {
+    display: grid;
+    gap: calc(var(--size-4) * var(--phone-rem-scale));
+    text-align: center;
+  }
+
+  .feature-categories__eyebrow,
+  .feature-categories__heading,
+  .feature-categories__group-eyebrow,
+  .feature-categories__group-heading,
+  .feature-categories__group-text,
+  .feature-categories__card-title,
+  .feature-categories__card-text,
+  .feature-categories__card-action {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  /* Live .eyebrow: red, 800, uppercase (same scale as the other new blocks). */
+  .feature-categories__eyebrow {
+    color: var(--secondary-50);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  /* Live h2.h2-heading (same scale as the FAQ and two-column headings). */
+  .feature-categories__heading {
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .feature-categories__groups {
+    display: grid;
+    gap: var(--fc-group-gap);
+  }
+
+  /* ─── Group card ──────────────────────────────────────────────────────────
+     Live .mo-card: white, 32px radius, the "onlight" shadow, 48px above and
+     below, px-4 (1.5rem) then px-6 (3rem) from md. Positioned so the
+     "Show more" pill can sit on its bottom edge. */
+  .feature-categories__group {
+    position: relative;
+    padding: var(--size-6) var(--size-4);
+    border-radius: var(--radius-xl);
+    background-color: var(--neutral-white);
+    box-shadow: var(--shadown-onlight);
+    /* Anchor links (/features#…) land below the fixed header. */
+    scroll-margin-block-start: var(--content-offset-sm);
+  }
+
+  @media (min-width: 768px) {
+    .feature-categories__group {
+      padding-inline: var(--size-6);
+    }
+  }
+
+  /* Live: flex column gap-4; the sentence has pb-3, none from md. */
+  .feature-categories__group-header {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--size-4) * var(--phone-rem-scale));
+    min-inline-size: 0;
+  }
+
+  /* Live: text-secondary-50 uppercase font-extrabold at the body size. */
+  .feature-categories__group-eyebrow {
+    color: var(--secondary-50);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  /* Live h3 (theme base): 1.8rem at live's phone rem, 2.5rem from 768px, 800. */
+  .feature-categories__group-heading {
+    font-size: calc(var(--font-size-29) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .feature-categories__group-text {
+    padding-block-end: var(--size-3);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  @media (min-width: 768px) {
+    .feature-categories__group-heading {
+      font-size: var(--font-size-40);
+    }
+
+    .feature-categories__group-text {
+      padding-block-end: 0;
+    }
+  }
+
+  /* ─── Stacked layout (live content_layout "default") ──────────────────────
+     Cards below the heading: pt-4, pt-6 from md; 1 / 2 / 4 columns, gap-5. */
+  .feature-categories__group--stacked .feature-categories__body {
+    padding-block-start: var(--size-4);
+  }
+
+  .feature-categories__cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--size-5);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 640px) {
+    .feature-categories__group--stacked .feature-categories__cards {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 768px) {
+    .feature-categories__group--stacked .feature-categories__body {
+      padding-block-start: var(--size-6);
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .feature-categories__group--stacked .feature-categories__cards {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  /* ─── Beside layout (live content_layout "two_column") ────────────────────
+     .features_detail-grid-colimns: grid, gap 32px, two equal columns from
+     1024px. Cards: .features-details-grid-based, auto-fit columns of at
+     least 200px (12.5rem), no gap. */
+  .feature-categories__group--beside {
+    display: grid;
+    gap: var(--spacing-8);
+  }
+
+  .feature-categories__group--beside .feature-categories__cards {
+    grid-template-columns: repeat(auto-fit, minmax(min(12.5rem, 100%), 1fr));
+    gap: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .feature-categories__group--beside {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    }
+  }
+
+  /* ─── Feature card ────────────────────────────────────────────────────────
+     Live: 2px red line on the left, ps-3 pe-3, flex column; 64px icon; title
+     py-4, semibold; text-base; link pinned to the bottom with pt-5,
+     underlined, navy. */
+  .feature-categories__card {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    padding-inline: var(--size-3);
+    border-inline-start: 2px solid var(--secondary-50);
+  }
+
+  .feature-categories__icon {
+    display: block;
+    flex: none;
+    inline-size: var(--size-7);
+    block-size: var(--size-7);
+    object-fit: contain;
+  }
+
+  .feature-categories__card-title {
+    padding-block: var(--size-4);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+  }
+
+  .feature-categories__card-text {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .feature-categories__card-action {
+    margin-block-start: auto;
+    padding-block-start: var(--size-5);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .feature-categories__card-link {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  /* ─── "Show more" pill (phones) ───────────────────────────────────────────
+     Live .btn-expand: red pill centred on the card's bottom edge
+     (bottom -18px), px-4 py-2, 600, min-width 174px, white chevron after the
+     label that turns over when open; red-70 on hover. */
+  .feature-categories__toggle {
+    position: absolute;
+    inset-block-end: calc(var(--fc-toggle-overhang) * -1);
+    inset-inline-start: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-inline-size: 174px;
+    padding: var(--size-2) var(--size-4);
+    border-radius: var(--radius-pill);
+    background-color: var(--secondary-50);
+    color: var(--neutral-white);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+    white-space: nowrap;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .feature-categories__toggle::-webkit-details-marker {
+    display: none;
+  }
+
+  .feature-categories__toggle:hover {
+    background-color: var(--secondary-70);
+  }
+
+  .feature-categories__toggle:focus-visible {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  .feature-categories__chevron {
+    flex: none;
+  }
+
+  .feature-categories__toggle-less,
+  .feature-categories__body[open] > .feature-categories__toggle .feature-categories__toggle-more {
+    display: none;
+  }
+
+  .feature-categories__body[open] > .feature-categories__toggle .feature-categories__toggle-less {
+    display: inline;
+  }
+
+  .feature-categories__body[open] > .feature-categories__toggle .feature-categories__chevron {
+    rotate: 180deg;
+  }
+
+  /* From 640px the cards always show and the pill is gone (live sm:hidden,
+     sm:max-h-full). Needs ::details-content; without it the pill stays so
+     the cards can still be opened. */
+  @media (min-width: 640px) {
+    @supports selector(::details-content) {
+      .feature-categories__toggle {
+        display: none;
+      }
+
+      .feature-categories__body::details-content {
+        display: block;
+        content-visibility: visible;
+      }
+    }
+  }
+
+  /* ─── Focus ───────────────────────────────────────────────────────────────
+     Navy ring, visible on the white cards. */
+  .feature-categories__card-link:focus-visible {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .feature-categories__group {
+      border: 1px solid CanvasText;
+    }
+
+    .feature-categories__toggle {
+      border: 1px solid ButtonText;
+    }
+  }
+</style>

@@ -101,6 +101,7 @@ import featureSliderBlock from './objects/featureSliderBlock'
 import cardGridBlock from './objects/cardGridBlock'
 import comparisonListBlock from './objects/comparisonListBlock'
 import legalNoticeBlock from './objects/legalNoticeBlock'
+import featureCategoriesBlock from './objects/featureCategoriesBlock'
 import { featureIndustryList } from './documents/featureIndustryList'
 import reviewBadges from './objects/reviewBadges'
 import { reviewBadgesGlobal } from './documents/reviewBadgesGlobal'
@@ -267,6 +268,8 @@ export const schemaTypes = [
   comparisonListBlock,
   // Feature pages: regional legal notice card (capital)
   legalNoticeBlock,
+  // Features index: grouped feature cards with a phone "Show more"
+  featureCategoriesBlock,
   // Global review awards: block + the global document it references
   reviewBadges,
   reviewBadgesGlobal,

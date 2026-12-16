@@ -3,7 +3,7 @@
 - **Purpose:** list every section of the live Features index and all 29 individual feature pages, map each to a block we already have or one we still need, and give the design-engineer a build order.
 - **Inputs used:** live HTML of the 30 pages under https://www.roller.software/features (fetched 2026-12-15, one request each; section order, markup classes and inline page CSS read, nothing executed or played), `docs/ia/crawl-inventory.csv`, `section-inventory.md`, the current studio schemas and Astro blocks.
 - **Date:** 2026-12-15
-- **Status:** Draft. Decisions of 2026-12-15 applied (section 7). Two-column block extensions built, not yet checked by you. The 7 new blocks are not started.
+- **Status:** Draft. Decisions of 2026-12-15 applied (section 7). Two-column block extensions built, not yet checked by you. 2026-12-16 (F3): N6 `featureCategoriesBlock` built and the /features index built as a draft (section 6), uncommitted, awaiting your check in Presentation.
 - **Rules applied:** like-for-like (same sections, order, copy, visuals). Every row and hero uses the standalone two-column block. `FeaturesStackedContent`, `columnsBlock` and the other old blocks are not used and not touched. Drafts only.
 
 ## 1. Answer: what we still have to build
@@ -82,7 +82,7 @@ Dropped: "eyebrow is the H1". The eyebrow is already a `<strong>` in this block 
 | N3 | `cardGridBlock` (name for now) | General, reusable | 2 | Optional eyebrow, H2, text, then a grid of up to 4 cards per row. Each card: optional icon or logo, optional small label, title, text, optional link or button | Page 1: api-integrations, 4 plan cards (name, "5,000 API calls per month", button). Page 2: channel-management, 4 OTA partner cards (logo, bold name plus description, "Learn more" link). Replaces the old `addOnPricingBlock` and `iconGridBlock` ideas. Not named after APIs. |
 | N4 | `comparisonListBlock` | Feature only | 1 (payment-processing-software) | Eyebrow, H2, text, two columns ("ROLLER" with checks, "Other Platforms" with crosses), 8 items each | |
 | N5 | `legalNoticeBlock` | Feature only | 1 (capital) | Title, intro line, regional paragraphs with a bold label | |
-| N6 | `featureCategoriesBlock` | Features index only | index | 5 groups (AI 2, Increase revenue 11, Serve your guests 4, Attract new guests 4, Save time 8 = 29 cards), each group: eyebrow, H2, text, cards (icon, title, text, "Read more" link) with a mobile "Show more" toggle | Could be a variant of N3 later; kept separate for now because of the groups and the mobile toggle. |
+| N6 | `featureCategoriesBlock` | Features index only | index | 5 groups (AI 2, Increase revenue 11, Serve your guests 4, Attract new guests 4, Save time 8 = 29 cards), each group: eyebrow, H2, text, cards (icon, title, text, "Read more" link) with a mobile "Show more" toggle | Could be a variant of N3 later; kept separate for now because of the groups and the mobile toggle. **Built 2026-12-16 (F3), uncommitted.** One block for the whole live section: optional eyebrow + H2 "Explore all ROLLER features" (missed in the first inventory), then groups as white cards with an H3 each (live uses H3), cards with an H4 title. Group options: layout (heading above / beside), "Collapse on phones", anchor ID. "Show more" is a native `<details>`/`<summary>` (no JS). |
 
 Decided 2026-12-16, no new block: the "Subscription plans" sections on digital-waiver-software and mobile-check-in use `standaloneTwoColumnBlock` with the bigger-left layout (heading, "Key features include" list in the body, button, image on the right).
 
@@ -95,7 +95,7 @@ Heading-only sections (eyebrow, H2, text, no media; once on the index) need the 
 ## 5. Document type changes
 
 - `feature` (studio `documents/feature.ts`): allowed sections today are `columnsBlock`, `standaloneTwoColumnBlock`, `faqBlock`, `ctaBandBlock`, `globalStatsBlock`, `divider`. Add `logoCarousel`, `featureIndustrySelectorBlock`, `featureSliderBlock`, `cardGridBlock`, `comparisonListBlock`, `legalNoticeBlock`.
-- `featuresLandingPage`: same current list. Add `testimonialCarouselReference`, `featureCategoriesBlock`, and the one-column block when it exists.
+- `featuresLandingPage`: same current list. Add `testimonialCarouselReference`, `featureCategoriesBlock`, and the one-column block when it exists. **Done 2026-12-16 (F3)** for `featureCategoriesBlock` and `testimonialCarouselReference`; one-column block still to come. Checked the same day: `feature` already allows all six new sections listed above.
 - New global document for the industry lists.
 - Old slugs `/features/discount-codes`, `/features/guest-experience-score`, `/features/hq-add-on` and `/features/pos-system` now redirect to the current pages (checked live). They are redirect-plan items, not pages to build.
 
@@ -111,6 +111,19 @@ Heading-only sections (eyebrow, H2, text, no media; once on the index) need the 
 | 10 | "Grow your business with ROLLER" | one-column heading (later block) + `testimonialCarousel` global | Eyebrow CUSTOMER STORY, text, 10 quote cards each with a "Learn more" link. |
 
 Hero is not verified as no-image beyond markup; confirm when building.
+
+**Built 2026-12-16 (F3), draft only** (`drafts.ef787caa-3213-4f6e-b383-b73d560699db`; published document untouched; header theme set to dark as on live). Draft sections in order:
+
+| Key | Block | Content |
+|---|---|---|
+| `f3Hero` | `standaloneTwoColumnBlock` | Dark theme, navy, white text, H1 and live text (large), "Get started" (red, live URL) and "Watch demo" (white pill, Wistia `fw30aqal7w` popover). No image (confirmed in the live markup). |
+| `f3Categories` | `featureCategoriesBlock` | Eyebrow "DESIGNED TO SCALE WITH YOUR BUSINESS", H2 "Explore all ROLLER features", 5 groups, 29 cards, live copy and links, the 29 live icons uploaded as SVG assets. AI group: heading beside, not collapsed on phones. Anchors: `ai-for-attractions`, `sell-online-and-in-venue`, `serve-your-guests`, `market-your-venues`, `manage-business-operations`. |
+| `f3NeedSomethingElse` | `standaloneTwoColumnBlock` | Soft blue, H2, text, "Find out more" (red arrow) to the live /partner-program URL, live image on the right (alt "ROLLER integration partners"). |
+| `f3GlobalStats` | `globalStatsBlock` | English, card design (live is the white card with icons). |
+| `f3Faq` | `faqBlock` | "Frequently Asked Questions", 8 live questions and answers, light blue. |
+| `f3Testimonials` | `testimonialCarouselReference` | The global Testimonial Carousel. |
+
+Gaps on the draft (not built, see the F3 report): the heading-only sections "USER REVIEWS / See what other operators have to say" (on live this is a review-badge card: heading, text and 6 award badges, which looks like the existing `reviewBadges` block) and "CUSTOMER STORY / Grow your business with ROLLER"; the FAQ eyebrow "NEED SOME HELP?" (`faqBlock` has no eyebrow); the hero is left-aligned in the two-column block (live: centred, navy gradient); the global testimonial carousel has 5 cards on a light background (live: 10 cards on navy). Backups and rollback: `~/Documents/Frontend/sanity-backups/2026-12-16-f3/`.
 
 ## 7. Decisions and open questions
 
@@ -132,7 +145,7 @@ Still open:
 | F0 | Document type changes, N1 industry selector with global lists | design-engineer, then code-reviewer |
 | F1 | Review of X1 to X3 (built) | code-reviewer |
 | F2 | N2 slider, N3 card grid, N4 comparison list, N5 legal notice | design-engineer, then code-reviewer |
-| F3 | N6 categories block and the index page | design-engineer |
+| F3 | N6 categories block and the index page | design-engineer. **Built 2026-12-16, draft only, uncommitted; awaiting your check.** |
 | F4 | Pages with only existing blocks plus N1 (about 17 pages) | design-engineer, in groups of 5 to 6 pages |
 | F5 | Pages using the slider, pricing, comparison, partner grid, legal notice, customer story, video hero | design-engineer, in groups |
 

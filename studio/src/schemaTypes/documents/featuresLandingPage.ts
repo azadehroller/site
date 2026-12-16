@@ -54,7 +54,13 @@ export default defineType({
           type: 'cardGridBlock',
         },
         {
+          type: 'featureCategoriesBlock',
+        },
+        {
           type: 'globalStatsBlock',
+        },
+        {
+          type: 'testimonialCarouselReference',
         },
         {
           type: 'divider',

@@ -135,6 +135,9 @@
   /* White at the top fading to light blue: leads into a light-blue section
      below (live homepage "Run your business all from one platform").    */
   --gradient-white-to-light-blue: linear-gradient(to bottom, var(--neutral-white), var(--blue-99));
+  /* White at the top fading to a faint blue wash (#E5EFFF at 35%): live
+     /features "Explore all ROLLER features" row (dnd_area-row-1). */
+  --gradient-white-to-blue-wash: linear-gradient(to bottom, var(--neutral-white), rgb(229 239 255 / 0.35));
   /* Announcement bar "Cyan" theme (live announcement.module, cyan_theme). */
   --gradient-announcement-cyan: linear-gradient(90deg, #b2cdfc 0%, #8fb8fa 22%, #a4dafe 50%, #aef2fe 70%, #b9f9ff 90%, #c7fcff 100%);
   /* Gradient eyebrow text, left to right: red, purple, blue, then cyan

@@ -10,6 +10,8 @@ import { legalNoticeFields } from "./legalNotice";
 import { logoCarouselFields } from "./logoCarousel";
 import { featureIndustrySelectorFields } from "./featureIndustrySelector";
 import { featureSliderFields } from "./featureSlider";
+import { featureCategoriesFields } from "./featureCategories";
+import { testimonialCarouselReferenceFields } from "./testimonialCarousel";
 
 export async function getFeaturesLandingPage(request?: Request) {
   return await loadQuery<FeaturesLandingPage | null>({
@@ -31,6 +33,12 @@ export async function getFeaturesLandingPage(request?: Request) {
         },
         _type == 'cardGridBlock' => {
           ${cardGridFields}
+        },
+        _type == 'featureCategoriesBlock' => {
+          ${featureCategoriesFields}
+        },
+        _type == 'testimonialCarouselReference' => {
+          ${testimonialCarouselReferenceFields}
         },
         _type == 'columnsBlock' => {
           _type,

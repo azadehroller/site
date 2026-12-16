@@ -12,6 +12,7 @@ import type { CtaBandProps } from "../components/ctaBand/variants";
 import type { CardGridProps } from "../components/cardGrid/variants";
 import type { ComparisonListProps } from "../components/comparisonList/variants";
 import type { LegalNoticeProps } from "../components/legalNotice/variants";
+import type { FeatureCategoriesProps } from "../components/featureCategories/variants";
 import type { ReviewBadgesProps } from "../components/reviewBadges/variants";
 import type { FeatureIndustrySelectorProps } from "../components/featureIndustrySelector/variants";
 import type { FeatureSliderProps } from "../components/featureSlider/variants";
@@ -962,7 +963,7 @@ export interface FeaturesLandingPage {
   _type: "featuresLandingPage";
   title?: string;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | FeatureCategoriesBlock | TestimonialCarouselReference)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1482,6 +1483,12 @@ export interface ComparisonListBlock
 export interface LegalNoticeBlock
   extends Omit<LegalNoticeProps, 'documentId' | 'documentType'> {
   _type: 'legalNoticeBlock';
+}
+
+/** Features index "Explore all ROLLER features": H2, then groups (H3) of feature cards with a phone "Show more". */
+export interface FeatureCategoriesBlock
+  extends Omit<FeatureCategoriesProps, 'documentId' | 'documentType'> {
+  _type: 'featureCategoriesBlock';
 }
 
 /** Global review awards (self-hosted badge images with links): "See what other operators have to say". */
