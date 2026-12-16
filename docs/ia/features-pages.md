@@ -123,7 +123,7 @@ Hero is not verified as no-image beyond markup; confirm when building.
 | `f3Faq` | `faqBlock` | "Frequently Asked Questions", 8 live questions and answers, light blue. |
 | `f3Testimonials` | `testimonialCarouselReference` | The global Testimonial Carousel. |
 
-Gaps on the draft (not built, see the F3 report): the heading-only sections "USER REVIEWS / See what other operators have to say" (on live this is a review-badge card: heading, text and 6 award badges, which looks like the existing `reviewBadges` block) and "CUSTOMER STORY / Grow your business with ROLLER"; the FAQ eyebrow "NEED SOME HELP?" (`faqBlock` eyebrow field added 2026-12-16, not yet filled on the drafts); the hero is left-aligned in the two-column block (live: centred, navy gradient); the global testimonial carousel has 5 cards on a light background (live: 10 cards on navy). Backups and rollback: `~/Documents/Frontend/sanity-backups/2026-12-16-f3/`.
+Gaps on the draft (not built, see the F3 report): the heading-only sections "USER REVIEWS / See what other operators have to say" (on live this is a review-badge card: heading, text and 6 award badges, which looks like the existing `reviewBadges` block) and "CUSTOMER STORY / Grow your business with ROLLER"; the FAQ eyebrow "NEED SOME HELP?" (`faqBlock` eyebrow field added 2026-12-16 and filled on the index, ai-assistant and the six F4a drafts; live has it on all of them); the hero is left-aligned in the two-column block (live: centred, navy gradient); the global testimonial carousel has 5 cards on a light background (live: 10 cards on navy). Backups and rollback: `~/Documents/Frontend/sanity-backups/2026-12-16-f3/`.
 
 ## 7. Decisions and open questions
 
@@ -163,7 +163,7 @@ Pages are built as drafts only, you check them in Studio Presentation, and nothi
 | /features/pricing-strategy | `drafts.FWoaewO3AQZvYTIacb7BUy` | 5 (rows 1 and 5 with quotes) | 13 | 6 |
 | /features/guest-tabs | `drafts.1vG1cAehNv3GJkhfG8wILY` | 5 | 13 | 4 |
 
-Known gaps, same as the earlier drafts: the FAQ eyebrow "NEED SOME HELP?" (`faqBlock` eyebrow field added 2026-12-16, not yet filled on the drafts); live hero is a 7/5 split (packages 8/4), "bigger left" is the closest option. Before publishing: the two feature industry lists must be published first, and `isTemplate` (required, missing on all feature documents incl. ai-assistant) must be set.
+Known gaps, same as the earlier drafts: the FAQ eyebrow "NEED SOME HELP?" (`faqBlock` eyebrow field added 2026-12-16 and filled on the index, ai-assistant and the six F4a drafts; live has it on all of them); live hero is a 7/5 split (packages 8/4), "bigger left" is the closest option. Before publishing: the two feature industry lists must be published first, and `isTemplate` (required, missing on all feature documents incl. ai-assistant) must be set.
 
 ## 9. Page by page
 
