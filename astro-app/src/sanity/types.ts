@@ -964,7 +964,7 @@ export interface FeaturesLandingPage {
   _type: "featuresLandingPage";
   title?: string;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | FeatureCategoriesBlock | TestimonialCarouselReference)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | FeatureCategoriesBlock | TestimonialCarouselReference | ReviewBadgesBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }

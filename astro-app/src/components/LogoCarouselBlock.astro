@@ -33,6 +33,7 @@ import {
   resolveLogoCarouselLogoColour,
   resolveLogoCarouselPadding,
   resolveLogoCarouselRegionMode,
+  resolveLogoCarouselStyle,
   resolveLogoCarouselTextColor,
   resolveLogoCarouselTheme,
 } from './logoCarousel/variants';
@@ -49,6 +50,7 @@ const {
   alignment: rawAlignment,
   region: rawRegion,
   logoColour: rawLogoColour,
+  style: rawStyle,
   heading,
   logoSet,
   documentId,
@@ -63,6 +65,7 @@ const paddingBottom = resolveLogoCarouselPadding(cleanStega(rawPaddingBottom));
 const alignment = resolveLogoCarouselAlignment(cleanStega(rawAlignment));
 const HeadingTag = resolveLogoCarouselHeadingLevel(cleanStega(heading?.level));
 const regionMode = resolveLogoCarouselRegionMode(cleanStega(rawRegion));
+const style = resolveLogoCarouselStyle(cleanStega(rawStyle));
 const isDark = isLogoCarouselDarkTheme(theme);
 // Silhouettes only on the light theme, and only when asked for.
 const monoLogos = !isDark && resolveLogoCarouselLogoColour(cleanStega(rawLogoColour)) === 'mono';
@@ -142,6 +145,7 @@ const sectionClass = [
   `text-${textColor}`,
   isDark ? 'dark' : 'light',
   monoLogos && 'mono-logos',
+  style !== 'default' && `style-${style}`,
   `align-${alignment}`,
   paddingTop !== 'default' && `pt-${paddingTop}`,
   paddingBottom !== 'default' && `pb-${paddingBottom}`,
@@ -337,7 +341,8 @@ const sectionClass = [
      Logo slot, gap and heading sizes come from the live HubSpot module
      (logo-set) and are in rem so they scale with the user's font size.    */
   section {
-    --lc-pad-inline: var(--spacing-12);
+    /* Live phone gutter (2rem at its 14.224px root rounds to 32px here). */
+    --lc-pad-inline: var(--spacing-8);
     /* 194 × 106px logo slot. */
     --lc-logo-width: 12.125rem;
     --lc-logo-ratio: 194 / 106;
@@ -412,9 +417,62 @@ const sectionClass = [
     margin: 0;
     font-size: var(--font-size-18);
     font-weight: var(--font-weight-800);
-    line-height: var(--line-height-24);
+    line-height: calc(var(--line-height-text-lg) * var(--phone-rem-scale));
     overflow-wrap: break-word;
     color: inherit;
+  }
+
+  /* ─── Feature-page size ─────────────────────────────────────────────────
+     Live feature pages: semi-bold heading (16px on phones, rem at live's
+     phone root), 32px heading margin plus the 1rem module gap, 16px between
+     logos, a 150 × 106px logo slot on phones, and more space below.       */
+  section.style-feature {
+    --lc-gap: var(--spacing-4);
+  }
+
+  /* Default bottom step on live feature pages: 48px on phones, 80px from 768px. */
+  section.style-feature:not(.pb-small, .pb-none) {
+    padding-block-end: var(--spacing-12);
+  }
+
+  @media (min-width: 48rem) {
+    section.style-feature:not(.pb-small, .pb-none) {
+      padding-block-end: var(--spacing-20);
+    }
+  }
+
+  section.style-feature .inner {
+    gap: calc(var(--spacing-8) + var(--size-3) * var(--phone-rem-scale));
+  }
+
+  section.style-feature .heading {
+    font-size: calc(var(--font-size-18) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-600);
+  }
+
+  /* Live gives the heading the full row width (one line on a 390px phone).
+     The Pause button shares the heading's cell at its end; while the button
+     is visibility: hidden (see .toggle) nothing overlaps. If it is brought
+     back, give it its own column again. */
+  section.style-feature .header {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  section.style-feature .heading,
+  section.style-feature .toggle {
+    grid-area: 1 / 1;
+  }
+
+  section.style-feature .toggle {
+    justify-self: end;
+  }
+
+  @media (max-width: 47.99rem) {
+    section.style-feature[data-animated] .logo {
+      inline-size: 9.375rem;
+      block-size: 6.625rem;
+      aspect-ratio: auto;
+    }
   }
 
   /* 24px target; the icon is the only visible label, the name is in sr-only text. */
@@ -432,7 +490,9 @@ const sectionClass = [
     cursor: pointer;
     /* Known gap, decided with the product owner (Dec 2026): hidden to match live;
        fails WCAG 2.2.2 for keyboard/AT users; revisit when visual optimisation
-       starts. Remove this line to bring the Pause button back. */
+       starts. Remove this line to bring the Pause button back, and give it its
+       own column again in `section.style-feature .header` (it shares the
+       heading's cell there). */
     visibility: hidden;
   }
 

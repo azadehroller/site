@@ -9,6 +9,7 @@ import type {
   LogoCarouselLogoRegion,
   LogoCarouselPadding,
   LogoCarouselRegionMode,
+  LogoCarouselStyle,
   LogoCarouselTextColor,
   LogoCarouselTheme,
 } from './options';
@@ -41,6 +42,8 @@ export interface LogoCarouselProps {
   region?: LogoCarouselRegionMode;
   /** Original artwork (default) or dark silhouettes on the light theme. */
   logoColour?: LogoCarouselLogoColour;
+  /** Homepage (default) or feature-page sizing. */
+  style?: LogoCarouselStyle;
   heading?: {
     text?: string;
     level?: LogoCarouselHeadingLevel;

@@ -14,9 +14,9 @@ import {
   toSanityList,
 } from '../../../../astro-app/src/components/reviewBadges/options'
 import {
-  ThemeAwareBackgroundInput,
   ThemeAwareEyebrowColorInput,
   ThemeAwareTextColorInput,
+  ThemeAwareTwoColumnBackgroundInput,
 } from '../../components/ThemeAwareOptionsInput'
 
 /**
@@ -150,7 +150,7 @@ export default defineType({
       },
       initialValue: REVIEW_BADGES_DEFAULTS.background,
       validation: (Rule) => Rule.required(),
-      components: {input: ThemeAwareBackgroundInput},
+      components: {input: ThemeAwareTwoColumnBackgroundInput},
     }),
     defineField({
       name: 'textColor',

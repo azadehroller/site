@@ -103,7 +103,7 @@ const sectionClass = ['cta-band', `cta-band--${theme}`, isDark ? 'dark' : 'light
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: var(--spacing-8) var(--spacing-12);
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale)) var(--spacing-12);
     padding-block: var(--spacing-12);
     padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--cta-band-gutter));
     font-family: var(--font-family-brand);
@@ -141,11 +141,25 @@ const sectionClass = ['cta-band', `cta-band--${theme}`, isDark ? 'dark' : 'light
   .cta-band--darkBlue  { --cta-band-bg: var(--blue-10); }
 
   /* ─── Copy ────────────────────────────────────────────────────────────────
-     Grows to 60rem (about live's 9 of 12 columns), shrinks to fit phones. */
+     Shrinks to fit phones. From 768px it takes live's 9 of 12 columns
+     (28px gutters) and the button starts at column 10, left-aligned; a
+     button too wide for the last 3 columns wraps under the copy. */
   .cta-band__copy {
     flex: 1 1 30rem;
     min-inline-size: 0;
     max-inline-size: 60rem;
+  }
+
+  @media (min-width: 768px) {
+    .cta-band {
+      justify-content: flex-start;
+      column-gap: var(--spacing-7);
+    }
+
+    .cta-band__copy {
+      flex: 0 1 calc((100% - 11 * var(--spacing-7)) / 12 * 9 + 8 * var(--spacing-7));
+      max-inline-size: none;
+    }
   }
 
   /* Live h2-heading scale (same as the FAQ and Standalone Two Column H2s). */
@@ -159,8 +173,9 @@ const sectionClass = ['cta-band', `cta-band--${theme}`, isDark ? 'dark' : 'light
     overflow-wrap: break-word;
   }
 
+  /* Live gap-4 between heading and text: 1.5rem (21.3px on phones). */
   .cta-band__text {
-    margin: var(--spacing-4) 0 0;
+    margin: calc(var(--spacing-6) * var(--phone-rem-scale)) 0 0;
     color: inherit;
     font-size: var(--font-size-16);
     line-height: var(--line-height-24);

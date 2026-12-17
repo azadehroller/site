@@ -32,6 +32,7 @@ export const Designs: Story = {
       { label: 'Map (navy)', design: 'map', content: homepageLiveGlobalStatsWithIcons },
       { label: 'Card with icons', design: 'card', content: homepageLiveGlobalStatsWithIcons },
       { label: 'Card with icons: German, no icons set', design: 'card', content: germanGlobalStats },
+      { label: 'Card with icons (feature pages)', design: 'cardFeature', content: homepageLiveGlobalStatsWithIcons },
     ],
   },
 };

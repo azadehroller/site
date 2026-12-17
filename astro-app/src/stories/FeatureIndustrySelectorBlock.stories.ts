@@ -30,6 +30,19 @@ export const CashlessShortList: Story = {
   args: cashlessIndustrySelectorProps,
 };
 
+/**
+ * Compact card (live packages, pricing-strategy, guest-tabs): smaller heading
+ * on phones, no gap above the industries, Medium space below.
+ */
+export const CompactShortList: Story = {
+  args: {
+    ...cashlessIndustrySelectorProps,
+    _key: 'compactShortList',
+    cardStyle: 'compact',
+    paddingBottom: 'medium',
+  },
+};
+
 /** No background image: the card sits on white. */
 export const NoBackground: Story = {
   args: { ...aiAssistantIndustrySelectorProps, _key: 'noBackground', backgroundImage: null },

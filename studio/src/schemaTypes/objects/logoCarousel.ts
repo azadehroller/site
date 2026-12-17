@@ -9,6 +9,7 @@ import {
   LOGO_CAROUSEL_LOGO_COLOURS,
   LOGO_CAROUSEL_PADDINGS,
   LOGO_CAROUSEL_REGION_MODES,
+  LOGO_CAROUSEL_STYLES,
   LOGO_CAROUSEL_TEXT_COLORS,
   LOGO_CAROUSEL_THEMES,
   toSanityList,
@@ -119,6 +120,19 @@ export default defineType({
         layout: 'radio',
       },
       initialValue: LOGO_CAROUSEL_DEFAULTS.logoColour,
+    }),
+    defineField({
+      name: 'style',
+      title: 'Size',
+      type: 'string',
+      group: 'layout',
+      description:
+        'Homepage matches the live homepage strip. Feature page matches the strip under the live feature-page heroes: lighter heading, more space above the logos and logos closer together.',
+      options: {
+        list: toSanityList(LOGO_CAROUSEL_STYLES),
+        layout: 'radio',
+      },
+      initialValue: LOGO_CAROUSEL_DEFAULTS.style,
     }),
     defineField({
       name: 'background',

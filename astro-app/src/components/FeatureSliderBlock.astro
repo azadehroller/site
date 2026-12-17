@@ -390,15 +390,15 @@ const sectionClass = [
      on rem values except body copy. */
 
   /* ─── Section ─────────────────────────────────────────────────────────────
-     Live: .s-layout section padding (48px on phones up to 80px), row
-     background #EBF2FE or none. 80px here as on the other new blocks.
+     Live: .s-layout section padding, 48px on phones and 80px from 768px (as
+     the industry selector), row background #EBF2FE or none.
      Container: max 1312px with 32px side padding, 48px from 721px, none from
      1440px (same as the other new blocks), done with padding so no wrapper
      element is needed. */
   .feature-slider {
     --feature-slider-gutter: var(--spacing-8);
 
-    padding-block: var(--spacing-20);
+    padding-block: var(--spacing-12);
     padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--feature-slider-gutter));
     color: var(--primary-50);
     font-family: var(--font-family-brand);
@@ -410,6 +410,12 @@ const sectionClass = [
   @media (min-width: 721px) {
     .feature-slider {
       --feature-slider-gutter: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .feature-slider {
+      padding-block: var(--spacing-20);
     }
   }
 
@@ -473,8 +479,9 @@ const sectionClass = [
 
   /* ─── Slider ──────────────────────────────────────────────────────────────
      Live: 1.5rem module gap under the heading, plus margin-top 3rem on pos
-     and guest-feedback-software (large). Below 768px live's .container adds
-     2rem side padding, so the slider sits inset from the heading. */
+     and guest-feedback-software (large). Full container width at every
+     size, phones included (measured at 390px: image and tabs 326px wide,
+     flush with the heading). */
   .feature-slider__slider {
     position: relative;
     display: grid;
@@ -484,12 +491,6 @@ const sectionClass = [
 
   .feature-slider__slider--gap-large {
     margin-block-start: calc((var(--size-4) + var(--size-6)) * var(--phone-rem-scale));
-  }
-
-  @media (max-width: 767px) {
-    .feature-slider__slider {
-      padding-inline: calc(var(--spacing-8) * var(--phone-rem-scale));
-    }
   }
 
   /* Slides share one grid cell and crossfade (Swiper fade, 300ms). The cell
@@ -559,20 +560,15 @@ const sectionClass = [
     display: none;
   }
 
-  @media (max-width: 767px) {
-    .feature-slider__toggle {
-      inset-inline-end: calc(var(--spacing-8) * var(--phone-rem-scale) + var(--spacing-4));
-    }
-  }
-
   /* ─── Tabs ────────────────────────────────────────────────────────────────
-     Live pagination: grid, one column, three from 1032px, gap-5. Each item
-     is a column (gap-3): the tab (progress bar, title, text; gap-3) then
-     the arrow link pushed to the bottom (mt-auto), so links line up. */
+     Live pagination: grid, one column, three from 1032px, 2rem apart
+     (measured: 32px columns at 1440px, 28.4px rows at 390px). Each item is a
+     column (gap-3): the tab (progress bar, title, text; gap-3) then the arrow
+     link pushed to the bottom (mt-auto), so links line up. */
   .feature-slider__tabs {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: calc(var(--size-5) * var(--phone-rem-scale));
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale));
     margin: 0;
     padding: 0;
     list-style: none;
@@ -685,10 +681,15 @@ const sectionClass = [
   }
 
   /* Live .pag-link: mt-auto, w-max; arrow badge 40px red (foundation ghost
-     button with the outside arrow). */
+     button with the outside arrow). The link is 40px tall on live, the
+     badge's height: no extra block padding (still above the 24px target). */
   .feature-slider__link {
     display: flex;
     margin-block-start: auto;
+  }
+
+  .feature-slider__item .feature-slider__link :global(.btn) {
+    padding-block: 0;
   }
 
   .feature-slider__toggle:focus-visible {

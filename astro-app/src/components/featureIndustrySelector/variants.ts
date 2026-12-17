@@ -1,7 +1,7 @@
 export * from './options';
 
 import type { StandaloneTwoColumnImage } from '../standaloneTwoColumn/variants';
-import type { FeatureIndustrySelectorPadding } from './options';
+import type { FeatureIndustrySelectorCardStyle, FeatureIndustrySelectorPadding } from './options';
 
 /** One industry in a Feature Industry List: icon, label and the page it opens. */
 export interface FeatureIndustryItem {
@@ -38,6 +38,8 @@ export interface FeatureIndustrySelectorProps {
   backgroundImage?: StandaloneTwoColumnImage | null;
   paddingTop?: FeatureIndustrySelectorPadding;
   paddingBottom?: FeatureIndustrySelectorPadding;
+  /** Default or compact (see FEATURE_INDUSTRY_SELECTOR_CARD_STYLES). */
+  cardStyle?: FeatureIndustrySelectorCardStyle;
   documentId?: string;
   documentType?: string;
 }

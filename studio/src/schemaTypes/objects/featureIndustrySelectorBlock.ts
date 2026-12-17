@@ -3,6 +3,7 @@ import {ThLargeIcon} from '@sanity/icons/ThLarge'
 import {
   FEATURE_INDUSTRY_SELECTOR_DEFAULTS,
   FEATURE_INDUSTRY_SELECTOR_LIMITS,
+  FEATURE_INDUSTRY_SELECTOR_CARD_STYLES,
   FEATURE_INDUSTRY_SELECTOR_PADDINGS,
   toSanityList,
 } from '../../../../astro-app/src/components/featureIndustrySelector/options'
@@ -106,13 +107,28 @@ export default defineType({
       title: 'Space below',
       type: 'string',
       group: 'layout',
-      description: 'Small suits a Global Stats block that follows (on live the two cards share one section).',
+      description:
+        'Medium is live on most feature pages, with a Global Stats block (feature pages) after it. Small or None suit other stats designs (on live the two cards share one section).',
       options: {
         list: toSanityList(FEATURE_INDUSTRY_SELECTOR_PADDINGS),
         layout: 'radio',
         direction: 'horizontal',
       },
       initialValue: FEATURE_INDUSTRY_SELECTOR_DEFAULTS.paddingBottom,
+    }),
+    defineField({
+      name: 'cardStyle',
+      title: 'Card style',
+      type: 'string',
+      group: 'layout',
+      description:
+        'Compact matches the live packages, pricing-strategy and guest-tabs pages: a smaller heading on phones and the industries straight under the text.',
+      options: {
+        list: toSanityList(FEATURE_INDUSTRY_SELECTOR_CARD_STYLES),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: FEATURE_INDUSTRY_SELECTOR_DEFAULTS.cardStyle,
     }),
   ],
   preview: {

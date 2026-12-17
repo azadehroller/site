@@ -80,6 +80,9 @@ export default defineType({
           type: 'globalStatsBlock',
         },
         {
+          type: 'reviewBadges',
+        },
+        {
           type: 'testimonialCarouselReference',
         },
         {

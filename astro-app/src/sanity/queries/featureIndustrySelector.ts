@@ -22,6 +22,7 @@ export const featureIndustrySelectorFields = groq`
   buttonLabel,
   paddingTop,
   paddingBottom,
+  cardStyle,
   backgroundImage ${imageFields},
   "industryList": industryList->{
     _id,

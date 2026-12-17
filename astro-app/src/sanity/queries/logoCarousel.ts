@@ -27,6 +27,7 @@ export const logoCarouselFields = groq`
   alignment,
   region,
   logoColour,
+  style,
   heading {
     text,
     level

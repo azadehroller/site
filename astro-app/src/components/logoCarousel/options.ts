@@ -73,6 +73,17 @@ export const LOGO_CAROUSEL_LOGO_COLOURS = [
   { title: 'One colour (dark silhouettes, light theme only)', value: 'mono' },
 ] as const;
 
+/**
+ * Sizing of the heading and logo row. Homepage is the live homepage module;
+ * Feature page is the same module as it sits under the live feature-page
+ * heroes: semi-bold heading, 48px down to the logos, 16px between logos and
+ * a 150px logo slot on phones.
+ */
+export const LOGO_CAROUSEL_STYLES = [
+  { title: 'Homepage', value: 'default' },
+  { title: 'Feature page', value: 'feature' },
+] as const;
+
 export const LOGO_CAROUSEL_LIMITS = {
   headingMax: 90,
 } as const;
@@ -86,6 +97,7 @@ export const LOGO_CAROUSEL_DEFAULTS = {
   alignment: 'left',
   regionMode: 'auto',
   logoColour: 'original',
+  style: 'default',
   /**
    * Shown when the country is unknown, not in the country list, or its
    * region has no logos. Open question: HubSpot's module effectively lands
@@ -105,6 +117,7 @@ export type LogoCarouselPadding = StandaloneTwoColumnPadding;
 export type LogoCarouselLogoRegion = OptionValue<typeof LOGO_CAROUSEL_LOGO_REGIONS>;
 export type LogoCarouselRegionMode = OptionValue<typeof LOGO_CAROUSEL_REGION_MODES>;
 export type LogoCarouselLogoColour = OptionValue<typeof LOGO_CAROUSEL_LOGO_COLOURS>;
+export type LogoCarouselStyle = OptionValue<typeof LOGO_CAROUSEL_STYLES>;
 export type LogoCarouselHeadingLevel = OptionValue<typeof LOGO_CAROUSEL_HEADING_LEVELS>;
 export type LogoCarouselAlignment = OptionValue<typeof LOGO_CAROUSEL_ALIGNMENTS>;
 
@@ -136,6 +149,10 @@ export function resolveLogoCarouselRegionMode(raw: string | undefined): LogoCaro
 
 export function resolveLogoCarouselLogoColour(raw: string | undefined): LogoCarouselLogoColour {
   return resolveOption(LOGO_CAROUSEL_LOGO_COLOURS, raw, LOGO_CAROUSEL_DEFAULTS.logoColour);
+}
+
+export function resolveLogoCarouselStyle(raw: string | undefined): LogoCarouselStyle {
+  return resolveOption(LOGO_CAROUSEL_STYLES, raw, LOGO_CAROUSEL_DEFAULTS.style);
 }
 
 /** Geo region (`AMER`, `UK`, `UNKNOWN`…) to a logo list, if there is one. */

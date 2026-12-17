@@ -13,6 +13,7 @@ import { featureIndustrySelectorFields } from "./featureIndustrySelector";
 import { featureSliderFields } from "./featureSlider";
 import { featureCategoriesFields } from "./featureCategories";
 import { testimonialCarouselReferenceFields } from "./testimonialCarousel";
+import { reviewBadgesFields } from "./reviewBadges";
 
 export async function getFeaturesLandingPage(request?: Request) {
   return await loadQuery<FeaturesLandingPage | null>({
@@ -43,6 +44,9 @@ export async function getFeaturesLandingPage(request?: Request) {
         },
         _type == 'testimonialCarouselReference' => {
           ${testimonialCarouselReferenceFields}
+        },
+        _type == 'reviewBadges' => {
+          ${reviewBadgesFields}
         },
         _type == 'columnsBlock' => {
           _type,

@@ -231,14 +231,15 @@ const sectionClass = [
   .faq-block.light { color: var(--primary-50); }
   .faq-block.dark  { color: var(--neutral-white); }
 
-  /* Eyebrow: same as the other blocks (red, 800, uppercase), centred over the heading. */
+  /* Eyebrow: red, 800, uppercase, centred over the heading. Live
+     heading-composition: leading-snug and gap-4 (1.5rem) to the heading. */
   .faq-block__eyebrow {
     display: block;
-    margin: 0 0 calc(var(--spacing-2) * var(--phone-rem-scale));
+    margin: 0 0 calc(var(--spacing-6) * var(--phone-rem-scale));
     color: var(--secondary-50);
     font-size: var(--font-size-18);
     font-weight: var(--font-weight-800);
-    line-height: var(--line-height-24);
+    line-height: var(--line-height-snug);
     text-align: center;
     text-transform: uppercase;
   }

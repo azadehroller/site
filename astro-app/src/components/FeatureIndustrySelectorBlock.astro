@@ -28,6 +28,7 @@ import type { StandaloneTwoColumnImage } from './standaloneTwoColumn/variants';
 import type { FeatureIndustrySelectorProps } from './featureIndustrySelector/variants';
 import {
   FEATURE_INDUSTRY_SELECTOR_DEFAULTS,
+  resolveFeatureIndustrySelectorCardStyle,
   resolveFeatureIndustrySelectorPadding,
 } from './featureIndustrySelector/variants';
 
@@ -44,6 +45,7 @@ const {
   backgroundImage,
   paddingTop: rawPaddingTop,
   paddingBottom: rawPaddingBottom,
+  cardStyle: rawCardStyle,
   documentId,
   documentType,
 } = Astro.props;
@@ -54,6 +56,7 @@ const paddingTop = resolveFeatureIndustrySelectorPadding(
 const paddingBottom = resolveFeatureIndustrySelectorPadding(
   cleanStega(rawPaddingBottom) || FEATURE_INDUSTRY_SELECTOR_DEFAULTS.paddingBottom,
 );
+const cardStyle = resolveFeatureIndustrySelectorCardStyle(cleanStega(rawCardStyle));
 
 /** Icons render in a 48px box (live); raster files get a 2x source. */
 const ICON_SIZE = 48;
@@ -138,7 +141,7 @@ const sectionClass = [
     style={backgroundSrc ? `--feature-industries-bg-image: url("${backgroundSrc}")` : undefined}
     {...createDataSanityAttrs(blockInfo)}
   >
-    <div class="feature-industries__card">
+    <div class:list={['feature-industries__card', cardStyle === 'compact' && 'feature-industries__card--compact']}>
       <div class="feature-industries__header">
         {hasEyebrow && (
           <p class="feature-industries__eyebrow" {...createDataSanityAttrs(fieldInfo('eyebrow'))}>{eyebrow}</p>
@@ -223,14 +226,15 @@ const sectionClass = [
      live's rem is 14.224px below 768px, hence --phone-rem-scale on those. */
 
   /* ─── Section ─────────────────────────────────────────────────────────────
-     Live: 80px above and below (px, so phones too), decorative image as
-     cover / center top on white. Container: max 1312px with 32px side
-     padding, 48px from 721px, none from 1440px (same as the other new
-     blocks), done with padding so no wrapper element is needed. */
+     Live: 80px above (~48px on phones, as the two-column block), Medium
+     (48px) below on most pages, decorative image as cover / center top on
+     white. Container: max 1312px with 32px side padding, 48px from 721px,
+     none from 1440px (same as the other new blocks), done with padding so
+     no wrapper element is needed. */
   .feature-industries {
     --feature-industries-gutter: var(--spacing-8);
 
-    padding-block: var(--spacing-20);
+    padding-block: var(--spacing-12);
     padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--feature-industries-gutter));
     background-color: var(--neutral-white);
     color: var(--primary-50);
@@ -250,28 +254,47 @@ const sectionClass = [
     }
   }
 
+  @media (min-width: 768px) {
+    .feature-industries {
+      padding-block: var(--spacing-20);
+    }
+  }
+
   @media (min-width: 1440px) {
     .feature-industries {
       --feature-industries-gutter: 0px;
     }
   }
 
-  .feature-industries.pt-small { padding-block-start: var(--spacing-10); }
-  .feature-industries.pt-none  { padding-block-start: 0; }
-  .feature-industries.pb-small { padding-block-end: var(--spacing-10); }
-  .feature-industries.pb-none  { padding-block-end: 0; }
+  .feature-industries.pt-medium { padding-block-start: var(--spacing-12); }
+  .feature-industries.pt-small  { padding-block-start: var(--spacing-10); }
+  .feature-industries.pt-none   { padding-block-start: 0; }
+  .feature-industries.pb-medium { padding-block-end: var(--spacing-12); }
+  .feature-industries.pb-small  { padding-block-end: var(--spacing-10); }
+  .feature-industries.pb-none   { padding-block-end: 0; }
 
   /* ─── Card ────────────────────────────────────────────────────────────────
      Live .bg-widget-industries (100deg, white to #F5F8FF at 61.98%), 32px
-     radius, the "onlight" shadow, p-6, gap-5 between header and list. */
+     radius, the "onlight" shadow, p-6, 32px between header and list
+     (28.4px on phones) and a 24px bottom margin from 768px. */
   .feature-industries__card {
     display: flex;
     flex-direction: column;
-    gap: calc(var(--size-5) * var(--phone-rem-scale));
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale));
     padding: calc(var(--size-6) * var(--phone-rem-scale));
     border-radius: var(--radius-xl);
     background-image: linear-gradient(100deg, var(--neutral-white) 0%, var(--blue-99) 61.98%);
     box-shadow: var(--shadown-onlight);
+  }
+
+  /* Compact (live H3 module): no gap under the heading block, and a 1.8rem
+     heading on phones (25.6px at live's phone root; 40px from 768px). */
+  .feature-industries__card--compact {
+    gap: 0;
+  }
+
+  .feature-industries__card--compact .feature-industries__heading {
+    font-size: calc(var(--font-size-29) * var(--phone-rem-scale));
   }
 
   /* ─── Header ──────────────────────────────────────────────────────────── */
@@ -289,12 +312,12 @@ const sectionClass = [
     overflow-wrap: break-word;
   }
 
-  /* Same eyebrow scale as the other new blocks (red, 800, uppercase). */
+  /* Live .small eyebrow: 16px (14.2px on phones), 800, uppercase, 1.375. */
   .feature-industries__eyebrow {
     color: var(--secondary-50);
-    font-size: var(--font-size-18);
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
     font-weight: var(--font-weight-800);
-    line-height: var(--line-height-24);
+    line-height: var(--line-height-snug);
     text-transform: uppercase;
   }
 
@@ -307,14 +330,20 @@ const sectionClass = [
     letter-spacing: var(--letter-spacing-snug);
   }
 
-  /* Live .text-lg: 18px / 27px from 768px. Body copy stays 16px on phones. */
+  /* Live .text-lg without a paragraph: 18px / 28px from 768px, 16px /
+     24.9px on phones (a 1.75rem line box). */
   .feature-industries__text {
     font-size: var(--font-size-16);
-    line-height: var(--line-height-24);
+    line-height: calc(var(--line-height-text-lg) * var(--phone-rem-scale));
   }
 
   @media (min-width: 768px) {
-    .feature-industries__heading {
+    .feature-industries:not(.pb-small, .pb-none) .feature-industries__card {
+      margin-block-end: var(--spacing-6);
+    }
+
+    .feature-industries__heading,
+    .feature-industries__card--compact .feature-industries__heading {
       font-size: var(--font-size-40);
     }
 
@@ -324,12 +353,13 @@ const sectionClass = [
   }
 
   /* ─── Industry links (768px and up) ───────────────────────────────────────
-     Live: centred wrapping row, gap-3; each item is icon + label, 600 navy,
-     a 16px-radius tile that turns white with a shadow on hover. */
+     Live: wrapping row from the start edge, 16px apart; each item is icon +
+     label, 600 navy, a 16px-radius tile with 32px padding (112px tall) that
+     turns white with a shadow on hover. */
   .feature-industries__list {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
+    justify-content: flex-start;
     gap: calc(var(--size-3) * var(--phone-rem-scale));
     margin: 0;
     padding: 0;
@@ -342,7 +372,7 @@ const sectionClass = [
     justify-content: center;
     gap: var(--spacing-2);
     min-block-size: var(--spacing-14);
-    padding: var(--spacing-3) var(--spacing-5);
+    padding: var(--spacing-8);
     border-radius: var(--radius-lg);
     color: var(--primary-50);
     font-size: var(--font-size-16);
@@ -368,10 +398,12 @@ const sectionClass = [
 
   /* ─── Phone picker ────────────────────────────────────────────────────────
      Live below 768px: grid gap-3, a white pill select with a navy triangle
-     and a red "Discover" pill under it. */
+     and a red "Discover" pill under it. No margin: the global HubSpot form
+     rule (integrations.css) adds 2rem above every form below 992px. */
   .feature-industries__picker {
     display: none;
     gap: calc(var(--size-3) * var(--phone-rem-scale));
+    margin: 0;
   }
 
   .feature-industries__select-wrap {

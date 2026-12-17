@@ -10,20 +10,40 @@
  * icon + label links. Below 768px the links become a select and a "Discover"
  * button, as on live.
  *
- * Section spacing reuses the Standalone Two Column steps (default, small,
- * none) so the block lines up with the other new blocks. Default 80px above
- * and below is live's (inline row CSS on /features/ai-assistant).
+ * Section spacing: the Standalone Two Column steps (default, small, none)
+ * plus Medium (48px), so the block lines up with the other new blocks.
+ * Live on most feature pages: 80px above, Medium below, plus the card's own
+ * 24px bottom margin.
  */
-import {
-  STANDALONE_TWO_COLUMN_PADDINGS,
-  resolveStandaloneTwoColumnPadding,
-  toSanityList,
-  type StandaloneTwoColumnPadding,
-} from '../standaloneTwoColumn/options';
+import { STANDALONE_TWO_COLUMN_PADDINGS, toSanityList } from '../standaloneTwoColumn/options';
 
 export { toSanityList };
 
-export const FEATURE_INDUSTRY_SELECTOR_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
+export const FEATURE_INDUSTRY_SELECTOR_PADDINGS = [
+  STANDALONE_TWO_COLUMN_PADDINGS[0],
+  { title: 'Medium', value: 'medium' },
+  ...STANDALONE_TWO_COLUMN_PADDINGS.slice(1),
+] as const;
+
+/**
+ * Card style. Default: the module on most live feature pages. Compact: the
+ * variant on packages, pricing-strategy and guest-tabs (an H3 module): a
+ * smaller heading on phones (1.8rem at live's phone root) and no space
+ * between the heading block and the industries.
+ */
+export const FEATURE_INDUSTRY_SELECTOR_CARD_STYLES = [
+  { title: 'Default', value: 'default' },
+  { title: 'Compact', value: 'compact' },
+] as const;
+
+export type FeatureIndustrySelectorCardStyle =
+  (typeof FEATURE_INDUSTRY_SELECTOR_CARD_STYLES)[number]['value'];
+
+export function resolveFeatureIndustrySelectorCardStyle(
+  value: string | undefined | null,
+): FeatureIndustrySelectorCardStyle {
+  return value === 'compact' ? 'compact' : 'default';
+}
 
 /** Editor limits, shared by schema validation and the component. */
 export const FEATURE_INDUSTRY_SELECTOR_LIMITS = {
@@ -48,6 +68,7 @@ export const FEATURE_INDUSTRY_SELECTOR_DEFAULTS = {
   buttonLabel: 'Discover',
   paddingTop: 'default',
   paddingBottom: 'default',
+  cardStyle: 'default',
 } as const;
 
 /**
@@ -59,6 +80,12 @@ export const FEATURE_INDUSTRY_LIST_IDS = {
   short: 'featureIndustryListShort',
 } as const;
 
-export type FeatureIndustrySelectorPadding = StandaloneTwoColumnPadding;
+export type FeatureIndustrySelectorPadding = (typeof FEATURE_INDUSTRY_SELECTOR_PADDINGS)[number]['value'];
 
-export const resolveFeatureIndustrySelectorPadding = resolveStandaloneTwoColumnPadding;
+export function resolveFeatureIndustrySelectorPadding(
+  value: string | undefined | null,
+): FeatureIndustrySelectorPadding {
+  return FEATURE_INDUSTRY_SELECTOR_PADDINGS.some((option) => option.value === value)
+    ? (value as FeatureIndustrySelectorPadding)
+    : 'default';
+}

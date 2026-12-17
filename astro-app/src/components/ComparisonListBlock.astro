@@ -141,16 +141,17 @@ const sectionClass = ['comparison-list', `bg-${background}`, `pt-${paddingTop}`,
      scale (gap-2 = 0.5rem, py-3 = 1rem, px-4 = 1.5rem). */
 
   /* ─── Section ─────────────────────────────────────────────────────────────
-     Live: .s-layout 80px above and below on #F5F8FF. Container: max 1312px
-     with 32px side padding, 48px from 721px, none from 1440px (same as the
-     other new blocks). 40px between the header and the table (live: 1.5rem
-     cell gap plus the table's 1rem margin). */
+     Live: .s-layout 48px above and below on phones, 80px from 768px, on
+     #F5F8FF. Container: max 1312px with 32px side padding, 48px from 721px,
+     none from 1440px (same as the other new blocks). 48px between the
+     header and the table, 24px more under it (live: 1.5rem cell gap plus
+     the widget's 1.5rem margin above and below; measured at 1440px). */
   .comparison-list {
     --comparison-list-gutter: var(--spacing-8);
 
     display: grid;
-    gap: var(--spacing-10);
-    padding-block: var(--spacing-20);
+    gap: calc(var(--spacing-12) * var(--phone-rem-scale));
+    padding-block: var(--spacing-12);
     padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--comparison-list-gutter));
     color: var(--primary-50);
     font-family: var(--font-family-brand);
@@ -163,6 +164,12 @@ const sectionClass = ['comparison-list', `bg-${background}`, `pt-${paddingTop}`,
   @media (min-width: 721px) {
     .comparison-list {
       --comparison-list-gutter: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .comparison-list {
+      padding-block: var(--spacing-20);
     }
   }
 
@@ -220,6 +227,11 @@ const sectionClass = ['comparison-list', `bg-${background}`, `pt-${paddingTop}`,
     box-shadow: var(--shadown-ondark-blue-40);
   }
 
+  /* Live widget margin under the table, with the default space below only. */
+  .comparison-list:not(.pb-small, .pb-none) .comparison-list__table {
+    margin-block-end: calc(var(--spacing-6) * var(--phone-rem-scale));
+  }
+
   .comparison-list__items {
     margin: 0;
     padding: 0;
@@ -227,12 +239,13 @@ const sectionClass = ['comparison-list', `bg-${background}`, `pt-${paddingTop}`,
   }
 
   /* Live: py-3 px-2, centred, text-2xl white; ROLLER bar bg-primary-40
-     (#074DC5), Other Platforms bar bg-primary-70 (#011332). */
+     (#074DC5), Other Platforms bar bg-primary-70 (#011332). rem-based, so
+     smaller on phones (measured 57px tall, 21.3px text at 390px). */
   .comparison-list__column-heading {
     margin: 0;
-    padding: var(--spacing-4) var(--spacing-2);
+    padding: calc(var(--spacing-4) * var(--phone-rem-scale)) calc(var(--spacing-2) * var(--phone-rem-scale));
     color: var(--neutral-white);
-    font-size: var(--font-size-24);
+    font-size: calc(var(--font-size-24) * var(--phone-rem-scale));
     font-weight: var(--font-weight-800);
     line-height: var(--line-height-20);
     text-align: center;
@@ -248,12 +261,13 @@ const sectionClass = ['comparison-list', `bg-${background}`, `pt-${paddingTop}`,
   }
 
   /* Live: flex row, items-start, gap-2, py-3 px-4, text-base navy; rows
-     alternate #F5F8FF (odd) and white (even). */
+     alternate #F5F8FF (odd) and white (even). Padding is rem-based (14.2px
+     / 21.3px at 390px); the text stays 16px like other body copy. */
   .comparison-list__item {
     display: flex;
     align-items: flex-start;
     gap: var(--spacing-2);
-    padding: var(--spacing-4) var(--spacing-6);
+    padding: calc(var(--spacing-4) * var(--phone-rem-scale)) calc(var(--spacing-6) * var(--phone-rem-scale));
     background-color: var(--neutral-white);
     color: var(--primary-50);
     font-size: var(--font-size-16);

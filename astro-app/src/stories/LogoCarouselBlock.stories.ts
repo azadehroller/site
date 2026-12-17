@@ -28,6 +28,11 @@ export const Light: Story = {
   args: lightLogoCarouselProps,
 };
 
+/** "Feature page" size: the smaller logo strip on the live feature pages. */
+export const FeaturePage: Story = {
+  args: { ...lightLogoCarouselProps, _key: 'featurePage', style: 'feature' },
+};
+
 /** Regional example: what a visitor from the United Kingdom sees. */
 export const RegionUk: Story = {
   args: { ...homepageLogoCarouselProps, _key: 'regionUk', region: 'uk' },

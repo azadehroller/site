@@ -158,11 +158,15 @@ const sectionClass = ['legal-notice', `pt-${paddingTop}`, `pb-${paddingBottom}`]
     }
   }
 
-  /* Live .plc-intro gap 12px; the intro line sits a blank line under the
-     heading (a <br> on live). */
+  /* Live: the eyebrow paragraph has a 16px bottom margin; the intro line sits
+     a blank line under the heading (a <br> on live). */
   .legal-notice__intro {
     display: grid;
     gap: var(--spacing-3);
+  }
+
+  .legal-notice__intro .legal-notice__eyebrow {
+    margin-block-end: var(--spacing-1);
   }
 
   .legal-notice__eyebrow,
@@ -174,11 +178,11 @@ const sectionClass = ['legal-notice', `pt-${paddingTop}`, `pb-${paddingBottom}`]
     overflow-wrap: break-word;
   }
 
-  /* Live: <strong> 18px red, uppercase copy. */
+  /* Live: <strong> (700) 18px red, uppercase copy. */
   .legal-notice__eyebrow {
     color: var(--secondary-50);
     font-size: var(--font-size-18);
-    font-weight: var(--font-weight-800);
+    font-weight: var(--font-weight-700);
     line-height: var(--line-height-24);
     text-transform: uppercase;
   }
@@ -202,9 +206,10 @@ const sectionClass = ['legal-notice', `pt-${paddingTop}`, `pb-${paddingBottom}`]
     line-height: var(--line-height-24);
   }
 
-  /* Live: 1px rule in #CEDFFD with a blank line either side. */
+  /* Live: 1px rule in #CEDFFD, about 38px under the intro (34 on phones) and
+     a blank line (28px) above the first region. */
   .legal-notice__rule {
-    margin-block: var(--spacing-2);
+    margin-block: var(--spacing-5) var(--spacing-3);
     border: 0;
     border-block-end: 1px solid var(--blue-90);
   }

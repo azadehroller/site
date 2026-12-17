@@ -242,10 +242,12 @@ const sectionClass = [
      gap-3 = 1rem, gap-4 = 1.5rem, gap-5 = 2.5rem, gap-6 = 3rem). */
 
   /* ─── Section ─────────────────────────────────────────────────────────────
-     Live: .s-layout 80px above and below, row background #EBF2FE on both
-     pages (channel-management has no top padding: "Space above: none").
-     40px between the header and the cards (live: 1.5rem cell gap plus the
-     cards' 1rem margin or the list's 1rem padding).
+     Live: .s-layout 48px above and below on phones, 80px from 768px, row
+     background #EBF2FE on both pages (channel-management has no top
+     padding: "Space above: none"). 40px between the header and the cards
+     (live: 1.5rem cell gap plus the list's 1rem padding); the card style
+     has 48px, and 24px more under the cards (live: the pricing widget's
+     1.5rem margin above and below; measured at 1440px).
      Container: max 1312px with 32px side padding, 48px from 721px, none from
      1440px (same as the other new blocks), done with padding so no wrapper
      element is needed. */
@@ -254,7 +256,7 @@ const sectionClass = [
 
     display: grid;
     gap: var(--spacing-10);
-    padding-block: var(--spacing-20);
+    padding-block: var(--spacing-12);
     padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--card-grid-gutter));
     color: var(--primary-50);
     font-family: var(--font-family-brand);
@@ -270,10 +272,24 @@ const sectionClass = [
     }
   }
 
+  @media (min-width: 768px) {
+    .card-grid {
+      padding-block: var(--spacing-20);
+    }
+  }
+
   @media (min-width: 1440px) {
     .card-grid {
       --card-grid-gutter: 0px;
     }
+  }
+
+  .card-grid--card {
+    gap: calc(var(--spacing-12) * var(--phone-rem-scale));
+  }
+
+  .card-grid--card:not(.pb-small, .pb-none) .card-grid__body {
+    padding-block-end: calc(var(--spacing-6) * var(--phone-rem-scale));
   }
 
   .card-grid.pt-small { padding-block-start: var(--spacing-10); }
@@ -370,14 +386,15 @@ const sectionClass = [
   }
 
   .card-grid--card .card-grid__list {
-    --card-grid-row-gap: var(--spacing-6);
+    --card-grid-row-gap: calc(var(--spacing-6) * var(--phone-rem-scale));
 
     justify-content: center;
   }
 
-  /* Live icons-list: gap-y-5 (2.5rem), gap-y-6 (3rem) from md. */
+  /* Live icons-list: 2rem between items on phones (measured 28.4px at
+     390px), gap-y-6 (3rem) from md. */
   .card-grid--plain .card-grid__list {
-    --card-grid-row-gap: var(--spacing-10);
+    --card-grid-row-gap: calc(var(--spacing-8) * var(--phone-rem-scale));
 
     justify-content: flex-start;
   }
@@ -450,12 +467,13 @@ const sectionClass = [
   }
 
   /* ─── Card style ──────────────────────────────────────────────────────────
-     Live .mo-card: white, 32px radius, the "onlight" shadow, 48px above and
-     below, px-4 (1.5rem) then px-6 (3rem) from md, flex column gap-5,
-     everything centred. Header gap-y-3. */
+     Live .mo-card: white, 32px radius, the "onlight" shadow, 32px padding on
+     phones, 48px from md, flex column with 2rem between the text and the
+     button (measured: 32px at 1440px, 28.4px at 390px), everything centred.
+     Header gap-y-3. */
   .card-grid--card .card-grid__card {
-    gap: var(--spacing-10);
-    padding: var(--spacing-12) var(--spacing-6);
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale));
+    padding: var(--spacing-8);
     border-radius: var(--radius-xl);
     background-color: var(--neutral-white);
     box-shadow: var(--shadown-onlight);
@@ -465,6 +483,12 @@ const sectionClass = [
   @media (min-width: 721px) {
     .card-grid--card .card-grid__card {
       padding-inline: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .card-grid--card .card-grid__card {
+      padding-block: var(--spacing-12);
     }
   }
 
@@ -487,10 +511,10 @@ const sectionClass = [
     block-size: var(--size-7);
   }
 
-  /* Live plan name: text-lg, uppercase, 800, red. */
+  /* Live plan name: text-lg (16px on phones), uppercase, 800, red. */
   .card-grid--card .card-grid__title {
     color: var(--secondary-50);
-    font-size: var(--font-size-18);
+    font-size: calc(var(--font-size-18) * var(--phone-rem-scale));
     font-weight: var(--font-weight-800);
     line-height: var(--line-height-24);
     text-transform: uppercase;
