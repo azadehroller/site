@@ -3,7 +3,7 @@
 - **Purpose:** list every section of the live Features index and all 29 individual feature pages, map each to a block we already have or one we still need, and give the design-engineer a build order.
 - **Inputs used:** live HTML of the 30 pages under https://www.roller.software/features (fetched 2026-12-15, one request each; section order, markup classes and inline page CSS read, nothing executed or played), `docs/ia/crawl-inventory.csv`, `section-inventory.md`, the current studio schemas and Astro blocks.
 - **Date:** 2026-12-15
-- **Status:** Draft. Decisions of 2026-12-15 applied (section 7). Two-column block extensions built, not yet checked by you. 2026-12-16 (F3): N6 `featureCategoriesBlock` built and the /features index built as a draft (section 6), uncommitted, awaiting your check in Presentation. 2026-12-16 (F4a): packages, staff-permissions, stock-and-inventory-control, printer-management, pricing-strategy and guest-tabs built as drafts (section 8), awaiting your check; ai-assistant draft checked against live, complete.
+- **Status:** Draft. Decisions of 2026-12-15 applied (section 7). Two-column block extensions built, not yet checked by you. 2026-12-16 (F3): N6 `featureCategoriesBlock` built and the /features index built as a draft (section 6), uncommitted, awaiting your check in Presentation. 2026-12-16 (F4a): packages, staff-permissions, stock-and-inventory-control, printer-management, pricing-strategy and guest-tabs built as drafts (section 8), awaiting your check; ai-assistant draft checked against live, complete. 2026-12-17 (F4b): capacity-management, crm-experience, online-ticket-system, point-of-sale-reports and mobile-check-in built as drafts (section 8), awaiting your check. 2026-12-17 (like-for-like): the 12 F4a/F4b drafts compared with live at 1440 and 390; logo strip, industry selector, stats, FAQ and CTA fixed (code and draft settings); the two-column block left unchanged by decision, what it cannot match is listed in section 8. 2026-12-17 (F5a, F5b, F5c): the remaining 16 feature pages built as drafts (four of them as new draft-only documents), and the index gaps (review badges, customer story heading) filled. 28 of 29 feature pages now have a draft; cashless-wallets is waiting on a decision (legacy `columnsBlock` draft). Nothing published or committed.
 - **Rules applied:** like-for-like (same sections, order, copy, visuals). Every row and hero uses the standalone two-column block. `FeaturesStackedContent`, `columnsBlock` and the other old blocks are not used and not touched. Drafts only.
 
 ## 1. Answer: what we still have to build
@@ -158,9 +158,10 @@ Known issues:
 | F1 | Review of X1 to X3 (built) | code-reviewer |
 | F2 | N2 slider, N3 card grid, N4 comparison list, N5 legal notice | design-engineer, then code-reviewer |
 | F3 | N6 categories block and the index page | design-engineer. **Built 2026-12-16, draft only, uncommitted; awaiting your check.** |
-| F4 | Pages with only existing blocks plus N1 (about 17 pages) | design-engineer, in groups of 5 to 6 pages |
-| F4a | packages, staff-permissions, stock-and-inventory-control, printer-management, pricing-strategy, guest-tabs (cashless-wallets left out: legacy `columnsBlock` content, separate decision). ai-assistant draft re-checked. | design-engineer. **Built 2026-12-16, drafts only, nothing published; awaiting your check.** |
-| F5 | Pages using the slider, pricing, comparison, partner grid, legal notice, customer story, video hero | design-engineer, in groups |
+| F4 | Pages with only existing blocks plus N1 (about 17 pages) | design-engineer, in groups of 5 to 6 pages. F4a (6 pages) and F4b (5 pages) built as drafts. |
+| F4a | packages, staff-permissions, stock-and-inventory-control, printer-management, pricing-strategy, guest-tabs (cashless-wallets left out here: legacy `columnsBlock` content; built later as F6, below). ai-assistant draft re-checked. | design-engineer. **Built 2026-12-16, drafts only, nothing published; awaiting your check.** |
+| F4b | capacity-management, crm-experience, online-ticket-system, point-of-sale-reports, mobile-check-in | design-engineer. **Built 2026-12-17, drafts only, nothing published; awaiting your check.** |
+| F5 | Pages using the slider, pricing, comparison, partner grid, legal notice, customer story, video hero | design-engineer, in groups. **Built 2026-12-17 as F5a (5 pages + index gaps), F5b (7 pages) and F5c (4 new documents), drafts only; awaiting your check.** |
 
 Pages are built as drafts only, you check them in Studio Presentation, and nothing is published or committed without your go-ahead.
 
@@ -176,6 +177,131 @@ Pages are built as drafts only, you check them in Studio Presentation, and nothi
 | /features/guest-tabs | `drafts.1vG1cAehNv3GJkhfG8wILY` | 5 | 13 | 4 |
 
 Known gaps, same as the earlier drafts: the FAQ eyebrow "NEED SOME HELP?" (`faqBlock` eyebrow field added 2026-12-16 and filled on the index, ai-assistant and the six F4a drafts; live has it on all of them); live hero is a 7/5 split (packages 8/4), "bigger left" is the closest option. Before publishing: the two feature industry lists must be published first, and `isTemplate` (required, missing on all feature documents incl. ai-assistant) must be set.
+
+**F4b build (2026-12-17), drafts only.** Same approach as F4a. Each draft was created from its published (empty) document in one transaction; the published documents were not written (revisions checked before and after). Sections: hero (`standaloneTwoColumnBlock`, red eyebrow, H1 on the headline, live image, eager), logo carousel (global set), one `standaloneTwoColumnBlock` holding the rows ("More rows", `Vertical-slider-wrapper-cropped.png` background, image on top on phones), any extra two-column sections, `featureIndustrySelectorBlock` (19-industry list, `Polygon_99+95.png` background), `globalStatsBlock` (card), `faqBlock` (live eyebrow, heading and answers, light blue), `ctaBandBlock` (soft blue, navy "Get a demo"). Exactly one H1 per page. 40 live images: 36 uploaded, 4 reused (already in Sanity); both backgrounds reused from F4a. Validates against the studio schema apart from the two known pre-publish items below. Backups, apply, verify and rollback: `~/Documents/Frontend/sanity-backups/2026-12-17-f4b/`.
+
+| Page | Draft id | Rows | Industries | FAQ |
+|---|---|---|---|---|
+| /features/capacity-management | `drafts.Kkwf7dGhrCPgC5ftFaHp44` | 5 (row 5 with Elevate quote) | 19 | 3 |
+| /features/crm-experience | `drafts.FWoaewO3AQZvYTIacb79Cy` | 7 (6 in the rows block, row 3 with Flying Squirrel quote; row 7 its own block on soft blue, as live) | 19 | 4 |
+| /features/online-ticket-system | `drafts.FWoaewO3AQZvYTIacb7BAy` | 3 (rows 1 and 2 with a stat, row 3 with Innoflate quote), then 3 extra sections | 19 | 5 |
+| /features/point-of-sale-reports | `drafts.Kkwf7dGhrCPgC5ftFaHviO` | 6 (rows 1, 2 and 5 with quotes). No closing CTA, as live | 19 | 3 |
+| /features/mobile-check-in | `drafts.FWoaewO3AQZvYTIacb7Aqy` | 3, then "Subscription plans" (bigger left, soft blue) | 19 | 5 |
+
+Choices on the F4b drafts:
+- Hero layout follows the live split: capacity-management is 7/5, so "bigger left" (as F4a); the other four are 6/6 on live, so "equal".
+- online-ticket-system hero: quote card (bold, Lollipops logo) and no buttons. The live "Read more" link inside the quote card is an arrow button under the quote (the quote has no link field).
+- online-ticket-system extras: "Sell food and beverage online" (soft blue, red button), "No more manual paperwork" (light blue, red button), "All the tools you need to sell online" (light blue, image left, bullet list with the live links, no button).
+- mobile-check-in "Subscription plans": eyebrow PRICING, H2, the live intro line, then "MOBILE CHECK-IN APP", "Key features include:" and the 4 features as a bullet list (bold name, description), red "Get started", image on the right.
+- Inline body links use the full roller.software URL (the field needs an absolute URL).
+
+Live differs from section 9 (checked 2026-12-17; the drafts follow live):
+- online-ticket-system rows have eyebrows (ONLINE ATTRACTIONS TICKET SALES, FLEXIBLE ADD-ONS, CAPACITY MANAGEMENT) and rows 1 and 2 have a stat ("30% increase in average online revenue with ROLLER", "2x average transaction value, when selling online vs. in-person").
+- online-ticket-system row 2 now links to /features/pos, not /old/products/pos/.
+- online-ticket-system "No more manual paperwork" has one image on live, not a desktop and mobile pair, so no mobile image is set.
+- online-ticket-system FAQ eyebrow is "Need help?" on live (stored as "NEED HELP?"), not "NEED SOME HELP?".
+- mobile-check-in closing CTA heading is an H3 on live; the CTA band renders its own heading level.
+
+Gaps on the F4b drafts (no code changed):
+- online-ticket-system "Sell food and beverage online" is one centred column with a wide image below on live. The two-column block has no one-column media layout and the one-column block has no image; built as two columns, image on the right.
+- mobile-check-in "Subscription plans": live has the image under the heading on the left and a white pricing card on the right (feature names with hover tooltips). The block has no card or tooltip; the card content sits in the body.
+- Row backgrounds: online-ticket-system (`Feature stack section background.png`) and mobile-check-in (`image-Nov-28-2023-…png`) use different decorative images on live; the drafts use the F4a rows background. crm-experience and mobile-check-in use `Background_Polygone 99/95.png` behind the industry selector on live; the drafts use the F4a polygon.
+- Same known gaps as F4a: live hero 7/5 split on capacity-management ("bigger left" is the closest). Before publishing: publish the feature industry lists first and set `isTemplate` (required, missing on all feature documents).
+- point-of-sale-reports row 3 links to a support article with a stale `_gl` tracking parameter, kept as live.
+
+**Like-for-like pass (2026-12-17), drafts only.** The 12 F4a/F4b drafts compared with live at 1440 and 390 (measured in the browser; no Figma node exists for these pages, live is the reference). Two-column block: no changes (decision of 2026-12-17: no 7/5 split, no new heading size or layout options); only the two earlier fixes stay (child-combinator selectors, rows inherit `mediaOnTopMobile`). Backups, apply, verify and rollback: `~/Documents/Frontend/sanity-backups/2026-12-17-likeforlike/`. Published documents not written (revisions checked).
+
+Code changes (other blocks):
+- `logoCarousel`: new "Size" option, Homepage (default) or Feature page: heading 600, 48px down to the logos, 16px between logos, 150 × 106 logo slot on phones, full-width heading, 80px below (48 on phones). Shared fix for every logo strip: phone side padding 32px (was 48) and heading line box 28px (24.9 on phones), as live (homepage too).
+- `globalStatsBlock`: new design "Card with icons (feature pages)": soft blue band, no space above, 80px below (48 on phones), card edge to edge on phones with 21.3px panel padding and 14.2px captions, 24px between the copy items. The homepage card design is unchanged.
+- `featureIndustrySelectorBlock`: padding step Medium (48px); new "Card style" Compact (live H3 module on packages, pricing-strategy, guest-tabs: 25.6px heading on phones, no gap above the industries). Fixed: the global HubSpot form rule added 32px above the phone picker. Eyebrow 16px (14.2 on phones), 1.375; text 28px line box; 24px under the card from 768px; tiles left-aligned with 32px padding.
+- `faqBlock`: eyebrow 1.375 line height and 24px (21.3 on phones) to the heading, as live (was 8px). Affects every FAQ with an eyebrow.
+- `ctaBandBlock`: copy takes 9 of 12 columns from 768px and the button starts at column 10, left-aligned, as live (was pushed to the right edge); 24px between heading and text (21.3 on phones); 28.4px row gap on phones.
+- Tokens: `--line-height-snug` (1.375) and `--line-height-text-lg` (1.75rem) in `typography.css`.
+
+Draft settings (existing options only): every page except ai-assistant: hero image on top on phones, logo strip "Feature page", 48px under the industry card, stats "Card with icons (feature pages)"; packages, pricing-strategy, guest-tabs also industry card Compact. ai-assistant: logo strip "Feature page" with no space below.
+
+Result on capacity-management at 1440 (ours / live): logo strip 262 / 262, industry 924 / 924, stats 464 / 465, FAQ 624 / 624, CTA 328 / 328. At 390: logo strip 225 / 226, industry 601 / 591, stats 621 / 615, FAQ 585 / 585. guest-tabs at 1440: industry 764 / 764, CTA 268 / 268; at 390 industry 508 / 498.
+
+Still does not match live (not changed, by decision or for a reason):
+- Two-column hero: live is a 7/5 split on most pages (packages 8/4, some 6/6) with a 57.6px headline (64px max, 1.25) and 24px between items; ours is "bigger left" or "equal" with the 48px H1. capacity-management hero 576 / 722px at 1440 (live image cell also has 32px top padding).
+- Two-column rows: live images 644px with a 24px gap and 64px between rows; ours 640px, 32px gap, 80px between rows (capacity-management rows 3682 / 3636px at 1440). Row body copy: live 18px with a 28px line box where it has no paragraph tag; ours 18/25.2 (no line-height option on the block).
+- Two-column on phones: live 32px side padding and 48.65px top/bottom; ours 48px sides and 80px (the block's phone padding is shared with the homepage; left as is). Eyebrow line height 24.75 on live, 27 on ours.
+- Row images fade up on scroll on live; ours are static. Phone row buttons are full width on live.
+- Phone body copy stays 16px (live 14.2px at its 14.224px root), so some phone sections run a line longer.
+- Phone industry picker: select and button 40px tall (live 34 and 36) for the touch target; 10px taller card.
+- ai-assistant: industry and stats share one image band with 80px padding on live; ours keeps the industry block (small space below) and the homepage stats card.
+- Index (/features): not changed in this pass; its known gaps (section 6) stand. Live has a review-badge card where the draft has Global Stats, and a navy 10-card customer story.
+- New F5 drafts not started in this pass.
+
+**F5a build (2026-12-17), drafts only.** Five pages (digital-waiver-software, giftcard, membership-management-software, party-booking-software, self-service-ticketing-kiosk), each draft created from its published (empty) document in one transaction; the published documents were not written (revisions checked before and after). Same blocks and settings as the like-for-like capacity-management draft (logo strip "Feature page", 48px under the industry card, stats "Card with icons (feature pages)", FAQ eyebrow, soft blue CTA band with navy button), plus the live customer story: `standaloneTwoColumnBlock` (bigger left, light blue, red eyebrow, H2, quote, button or "Read more", review badges from the global set with the live caption, image right). Phone column order set per page from live at 390: hero image first on membership and kiosk only; story image first on waiver and membership. Extra sections: waiver "Subscription plans" (as mobile-check-in), giftcard row 5 (soft blue, no padding), membership three soft blue sections (80/80, 0/80, 80/80), party rows 7–9 (soft blue, no bottom padding). Kiosk "Watch video" is a Wistia button, style outlined. 42 live images: 39 uploaded, 3 reused; row and industry backgrounds reused from F4a. Exactly one H1 per page. Validates apart from the known pre-publish items (`isTemplate`, industry lists and review badges not published). Backups, apply, verify and rollback: `~/Documents/Frontend/sanity-backups/2026-12-17-f5a/`.
+
+Index: review-badge card added after "Need something else?" (`reviewBadges` block, soft blue, card, centred, live copy); stats changed to "Card with icons"; "CUSTOMER STORY / Grow your business with ROLLER" (`standaloneOneColumnBlock`, navy, left) added before the testimonial carousel. Code: `featuresLandingPage` allows `reviewBadges` (schema, query, type, page); `reviewBadges` gains the soft blue background. The global Testimonial Carousel was not changed.
+
+| Page | Draft | Sections | Images | 1440 ours / live |
+|---|---|---|---|---|
+| digital-waiver-software | `drafts.1vG1cAehNv3GJkhfG8wHgu` | 9 | 9 | logos 262/262, rows 2960/2928, FAQ 915/912, story 732/891 |
+| giftcard | `drafts.Kkwf7dGhrCPgC5ftFaHrT6` | 9 | 9 | rows 2961/2928, row 5 640/644, FAQ 624/624, CTA 268/268 |
+| membership-management-software | `drafts.1vG1cAehNv3GJkhfG8wIwo` | 11 | 13 | extras 800/802, 720/722, 800/802, industry 924/924, CTA 352/352 |
+| party-booking-software | `drafts.Kkwf7dGhrCPgC5ftFaHvJY` | 9 | 14 | rows 4429/4344, rows 7–9 2160/1941, FAQ 818/818 |
+| self-service-ticketing-kiosk | `drafts.1vG1cAehNv3GJkhfG8wLGl` | 7 | 6 | rows 1520/1512, FAQ 624/624, story 732/844 |
+
+F5a still does not match live:
+- Live hides the giftcard hero image and the giftcard, party and kiosk story images on phones; no option, so ours shows them after the text.
+- Story: live 7/5 (kiosk 8/4) with an 18px quote and a 468px image; ours bigger left, 16px, 416px (no change to the two-column block). Kiosk story H3 on live, H2 here.
+- Row backgrounds: waiver, membership and kiosk use other images on live; the F4a image is reused. FAQ soft blue on live for waiver and membership; light blue here (`faqBlock` has no soft blue).
+- Membership stats on their own light blue band on live. Party logo strip has 64px more space above on live.
+- Index: review card padding 24 (live 48) and 40px to the stats card (live 24); badges wrap to three rows on phones (live one row). Customer story heading and carousel are one navy section on live; the Testimonial Carousel document has 5 cards on light (live 10 on navy).
+
+**F5c build (2026-12-17), drafts only.** Four live pages that had no Sanity document were built as new draft-only `feature` documents. No published document was created or written. Sections: video hero (`standaloneTwoColumnBlock`, equal split, red eyebrow, H1 on the headline, Wistia video with the live poster, red link plus outlined Wistia button), logo carousel (global set), one `standaloneTwoColumnBlock` holding the rows ("More rows", `Feature stack section background.png`, image on top on phones), any extra sections, and `faqBlock` (live eyebrow, heading and answers, light blue). Exactly one H1 per page. 25 images: 24 uploaded, 1 reused (the rows background, from F4a). Validates against the studio schema. Backups, apply, verify and rollback: `~/Documents/Frontend/sanity-backups/2026-12-17-f5c/`. `legalNoticeBlock` spacing was matched to live capital (eyebrow 700, rule spacing).
+
+| Page | Draft id | Rows | Extras | FAQ |
+|---|---|---|---|---|
+| /features/ai-for-attractions | `drafts.GoMjkGjO6b1aySdiyeimKI` | 2 | none | 6 |
+| /features/capital | `drafts.BlURsARicxzKji1uEiJTsP` | 3 (row 2 with Art Play Café quote) | "Funding from a trusted partner", legal notice (5 regions) | 15 |
+| /features/guest-experience-agent | `drafts.1AiwJtaqYNx7LYaDO55aLk` | 4 | one "Turn every conversation…" section (live repeats it for phones; same image, so no mobile image) | 10 |
+| /features/loyalty-programs | `drafts.efxNzGXpFNDGwTp0hKnQm7` | 7 (rows 5 to 7 in a second block on white, as live) | none | 10 |
+
+F5c known gaps: two-column headings are 48px vs live's 40px; phone padding is 48 vs 64; hero body line height is 25.2 vs 27; the FAQ background is #F5F8FF vs #EBF2FE; the hero poster is lazy-loaded; the feature route doesn't output SEO fields; and the blog post `post-loyalty-programs` shares the slug `loyalty-programs` on a different route. guest-experience-agent uses the desktop label "Request a demo"; the "Reaquest a demo" typo is only in live's phone copy.
+
+**F5b build (2026-12-17), drafts only.** Seven pages (pos, guest-feedback-software, mobile-food-and-beverage-ordering, multi-venue-management, api-integrations, channel-management, payment-processing-software), like-for-like with live at 1440 and 390 (no Figma node; live is the reference). Same blocks and settings as F4b. Each draft was created from its published document; the published documents were not written. The pos draft held only a test slider; it was replaced in place (revision-guarded, rollback restores it). New here: `featureSliderBlock` for the sliders; customer story as a two-column block with quote, "Read more" arrow button and review badges; `cardGridBlock` for the API plans (card style) and OTA partners (plain style); `comparisonListBlock` for the payments table; "Powered by Adyen" as a dark two-column block. 59 images uploaded, 5 reused. One H1 per page. Validates apart from `isTemplate`. Backups, apply, verify and rollback: `~/Documents/Frontend/sanity-backups/2026-12-17-f5b/`. Code (CSS only, used only by these drafts): slider, card grid and comparison blocks get live phone padding (48px, 80px from 768px) and live spacing.
+
+| Page | Draft id | Blocks beyond F4b | Notes |
+|---|---|---|---|
+| pos | `drafts.1vG1cAehNv3GJkhfG8wL1W` | slider, customer story with badges, hero image button | test draft replaced; hero text first on phones (as live) |
+| guest-feedback-software | `drafts.Kkwf7dGhrCPgC5ftFaHsLk` | slider, customer story with badges | ends at the FAQ; Wistia button |
+| mobile-food-and-beverage-ordering | `drafts.1vG1cAehNv3GJkhfG8wJ5H` | slider (before the rows) | no FAQ, no CTA |
+| multi-venue-management | `drafts.FWoaewO3AQZvYTIacb7B0y` | slider (after the rows) | one logo set (global) |
+| api-integrations | `drafts.1vG1cAehNv3GJkhfG8wFfa` | card grid, 4 plan cards | hero text first on phones (as live) |
+| channel-management | `drafts.Kkwf7dGhrCPgC5ftFaHpSu` | card grid, 4 OTA partner cards; "One place" row | live second H1 built as H2 |
+| payment-processing-software | `drafts.1vG1cAehNv3GJkhfG8wKt3` | comparison, dark "Powered by Adyen" row | rows have eyebrows on live (section 9 said none) |
+
+F5b still does not match live:
+- pos hero "Get started" is navy on live; the two-column button has no navy option, so it is blue.
+- pos customer-story image is hidden on phones on live (about 550px taller here). "Read more" sits inside the quote card on live; here an arrow button under the quote.
+- Hero and story splits 7/5 and 8/4 are "bigger left" (decision). payment-processing-software hero at 1440 is 587 vs live 731.
+- guest-feedback-software row headings are H3 on live, H2 here.
+- Adyen logo links to adyen.com on live; no image-link field.
+- payment-processing-software industries section is a plain soft-blue band on live; the block has no background option, so white.
+- Phone body copy stays 16px (live 14.2px): most of the remaining phone height differences.
+- Card grid intro text 18px from 768px (live api-integrations 16px). OTA partner links keep a 40px minimum height (live 21px text link).
+- Industries + stats at 1440 1388 vs live 1333; FAQ on guest-feedback and payments 46–48px shorter than live.
+- Kept as live: stale `_gl` tracking links (pos slide 1 and hero image button), pos row 3 repeating row 2's heading, pos slide 3's truncated text.
+
+**Code review (2026-12-17)** of all uncommitted code: approve with changes, no blockers, no type errors in changed files. Fixed the same day: the two-column image-shadow rule leaked into nested rows (now a child combinator); the industry card's 24px bottom margin no longer applies when "Space below" is Small or None; the logo strip Pause-button comment now says it shares the heading cell. Open (minor): row help text for "Media on top on mobile" still says "on by default when media is on the left" (unset rows follow the block); no stories yet for the new variants (logo strip Feature page, stats Card with icons, industry Compact, padding Medium); check the CTA band, FAQ eyebrow gap and card grid changes on the homepage, /get-started and an industries page before merging; token and breakpoint nits.
+
+**F6 cashless-wallets (2026-12-17), draft only.** `drafts.56D4T6n1VWtEKHIBkBCKB9` rebuilt like-for-like with live at 1440 and 390 (no Figma node; live is the reference). Its legacy `columnsBlock` draft (7 sections) was replaced, as approved; only `sections` changed (one revision-guarded patch), so title, slug and description stay. The published document (2 legacy `columnsBlock` sections) was not written (revision checked before and after). Same blocks and settings as guest-tabs: hero (`standaloneTwoColumnBlock`, bigger left, red eyebrow "CASHLESS WALLETS", H1 on the headline, red "Get started", eager image), logo strip "Feature page", one rows block (2 rows, `Vertical-slider-wrapper-cropped.png` bottom/cover, image on top on phones), `featureIndustrySelectorBlock` (13-industry short list, Compact, 48px below, `Polygon_99+95.png`), stats "Card with icons (feature pages)", `faqBlock` (eyebrow "NEED SOME HELP?", 3 questions, light blue), `ctaBandBlock` (soft blue, navy "Get a demo"). One H1. 3 live images uploaded; both backgrounds reused from F4a. Hero alt text is "RFID cards, fobs and wristbands for cashless payments" (live alt "Cards. fobs & wristbands" has a typo). Validates apart from the known pre-publish items (`isTemplate`, industry list not published). Backups, apply, verify and rollback: `~/Documents/Frontend/sanity-backups/2026-12-17-cashless/`.
+
+Measured (ours / live): at 1440 hero 569 / 571, logo strip 262 / 262, rows 1520 / 1512, industry 764 / 764, stats 464 / 465, FAQ 624 / 624, CTA 268 / 268; row images right then left, as live. At 390 hero 956 / 921, logo strip 225 / 226, rows 1720 / 1597, industry 509 / 498, stats 621 / 615, FAQ 609 / 609, CTA 329 / 332.
+
+F6 differs from live:
+- Hero on phones: text first, image after, as live (guest-tabs has the image first; this page differs on live).
+- Live hero is an 8/4 split; "bigger left" is the closest (no new option, by decision). Hero image 416px wide (live 419).
+- Same two-column gaps as the like-for-like list: rows 640px images, 32px gap, 80px between rows (live 644, 24, 64); phone padding 48px sides and 80px top/bottom (live 32 and 48.65); 16px phone body copy (live 14.2px). These make most of the phone height difference (hero +35, rows +123).
+- Industry heading is an H3 on live; the block renders an H2.
+- Row images fade up on scroll on live; static here.
+
+**Decisions and follow-ups (2026-12-17).** cashless-wallets rebuilt (F6 above). guest-experience-agent keeps "Request a demo" (live's phone typo not copied). pos and api-integrations keep the hero text first on phones, as live. Review minors closed: the "Media on top on mobile" help text now says an unset row follows its block; stories added for logo strip Feature page, stats Card with icons (feature pages) and industry Compact. Shared-block check: outside /features only the /get-started draft uses the changed blocks (FAQ without eyebrow, CTA band); its CTA matches live at 1440 (copy 977px, button at x 1069); at 390 the gap under the text is 28px vs live 43px (left as is). Code committed in `1a04cc7` and `90dc5f8`; nothing published.
 
 ## 9. Page by page
 
