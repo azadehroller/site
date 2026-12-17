@@ -1,0 +1,380 @@
+---
+/**
+ * FAQ Block
+ * A site-wide FAQ section: an H2, then one native <details>/<summary> per
+ * question. No JavaScript: the browser handles open/close, keyboard (Enter and
+ * Space on the summary) and the expanded state for screen readers. In Chromium
+ * and recent Firefox, find-in-page and text fragments also open a closed
+ * answer (not Safari). Items open independently
+ * (no `name` attribute), like live.
+ *
+ * At its defaults it matches live roller.software/get-started S5 (HubSpot
+ * heading-composition + FAQs modules); see the CSS comments for each value.
+ *
+ * Structured data: one FAQPage JSON-LD per block, built from the plain text of
+ * each question and answer. Google uses one FAQPage per page for rich results,
+ * so a page should hold only one FAQ block.
+ */
+import { PortableText } from 'astro-portabletext';
+import { stegaClean } from '@sanity/client/stega';
+import type { PortableTextBlock } from '@portabletext/types';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import { cleanStega } from '@utils/stega';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import type { FaqBlockProps } from './faqBlock/variants';
+import {
+  FAQ_BLOCK_DEFAULTS,
+  isFaqBlockDarkTheme,
+  resolveFaqBlockBackground,
+  resolveFaqBlockPadding,
+  resolveFaqBlockTheme,
+} from './faqBlock/variants';
+
+export type Props = FaqBlockProps;
+
+const {
+  _key: blockKey,
+  theme: rawTheme,
+  background: rawBackground,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  eyebrow,
+  heading,
+  items,
+  openFirst = FAQ_BLOCK_DEFAULTS.openFirst,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const theme = resolveFaqBlockTheme(cleanStega(rawTheme), cleanStega(rawBackground));
+const background = resolveFaqBlockBackground(cleanStega(rawBackground), theme);
+const paddingTop = resolveFaqBlockPadding(cleanStega(rawPaddingTop) || FAQ_BLOCK_DEFAULTS.paddingTop);
+const paddingBottom = resolveFaqBlockPadding(
+  cleanStega(rawPaddingBottom) || FAQ_BLOCK_DEFAULTS.paddingBottom,
+);
+const isDark = isFaqBlockDarkTheme(theme);
+
+/** Text blocks only (the schema allows nothing else). */
+const toBlocks = (answer: PortableTextBlock[] | null | undefined): PortableTextBlock[] =>
+  (Array.isArray(answer) ? answer : []).filter((block) => block?._type === 'block');
+
+/** Plain text of an answer: spans joined, blocks separated by a space. */
+function toPlainText(blocks: PortableTextBlock[]): string {
+  return blocks
+    .map((block) =>
+      (Array.isArray(block.children) ? block.children : [])
+        .map((child) => ('text' in child && typeof child.text === 'string' ? child.text : ''))
+        .join(''),
+    )
+    .join(' ');
+}
+
+/** JSON-LD text: stega removed, whitespace collapsed. */
+const clean = (value: string | undefined): string => stegaClean(value ?? '').replace(/\s+/g, ' ').trim();
+
+// An item needs both a question and answer text; a <details> that opens onto
+// nothing is skipped (same rule as the JSON-LD).
+const faqItems = (Array.isArray(items) ? items : [])
+  .filter((item) => item && cleanStega(item.question))
+  .map((item) => ({ ...item, blocks: toBlocks(item.answer) }))
+  .filter((item) => clean(toPlainText(item.blocks)));
+
+const hasHeading = Boolean(cleanStega(heading));
+const hasEyebrow = Boolean(cleanStega(eyebrow));
+const sectionKey = cleanStega(blockKey);
+
+const idBase = `faq-${
+  sectionKey.replace(/[^a-zA-Z0-9_-]/g, '') || Math.random().toString(36).slice(2, 10)
+}`;
+const headingId = `${idBase}-heading`;
+
+const blockInfo: SanityEditInfo | null =
+  documentId && documentType && sectionKey
+    ? { id: documentId, type: documentType, path: `sections[_key=="${sectionKey}"]` }
+    : null;
+
+function fieldInfo(field: string): SanityEditInfo | null {
+  return blockInfo ? { ...blockInfo, path: `${blockInfo.path}.${field}` } : null;
+}
+
+/** The item itself (outline and drag-to-reorder in Presentation). */
+function itemInfo(itemKey: string | undefined): SanityEditInfo | null {
+  const key = cleanStega(itemKey);
+  return key ? fieldInfo(`items[_key=="${key}"]`) : null;
+}
+
+function itemFieldInfo(itemKey: string | undefined, field: string): SanityEditInfo | null {
+  const key = cleanStega(itemKey);
+  return key ? fieldInfo(`items[_key=="${key}"].${field}`) : null;
+}
+
+const structuredItems = faqItems
+  .map((item) => ({ name: clean(item.question), text: clean(toPlainText(item.blocks)) }))
+  .filter((item) => item.name && item.text);
+
+// `<` escaped so answer text can never close the script element.
+const structuredData =
+  structuredItems.length > 0
+    ? JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: structuredItems.map((item) => ({
+          '@type': 'Question',
+          name: item.name,
+          acceptedAnswer: { '@type': 'Answer', text: item.text },
+        })),
+      }).replace(/</g, '\\u003c')
+    : null;
+
+const portableTextComponents = { mark: { link: PortableTextLink } };
+
+const sectionClass = [
+  'faq-block',
+  `bg-${background}`,
+  isDark ? 'dark' : 'light',
+  `pt-${paddingTop}`,
+  `pb-${paddingBottom}`,
+].join(' ');
+---
+
+{faqItems.length > 0 && (
+  <section
+    class={sectionClass}
+    aria-labelledby={hasHeading ? headingId : undefined}
+    {...createDataSanityAttrs(blockInfo)}
+  >
+    {hasEyebrow && (
+      <strong class="faq-block__eyebrow" {...createDataSanityAttrs(fieldInfo('eyebrow'))}>{eyebrow}</strong>
+    )}
+    {hasHeading && (
+      <h2 id={headingId} class="faq-block__heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
+        {heading}
+      </h2>
+    )}
+    {faqItems.map((item, index) => (
+      <details
+        class="faq-block__item"
+        open={openFirst === true && index === 0}
+        {...createDataSanityAttrs(itemInfo(item._key))}
+      >
+        <summary class="faq-block__question" {...createDataSanityAttrs(itemFieldInfo(item._key, 'question'))}>
+          {item.question}
+        </summary>
+        {item.blocks.length > 0 && (
+          <div class="faq-block__answer" {...createDataSanityAttrs(itemFieldInfo(item._key, 'answer'))}>
+            <PortableText value={item.blocks} components={portableTextComponents} onMissingComponent={false} />
+          </div>
+        )}
+      </details>
+    ))}
+  </section>
+)}
+
+{faqItems.length > 0 && structuredData && (
+  <script type="application/ld+json" set:html={structuredData} />
+)}
+
+<style>
+  /* Values in comments are live roller.software/get-started S5 (HubSpot
+     template_index.css, module_FAQs.min.css, module_heading-composition.min.css
+     and the page's inline row CSS). Live's Tailwind scale is custom (py-3 =
+     1rem, ml-6 = 3rem, h-7 = 4rem, lg = 1032px) and live's rem is 14.224px
+     below 768px, hence --phone-rem-scale on its rem values. Values without a
+     token are live's. */
+
+  /* ─── Section ─────────────────────────────────────────────────────────────
+     Live: padding-block 64px, 100px from 768px (.dnd-section:has(.faqs-section)).
+     Container: max 1312px with 32px side padding, 48px from 721px, none from
+     1440px; done with padding here so no wrapper element is needed. Live sets
+     Proxima Nova on every module (the app's body font is Inter). */
+  .faq-block {
+    --faq-gutter: var(--spacing-8);
+    --faq-icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2Zm-1 5v4H7v2h4v4h2v-4h4v-2h-4V7h-2Zm-7 5c0 4.41 3.59 8 8 8s8-3.59 8-8-3.59-8-8-8-8 3.59-8 8Z'/%3E%3C/svg%3E");
+    --faq-icon-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' clip-rule='evenodd' d='M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2ZM4 12c0 4.41 3.59 8 8 8s8-3.59 8-8-3.59-8-8-8-8 3.59-8 8Zm3-1v2h10v-2H7Z'/%3E%3C/svg%3E");
+
+    padding-block: var(--spacing-16);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--faq-gutter));
+    font-family: var(--font-family-brand);
+  }
+
+  @media (min-width: 721px) {
+    .faq-block {
+      --faq-gutter: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .faq-block {
+      padding-block: 100px; /* live px value, no token */
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .faq-block {
+      --faq-gutter: 0px;
+    }
+  }
+
+  .faq-block.pt-small { padding-block-start: var(--spacing-10); }
+  .faq-block.pt-none  { padding-block-start: 0; }
+  .faq-block.pb-small { padding-block-end: var(--spacing-10); }
+  .faq-block.pb-none  { padding-block-end: 0; }
+
+  /* Shared section backgrounds (same values as the other new blocks). Live:
+     #F5F8FF (light blue). */
+  .faq-block.bg-white     { background-color: var(--neutral-white); }
+  .faq-block.bg-lightBlue { background-color: var(--blue-99); }
+  .faq-block.bg-navy      { background-color: var(--primary-50); }
+  .faq-block.bg-darkBlue  { background-color: var(--blue-10); }
+
+  /* Live: heading, questions, answers, rules and icons are all #033180. */
+  .faq-block.light { color: var(--primary-50); }
+  .faq-block.dark  { color: var(--neutral-white); }
+
+  /* Eyebrow: red, 800, uppercase, centred over the heading. Live
+     heading-composition: leading-snug and gap-4 (1.5rem) to the heading. */
+  .faq-block__eyebrow {
+    display: block;
+    margin: 0 0 calc(var(--spacing-6) * var(--phone-rem-scale));
+    color: var(--secondary-50);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-snug);
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  /* ─── Heading (live heading-composition h2.h2-heading) ────────────────────
+     2rem on phones, clamp(2em, 3.5vw, 3rem) from 768px; 800, 1.25, -0.01em;
+     centred; colour inherited. 1.5rem to the list (.s-layout cell gap). No
+     text-wrap on live: override the reset's `balance`. */
+  .faq-block__heading {
+    margin: 0 0 calc(var(--spacing-6) * var(--phone-rem-scale));
+    color: inherit;
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+    text-align: center;
+    overflow-wrap: break-word;
+    text-wrap: wrap;
+  }
+
+  /* ─── Items ───────────────────────────────────────────────────────────────
+     Live list: mx-auto max-w-5xl (64rem) with lg:px-8 (5rem from 1032px), so
+     864px wide on desktop. Each item: py-3 (1rem) and a 1px rule below in the
+     text colour; no top rule. */
+  .faq-block__item {
+    margin-inline: max(0px, (100% - 64rem) / 2);
+    padding-block: calc(var(--spacing-4) * var(--phone-rem-scale));
+    border-block-end: 1px solid currentColor;
+  }
+
+  @media (min-width: 1032px) {
+    .faq-block__item {
+      margin-inline: max(var(--spacing-20), (100% - 54rem) / 2); /* 54rem: live 64rem less 2 x 5rem */
+    }
+  }
+
+  /* Live question (.faq-title in a flex button): 18px / 27px, 600, -0.01em
+     (px, so the same on phones); the icon slot is 4rem tall, so a closed
+     item is 1rem + 4rem + 1rem plus the rule. No hover style on live. */
+  .faq-block__question {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-block-size: calc(var(--size-7) * var(--phone-rem-scale));
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-snug);
+    overflow-wrap: anywhere;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  /* Hide the default disclosure triangle (Safari still uses this marker). */
+  .faq-block__question::-webkit-details-marker {
+    display: none;
+  }
+
+  /* Live icon: 24px plus (closed) or minus (open) circle, 3rem from the text
+     (ml-6). Drawn as a mask filled with the text colour, so it is decorative,
+     follows the theme and needs no markup. */
+  .faq-block__question::after {
+    content: '';
+    display: inline-block; /* keeps its size if a browser ignores flex on summary */
+    flex: none;
+    inline-size: var(--size-4);
+    block-size: var(--size-4);
+    margin-inline-start: calc(var(--spacing-12) * var(--phone-rem-scale));
+    background-color: currentColor;
+    -webkit-mask: var(--faq-icon-plus) center / contain no-repeat;
+    mask: var(--faq-icon-plus) center / contain no-repeat;
+  }
+
+  .faq-block__item[open] > .faq-block__question::after {
+    -webkit-mask-image: var(--faq-icon-minus);
+    mask-image: var(--faq-icon-minus);
+  }
+
+  /* Site focus ring (2px, offset 2px) in the text colour: navy on light,
+     white on dark. */
+  .faq-block__question:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* Forced colours repaint backgrounds; keep the icon in the text colour. */
+  @media (forced-colors: active) {
+    .faq-block__question::after {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+
+  /* ─── Answer ──────────────────────────────────────────────────────────────
+     Live: text starts 1rem under the question (dd mt-2 collapses with an
+     empty leading <p>'s 1rem margin); paragraphs 18px / 27px with a 1rem
+     bottom margin (so 1rem + the item's 1rem padding under the last one).
+     No right padding (live's pr-12 is not defined in its CSS). The elements
+     come from PortableText, hence :global() inside the scoped class. */
+  .faq-block__answer {
+    margin-block-start: calc(var(--spacing-4) * var(--phone-rem-scale));
+  }
+
+  .faq-block__answer :global(:is(p, ul)) {
+    margin: 0 0 calc(var(--spacing-4) * var(--phone-rem-scale));
+    color: inherit;
+    font-size: var(--font-size-18);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-snug);
+    text-wrap: wrap;
+  }
+
+  .faq-block__answer :global(ul) {
+    padding-inline-start: 1.5em;
+    list-style: disc;
+  }
+
+  .faq-block__answer :global(li) {
+    line-height: inherit;
+  }
+
+  /* Live colours answer links #00B8FF, which is below 3:1 on #F5F8FF. Here
+     they keep the text colour and an underline (AA on every background). */
+  .faq-block__answer :global(a) {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .faq-block__answer :global(a:hover) {
+    text-decoration-thickness: 2px;
+  }
+
+  .faq-block__answer :global(a:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+</style>

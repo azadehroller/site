@@ -19,6 +19,12 @@ export const GLOBAL_STATS_DESIGNS = [
     description:
       'White rounded card on light blue: copy panel on the left, stats with icons on the right (live homepage).',
   },
+  {
+    title: 'Card with icons (feature pages)',
+    value: 'cardFeature',
+    description:
+      'The same card as on the live feature pages: soft blue band with no space above, the card edge to edge on phones with smaller captions.',
+  },
 ] as const;
 
 export type GlobalStatsDesign = (typeof GLOBAL_STATS_DESIGNS)[number]['value'];

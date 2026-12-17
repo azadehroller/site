@@ -1,0 +1,202 @@
+---
+/**
+ * CTA Band
+ * A full-width coloured band with an H2, an optional sentence and one button.
+ * Heading and text sit on the left, the button on the right; when the row is
+ * too narrow the button drops under the text (flex-wrap, no breakpoint), and
+ * on phones it spans the row. No client JS.
+ *
+ * One `theme` sets background, text colour and focus ring together
+ * (ctaBand/options.ts). Default: live roller.software/get-started closing
+ * section, soft blue #CEDFFC with navy text; the button is navy (#033180,
+ * --primary-50) unless red is chosen, and white on the dark themes.
+ */
+import { cleanStega } from '@utils/stega';
+import { safeHref } from '@utils/safeHref';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import Button from '@components/foundation/Button.astro';
+import type { CtaBandProps } from './ctaBand/variants';
+import {
+  ctaBandButtonTone,
+  isCtaBandDarkTheme,
+  resolveCtaBandButtonColour,
+  resolveCtaBandTheme,
+} from './ctaBand/variants';
+
+export type Props = CtaBandProps;
+
+const {
+  _key: blockKey,
+  theme: rawTheme,
+  heading,
+  text,
+  button,
+  buttonColour: rawButtonColour,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const theme = resolveCtaBandTheme(cleanStega(rawTheme));
+const isDark = isCtaBandDarkTheme(theme);
+const buttonTone = ctaBandButtonTone(resolveCtaBandButtonColour(cleanStega(rawButtonColour)), isDark);
+
+const hasHeading = Boolean(cleanStega(heading));
+const hasText = Boolean(cleanStega(text));
+const buttonHref = safeHref(cleanStega(button?.href));
+const hasButton = Boolean(cleanStega(button?.label)) && Boolean(buttonHref);
+
+const sectionKey = cleanStega(blockKey);
+const idBase = `cta-band-${
+  sectionKey.replace(/[^a-zA-Z0-9_-]/g, '') || Math.random().toString(36).slice(2, 10)
+}`;
+const headingId = `${idBase}-heading`;
+
+const blockInfo: SanityEditInfo | null =
+  documentId && documentType && sectionKey
+    ? { id: documentId, type: documentType, path: `sections[_key=="${sectionKey}"]` }
+    : null;
+
+function fieldInfo(field: string): SanityEditInfo | null {
+  return blockInfo ? { ...blockInfo, path: `${blockInfo.path}.${field}` } : null;
+}
+
+const sectionClass = ['cta-band', `cta-band--${theme}`, isDark ? 'dark' : 'light'].join(' ');
+---
+
+{hasHeading && (
+  <section class={sectionClass} aria-labelledby={headingId} {...createDataSanityAttrs(blockInfo)}>
+    <div class="cta-band__copy">
+      <h2 id={headingId} class="cta-band__heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
+        {heading}
+      </h2>
+      {hasText && (
+        <p class="cta-band__text" {...createDataSanityAttrs(fieldInfo('text'))}>{text}</p>
+      )}
+    </div>
+    {hasButton && (
+      <Button
+        label={button?.label}
+        href={buttonHref}
+        kind="primary"
+        tone={buttonTone}
+        stretch
+        openInNewTab={button?.openInNewTab === true}
+        editAttrs={createDataSanityAttrs(fieldInfo('button'))}
+      />
+    )}
+  </section>
+)}
+
+<style>
+  /* ─── Band ────────────────────────────────────────────────────────────────
+     Copy and button in one wrapping flex row: side by side while both fit,
+     button under the copy when not. Container (max 1312px) is done with
+     padding, so no wrapper element is needed: 32px gutter on phones, 48px
+     from 721px, none from 1440px (same as the other new blocks). Padding
+     48px on phones, 80px from 768px (live). The band is a size container so
+     the foundation Button's `stretch` spans the row below 569px. */
+  .cta-band {
+    --cta-band-gutter: var(--spacing-8);
+
+    container-type: inline-size;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale)) var(--spacing-12);
+    padding-block: var(--spacing-12);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--cta-band-gutter));
+    font-family: var(--font-family-brand);
+    background-color: var(--cta-band-bg);
+    color: var(--cta-band-fg);
+  }
+
+  @media (min-width: 721px) {
+    .cta-band {
+      --cta-band-gutter: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .cta-band {
+      padding-block: var(--spacing-20);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .cta-band {
+      --cta-band-gutter: 0px;
+    }
+  }
+
+  /* ─── Themes ──────────────────────────────────────────────────────────────
+     Each sets the background, the text colour and the focus ring colour.
+     Navy text on the light blues and white on the dark ones are all AA. */
+  .cta-band.light { --cta-band-fg: var(--primary-50); }
+  .cta-band.dark  { --cta-band-fg: var(--neutral-white); }
+
+  .cta-band--softBlue  { --cta-band-bg: var(--blue-90); }
+  .cta-band--lightBlue { --cta-band-bg: var(--blue-99); }
+  .cta-band--navy      { --cta-band-bg: var(--primary-50); }
+  .cta-band--darkBlue  { --cta-band-bg: var(--blue-10); }
+
+  /* ─── Copy ────────────────────────────────────────────────────────────────
+     Shrinks to fit phones. From 768px it takes live's 9 of 12 columns
+     (28px gutters) and the button starts at column 10, left-aligned; a
+     button too wide for the last 3 columns wraps under the copy. */
+  .cta-band__copy {
+    flex: 1 1 30rem;
+    min-inline-size: 0;
+    max-inline-size: 60rem;
+  }
+
+  @media (min-width: 768px) {
+    .cta-band {
+      justify-content: flex-start;
+      column-gap: var(--spacing-7);
+    }
+
+    .cta-band__copy {
+      flex: 0 1 calc((100% - 11 * var(--spacing-7)) / 12 * 9 + 8 * var(--spacing-7));
+      max-inline-size: none;
+    }
+  }
+
+  /* Live h2-heading scale (same as the FAQ and Standalone Two Column H2s). */
+  .cta-band__heading {
+    margin: 0;
+    color: inherit;
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+    overflow-wrap: break-word;
+  }
+
+  /* Live gap-4 between heading and text: 1.5rem (21.3px on phones). */
+  .cta-band__text {
+    margin: calc(var(--spacing-6) * var(--phone-rem-scale)) 0 0;
+    color: inherit;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    overflow-wrap: break-word;
+  }
+
+  /* ─── Button ──────────────────────────────────────────────────────────────
+     The site focus ring is navy, which disappears on the dark themes; here
+     it follows the band's text colour. */
+  .cta-band :global(a:focus-visible) {
+    outline: 2px solid var(--cta-band-fg);
+    outline-offset: 2px;
+  }
+
+  /* Where the button spans the row (Button's own `stretch` query), a long
+     label (e.g. German) wraps inside the pill instead of spilling out of it.
+     The pill has a min-height, so it grows. Wider rows keep one line. */
+  @container (width < 569px) {
+    .cta-band :global(.btn) {
+      white-space: normal;
+      text-align: center;
+    }
+  }
+</style>

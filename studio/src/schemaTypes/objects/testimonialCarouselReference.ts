@@ -17,13 +17,21 @@ export default defineType({
       type: 'reference',
       to: [{type: 'testimonialCarousel'}],
       description: 'Reference to the global Testimonial Carousel configuration',
+      // Warning, not error: existing columnsBlock entries may be empty.
+      validation: (Rule) => Rule.required().warning('Choose the Testimonial Carousel, or the section renders nothing.'),
     }),
   ],
   preview: {
-    prepare() {
+    select: {
+      eyebrow: 'reference.eyebrow',
+      referenceId: 'reference._ref',
+    },
+    prepare({eyebrow, referenceId}: {eyebrow?: string; referenceId?: string}) {
       return {
-        title: 'Testimonial Carousel',
-        subtitle: 'Global testimonial carousel component',
+        title: eyebrow || 'Testimonial Carousel',
+        subtitle: referenceId
+          ? 'Global testimonial carousel component'
+          : 'No carousel chosen: renders nothing',
       }
     },
   },

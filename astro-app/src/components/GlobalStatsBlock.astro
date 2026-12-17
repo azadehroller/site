@@ -16,7 +16,7 @@ import { resolveGlobalStatsDesign } from './globalStats/options';
 
 interface Props {
   language?: string;
-  /** 'map' (default) or 'card'. Unknown or missing values use the map. */
+  /** 'map' (default), 'card' or 'cardFeature'. Unknown or missing values use the map. */
   design?: string;
   /** Fixture override used by the local preview page. Skips the Sanity fetch. */
   content?: GlobalStatsLocale;
@@ -89,8 +89,14 @@ const show = Boolean(eyebrow || heading || text || stats.length);
   )
 }
 {
-  show && design === 'card' && (
-    <GlobalStatsCard eyebrow={eyebrow} heading={heading} text={text} stats={stats} />
+  show && (design === 'card' || design === 'cardFeature') && (
+    <GlobalStatsCard
+      eyebrow={eyebrow}
+      heading={heading}
+      text={text}
+      stats={stats}
+      variant={design === 'cardFeature' ? 'feature' : 'default'}
+    />
   )
 }
 

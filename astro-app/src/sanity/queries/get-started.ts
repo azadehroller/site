@@ -2,6 +2,14 @@ import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
 import type { GetStartedPage } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
+import { faqBlockFields } from "./faqBlock";
+import { ctaBandFields } from "./ctaBand";
+import { cardGridFields } from "./cardGrid";
+import { standaloneOneColumnFields } from "./standaloneOneColumn";
+import { bookingFormFields } from "./bookingForm";
+import { trustedByFields } from "./trustedBy";
+import { statsRowFields } from "./statsRow";
+import { testimonialCarouselReferenceFields } from "./testimonialCarousel";
 
 export async function getGetStartedPage(request?: Request) {
   return await loadQuery<GetStartedPage | null>({
@@ -11,10 +19,37 @@ export async function getGetStartedPage(request?: Request) {
       title,
       seoTitle,
       seoDescription,
+      seoImage{ asset->{ _id, url }, alt },
+      noIndex,
+      canonicalUrl,
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {
           ${standaloneTwoColumnFields}
+        },
+        _type == 'faqBlock' => {
+          ${faqBlockFields}
+        },
+        _type == 'ctaBandBlock' => {
+          ${ctaBandFields}
+        },
+        _type == 'cardGridBlock' => {
+          ${cardGridFields}
+        },
+        _type == 'standaloneOneColumnBlock' => {
+          ${standaloneOneColumnFields}
+        },
+        _type == 'bookingFormBlock' => {
+          ${bookingFormFields}
+        },
+        _type == 'trustedByBlock' => {
+          ${trustedByFields}
+        },
+        _type == 'statsRowBlock' => {
+          ${statsRowFields}
+        },
+        _type == 'testimonialCarouselReference' => {
+          ${testimonialCarouselReferenceFields}
         },
         _type == 'columnsBlock' => {
           _type,

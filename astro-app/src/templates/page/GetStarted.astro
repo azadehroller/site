@@ -7,7 +7,15 @@ import Layout from "@layouts/Layout.astro";
 import Columns from "@components/blocks/Columns.astro";
 import TwoColumnSection from "@components/blocks/TwoColumnSection.astro";
 import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro";
+import FaqBlock from "@components/FaqBlock.astro";
+import CtaBandBlock from "@components/CtaBandBlock.astro";
+import CardGridBlock from "@components/CardGridBlock.astro";
+import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
+import BookingFormBlock from "@components/BookingFormBlock.astro";
+import TrustedByBlock from "@components/TrustedByBlock.astro";
+import StatsRowBlock from "@components/StatsRowBlock.astro";
+import TestimonialCarouselBlock from "@components/TestimonialCarouselBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Divider from "@components/blocks/Divider.astro";
 import type { GetStartedPage, ColumnsBlock, Divider as DividerType, LayoutSanityResult } from "@utils/sanity";
@@ -24,6 +32,17 @@ const title = page?.title || "Get Started";
 const seoTitle = page?.seoTitle || title;
 const sections = page?.sections || [];
 
+// Head meta from the page's SEO fields (stega removed: these are attributes, not visible text).
+const seo = {
+  seoTitle: cleanStega(page?.seoTitle) || undefined,
+  seoDescription: cleanStega(page?.seoDescription) || undefined,
+  seoImage: page?.seoImage?.asset?.url
+    ? { asset: { url: page.seoImage.asset.url }, alt: cleanStega(page.seoImage.alt) || undefined }
+    : undefined,
+  noIndex: page?.noIndex === true,
+  canonicalUrl: cleanStega(page?.canonicalUrl) || undefined,
+};
+
 // Document info for visual editing - enables click-to-edit on nested elements
 const documentId = page?._id || '';
 const documentType = 'getStartedPage';
@@ -39,7 +58,7 @@ const getDividerBgClass = (divider: DividerType): string => {
 };
 ---
 
-<Layout title={seoTitle} headerTheme={page?.headerTheme} announcementBar={page?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={seoTitle} seo={seo} headerTheme={page?.headerTheme} announcementBar={page?.announcementBar} layoutSanity={layoutSanity}>
   <div class="get-started-page">
     {sections.length > 0 ? (
       sections.map((section) => {
@@ -100,6 +119,22 @@ const getDividerBgClass = (divider: DividerType): string => {
               />}
             </Columns>
             );
+        } else if (section._type === "bookingFormBlock") {
+          return <BookingFormBlock {...section} documentId={documentId} documentType={documentType} />;
+        } else if (section._type === "trustedByBlock") {
+          return <TrustedByBlock {...section} documentId={documentId} documentType={documentType} />;
+        } else if (section._type === "statsRowBlock") {
+          return <StatsRowBlock {...section} documentId={documentId} documentType={documentType} />;
+        } else if (section._type === "testimonialCarouselReference") {
+          return <TestimonialCarouselBlock {...section} documentId={documentId} documentType={documentType} />;
+        } else if (section._type === "faqBlock") {
+          return <FaqBlock {...section} documentId={documentId} documentType={documentType} />;
+        } else if (section._type === "ctaBandBlock") {
+          return <CtaBandBlock {...section} documentId={documentId} documentType={documentType} />;
+        } else if (section._type === "cardGridBlock") {
+          return <CardGridBlock {...section} documentId={documentId} documentType={documentType} />;
+        } else if (section._type === "standaloneOneColumnBlock") {
+          return <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />;
         } else if (section._type === "standaloneTwoColumnBlock") {
           return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
         } else if (section._type === "globalStatsBlock") {

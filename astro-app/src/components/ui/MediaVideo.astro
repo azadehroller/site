@@ -1,8 +1,9 @@
 ---
 import { urlFor } from '@utils/image';
 import { cleanStega } from '@utils/stega';
-import { createDataSanityAttrs, isVisualEditingEnabled } from '@utils/visualEditing';
+import { createDataSanityAttrs } from '@utils/visualEditing';
 import type { SanityEditInfo } from '@utils/visualEditing';
+import WistiaTrigger from './WistiaTrigger.astro';
 
 interface SanityAsset {
   _ref?: string;
@@ -20,7 +21,6 @@ interface Props {
 
 const { wistiaId: rawWistiaId, posterImage, editInfo } = Astro.props;
 const wistiaId = cleanStega(rawWistiaId) || '';
-const visualEditing = isVisualEditingEnabled();
 
 const posterAsset = posterImage?.asset;
 const posterSrc = cleanStega(posterAsset?.url || '')
@@ -46,27 +46,26 @@ const posterAlt = cleanStega(posterImage?.alt) || '';
       />
 
       {/*
-        In visual-editing mode the play overlay is made non-interactive: no
-        `data-video` (so the play script below never binds it) and
-        pointer-events:none (so clicks fall through to the wrapper, where
-        Sanity's overlay handles click-to-edit and focuses the video field).
-        On the live site it stays a fully interactive play button.
+        Always an interactive play button that opens the Wistia popover modal,
+        also in Presentation. There Sanity's click-to-edit overlay sits above
+        the page, so hold Cmd/Ctrl while clicking to play (Sanity's own
+        click-through); a plain click still selects the video field.
       */}
       <div
-        class:list={['mv-play-overlay', visualEditing && 'mv-play-overlay--ve']}
+        class="mv-play-overlay"
         id={`wistia-${wistiaId}-`}
-        role={visualEditing ? undefined : 'button'}
-        tabindex={visualEditing ? undefined : 0}
+        role="button"
+        tabindex={0}
         aria-label="Play video"
-        aria-hidden={visualEditing ? 'true' : undefined}
-        data-video={visualEditing ? undefined : wistiaId}
+        data-video={wistiaId}
       >
         {/* Stega span: Sanity VE scanner detects encoded wistiaId for click-to-edit */}
         <span class="mv-stega">{rawWistiaId}</span>
         <button class="media-frame-play-button" aria-label="Play video" type="button" tabindex="-1">
           <span class="mv-play-icon" aria-hidden="true">
-            <svg width="22" height="26" viewBox="0 0 20 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <path d="M2 2L18 12L2 22V2Z" fill="currentColor" />
+            {/* Live play triangle (image-video-modal module), rounded corners. */}
+            <svg viewBox="0 0 44 55" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
+              <path d="M42.911 27.933c-.247.584-.963 1.044-2.396 1.963L5.212 52.54c-1.643 1.054-2.465 1.58-3.144 1.532a2.044 2.044 0 0 1-1.49-.818c-.409-.546-.409-1.522-.409-3.476V4.49c0-1.954 0-2.93.409-3.476a2.05 2.05 0 0 1 1.49-.817c.68-.05 1.5.477 3.144 1.53l35.303 22.644c1.433.919 2.15 1.379 2.396 1.963a2.053 2.053 0 0 1 0 1.6v-.002Z" fill="currentColor" />
             </svg>
           </span>
         </button>
@@ -140,19 +139,6 @@ const posterAlt = cleanStega(posterImage?.alt) || '';
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    background: rgba(1, 24, 64, 0.25);
-    transition: background 0.2s ease;
-  }
-
-  .mv-play-overlay:hover {
-    background: rgba(1, 24, 64, 0.08);
-  }
-
-  /* Visual-editing mode: let clicks pass through to the wrapper so Sanity's
-     overlay handles click-to-edit instead of opening the video popover. */
-  .mv-play-overlay--ve {
-    pointer-events: none;
-    cursor: default;
   }
 
   /* Play button */
@@ -166,26 +152,50 @@ const posterAlt = cleanStega(posterImage?.alt) || '';
     transition: transform 0.2s ease;
   }
 
-  .media-frame-play-button:hover {
+  /* Live (media-frame / image-video-modal modules): 120px light,
+     translucent frosted circle (white at 40%, blurred) with the bright blue
+     triangle; 80px up to 768px, 60px up to 480px. Hover grows it 10%. */
+  .mv-play-overlay:hover .media-frame-play-button,
+  .mv-play-overlay:focus-visible .media-frame-play-button {
     transform: scale(1.1);
+  }
+
+  /* No ring on mouse click; keyboard focus keeps the outline below. */
+  .mv-play-overlay:focus:not(:focus-visible),
+  .mv-play-overlay .media-frame-play-button:focus {
+    outline: none;
+  }
+
+  .mv-play-overlay:focus-visible {
+    outline: 2px solid var(--blue-50);
+    outline-offset: -4px;
   }
 
   .mv-play-icon {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 64px;
-    height: 64px;
+    width: 120px;
+    height: 120px;
     border-radius: 50%;
-    background: rgba(255, 255, 255, 0.15);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-    border: 1.5px solid rgba(255, 255, 255, 0.5);
-    color: #fff;
+    background: rgb(255 255 255 / 0.4);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    color: var(--blue-50);
   }
 
+  /* Optical centring: the triangle's point sits right of centre. */
   .mv-play-icon svg {
-    margin-left: 3px;
+    width: 44px;
+    height: 55px;
+    margin-inline-start: 0.5rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .media-frame-play-button,
+    .mv-play-icon {
+      transition: none;
+    }
   }
 
   /* Stega span — hidden, keeps encoded text for Sanity VE scanner */
@@ -212,75 +222,26 @@ const posterAlt = cleanStega(posterImage?.alt) || '';
       border-radius: 20px;
     }
     .mv-play-icon {
-      width: 48px;
-      height: 48px;
+      width: 80px;
+      height: 80px;
+    }
+    .mv-play-icon svg {
+      width: 30px;
+      height: 37px;
+    }
+  }
+
+  @media (max-width: 480px) {
+    .mv-play-icon {
+      width: 60px;
+      height: 60px;
+    }
+    .mv-play-icon svg {
+      width: 23px;
+      height: 28px;
+      margin-inline-start: 0.3rem;
     }
   }
 </style>
 
-<script is:inline>
-  (function () {
-    var triggers = document.querySelectorAll('[data-video]');
-    console.log('[MediaVideo] script running — triggers found:', triggers.length);
-    triggers.forEach(function (el) {
-      console.log('[MediaVideo] trigger element:', el, 'data-video:', el.getAttribute('data-video'));
-    });
-
-    window._mv = window._mv || { loaded: false, loading: new Set(), handles: new Map() };
-
-    function loadWistiaScript() {
-      if (window._mv.loaded) return Promise.resolve();
-      return new Promise(function (resolve) {
-        var s = document.createElement('script');
-        s.async = true;
-        s.src = 'https://fast.wistia.com/assets/external/E-v1.js';
-        s.onload = function () { window._mv.loaded = true; console.log('[MediaVideo] E-v1.js loaded'); resolve(); };
-        s.onerror = function () { console.error('[MediaVideo] E-v1.js FAILED to load'); };
-        document.body.appendChild(s);
-      });
-    }
-
-    triggers.forEach(function (element) {
-      element.addEventListener('click', async function (e) {
-        console.log('[MediaVideo] click fired, target:', e.target);
-        var videoElement = e.target.closest('[data-video]');
-        console.log('[MediaVideo] closest [data-video]:', videoElement);
-        if (!videoElement) return;
-
-        var videoId = videoElement.getAttribute('data-video');
-        console.log('[MediaVideo] videoId:', videoId);
-
-        if (window._mv.handles.has(videoId)) {
-          var cached = window._mv.handles.get(videoId);
-          cached.popover.show();
-          cached.play();
-          return;
-        }
-
-        if (window._mv.loading.has(videoId)) { console.log('[MediaVideo] already loading'); return; }
-        window._mv.loading.add(videoId);
-
-        console.log('[MediaVideo] loading Wistia scripts…');
-        await loadWistiaScript();
-
-        var jsonp = document.createElement('script');
-        jsonp.async = true;
-        jsonp.src = 'https://fast.wistia.com/embed/medias/' + videoId + '.jsonp';
-        jsonp.onerror = function () { console.error('[MediaVideo] JSONP failed for', videoId); };
-        document.body.appendChild(jsonp);
-
-        window._wq = window._wq || [];
-        window._wq.push({
-          id: videoId,
-          options: { popover: true, playerColor: '011840' },
-          onReady: function (video) {
-            console.log('[MediaVideo] onReady fired, video:', video);
-            window._mv.handles.set(videoId, video);
-            video.popover.show();
-            video.play();
-          }
-        });
-      });
-    });
-  })();
-</script>
+<WistiaTrigger />

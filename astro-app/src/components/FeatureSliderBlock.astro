@@ -1,0 +1,711 @@
+---
+/**
+ * Feature Slider
+ * The image slider of the live roller.software feature pages (HubSpot
+ * `features-horizontal-slider` module on /features/pos,
+ * guest-feedback-software, mobile-food-and-beverage-ordering and
+ * multi-venue-management): eyebrow, H2 and text, then one wide image at a
+ * time and, under it, one tab per slide (progress bar, red title, navy text,
+ * arrow link). Live is Swiper with a 300ms crossfade, 5s autoplay that loops
+ * and keeps going after a click; the active tab's bar fills red over the 5s.
+ * No arrows and no dots on live: the tabs are the pagination.
+ *
+ * Accessibility over live (no visual change at rest):
+ * - Each tab title is an H3 holding a real button that shows its slide
+ *   (live: a clickable div). The button's hit area covers the whole tab, as
+ *   live's does; the link stays a separate target.
+ * - Autoplay pauses while keyboard focus is inside the slider, while the
+ *   slider is off screen or the tab is hidden. With prefers-reduced-motion it
+ *   starts paused and the visitor can press play.
+ * - A round pause / play button sits over the top right of the image (live
+ *   has no pause control; WCAG 2.2.2).
+ * - Slides are labelled "1 of 3"; the image alt text names each one. The
+ *   slide list is a polite live region only while autoplay is off.
+ * Without JS the first slide shows and the tabs, text and links still read.
+ */
+import Button from '@components/foundation/Button.astro';
+import { cleanStega } from '@utils/stega';
+import { safeHref, WEB_LINK_PROTOCOLS } from '@utils/safeHref';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import type { FeatureSliderProps } from './featureSlider/variants';
+import {
+  FEATURE_SLIDER_DEFAULTS,
+  FEATURE_SLIDER_LABELS,
+  FEATURE_SLIDER_TIMING,
+  resolveFeatureSliderBackground,
+  resolveFeatureSliderPadding,
+  resolveFeatureSliderSlidesGap,
+  resolveFeatureSliderTextSize,
+} from './featureSlider/variants';
+
+export type Props = FeatureSliderProps;
+
+const {
+  _key: blockKey,
+  eyebrow,
+  heading,
+  text,
+  slides: rawSlides,
+  background: rawBackground,
+  textSize: rawTextSize,
+  slidesGap: rawSlidesGap,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const background = resolveFeatureSliderBackground(cleanStega(rawBackground));
+const textSize = resolveFeatureSliderTextSize(cleanStega(rawTextSize));
+const slidesGap = resolveFeatureSliderSlidesGap(cleanStega(rawSlidesGap));
+const paddingTop = resolveFeatureSliderPadding(cleanStega(rawPaddingTop) || FEATURE_SLIDER_DEFAULTS.paddingTop);
+const paddingBottom = resolveFeatureSliderPadding(
+  cleanStega(rawPaddingBottom) || FEATURE_SLIDER_DEFAULTS.paddingBottom,
+);
+
+/** Widths for a full-container image (1312px max, up to 2x). */
+const SLIDE_WIDTHS = [640, 960, 1312, 1920, 2624] as const;
+const SLIDE_SIZES = '(min-width: 1440px) 1312px, (min-width: 768px) calc(100vw - 96px), calc(100vw - 121px)';
+
+const sectionKey = cleanStega(blockKey);
+const idBase = stableId('feature-slider', sectionKey || cleanStega(heading));
+const headingId = `${idBase}-heading`;
+
+// A slide needs an image and a title (the title names its button). The link
+// shows only with a label and a safe web link (http/https or a site path).
+const slides = (Array.isArray(rawSlides) ? rawSlides : [])
+  .map((slide, index) => {
+    const image = slide?.image ?? undefined;
+    const source = buildResponsiveImage(image, SLIDE_WIDTHS);
+    const key = cleanStega(slide?._key) || String(index);
+    return {
+      ...slide,
+      key,
+      source,
+      alt: cleanStega(image?.alt) || cleanStega(slide?.title) || '',
+      safeLink: cleanStega(slide?.linkLabel) ? safeHref(cleanStega(slide?.linkHref), WEB_LINK_PROTOCOLS) : undefined,
+    };
+  })
+  .filter((slide) => Boolean(slide.source?.src) && Boolean(cleanStega(slide.title)))
+  .map((slide, index) => ({
+    ...slide,
+    slideId: `${idBase}-slide-${index + 1}`,
+    titleId: `${idBase}-title-${index + 1}`,
+  }));
+
+const total = slides.length;
+const isCarousel = total > 1;
+const hasHeading = Boolean(cleanStega(heading));
+const hasEyebrow = Boolean(cleanStega(eyebrow));
+const hasText = Boolean(cleanStega(text));
+
+const blockInfo: SanityEditInfo | null =
+  documentId && documentType && sectionKey
+    ? { id: documentId, type: documentType, path: `sections[_key=="${sectionKey}"]` }
+    : null;
+
+function fieldInfo(field: string): SanityEditInfo | null {
+  return blockInfo ? { ...blockInfo, path: `${blockInfo.path}.${field}` } : null;
+}
+
+function slideInfo(slideKey: string | undefined, field?: string): SanityEditInfo | null {
+  const key = cleanStega(slideKey);
+  if (!blockInfo || !key) return null;
+  const path = `${blockInfo.path}.slides[_key=="${key}"]`;
+  return { ...blockInfo, path: field ? `${path}.${field}` : path };
+}
+
+const sectionClass = [
+  'feature-slider',
+  `bg-${background}`,
+  `feature-slider--text-${textSize}`,
+  `pt-${paddingTop}`,
+  `pb-${paddingBottom}`,
+].join(' ');
+---
+
+{hasHeading && total > 0 && (
+  <section
+    class={sectionClass}
+    aria-labelledby={headingId}
+    aria-roledescription={isCarousel ? 'carousel' : undefined}
+    {...createDataSanityAttrs(blockInfo)}
+  >
+    <div class="feature-slider__header">
+      {hasEyebrow && (
+        <p class="feature-slider__eyebrow" {...createDataSanityAttrs(fieldInfo('eyebrow'))}>{eyebrow}</p>
+      )}
+      <h2 id={headingId} class="feature-slider__heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
+        {heading}
+      </h2>
+      {hasText && (
+        <p class="feature-slider__text" {...createDataSanityAttrs(fieldInfo('text'))}>{text}</p>
+      )}
+    </div>
+
+    <div
+      class:list={['feature-slider__slider', `feature-slider__slider--gap-${slidesGap}`]}
+      data-feature-slider={isCarousel ? '' : undefined}
+      data-autoplay-ms={FEATURE_SLIDER_TIMING.autoplayMs}
+      style={`--feature-slider-autoplay: ${FEATURE_SLIDER_TIMING.autoplayMs}ms`}
+    >
+      {isCarousel && (
+        <button
+          type="button"
+          class="feature-slider__toggle"
+          data-feature-slider-toggle
+          data-label-pause={FEATURE_SLIDER_LABELS.pause}
+          data-label-play={FEATURE_SLIDER_LABELS.play}
+          aria-label={FEATURE_SLIDER_LABELS.pause}
+        >
+          <svg class="feature-slider__toggle-icon feature-slider__toggle-icon--pause" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <rect x="6" y="5" width="4" height="14" rx="1" />
+            <rect x="14" y="5" width="4" height="14" rx="1" />
+          </svg>
+          <svg class="feature-slider__toggle-icon feature-slider__toggle-icon--play" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5Z" />
+          </svg>
+        </button>
+      )}
+
+      <div class="feature-slider__slides" data-feature-slider-slides aria-live={isCarousel ? 'polite' : undefined}>
+        {slides.map((slide, index) => (
+          <div
+            id={slide.slideId}
+            class:list={['feature-slider__slide', { 'is-active': index === 0 }]}
+            role={isCarousel ? 'group' : undefined}
+            aria-roledescription={isCarousel ? 'slide' : undefined}
+            aria-label={isCarousel ? FEATURE_SLIDER_LABELS.slideOf(index + 1, total) : undefined}
+            aria-hidden={index === 0 ? undefined : 'true'}
+            data-feature-slider-slide
+            {...createDataSanityAttrs(slideInfo(slide._key, 'image'))}
+          >
+            <img
+              class="feature-slider__image"
+              src={slide.source!.src}
+              srcset={slide.source!.srcset}
+              sizes={slide.source!.srcset ? SLIDE_SIZES : undefined}
+              width={slide.source!.width}
+              height={slide.source!.height}
+              alt={slide.alt}
+              loading="lazy"
+              decoding="async"
+            />
+          </div>
+        ))}
+      </div>
+
+      <ul class="feature-slider__tabs" role="list">
+        {slides.map((slide, index) => (
+          <li
+            class:list={['feature-slider__item', { 'is-active': index === 0 }]}
+            data-feature-slider-item
+            {...createDataSanityAttrs(slideInfo(slide._key))}
+          >
+            <div class="feature-slider__tab">
+              <span class="feature-slider__progress" aria-hidden="true"></span>
+              <h3 id={slide.titleId} class="feature-slider__title">
+                {isCarousel ? (
+                  <button
+                    type="button"
+                    class="feature-slider__pick"
+                    aria-controls={slide.slideId}
+                    aria-current={index === 0 ? 'true' : undefined}
+                    data-feature-slider-pick={index}
+                    {...createDataSanityAttrs(slideInfo(slide._key, 'title'))}
+                  >
+                    {slide.title}
+                  </button>
+                ) : (
+                  <span {...createDataSanityAttrs(slideInfo(slide._key, 'title'))}>{slide.title}</span>
+                )}
+              </h3>
+              {cleanStega(slide.text) && (
+                <p class="feature-slider__item-text" {...createDataSanityAttrs(slideInfo(slide._key, 'text'))}>
+                  {slide.text}
+                </p>
+              )}
+            </div>
+            {slide.safeLink && (
+              <div class="feature-slider__link">
+                <Button
+                  label={slide.linkLabel}
+                  href={slide.safeLink}
+                  kind="ghost"
+                  tone="navy"
+                  icon="outsideTrailing"
+                  iconTone="red"
+                  describedBy={slide.titleId}
+                  editAttrs={createDataSanityAttrs(slideInfo(slide._key, 'linkLabel'))}
+                />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<script>
+  /*
+   * Feature Slider: crossfade between slides, autoplay with the live 5s
+   * timing. One init per block. Autoplay starts paused with
+   * prefers-reduced-motion (the visitor can press play) and pauses while
+   * keyboard focus is inside the slider, off screen, in a hidden tab, or after
+   * the pause button. A mouse click on a tab does not pause it. The active
+   * tab's progress bar is a CSS animation of the same length; it is paused
+   * and resumed together with the timer.
+   */
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function initSlider(root: HTMLElement) {
+    const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-feature-slider-slide]'));
+    const items = Array.from(root.querySelectorAll<HTMLElement>('[data-feature-slider-item]'));
+    const picks = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-feature-slider-pick]'));
+    const region = root.querySelector<HTMLElement>('[data-feature-slider-slides]');
+    const toggle = root.querySelector<HTMLButtonElement>('[data-feature-slider-toggle]');
+    if (slides.length < 2 || slides.length !== items.length || slides.length !== picks.length) return;
+
+    const parsedDelay = Number(root.dataset.autoplayMs);
+    const delay = Number.isFinite(parsedDelay) && parsedDelay > 0 ? parsedDelay : 5000;
+
+    let index = 0;
+    let timer: number | undefined;
+    let startedAt = 0;
+    let remaining = delay;
+    // Reduced motion: no autoplay until the visitor presses play.
+    let userPaused = reducedMotion.matches;
+    let focused = false;
+    let inView = false;
+
+    const autoplayOn = () => !userPaused;
+    const shouldRun = () => autoplayOn() && !focused && inView && !document.hidden;
+
+    function show(next: number) {
+      index = (next + slides.length) % slides.length;
+      slides.forEach((slide, i) => {
+        const active = i === index;
+        slide.classList.toggle('is-active', active);
+        if (active) slide.removeAttribute('aria-hidden');
+        else slide.setAttribute('aria-hidden', 'true');
+      });
+      items.forEach((item, i) => item.classList.toggle('is-active', i === index));
+      picks.forEach((pick, i) => {
+        if (i === index) pick.setAttribute('aria-current', 'true');
+        else pick.removeAttribute('aria-current');
+      });
+    }
+
+    function stopTimer() {
+      if (timer === undefined) return;
+      window.clearTimeout(timer);
+      timer = undefined;
+      remaining = Math.max(0, remaining - (performance.now() - startedAt));
+    }
+
+    function startTimer() {
+      if (timer !== undefined) return;
+      startedAt = performance.now();
+      timer = window.setTimeout(() => {
+        timer = undefined;
+        remaining = delay;
+        show(index + 1);
+        sync();
+      }, remaining);
+    }
+
+    // Applies the current state: timer, bar animation, live region, button.
+    function sync() {
+      const on = autoplayOn();
+      root.classList.toggle('is-autoplay', on);
+      root.classList.toggle('is-paused', on && !shouldRun());
+      if (region) region.setAttribute('aria-live', on ? 'off' : 'polite');
+      if (toggle) {
+        toggle.classList.toggle('is-playing', on);
+        toggle.setAttribute('aria-label', (on ? toggle.dataset.labelPause : toggle.dataset.labelPlay) ?? '');
+      }
+      if (shouldRun()) startTimer();
+      else stopTimer();
+    }
+
+    picks.forEach((pick, i) => {
+      pick.addEventListener('click', () => {
+        if (i === index) return;
+        stopTimer();
+        remaining = delay;
+        show(i);
+        sync();
+      });
+    });
+
+    toggle?.addEventListener('click', () => {
+      userPaused = !userPaused;
+      if (!userPaused) remaining = delay;
+      sync();
+    });
+
+    // Pause only for keyboard focus. A mouse or touch click on a tab also
+    // focuses its button, which must not stop autoplay for good.
+    root.addEventListener('focusin', (event) => {
+      const target = event.target as HTMLElement;
+      focused = target.matches(':focus-visible');
+      sync();
+    });
+    root.addEventListener('focusout', (event) => {
+      if (event.relatedTarget instanceof Node && root.contains(event.relatedTarget)) return;
+      focused = false;
+      sync();
+    });
+
+    document.addEventListener('visibilitychange', sync);
+    reducedMotion.addEventListener('change', () => {
+      userPaused = reducedMotion.matches;
+      remaining = delay;
+      sync();
+    });
+
+    new IntersectionObserver(
+      (entries) => {
+        inView = entries.some((entry) => entry.isIntersecting);
+        sync();
+      },
+      { threshold: 0.25 },
+    ).observe(root);
+
+    sync();
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-feature-slider]').forEach(initSlider);
+</script>
+
+<style>
+  /* Values in comments are live roller.software/features/pos (module CSS of
+     features-horizontal-slider, Swiper 8 bundle CSS, heading-composition CSS,
+     template_index.css and the page's row CSS). Live's Tailwind spacing
+     follows the --size-* scale (gap-3 = 1rem, gap-4 = 1.5rem, gap-5 =
+     2.5rem) and live's rem is 14.224px below 768px, hence --phone-rem-scale
+     on rem values except body copy. */
+
+  /* ─── Section ─────────────────────────────────────────────────────────────
+     Live: .s-layout section padding, 48px on phones and 80px from 768px (as
+     the industry selector), row background #EBF2FE or none.
+     Container: max 1312px with 32px side padding, 48px from 721px, none from
+     1440px (same as the other new blocks), done with padding so no wrapper
+     element is needed. */
+  .feature-slider {
+    --feature-slider-gutter: var(--spacing-8);
+
+    padding-block: var(--spacing-12);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--feature-slider-gutter));
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+  }
+
+  .feature-slider.bg-softBlue { background-color: var(--blue-95); }
+  .feature-slider.bg-white    { background-color: var(--neutral-white); }
+
+  @media (min-width: 721px) {
+    .feature-slider {
+      --feature-slider-gutter: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .feature-slider {
+      padding-block: var(--spacing-20);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .feature-slider {
+      --feature-slider-gutter: 0px;
+    }
+  }
+
+  .feature-slider.pt-small { padding-block-start: var(--spacing-10); }
+  .feature-slider.pt-none  { padding-block-start: 0; }
+  .feature-slider.pb-small { padding-block-end: var(--spacing-10); }
+  .feature-slider.pb-none  { padding-block-end: 0; }
+
+  /* ─── Header (live heading-composition, text-left, gap-4) ──────────────── */
+  .feature-slider__header {
+    display: grid;
+    gap: calc(var(--size-4) * var(--phone-rem-scale));
+    text-align: start;
+  }
+
+  .feature-slider__eyebrow,
+  .feature-slider__heading,
+  .feature-slider__text {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  /* Live .eyebrow: 18px, 800, uppercase, red. */
+  .feature-slider__eyebrow {
+    color: var(--secondary-50);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  /* Live h2.h2-heading: 2rem on phones, clamp(2em, 3.5vw, 3rem) from 768px;
+     800, 1.25, -0.01em (same scale as the FAQ and two-column headings). */
+  .feature-slider__heading {
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+    text-wrap: wrap;
+  }
+
+  /* Live .text-base (pos): 16px / 24px. .text-lg (guest-feedback-software):
+     16px / 24px, 18px / 27px from 768px. */
+  .feature-slider__text {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  @media (min-width: 768px) {
+    .feature-slider--text-large .feature-slider__text {
+      font-size: var(--font-size-18);
+    }
+  }
+
+  /* ─── Slider ──────────────────────────────────────────────────────────────
+     Live: 1.5rem module gap under the heading, plus margin-top 3rem on pos
+     and guest-feedback-software (large). Full container width at every
+     size, phones included (measured at 390px: image and tabs 326px wide,
+     flush with the heading). */
+  .feature-slider__slider {
+    position: relative;
+    display: grid;
+    gap: var(--spacing-12); /* live: pagination bottom -48px into the 3rem margin */
+    margin-block-start: calc(var(--size-4) * var(--phone-rem-scale));
+  }
+
+  .feature-slider__slider--gap-large {
+    margin-block-start: calc((var(--size-4) + var(--size-6)) * var(--phone-rem-scale));
+  }
+
+  /* Slides share one grid cell and crossfade (Swiper fade, 300ms). The cell
+     takes the tallest slide, so the page never jumps. */
+  .feature-slider__slides {
+    display: grid;
+  }
+
+  .feature-slider__slide {
+    grid-area: 1 / 1;
+    background-color: var(--bg-purple-98); /* live bg-[#FBF8FF] behind the image */
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .feature-slider__slide.is-active {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .feature-slider__slide {
+      transition: opacity 300ms ease;
+    }
+  }
+
+  .feature-slider__image {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    object-fit: cover;
+  }
+
+  /* ─── Pause / play ────────────────────────────────────────────────────────
+     Not on live. A round navy button over the top right of the image
+     (44px target, WCAG 2.2.2 and 2.5.8). */
+  .feature-slider__toggle {
+    position: absolute;
+    z-index: 2;
+    inset-block-start: var(--spacing-4);
+    inset-inline-end: var(--spacing-4);
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    padding: 0;
+    border: 2px solid var(--neutral-white);
+    border-radius: var(--radius-pill);
+    background-color: var(--primary-50);
+    color: var(--neutral-white);
+    cursor: pointer;
+  }
+
+  .feature-slider__toggle:hover {
+    background-color: var(--secondary-50);
+  }
+
+  .feature-slider__toggle-icon {
+    grid-area: 1 / 1;
+    inline-size: 22px;
+    block-size: 22px;
+    fill: currentColor;
+  }
+
+  .feature-slider__toggle:not(.is-playing) .feature-slider__toggle-icon--pause,
+  .feature-slider__toggle.is-playing .feature-slider__toggle-icon--play {
+    display: none;
+  }
+
+  /* ─── Tabs ────────────────────────────────────────────────────────────────
+     Live pagination: grid, one column, three from 1032px, 2rem apart
+     (measured: 32px columns at 1440px, 28.4px rows at 390px). Each item is a
+     column (gap-3): the tab (progress bar, title, text; gap-3) then the arrow
+     link pushed to the bottom (mt-auto), so links line up. */
+  .feature-slider__tabs {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 1032px) {
+    .feature-slider__tabs {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  .feature-slider__item {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--size-3) * var(--phone-rem-scale));
+    min-inline-size: 0;
+  }
+
+  .feature-slider__tab {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--size-3) * var(--phone-rem-scale));
+  }
+
+  /* Live .pag-progress-bar: 4px #ccc; the active one fills red from the left
+     over the autoplay time (cubic-bezier(.3, 0, .3, 1)). Without autoplay
+     (no JS, reduced motion, paused by the button) the active bar is full. */
+  .feature-slider__progress {
+    position: relative;
+    display: block;
+    block-size: var(--spacing-1);
+    overflow: hidden;
+    background-color: var(--neutral-30);
+  }
+
+  .feature-slider__progress::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-color: var(--secondary-50);
+    transform: translateX(-100%);
+  }
+
+  .feature-slider__item.is-active .feature-slider__progress::before {
+    transform: none;
+  }
+
+  /* Autoplay is opt-in under reduced motion, so the bar may animate then. */
+  .is-autoplay .feature-slider__item.is-active .feature-slider__progress::before {
+    animation: feature-slider-progress var(--feature-slider-autoplay) cubic-bezier(0.3, 0, 0.3, 1) forwards;
+  }
+
+  .is-autoplay.is-paused .feature-slider__item.is-active .feature-slider__progress::before {
+    animation-play-state: paused;
+  }
+
+  @keyframes feature-slider-progress {
+    from { transform: translateX(-100%); }
+    to   { transform: translateX(0); }
+  }
+
+  /* Live .pag-title: text-2xl (1.5rem / 2rem), 600, red. */
+  .feature-slider__title {
+    margin: 0;
+    color: var(--secondary-50);
+    font-size: calc(var(--font-size-24) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-600);
+    line-height: calc(var(--spacing-8) * var(--phone-rem-scale)); /* 2rem */
+    letter-spacing: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* The title button looks like live's text; its ::after covers the whole
+     tab (bar, title, text), the click area of live's pagination bullet. */
+  .feature-slider__pick {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-align: start;
+    cursor: pointer;
+  }
+
+  .feature-slider__pick::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .feature-slider__pick:focus-visible {
+    outline: none;
+  }
+
+  .feature-slider__pick:focus-visible::after {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 4px;
+  }
+
+  /* Live .pag-text: text-base (16px / 24px), navy. */
+  .feature-slider__item-text {
+    margin: 0;
+    color: var(--primary-50);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    overflow-wrap: break-word;
+  }
+
+  /* Live .pag-link: mt-auto, w-max; arrow badge 40px red (foundation ghost
+     button with the outside arrow). The link is 40px tall on live, the
+     badge's height: no extra block padding (still above the 24px target). */
+  .feature-slider__link {
+    display: flex;
+    margin-block-start: auto;
+  }
+
+  .feature-slider__item .feature-slider__link :global(.btn) {
+    padding-block: 0;
+  }
+
+  .feature-slider__toggle:focus-visible {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .feature-slider__progress::before {
+      forced-color-adjust: none;
+      background-color: Highlight;
+    }
+
+    .feature-slider__progress {
+      forced-color-adjust: none;
+      background-color: GrayText;
+    }
+  }
+</style>

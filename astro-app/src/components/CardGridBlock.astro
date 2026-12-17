@@ -1,0 +1,609 @@
+---
+/**
+ * Card Grid
+ * A general section: optional eyebrow, an H2 and text (paragraphs with links),
+ * then a list of cards, up to 4 per row. Each card can have an icon or logo,
+ * a small label, a title (H3), text and one link. No client JS.
+ *
+ * Two styles (cardGrid/options.ts):
+ *   - card: white rounded cards, centred (live /features/api-integrations
+ *     "API Subscription Plans").
+ *   - plain: no card, left aligned, image in a 64px tile, the title can run
+ *     into the text (live /features/channel-management "Meet our OTA
+ *     partners").
+ *
+ * Cards sit in a flex row of fixed-width columns so an incomplete last row
+ * centres (card style) or stays left (plain), as on live. Columns follow the
+ * width of the block, not the viewport (container queries): one on phones,
+ * two from 36rem, the chosen number (2 to 4) from 56rem (a 1024px screen).
+ *
+ * Generic link labels ("Learn more", "Get started") are tied to the card
+ * title with aria-describedby, so each link is told apart in a links list.
+ * Images with empty alt are decorative (the title names the card). SVGs are
+ * served as-is from the Sanity CDN in <img>, which never runs their scripts.
+ */
+import { PortableText } from 'astro-portabletext';
+import type { PortableTextBlock } from '@portabletext/types';
+import { cleanStega } from '@utils/stega';
+import { safeHref } from '@utils/safeHref';
+import { urlFor } from '@utils/image';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import Button from '@components/foundation/Button.astro';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import type { StandaloneTwoColumnImage } from './standaloneTwoColumn/variants';
+import type { CardGridProps } from './cardGrid/variants';
+import {
+  CARD_GRID_DEFAULTS,
+  CARD_GRID_IMAGE_SIZE,
+  resolveCardGridBackground,
+  resolveCardGridCardStyle,
+  resolveCardGridColumns,
+  resolveCardGridHeadingAlign,
+  resolveCardGridLinkStyle,
+  resolveCardGridPadding,
+  resolveCardGridTitlePlacement,
+} from './cardGrid/variants';
+
+export type Props = CardGridProps;
+
+const {
+  _key: blockKey,
+  eyebrow,
+  heading,
+  text,
+  cards,
+  cardStyle: rawCardStyle,
+  columns: rawColumns,
+  headingAlign: rawHeadingAlign,
+  titlePlacement: rawTitlePlacement,
+  linkStyle: rawLinkStyle,
+  background: rawBackground,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const cardStyle = resolveCardGridCardStyle(cleanStega(rawCardStyle));
+const columns = resolveCardGridColumns(cleanStega(rawColumns));
+const headingAlign = resolveCardGridHeadingAlign(cleanStega(rawHeadingAlign));
+// The inline title only exists in the plain style (it is hidden in Studio otherwise).
+const titleInline = cardStyle === 'plain' && resolveCardGridTitlePlacement(cleanStega(rawTitlePlacement)) === 'inline';
+const linkStyle = resolveCardGridLinkStyle(cleanStega(rawLinkStyle));
+const background = resolveCardGridBackground(cleanStega(rawBackground));
+const paddingTop = resolveCardGridPadding(cleanStega(rawPaddingTop) || CARD_GRID_DEFAULTS.paddingTop);
+const paddingBottom = resolveCardGridPadding(cleanStega(rawPaddingBottom) || CARD_GRID_DEFAULTS.paddingBottom);
+
+const isSvg = (url: string) => /\.svg($|\?)/i.test(url);
+
+function imageSrc(image: StandaloneTwoColumnImage | null | undefined): string | undefined {
+  const asset = image?.asset;
+  const url = cleanStega(asset?.url);
+  if (!asset || !url) return undefined;
+  const id = asset._id ?? asset._ref;
+  if (isSvg(url) || !id) return url;
+  return urlFor({ _type: 'image', asset: { _type: 'reference', _ref: id } })
+    .width(CARD_GRID_IMAGE_SIZE * 2)
+    .fit('max')
+    .auto('format')
+    .url();
+}
+
+const textBlocks: PortableTextBlock[] = (Array.isArray(text) ? text : []).filter(
+  (block) => block?._type === 'block',
+);
+const hasText = textBlocks.some((block) =>
+  (Array.isArray(block.children) ? block.children : []).some(
+    (child) => 'text' in child && typeof child.text === 'string' && cleanStega(child.text).trim() !== '',
+  ),
+);
+
+const sectionKey = cleanStega(blockKey);
+const idBase = stableId('card-grid', sectionKey || cleanStega(heading));
+const headingId = `${idBase}-heading`;
+
+const items = (Array.isArray(cards) ? cards : [])
+  .filter((card) => Boolean(cleanStega(card?.title)))
+  .map((card, index) => {
+    const linkHref = safeHref(cleanStega(card.link?.href));
+    const linkLabel = cleanStega(card.link?.label);
+    return {
+      ...card,
+      titleId: `${idBase}-card-${cleanStega(card._key).replace(/[^a-zA-Z0-9_-]/g, '') || index}`,
+      src: imageSrc(card.image),
+      alt: cleanStega(card.image?.alt),
+      hasLabel: Boolean(cleanStega(card.label)),
+      hasText: Boolean(cleanStega(card.text)),
+      linkHref,
+      hasLink: Boolean(linkHref) && Boolean(linkLabel),
+    };
+  });
+
+const hasHeading = Boolean(cleanStega(heading));
+const hasEyebrow = Boolean(cleanStega(eyebrow));
+
+const blockInfo: SanityEditInfo | null =
+  documentId && documentType && sectionKey
+    ? { id: documentId, type: documentType, path: `sections[_key=="${sectionKey}"]` }
+    : null;
+
+function fieldInfo(field: string): SanityEditInfo | null {
+  return blockInfo ? { ...blockInfo, path: `${blockInfo.path}.${field}` } : null;
+}
+
+function cardInfo(cardKey: string | undefined, field?: string): SanityEditInfo | null {
+  const key = cleanStega(cardKey);
+  if (!blockInfo || !key) return null;
+  const path = `${blockInfo.path}.cards[_key=="${key}"]`;
+  return { ...blockInfo, path: field ? `${path}.${field}` : path };
+}
+
+const portableTextComponents = { mark: { link: PortableTextLink } };
+
+const sectionClass = [
+  'card-grid',
+  `card-grid--${cardStyle}`,
+  `card-grid--align-${headingAlign}`,
+  `bg-${background}`,
+  `pt-${paddingTop}`,
+  `pb-${paddingBottom}`,
+  titleInline && 'card-grid--title-inline',
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+{hasHeading && items.length > 0 && (
+  <section class={sectionClass} aria-labelledby={headingId} {...createDataSanityAttrs(blockInfo)}>
+    <div class="card-grid__header">
+      {hasEyebrow && (
+        <p class="card-grid__eyebrow" {...createDataSanityAttrs(fieldInfo('eyebrow'))}>{eyebrow}</p>
+      )}
+      <h2 id={headingId} class="card-grid__heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
+        {heading}
+      </h2>
+      {hasText && (
+        <div class="card-grid__text" {...createDataSanityAttrs(fieldInfo('text'))}>
+          <PortableText value={textBlocks} components={portableTextComponents} onMissingComponent={false} />
+        </div>
+      )}
+    </div>
+
+    <div class="card-grid__body">
+      <ul class="card-grid__list" role="list" style={`--card-grid-columns: ${columns}`}>
+        {items.map((card) => (
+          <li class="card-grid__card" {...createDataSanityAttrs(cardInfo(card._key))}>
+            {card.src && (
+              <span class="card-grid__media">
+                <img
+                  class="card-grid__image"
+                  src={card.src}
+                  alt={card.alt || ''}
+                  width={CARD_GRID_IMAGE_SIZE}
+                  height={CARD_GRID_IMAGE_SIZE}
+                  loading="lazy"
+                  decoding="async"
+                  {...createDataSanityAttrs(cardInfo(card._key, 'image'))}
+                />
+              </span>
+            )}
+            <div class="card-grid__content">
+              {card.hasLabel && (
+                <p class="card-grid__label" {...createDataSanityAttrs(cardInfo(card._key, 'label'))}>{card.label}</p>
+              )}
+              <h3 id={card.titleId} class="card-grid__title" {...createDataSanityAttrs(cardInfo(card._key, 'title'))}>
+                {card.title}
+              </h3>
+              {titleInline && card.hasText && <span class="card-grid__separator" aria-hidden="true">{': '}</span>}
+              {card.hasText && (
+                <p class="card-grid__card-text" {...createDataSanityAttrs(cardInfo(card._key, 'text'))}>{card.text}</p>
+              )}
+            </div>
+            {card.hasLink && (
+              <div class="card-grid__action">
+                {linkStyle === 'button' ? (
+                  <Button
+                    label={card.link?.label}
+                    href={card.linkHref}
+                    kind="primary"
+                    tone="red"
+                    icon="none"
+                    openInNewTab={card.link?.openInNewTab === true}
+                    describedBy={card.titleId}
+                    editAttrs={createDataSanityAttrs(cardInfo(card._key, 'link'))}
+                  />
+                ) : (
+                  <Button
+                    label={card.link?.label}
+                    href={card.linkHref}
+                    kind="ghost"
+                    tone="navy"
+                    icon="trailing"
+                    openInNewTab={card.link?.openInNewTab === true}
+                    describedBy={card.titleId}
+                    editAttrs={createDataSanityAttrs(cardInfo(card._key, 'link'))}
+                  />
+                )}
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  /* Values in comments are live roller.software: /features/api-integrations
+     (featured-pricing-cards module) and /features/channel-management
+     (icons-list module), plus the theme's heading-composition and .mo-card
+     CSS. Live's Tailwind spacing follows the --size-* scale (gap-2 = 0.5rem,
+     gap-3 = 1rem, gap-4 = 1.5rem, gap-5 = 2.5rem, gap-6 = 3rem). */
+
+  /* ─── Section ─────────────────────────────────────────────────────────────
+     Live: .s-layout 48px above and below on phones, 80px from 768px, row
+     background #EBF2FE on both pages (channel-management has no top
+     padding: "Space above: none"). 40px between the header and the cards
+     (live: 1.5rem cell gap plus the list's 1rem padding); the card style
+     has 48px, and 24px more under the cards (live: the pricing widget's
+     1.5rem margin above and below; measured at 1440px).
+     Container: max 1312px with 32px side padding, 48px from 721px, none from
+     1440px (same as the other new blocks), done with padding so no wrapper
+     element is needed. */
+  .card-grid {
+    --card-grid-gutter: var(--spacing-8);
+
+    display: grid;
+    gap: var(--spacing-10);
+    padding-block: var(--spacing-12);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--card-grid-gutter));
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+  }
+
+  .card-grid.bg-softBlue  { background-color: var(--blue-95); }
+  .card-grid.bg-lightBlue { background-color: var(--blue-99); }
+  .card-grid.bg-white     { background-color: var(--neutral-white); }
+
+  @media (min-width: 721px) {
+    .card-grid {
+      --card-grid-gutter: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .card-grid {
+      padding-block: var(--spacing-20);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .card-grid {
+      --card-grid-gutter: 0px;
+    }
+  }
+
+  .card-grid--card {
+    gap: calc(var(--spacing-12) * var(--phone-rem-scale));
+  }
+
+  .card-grid--card:not(.pb-small, .pb-none) .card-grid__body {
+    padding-block-end: calc(var(--spacing-6) * var(--phone-rem-scale));
+  }
+
+  .card-grid.pt-small { padding-block-start: var(--spacing-10); }
+  .card-grid.pt-none  { padding-block-start: 0; }
+  .card-grid.pb-small { padding-block-end: var(--spacing-10); }
+  .card-grid.pb-none  { padding-block-end: 0; }
+
+  /* ─── Header (live heading-composition, gap-4) ────────────────────────── */
+  .card-grid__header {
+    display: grid;
+    gap: calc(var(--size-4) * var(--phone-rem-scale));
+    text-align: start;
+  }
+
+  .card-grid--align-center .card-grid__header {
+    text-align: center;
+  }
+
+  .card-grid__eyebrow,
+  .card-grid__heading {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  /* Live .eyebrow: 18px, 800, uppercase, red (same as the other new blocks). */
+  .card-grid__eyebrow {
+    color: var(--secondary-50);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  /* Live h2.h2-heading (same scale as the FAQ and two-column headings). */
+  .card-grid__heading {
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  /* Live: .text-base under a centred heading (api-integrations), .text-lg
+     under a left one (channel-management). Here 16px, 18px from 768px for
+     both. Paragraphs come from PortableText, hence :global(). */
+  .card-grid__text :global(p) {
+    margin: 0 0 var(--spacing-4);
+    color: inherit;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    overflow-wrap: break-word;
+  }
+
+  .card-grid__text :global(p:last-child) {
+    margin-block-end: 0;
+  }
+
+  /* Live colours text links #0960F6 (4.6:1 on #EBF2FE) with no underline.
+     Blue against navy text is under 3:1, so an underline is added to tell
+     the link apart without colour (WCAG 1.4.1). */
+  .card-grid__text :global(a) {
+    color: var(--blue-50);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .card-grid__text :global(a:hover) {
+    text-decoration-thickness: 2px;
+  }
+
+  @media (min-width: 768px) {
+    .card-grid__text :global(p) {
+      font-size: var(--font-size-18);
+    }
+  }
+
+  /* ─── Grid ────────────────────────────────────────────────────────────────
+     Columns follow the block's width. Each card is a fixed share of the row
+     (flex: none) so a short last row centres (card style) or stays left. */
+  .card-grid__body {
+    container-type: inline-size;
+  }
+
+  .card-grid__list {
+    --card-grid-cols: 1;
+    --card-grid-col-gap: var(--spacing-6);
+
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--card-grid-row-gap) var(--card-grid-col-gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card-grid--card .card-grid__list {
+    --card-grid-row-gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+
+    justify-content: center;
+  }
+
+  /* Live icons-list: 2rem between items on phones (measured 28.4px at
+     390px), gap-y-6 (3rem) from md. */
+  .card-grid--plain .card-grid__list {
+    --card-grid-row-gap: calc(var(--spacing-8) * var(--phone-rem-scale));
+
+    justify-content: flex-start;
+  }
+
+  @container (min-width: 36rem) {
+    .card-grid__list {
+      --card-grid-cols: min(2, var(--card-grid-columns));
+    }
+
+    .card-grid--plain .card-grid__list {
+      --card-grid-row-gap: var(--spacing-12);
+    }
+  }
+
+  @container (min-width: 56rem) {
+    .card-grid__list {
+      --card-grid-cols: var(--card-grid-columns);
+    }
+  }
+
+  .card-grid__card {
+    flex: none;
+    inline-size: calc(
+      (100% - (var(--card-grid-cols) - 1) * var(--card-grid-col-gap)) / var(--card-grid-cols)
+    );
+    min-inline-size: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-grid__content {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .card-grid__label,
+  .card-grid__title,
+  .card-grid__card-text {
+    margin: 0;
+    overflow-wrap: break-word;
+  }
+
+  /* Small line above the title (not used on live yet). */
+  .card-grid__label {
+    color: var(--primary-40);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-700);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-wide);
+    text-transform: uppercase;
+  }
+
+  .card-grid__card-text {
+    color: var(--primary-50);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .card-grid__media {
+    display: block;
+    flex: none;
+  }
+
+  .card-grid__image {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  /* ─── Card style ──────────────────────────────────────────────────────────
+     Live .mo-card: white, 32px radius, the "onlight" shadow, 32px padding on
+     phones, 48px from md, flex column with 2rem between the text and the
+     button (measured: 32px at 1440px, 28.4px at 390px), everything centred.
+     Header gap-y-3. */
+  .card-grid--card .card-grid__card {
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale));
+    padding: var(--spacing-8);
+    border-radius: var(--radius-xl);
+    background-color: var(--neutral-white);
+    box-shadow: var(--shadown-onlight);
+    text-align: center;
+  }
+
+  @media (min-width: 721px) {
+    .card-grid--card .card-grid__card {
+      padding-inline: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .card-grid--card .card-grid__card {
+      padding-block: var(--spacing-12);
+    }
+  }
+
+  /* With four cards on a narrow desktop row, 48px side padding leaves too
+     little room for a long plan name; the card narrows its own padding. */
+  @container (min-width: 56rem) and (max-width: 75rem) {
+    .card-grid--card .card-grid__card {
+      padding-inline: var(--spacing-6);
+    }
+  }
+
+  .card-grid--card .card-grid__content {
+    gap: var(--spacing-4);
+    align-items: center;
+  }
+
+  .card-grid--card .card-grid__media {
+    align-self: center;
+    inline-size: var(--size-7);
+    block-size: var(--size-7);
+  }
+
+  /* Live plan name: text-lg (16px on phones), uppercase, 800, red. */
+  .card-grid--card .card-grid__title {
+    color: var(--secondary-50);
+    font-size: calc(var(--font-size-18) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  /* Button centred at the bottom so buttons line up across a row (live m-auto). */
+  .card-grid--card .card-grid__action {
+    display: flex;
+    justify-content: center;
+    margin-block-start: auto;
+  }
+
+  /* ─── Plain style ─────────────────────────────────────────────────────────
+     Live icons-list: flex column gap-3; a 64px #CEDFFD tile with 0.5rem
+     radius; body flex column gap-2, navy, text-base. */
+  .card-grid--plain .card-grid__card {
+    gap: var(--spacing-4);
+  }
+
+  .card-grid--plain .card-grid__media {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    inline-size: var(--size-7);
+    block-size: var(--size-7);
+    overflow: hidden;
+    border-radius: var(--radius-base);
+    background-color: var(--primary-10);
+  }
+
+  .card-grid--plain .card-grid__content {
+    gap: var(--spacing-2);
+  }
+
+  /* Title on its own line: live h3.text-lg.font-extrabold. */
+  .card-grid--plain .card-grid__title {
+    color: var(--primary-50);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+  }
+
+  /* Title running into the text: live "<strong>Viator</strong>: …" in a
+     text-base paragraph. Heading, separator and paragraph flow as one line. */
+  .card-grid--title-inline .card-grid__content {
+    display: block;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .card-grid--title-inline .card-grid__title,
+  .card-grid--title-inline .card-grid__card-text {
+    display: inline;
+  }
+
+  .card-grid--title-inline .card-grid__title {
+    font-size: inherit;
+    font-weight: var(--font-weight-700);
+    line-height: inherit;
+  }
+
+  .card-grid--title-inline .card-grid__label {
+    margin-block-end: var(--spacing-2);
+  }
+
+  .card-grid--title-inline .card-grid__separator {
+    color: var(--primary-50);
+  }
+
+  .card-grid--plain .card-grid__action {
+    margin-block-start: auto;
+  }
+
+  /* ─── Focus ───────────────────────────────────────────────────────────────
+     Navy ring, visible on every background option. */
+  .card-grid :global(a:focus-visible) {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  /* Long labels (e.g. German) wrap inside the pill on narrow cards. */
+  .card-grid--card :global(.btn) {
+    white-space: normal;
+    text-align: center;
+  }
+
+  @media (forced-colors: active) {
+    .card-grid--card .card-grid__card {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

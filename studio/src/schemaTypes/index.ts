@@ -86,11 +86,24 @@ import quote from './objects/quote'
 import stats from './objects/stats'
 import btn from './objects/btn'
 import twoColumnSection from './objects/twoColumn/twoColumn'
-import standaloneTwoColumnBlock from './objects/standaloneTwoColumnBlock'
+import standaloneTwoColumnBlock, {standaloneTwoColumnRow} from './objects/standaloneTwoColumnBlock'
 import globalStatsBlock from './objects/globalStatsBlock'
 import cardsCarousel from './objects/cardsCarousel'
 import logoCarousel from './objects/logoCarousel'
 import ctaBanner from './objects/ctaBanner'
+import bookingFormBlock from './objects/bookingFormBlock'
+import trustedByBlock from './objects/trustedByBlock'
+import statsRowBlock from './objects/statsRowBlock'
+import faqBlock from './objects/faqBlock'
+import ctaBandBlock from './objects/ctaBandBlock'
+import featureIndustrySelectorBlock from './objects/featureIndustrySelectorBlock'
+import featureSliderBlock from './objects/featureSliderBlock'
+import cardGridBlock from './objects/cardGridBlock'
+import standaloneOneColumnBlock from './objects/standaloneOneColumnBlock'
+import comparisonListBlock from './objects/comparisonListBlock'
+import legalNoticeBlock from './objects/legalNoticeBlock'
+import featureCategoriesBlock from './objects/featureCategoriesBlock'
+import { featureIndustryList } from './documents/featureIndustryList'
 import reviewBadges from './objects/reviewBadges'
 import { reviewBadgesGlobal } from './documents/reviewBadgesGlobal'
 import storySummary from './objects/storySummary'
@@ -229,12 +242,37 @@ export const schemaTypes = [
   twoColumnSection,
   // Standalone Two Column Block — independent page section (not Columns, not TwoColumnSection)
   standaloneTwoColumnBlock,
+  standaloneTwoColumnRow,
   globalStatsBlock,
   cardsCarousel,
   // Global logo wall, regional logos by visitor country
   logoCarousel,
   // Copy + buttons with a wide image below (homepage platform CTA)
   ctaBanner,
+  // Get Started hero: H1 + copy with a HubSpot form (scheduler step comes later)
+  bookingFormBlock,
+  // Get Started "Trusted by": H2, one quote, static logo wall image
+  trustedByBlock,
+  // Get Started stats row: 2 to 4 typed figures with labels
+  statsRowBlock,
+  // Site-wide FAQ: H2 + native details/summary questions, FAQPage JSON-LD
+  faqBlock,
+  ctaBandBlock,
+  // Feature pages: industry selector block + the global lists it references
+  featureIndustrySelectorBlock,
+  featureIndustryList,
+  // Feature pages: image slider with a tab per slide (pos and 3 others)
+  featureSliderBlock,
+  // General card grid (feature plan cards, OTA partner list, …)
+  cardGridBlock,
+  // General one-column section intro: eyebrow, heading, text, buttons (no media)
+  standaloneOneColumnBlock,
+  // Feature pages: ROLLER vs other platforms comparison (payment-processing-software)
+  comparisonListBlock,
+  // Feature pages: regional legal notice card (capital)
+  legalNoticeBlock,
+  // Features index: grouped feature cards with a phone "Show more"
+  featureCategoriesBlock,
   // Global review awards: block + the global document it references
   reviewBadges,
   reviewBadgesGlobal,

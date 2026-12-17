@@ -135,8 +135,22 @@
   /* White at the top fading to light blue: leads into a light-blue section
      below (live homepage "Run your business all from one platform").    */
   --gradient-white-to-light-blue: linear-gradient(to bottom, var(--neutral-white), var(--blue-99));
+  /* White at the top fading to a faint blue wash (#E5EFFF at 35%): live
+     /features "Explore all ROLLER features" row (dnd_area-row-1). */
+  --gradient-white-to-blue-wash: linear-gradient(to bottom, var(--neutral-white), rgb(229 239 255 / 0.35));
+  /* Navy at the top, deepening to the live hero end colour at the bottom
+     (live `.bg-hero`, e.g. the roller.software/features hero). #022765 has
+     no primitive (nearest --primary-60 #032663); it lives only here. */
+  --gradient-hero-navy: linear-gradient(180deg, var(--primary-50) 29.5%, #022765 100%);
   /* Announcement bar "Cyan" theme (live announcement.module, cyan_theme). */
   --gradient-announcement-cyan: linear-gradient(90deg, #b2cdfc 0%, #8fb8fa 22%, #a4dafe 50%, #aef2fe 70%, #b9f9ff 90%, #c7fcff 100%);
+  /* Gradient eyebrow text, left to right: red, purple, blue, then cyan
+     fading out (live heading-composition / features-stacked-content
+     `.gradient > span`: hsl stops 7/100/52, 265/90/59, 218/93/50 x2,
+     183/100/61 at 60% then 100%). Live interpolates in oklch; the plain
+     version is the fallback for browsers without `in oklch`. */
+  --gradient-eyebrow: linear-gradient(to right, hsl(7 100% 52%) 0%, hsl(265 90% 59%) 22%, hsl(218 93% 50%) 42%, hsl(218 93% 50%) 82%, hsl(183 100% 61% / 0.6) 100%, hsl(183 100% 61%) 104%);
+  --gradient-eyebrow-oklch: linear-gradient(to right in oklch, hsl(7 100% 52%) 0%, hsl(265 90% 59%) 22%, hsl(218 93% 50%) 42%, hsl(218 93% 50%) 82%, hsl(183 100% 61% / 0.6) 100%, hsl(183 100% 61%) 104%);
 
   --bg-purple-96:  #f5f3ff;
   --bg-purple-97:  #f4ebff;

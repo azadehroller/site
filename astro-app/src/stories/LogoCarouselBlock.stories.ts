@@ -23,9 +23,14 @@ export const HomepageDark: Story = {
   args: homepageLogoCarouselProps,
 };
 
-/** Light theme: the dark-background artwork is shown as one-colour logos. */
+/** Light theme with "One colour": white (dark-background) artwork shown as dark silhouettes. Feature pages use Original with the light logo set. */
 export const Light: Story = {
   args: lightLogoCarouselProps,
+};
+
+/** "Feature page" size: the smaller logo strip on the live feature pages. */
+export const FeaturePage: Story = {
+  args: { ...lightLogoCarouselProps, _key: 'featurePage', style: 'feature' },
 };
 
 /** Regional example: what a visitor from the United Kingdom sees. */

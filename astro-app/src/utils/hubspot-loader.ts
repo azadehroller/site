@@ -5,6 +5,23 @@
  * and provides a centralized way to initialize forms.
  */
 
+/**
+ * Second argument of HubSpot's `onFormSubmitted` callback (forms embed v2).
+ * `submissionValues` maps field names (e.g. `email`, `firstname`) to values.
+ */
+export interface HubSpotSubmittedData {
+  redirectUrl?: string;
+  submissionValues?: Record<string, unknown>;
+}
+
+/**
+ * HubSpot passes the form (a jQuery object or the HTMLFormElement, depending
+ * on the page) as the first argument. Read field values from the target
+ * container instead of relying on its shape.
+ */
+type HubSpotFormCallback = (form?: unknown) => void;
+type HubSpotFormSubmittedCallback = (form?: unknown, data?: HubSpotSubmittedData) => void;
+
 // Type declarations for HubSpot
 declare global {
   interface Window {
@@ -20,8 +37,11 @@ declare global {
           region?: string;
           target: string | Element;
           cssClass?: string;
-          onFormReady?: () => void;
-          onFormSubmit?: () => void;
+          onFormReady?: HubSpotFormCallback;
+          /** Runs after client-side validation, before the submission is sent. */
+          onFormSubmit?: HubSpotFormCallback;
+          /** Runs after HubSpot accepted the submission (not on validation errors). */
+          onFormSubmitted?: HubSpotFormSubmittedCallback;
         }) => void;
       };
     };
@@ -148,57 +168,88 @@ export interface HubSpotFormOptions {
   region?: string;
   target: string | Element;
   cssClass?: string;
-  onFormReady?: () => void;
-  onFormSubmit?: () => void;
+  onFormReady?: HubSpotFormCallback;
+  onFormSubmit?: HubSpotFormCallback;
+  onFormSubmitted?: HubSpotFormSubmittedCallback;
 }
+
+/**
+ * Targets with a form created or on its way. Keyed on the element, not its id:
+ * after an Astro view-transition swap a fresh container can reuse the same id,
+ * and a call still waiting for the script must not claim it.
+ */
+const claimedTargets = new WeakSet<Element>();
 
 export async function initHubSpotForm(options: HubSpotFormOptions): Promise<boolean> {
   const { portalId, formId, target } = options;
-  
+
   if (!portalId || !formId || !target) {
     console.warn('[HubSpot] Missing required form options');
     return false;
   }
 
-  // Generate a unique key for this form instance
-  const targetId = typeof target === 'string' 
-    ? target.replace(/^#/, '') 
-    : target.id || `form-${formId}`;
-  
-  // Initialize tracking object
-  window.__hubspotFormsInitialized = window.__hubspotFormsInitialized || {};
-  
-  // Skip if already initialized
-  if (window.__hubspotFormsInitialized[targetId]) {
-    return true;
-  }
-
-  // Load script and wait for it
-  await loadHubSpotScript();
-
-  if (!window.hbspt?.forms) {
-    console.error('[HubSpot] hbspt.forms not available after script load');
+  // Resolve the element now, so a later DOM swap cannot redirect this call.
+  const element = typeof target === 'string' ? document.querySelector(target) : target;
+  if (!element) {
+    console.warn('[HubSpot] Form target not found');
     return false;
   }
 
-  // Mark as initialized before creating to prevent duplicates
-  window.__hubspotFormsInitialized[targetId] = true;
+  // Skip if this element already has (or is getting) a form
+  if (claimedTargets.has(element)) {
+    return true;
+  }
+  claimedTargets.add(element);
+
+  // Load script and wait for it (after window load, so this can outlive a navigation)
+  await loadHubSpotScript();
+
+  // The page was swapped while waiting: this element is gone, so do nothing.
+  if (!element.isConnected) {
+    claimedTargets.delete(element);
+    return false;
+  }
+
+  if (!window.hbspt?.forms) {
+    console.error('[HubSpot] hbspt.forms not available after script load');
+    claimedTargets.delete(element);
+    return false;
+  }
+
+  // HubSpot takes a selector: make sure it resolves to this exact element.
+  if (!element.id) {
+    element.id = `hs-form-${formId.replace(/[^a-zA-Z0-9]/g, '').slice(0, 12)}-${Math.random().toString(36).slice(2, 8)}`;
+  }
+  const selector = `#${CSS.escape(element.id)}`;
+  if (document.querySelector(selector) !== element) {
+    console.warn('[HubSpot] Form target id is not unique');
+    claimedTargets.delete(element);
+    return false;
+  }
+
+  // Also mark the id in the shared map read by the inline loaders
+  // (public/scripts/hubspot-forms.js, blog subscribe), so they never create a
+  // second form in this element. This module does not read the map.
+  window.__hubspotFormsInitialized = window.__hubspotFormsInitialized || {};
+  window.__hubspotFormsInitialized[element.id] = true;
 
   try {
     window.hbspt.forms.create({
       portalId: options.portalId,
       formId: options.formId,
       region: options.region || 'na1',
-      target: typeof target === 'string' ? target : `#${target.id}`,
+      target: selector,
       cssClass: options.cssClass || 'hs-form stacked hs-custom-form',
       onFormReady: options.onFormReady,
       onFormSubmit: options.onFormSubmit,
+      onFormSubmitted: options.onFormSubmitted,
     });
     return true;
   } catch (error) {
     console.error('[HubSpot] Error creating form:', error);
-    // Remove from initialized so it can retry
-    delete window.__hubspotFormsInitialized[targetId];
+    // Release so it can retry
+    claimedTargets.delete(element);
+    delete window.__hubspotFormsInitialized[element.id];
     return false;
   }
 }

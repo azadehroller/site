@@ -42,6 +42,8 @@ interface Props {
   /** Id of an element that describes the button, e.g. a card title behind a generic "Learn more". */
   describedBy?: string;
   editAttrs?: Record<string, string>;
+  /** Extra HTML attributes for the rendered element, e.g. a `data-video` trigger. */
+  extraAttrs?: Record<string, string>;
 }
 
 const {
@@ -59,6 +61,7 @@ const {
   id,
   describedBy,
   editAttrs,
+  extraAttrs,
 } = Astro.props;
 
 const kind = resolveButtonKind(rawKind);
@@ -99,6 +102,7 @@ const classes = [
     aria-label={kind === 'icon' ? label || 'Button' : undefined}
     aria-describedby={describedBy}
     {...editAttrs}
+    {...extraAttrs}
   >
     {visibleLabel && <span class="btn-label">{visibleLabel}</span>}
     {showIcon && (isOutside ? (
@@ -123,6 +127,7 @@ const classes = [
     aria-label={kind === 'icon' ? label || 'Button' : undefined}
     aria-describedby={describedBy}
     {...editAttrs}
+    {...extraAttrs}
   >
     {visibleLabel && <span class="btn-label">{visibleLabel}</span>}
     {showIcon && (isOutside ? (

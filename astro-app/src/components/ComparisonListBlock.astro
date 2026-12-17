@@ -1,0 +1,344 @@
+---
+/**
+ * Comparison List
+ * The "HOW WE COMPARE" section of live roller.software/features/
+ * payment-processing-software: a centred eyebrow, H2 and text, then two
+ * columns. "ROLLER" has a blue heading bar and a green check per item;
+ * "Other Platforms" a dark navy bar and a red cross per item. No client JS.
+ *
+ * Each column is an H3 and a real list. The icons are decorative: the column
+ * heading already tells which side an item is on, so screen readers hear
+ * "ROLLER, heading level 3, list, 8 items" and then the items.
+ *
+ * From 720px the columns sit side by side and item N of each column shares
+ * one row height (CSS subgrid), so the pairs line up as on live. Browsers
+ * without subgrid show the same two columns, each sized on its own. Below
+ * 720px the columns stack.
+ */
+import { cleanStega } from '@utils/stega';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import type { ComparisonListColumn, ComparisonListProps } from './comparisonList/variants';
+import {
+  COMPARISON_LIST_DEFAULTS,
+  resolveComparisonListBackground,
+  resolveComparisonListPadding,
+} from './comparisonList/variants';
+
+export type Props = ComparisonListProps;
+
+const {
+  _key: blockKey,
+  eyebrow,
+  heading,
+  text,
+  rollerColumn,
+  othersColumn,
+  background: rawBackground,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const background = resolveComparisonListBackground(cleanStega(rawBackground));
+const paddingTop = resolveComparisonListPadding(cleanStega(rawPaddingTop) || COMPARISON_LIST_DEFAULTS.paddingTop);
+const paddingBottom = resolveComparisonListPadding(
+  cleanStega(rawPaddingBottom) || COMPARISON_LIST_DEFAULTS.paddingBottom,
+);
+
+/** Items keep their original index so click-to-edit points at the right one. */
+function toItems(column: ComparisonListColumn | null | undefined) {
+  return (Array.isArray(column?.items) ? column.items : [])
+    .map((item, index) => ({ text: typeof item === 'string' ? item : '', index }))
+    .filter((item) => cleanStega(item.text).trim() !== '');
+}
+
+const sectionKey = cleanStega(blockKey);
+const idBase = stableId('comparison-list', sectionKey || cleanStega(heading));
+const headingId = `${idBase}-heading`;
+
+const columns = [
+  {
+    field: 'rollerColumn',
+    kind: 'check' as const,
+    heading: rollerColumn?.heading,
+    items: toItems(rollerColumn),
+  },
+  {
+    field: 'othersColumn',
+    kind: 'cross' as const,
+    heading: othersColumn?.heading,
+    items: toItems(othersColumn),
+  },
+].filter((column) => Boolean(cleanStega(column.heading)) && column.items.length > 0);
+
+// Heading row + the longer list: the subgrid needs the row count up front.
+const rowCount = 1 + Math.max(0, ...columns.map((column) => column.items.length));
+
+const hasHeading = Boolean(cleanStega(heading));
+const hasEyebrow = Boolean(cleanStega(eyebrow));
+const hasText = Boolean(cleanStega(text));
+
+const blockInfo: SanityEditInfo | null =
+  documentId && documentType && sectionKey
+    ? { id: documentId, type: documentType, path: `sections[_key=="${sectionKey}"]` }
+    : null;
+
+function fieldInfo(field: string): SanityEditInfo | null {
+  return blockInfo ? { ...blockInfo, path: `${blockInfo.path}.${field}` } : null;
+}
+
+const sectionClass = ['comparison-list', `bg-${background}`, `pt-${paddingTop}`, `pb-${paddingBottom}`].join(' ');
+---
+
+{hasHeading && columns.length > 0 && (
+  <section class={sectionClass} aria-labelledby={headingId} {...createDataSanityAttrs(blockInfo)}>
+    <div class="comparison-list__header">
+      {hasEyebrow && (
+        <p class="comparison-list__eyebrow" {...createDataSanityAttrs(fieldInfo('eyebrow'))}>{eyebrow}</p>
+      )}
+      <h2 id={headingId} class="comparison-list__heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
+        {heading}
+      </h2>
+      {hasText && (
+        <p class="comparison-list__text" {...createDataSanityAttrs(fieldInfo('text'))}>{text}</p>
+      )}
+    </div>
+
+    <div class="comparison-list__table" style={`--comparison-rows: ${rowCount}; --comparison-cols: ${columns.length}`}>
+      {columns.map((column) => (
+        <div class={`comparison-list__column comparison-list__column--${column.kind}`}>
+          <h3 class="comparison-list__column-heading" {...createDataSanityAttrs(fieldInfo(`${column.field}.heading`))}>
+            {column.heading}
+          </h3>
+          <ul class="comparison-list__items" role="list" style={`--comparison-items: ${column.items.length}`}>
+            {column.items.map((item) => (
+              <li class="comparison-list__item" {...createDataSanityAttrs(fieldInfo(`${column.field}.items[${item.index}]`))}>
+                {column.kind === 'check' ? (
+                  <svg class="comparison-list__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z" />
+                  </svg>
+                ) : (
+                  <svg class="comparison-list__icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z" />
+                  </svg>
+                )}
+                <span>{item.text}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  /* Values in comments are live roller.software/features/
+     payment-processing-software (comparison-table module and the theme's
+     heading-composition CSS). Live's Tailwind spacing follows the --size-*
+     scale (gap-2 = 0.5rem, py-3 = 1rem, px-4 = 1.5rem). */
+
+  /* ─── Section ─────────────────────────────────────────────────────────────
+     Live: .s-layout 48px above and below on phones, 80px from 768px, on
+     #F5F8FF. Container: max 1312px with 32px side padding, 48px from 721px,
+     none from 1440px (same as the other new blocks). 48px between the
+     header and the table, 24px more under it (live: 1.5rem cell gap plus
+     the widget's 1.5rem margin above and below; measured at 1440px). */
+  .comparison-list {
+    --comparison-list-gutter: var(--spacing-8);
+
+    display: grid;
+    gap: calc(var(--spacing-12) * var(--phone-rem-scale));
+    padding-block: var(--spacing-12);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--comparison-list-gutter));
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+  }
+
+  .comparison-list.bg-lightBlue { background-color: var(--blue-99); }
+  .comparison-list.bg-softBlue  { background-color: var(--blue-95); }
+  .comparison-list.bg-white     { background-color: var(--neutral-white); }
+
+  @media (min-width: 721px) {
+    .comparison-list {
+      --comparison-list-gutter: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .comparison-list {
+      padding-block: var(--spacing-20);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .comparison-list {
+      --comparison-list-gutter: 0px;
+    }
+  }
+
+  .comparison-list.pt-small { padding-block-start: var(--spacing-10); }
+  .comparison-list.pt-none  { padding-block-start: 0; }
+  .comparison-list.pb-small { padding-block-end: var(--spacing-10); }
+  .comparison-list.pb-none  { padding-block-end: 0; }
+
+  /* ─── Header (live heading-composition, text-center, gap-4) ───────────── */
+  .comparison-list__header {
+    display: grid;
+    gap: calc(var(--size-4) * var(--phone-rem-scale));
+    text-align: center;
+  }
+
+  .comparison-list__eyebrow,
+  .comparison-list__heading,
+  .comparison-list__text {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  .comparison-list__eyebrow {
+    color: var(--secondary-50);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  .comparison-list__heading {
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  /* Live .text-base. */
+  .comparison-list__text {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  /* ─── Table ───────────────────────────────────────────────────────────────
+     Live: box-shadow-onlight-blue-40, square corners. Columns stack below
+     720px (live md breakpoint). */
+  .comparison-list__table {
+    box-shadow: var(--shadown-ondark-blue-40);
+  }
+
+  /* Live widget margin under the table, with the default space below only. */
+  .comparison-list:not(.pb-small, .pb-none) .comparison-list__table {
+    margin-block-end: calc(var(--spacing-6) * var(--phone-rem-scale));
+  }
+
+  .comparison-list__items {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* Live: py-3 px-2, centred, text-2xl white; ROLLER bar bg-primary-40
+     (#074DC5), Other Platforms bar bg-primary-70 (#011332). rem-based, so
+     smaller on phones (measured 57px tall, 21.3px text at 390px). */
+  .comparison-list__column-heading {
+    margin: 0;
+    padding: calc(var(--spacing-4) * var(--phone-rem-scale)) calc(var(--spacing-2) * var(--phone-rem-scale));
+    color: var(--neutral-white);
+    font-size: calc(var(--font-size-24) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    text-align: center;
+    overflow-wrap: break-word;
+  }
+
+  .comparison-list__column--check .comparison-list__column-heading {
+    background-color: var(--primary-40);
+  }
+
+  .comparison-list__column--cross .comparison-list__column-heading {
+    background-color: var(--primary-70);
+  }
+
+  /* Live: flex row, items-start, gap-2, py-3 px-4, text-base navy; rows
+     alternate #F5F8FF (odd) and white (even). Padding is rem-based (14.2px
+     / 21.3px at 390px); the text stays 16px like other body copy. */
+  .comparison-list__item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-2);
+    padding: calc(var(--spacing-4) * var(--phone-rem-scale)) calc(var(--spacing-6) * var(--phone-rem-scale));
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    overflow-wrap: break-word;
+  }
+
+  .comparison-list__item:nth-child(odd) {
+    background-color: var(--blue-99);
+  }
+
+  .comparison-list__item > span {
+    min-inline-size: 0;
+  }
+
+  /* Live: check #18F273, cross #E50B0B, 24px. */
+  .comparison-list__icon {
+    flex: none;
+    inline-size: var(--spacing-6);
+    block-size: var(--spacing-6);
+  }
+
+  .comparison-list__column--check .comparison-list__icon { fill: var(--green-60); }
+  .comparison-list__column--cross .comparison-list__icon { fill: var(--error-50); }
+
+  @media (min-width: 720px) {
+    .comparison-list__table {
+      display: flex;
+      align-items: stretch;
+    }
+
+    .comparison-list__column {
+      flex: 1 1 0;
+      min-inline-size: 0;
+    }
+  }
+
+  /* Item N of each column shares one row height (live does the same). */
+  @supports (grid-template-rows: subgrid) {
+    @media (min-width: 720px) {
+      .comparison-list__table {
+        display: grid;
+        grid-template-columns: repeat(var(--comparison-cols, 2), minmax(0, 1fr));
+      }
+
+      .comparison-list__column {
+        display: grid;
+        grid-template-rows: subgrid;
+        grid-row: span var(--comparison-rows);
+      }
+
+      .comparison-list__column-heading {
+        grid-row: 1;
+      }
+
+      .comparison-list__items {
+        display: grid;
+        grid-template-rows: subgrid;
+        grid-row: 2 / span var(--comparison-items);
+        min-inline-size: 0;
+      }
+    }
+  }
+
+  @media (forced-colors: active) {
+    .comparison-list__column-heading {
+      border-block-end: 1px solid CanvasText;
+    }
+
+    .comparison-list__column .comparison-list__icon {
+      fill: CanvasText;
+    }
+  }
+</style>

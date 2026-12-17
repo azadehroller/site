@@ -1,7 +1,10 @@
 import {defineType, defineField, defineArrayMember} from 'sanity'
 import {ImageIcon} from '@sanity/icons/Image'
 import {
-  STANDALONE_TWO_COLUMN_BACKGROUNDS,
+  STANDALONE_TWO_COLUMN_BACKGROUND_POSITIONS,
+  STANDALONE_TWO_COLUMN_BACKGROUND_SIZES,
+  STANDALONE_TWO_COLUMN_BUTTON_ACTIONS,
+  STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_BODY_SIZES,
   STANDALONE_TWO_COLUMN_BUTTON_STYLES,
   STANDALONE_TWO_COLUMN_DEFAULTS,
@@ -20,7 +23,7 @@ import {
   toSanityList,
 } from '../../../../astro-app/src/components/standaloneTwoColumn/options'
 import {
-  ThemeAwareBackgroundInput,
+  ThemeAwareTwoColumnBackgroundInput,
   ThemeAwareEyebrowColorInput,
   ThemeAwareTextColorInput,
 } from '../../components/ThemeAwareOptionsInput'
@@ -74,7 +77,8 @@ const contentReferences = [
   {type: 'competitorsLandingPage'},
 ]
 
-const linkFields = [
+/** Link object fields, shared with the Standalone One Column block. */
+export const linkFields = [
   defineField({
     name: 'urlType',
     title: 'URL Type',
@@ -128,108 +132,147 @@ const linkFields = [
   }),
 ]
 
-export default defineType({
-  name: 'standaloneTwoColumnBlock',
-  title: 'Standalone Two Column Block',
-  type: 'object',
-  icon: ImageIcon,
-  groups: [
-    {name: 'content', title: 'Content', default: true},
-    {name: 'media', title: 'Media'},
-    {name: 'layout', title: 'Layout'},
-  ],
-  fields: [
+/**
+ * Portable Text member for the block body (Normal, H3, H4, lists, bold,
+ * italic, link). Shared with the Standalone One Column block, which passes
+ * `{headings: false}` (Normal only). Fresh object per call.
+ */
+export function standaloneTwoColumnBodyMember({headings = true}: {headings?: boolean} = {}) {
+  return defineArrayMember({
+    type: 'block',
+    // `headings: false` leaves only Normal (one-column intros: the block's own
+    // heading field carries the outline). Default keeps H3 and H4.
+    styles: headings
+      ? [
+          {title: 'Normal', value: 'normal'},
+          {title: 'H3', value: 'h3'},
+          {title: 'H4', value: 'h4'},
+        ]
+      : [{title: 'Normal', value: 'normal'}],
+    lists: [
+      {title: 'Bullet', value: 'bullet'},
+      {title: 'Numbered', value: 'number'},
+    ],
+    marks: {
+      decorators: [
+        {title: 'Strong', value: 'strong'},
+        {title: 'Emphasis', value: 'em'},
+      ],
+      annotations: [
+        {
+          title: 'Link',
+          name: 'link',
+          type: 'object',
+          fields: [
+            defineField({name: 'href', title: 'URL', type: 'url'}),
+            defineField({
+              name: 'openInNewTab',
+              title: 'Open in new tab',
+              type: 'boolean',
+              initialValue: false,
+            }),
+          ],
+        },
+      ],
+    },
+  })
+}
+
+/**
+ * One button (label, action: link or Wistia popover, link, style). Shared with
+ * the Standalone One Column block, so both store the same `standaloneTwoColumnButton`
+ * objects. Fresh object per call.
+ */
+export function standaloneTwoColumnButtonMember() {
+  return defineArrayMember({
+    type: 'object',
+    name: 'standaloneTwoColumnButton',
+    title: 'Button',
+    fields: [
+      defineField({
+        name: 'label',
+        title: 'Label',
+        type: 'string',
+        validation: (Rule) => Rule.required(),
+      }),
+      defineField({
+        name: 'action',
+        title: 'Action',
+        type: 'string',
+        description: 'Open a link, or play a Wistia video in a popover (for example "Watch a demo").',
+        options: {
+          list: toSanityList(STANDALONE_TWO_COLUMN_BUTTON_ACTIONS),
+          layout: 'radio',
+          direction: 'horizontal',
+        },
+        initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.buttonAction,
+      }),
+      defineField({
+        name: 'wistiaId',
+        title: 'Wistia video ID',
+        type: 'string',
+        description: 'The Wistia video ID (e.g. "abc123xyz")',
+        hidden: ({parent}) => parent?.action !== 'wistia',
+        validation: (Rule) =>
+          Rule.custom((value, context) =>
+            (context.parent as {action?: string} | undefined)?.action === 'wistia' && !value
+              ? 'Add the Wistia video ID'
+              : true,
+          ),
+      }),
+      defineField({
+        name: 'link',
+        title: 'Link',
+        type: 'object',
+        fields: linkFields,
+        hidden: ({parent}) => parent?.action === 'wistia',
+      }),
+      defineField({
+        name: 'style',
+        title: 'Variation',
+        type: 'string',
+        description: 'Choose the button look — not a free colour picker.',
+        options: {
+          list: toSanityList(STANDALONE_TWO_COLUMN_BUTTON_STYLES),
+          layout: 'dropdown',
+        },
+        initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.buttonStyle,
+      }),
+    ],
+    preview: {
+      select: {
+        label: 'label',
+        style: 'style',
+      },
+      prepare({label, style}) {
+        const labels = Object.fromEntries(
+          STANDALONE_TWO_COLUMN_BUTTON_STYLES.map((option) => [option.value, option.title]),
+        )
+        return {
+          title: label || 'Button',
+          subtitle: labels[style] || style,
+        }
+      },
+    },
+  })
+}
+
+/**
+ * Row content fields (text, media, stat, quote, buttons and their side/inset
+ * options). Shared by the block itself and by each extra row in "More rows",
+ * so a row is edited exactly like the block. A fresh array per call.
+ */
+function rowFields() {
+  return [
     defineField({
-      name: 'theme',
-      title: 'Theme',
-      type: 'string',
+      name: 'textInset',
+      title: 'Extra side space for the text',
+      type: 'boolean',
       group: 'layout',
       description:
-        'Light theme uses dark text on a light background. Dark theme uses light text on a dark background. Colour options below follow the theme.',
-      options: {
-        list: toSanityList(STANDALONE_TWO_COLUMN_THEMES),
-        layout: 'radio',
-      },
-      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.theme,
-      validation: (Rule) => Rule.required(),
-    }),
-    defineField({
-      name: 'background',
-      title: 'Background',
-      type: 'string',
-      group: 'layout',
-      options: {
-        list: toSanityList(STANDALONE_TWO_COLUMN_BACKGROUNDS),
-        layout: 'radio',
-      },
-      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.background,
-      validation: (Rule) => Rule.required(),
-      components: {input: ThemeAwareBackgroundInput},
-    }),
-    defineField({
-      name: 'textColor',
-      title: 'Text colour',
-      type: 'string',
-      group: 'layout',
-      description: 'Applies to the heading, body, quote, and column loop. Options follow the theme.',
-      options: {
-        list: toSanityList(STANDALONE_TWO_COLUMN_TEXT_COLORS),
-        layout: 'radio',
-      },
-      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.textColor,
-      components: {input: ThemeAwareTextColorInput},
-    }),
-    defineField({
-      name: 'layout',
-      title: 'Layout',
-      type: 'string',
-      group: 'layout',
-      options: {
-        list: toSanityList(STANDALONE_TWO_COLUMN_LAYOUTS),
-        layout: 'radio',
-      },
-      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.layout,
-    }),
-    defineField({
-      name: 'rowMode',
-      title: 'Rows',
-      type: 'string',
-      group: 'layout',
-      description: 'Single is one section. Column loop repeats a slimmer title + text + image row.',
-      options: {
-        list: toSanityList(STANDALONE_TWO_COLUMN_ROW_MODES),
-        layout: 'radio',
-      },
-      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.rowMode,
-      hidden: ({parent}) => parent?.layout !== 'biggerLeft',
-    }),
-    defineField({
-      name: 'paddingTop',
-      title: 'Space above',
-      type: 'string',
-      group: 'layout',
-      description:
-        'Default suits a standalone section. Small or None lets this row sit close to the section above (for example, stacked feature rows on the same background).',
-      options: {
-        list: toSanityList(STANDALONE_TWO_COLUMN_PADDINGS),
-        layout: 'radio',
-        direction: 'horizontal',
-      },
-      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.padding,
-    }),
-    defineField({
-      name: 'paddingBottom',
-      title: 'Space below',
-      type: 'string',
-      group: 'layout',
-      description:
-        'Use None when the next section continues the same background (for example, a hero followed by the logo wall).',
-      options: {
-        list: toSanityList(STANDALONE_TWO_COLUMN_PADDINGS),
-        layout: 'radio',
-        direction: 'horizontal',
-      },
-      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.padding,
+        'Adds 32px on both sides of the text column from 768px, so the copy starts further in and wraps narrower (live feature-page heroes).',
+      initialValue: false,
+      hidden: ({parent}) => isColumnLoop(parent),
     }),
     defineField({
       name: 'mediaSide',
@@ -251,7 +294,7 @@ export default defineType({
       type: 'boolean',
       group: 'layout',
       description:
-        'On by default when media is on the left. Turn on to put media first on mobile even when it sits on the right on desktop. Turn off to put text first on mobile.',
+        'Turn on to put media first on mobile, off to put text first. If left unset, the block puts media first when it sits on the left, and a row in "More rows" follows the block.',
       initialValue: true,
       hidden: ({parent}) => isColumnLoop(parent),
     }),
@@ -301,6 +344,19 @@ export default defineType({
       description:
         'Soft shadow behind the image. Turn off for transparent product shots that already have their own depth.',
       initialValue: true,
+      hidden: ({parent}) => isColumnLoop(parent) || parent?.mediaType !== 'image',
+    }),
+    defineField({
+      name: 'imageButton',
+      title: 'Button on the image',
+      type: 'object',
+      group: 'media',
+      description: 'Optional red button centred on top of the image (for example "Take a tour of POS"). Leave empty to hide.',
+      options: {collapsible: true, collapsed: true},
+      fields: [
+        defineField({name: 'label', title: 'Label', type: 'string'}),
+        defineField({name: 'link', title: 'Link', type: 'object', fields: linkFields}),
+      ],
       hidden: ({parent}) => isColumnLoop(parent) || parent?.mediaType !== 'image',
     }),
     defineField({
@@ -448,42 +504,7 @@ export default defineType({
       title: 'Body',
       type: 'array',
       group: 'content',
-      of: [
-        defineArrayMember({
-          type: 'block',
-          styles: [
-            {title: 'Normal', value: 'normal'},
-            {title: 'H3', value: 'h3'},
-            {title: 'H4', value: 'h4'},
-          ],
-          lists: [
-            {title: 'Bullet', value: 'bullet'},
-            {title: 'Numbered', value: 'number'},
-          ],
-          marks: {
-            decorators: [
-              {title: 'Strong', value: 'strong'},
-              {title: 'Emphasis', value: 'em'},
-            ],
-            annotations: [
-              {
-                title: 'Link',
-                name: 'link',
-                type: 'object',
-                fields: [
-                  defineField({name: 'href', title: 'URL', type: 'url'}),
-                  defineField({
-                    name: 'openInNewTab',
-                    title: 'Open in new tab',
-                    type: 'boolean',
-                    initialValue: false,
-                  }),
-                ],
-              },
-            ],
-          },
-        }),
-      ],
+      of: [standaloneTwoColumnBodyMember()],
       hidden: ({parent}) => isColumnLoop(parent),
     }),
     defineField({
@@ -525,6 +546,13 @@ export default defineType({
           type: 'string',
         }),
         defineField({
+          name: 'bold',
+          title: 'Bold quote',
+          type: 'boolean',
+          description: 'Shows the quote text in extra bold, as on the live feature-page heroes.',
+          initialValue: false,
+        }),
+        defineField({
           name: 'quoterLogo',
           title: 'Logo',
           type: 'image',
@@ -541,61 +569,181 @@ export default defineType({
       hidden: ({parent}) => isColumnLoop(parent),
     }),
     defineField({
+      name: 'reviewBadges',
+      title: 'Review badges',
+      type: 'object',
+      group: 'content',
+      description:
+        'Optional strip of review awards (G2, Capterra...) under the buttons. Badges come from the global Review Badges document. Leave empty to hide.',
+      options: {collapsible: true, collapsed: true},
+      fields: [
+        defineField({
+          name: 'badgeSet',
+          title: 'Badges',
+          type: 'reference',
+          to: [{type: 'reviewBadgesGlobal'}],
+        }),
+        defineField({
+          name: 'label',
+          title: 'Caption',
+          type: 'string',
+          description: 'Short line above the badges, e.g. "Check out our consistently high industry ratings:".',
+        }),
+      ],
+      hidden: ({parent}) => isColumnLoop(parent),
+    }),
+    defineField({
       name: 'buttons',
       title: 'Buttons',
       type: 'array',
       group: 'content',
       description: 'Optional. Up to two buttons.',
       validation: (Rule) => Rule.max(2),
-      of: [
-        {
-          type: 'object',
-          name: 'standaloneTwoColumnButton',
-          title: 'Button',
-          fields: [
-            defineField({
-              name: 'label',
-              title: 'Label',
-              type: 'string',
-              validation: (Rule) => Rule.required(),
-            }),
-            defineField({
-              name: 'link',
-              title: 'Link',
-              type: 'object',
-              fields: linkFields,
-            }),
-            defineField({
-              name: 'style',
-              title: 'Variation',
-              type: 'string',
-              description: 'Choose the button look — not a free colour picker.',
-              options: {
-                list: toSanityList(STANDALONE_TWO_COLUMN_BUTTON_STYLES),
-                layout: 'dropdown',
-              },
-              initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.buttonStyle,
-            }),
-          ],
-          preview: {
-            select: {
-              label: 'label',
-              style: 'style',
-            },
-            prepare({label, style}) {
-              const labels = Object.fromEntries(
-                STANDALONE_TWO_COLUMN_BUTTON_STYLES.map((option) => [option.value, option.title]),
-              )
-              return {
-                title: label || 'Button',
-                subtitle: labels[style] || style,
-              }
-            },
-          },
-        },
-      ],
+      of: [standaloneTwoColumnButtonMember()],
       hidden: ({parent}) => isColumnLoop(parent),
     }),
+  ]
+}
+
+export default defineType({
+  name: 'standaloneTwoColumnBlock',
+  title: 'Standalone Two Column Block',
+  type: 'object',
+  icon: ImageIcon,
+  groups: [
+    {name: 'content', title: 'Content', default: true},
+    {name: 'media', title: 'Media'},
+    {name: 'layout', title: 'Layout'},
+  ],
+  fields: [
+    defineField({
+      name: 'theme',
+      title: 'Theme',
+      type: 'string',
+      group: 'layout',
+      description:
+        'Light theme uses dark text on a light background. Dark theme uses light text on a dark background. Colour options below follow the theme.',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_THEMES),
+        layout: 'radio',
+      },
+      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.theme,
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'background',
+      title: 'Background',
+      type: 'string',
+      group: 'layout',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS),
+        layout: 'radio',
+      },
+      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.background,
+      validation: (Rule) => Rule.required(),
+      components: {input: ThemeAwareTwoColumnBackgroundInput},
+    }),
+    defineField({
+      name: 'backgroundImage',
+      title: 'Background image',
+      type: 'image',
+      group: 'layout',
+      description:
+        'Optional decorative image behind the section, on top of the background colour. The block stays two columns. Decorative only: it has no alt text.',
+      options: {hotspot: true},
+    }),
+    defineField({
+      name: 'backgroundPosition',
+      title: 'Background image position',
+      type: 'string',
+      group: 'layout',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_BACKGROUND_POSITIONS),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.backgroundPosition,
+      hidden: ({parent}) => !parent?.backgroundImage?.asset,
+    }),
+    defineField({
+      name: 'backgroundSize',
+      title: 'Background image size',
+      type: 'string',
+      group: 'layout',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_BACKGROUND_SIZES),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.backgroundSize,
+      hidden: ({parent}) => !parent?.backgroundImage?.asset,
+    }),
+    defineField({
+      name: 'textColor',
+      title: 'Text colour',
+      type: 'string',
+      group: 'layout',
+      description: 'Applies to the heading, body, quote, and column loop. Options follow the theme.',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_TEXT_COLORS),
+        layout: 'radio',
+      },
+      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.textColor,
+      components: {input: ThemeAwareTextColorInput},
+    }),
+    defineField({
+      name: 'layout',
+      title: 'Layout',
+      type: 'string',
+      group: 'layout',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_LAYOUTS),
+        layout: 'radio',
+      },
+      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.layout,
+    }),
+    defineField({
+      name: 'rowMode',
+      title: 'Rows',
+      type: 'string',
+      group: 'layout',
+      description: 'Single is one section. Column loop repeats a slimmer title + text + image row.',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_ROW_MODES),
+        layout: 'radio',
+      },
+      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.rowMode,
+      hidden: ({parent}) => parent?.layout !== 'biggerLeft',
+    }),
+    defineField({
+      name: 'paddingTop',
+      title: 'Space above',
+      type: 'string',
+      group: 'layout',
+      description:
+        'Default suits a standalone section. Small or None lets this row sit close to the section above (for example, stacked feature rows on the same background).',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_PADDINGS),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.padding,
+    }),
+    defineField({
+      name: 'paddingBottom',
+      title: 'Space below',
+      type: 'string',
+      group: 'layout',
+      description:
+        'Use None when the next section continues the same background (for example, a hero followed by the logo wall).',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_PADDINGS),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.padding,
+    }),
+    ...rowFields(),
     defineField({
       name: 'columnLoop',
       title: 'Column loop',
@@ -644,6 +792,16 @@ export default defineType({
         },
       ],
     }),
+    defineField({
+      name: 'moreRows',
+      title: 'More rows',
+      type: 'array',
+      group: 'content',
+      description:
+        'Optional. Extra rows that continue this block on the same background, theme and layout (no gap between sections). Each row has its own text and media. Use separate blocks instead when a row needs a different background.',
+      hidden: ({parent}) => isColumnLoop(parent),
+      of: [defineArrayMember({type: 'standaloneTwoColumnRow'})],
+    }),
   ],
   preview: {
     select: {
@@ -665,6 +823,29 @@ export default defineType({
         title: (isLoop ? firstLoop : heading) || eyebrow || 'Standalone Two Column Block',
         subtitle: `${level}${theme || 'light'} · ${background || 'white'} · ${mode}`,
       }
+    },
+  },
+})
+
+/**
+ * One extra row inside a Standalone Two Column Block ("More rows"). Takes the
+ * block's background, theme, text colour and layout; owns only its content.
+ */
+export const standaloneTwoColumnRow = defineType({
+  name: 'standaloneTwoColumnRow',
+  title: 'Row',
+  type: 'object',
+  icon: ImageIcon,
+  groups: [
+    {name: 'content', title: 'Content', default: true},
+    {name: 'media', title: 'Media'},
+    {name: 'layout', title: 'Layout'},
+  ],
+  fields: rowFields(),
+  preview: {
+    select: {heading: 'heading.text', eyebrow: 'eyebrow.text', media: 'image'},
+    prepare({heading, eyebrow, media}) {
+      return {title: heading || eyebrow || 'Row', subtitle: 'More rows', media}
     },
   },
 })

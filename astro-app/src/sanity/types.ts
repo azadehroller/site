@@ -4,7 +4,19 @@ import type { StandaloneTwoColumnProps } from "../components/standaloneTwoColumn
 import type { CardsCarouselProps } from "../components/cardsCarousel/variants";
 import type { LogoCarouselProps } from "../components/logoCarousel/variants";
 import type { CtaBannerProps } from "../components/ctaBanner/variants";
+import type { BookingFormProps } from "../components/bookingForm/variants";
+import type { TrustedByProps } from "../components/trustedBy/variants";
+import type { StatsRowProps } from "../components/statsRow/variants";
+import type { FaqBlockProps } from "../components/faqBlock/variants";
+import type { CtaBandProps } from "../components/ctaBand/variants";
+import type { CardGridProps } from "../components/cardGrid/variants";
+import type { StandaloneOneColumnProps } from "../components/standaloneOneColumn/variants";
+import type { ComparisonListProps } from "../components/comparisonList/variants";
+import type { LegalNoticeProps } from "../components/legalNotice/variants";
+import type { FeatureCategoriesProps } from "../components/featureCategories/variants";
 import type { ReviewBadgesProps } from "../components/reviewBadges/variants";
+import type { FeatureIndustrySelectorProps } from "../components/featureIndustrySelector/variants";
+import type { FeatureSliderProps } from "../components/featureSlider/variants";
 import type { GlobalStatsDesign } from "../components/globalStats/options";
 
 // Column content types
@@ -712,7 +724,9 @@ export interface TestimonialItem {
   author?: string;
   position?: string;
   logo?: {
-    asset?: { _ref?: string; url?: string };
+    asset?: { _id?: string; _ref?: string; url?: string };
+    /** Company name for screen readers (projected at page level only). */
+    alt?: string;
   };
   link?: TestimonialLink;
 }
@@ -878,7 +892,7 @@ export interface Homepage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   title?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | CardsCarouselBlock | LogoCarouselBlock | CtaBannerBlock | ReviewBadgesBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | CardsCarouselBlock | LogoCarouselBlock | CtaBannerBlock | ReviewBadgesBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -888,7 +902,7 @@ export interface GetStartedPage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   title?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | BookingFormBlock | TrustedByBlock | StatsRowBlock | TestimonialCarouselReference | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -898,7 +912,7 @@ export interface IndustriesLandingPage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   title?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -908,7 +922,7 @@ export interface Page extends SEOFields {
   title?: string;
   slug: Slug;
   headerTheme?: "default" | "dark" | "light" | "industry_report";
-  sections?: (ColumnsBlock | Divider | Post | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
+  sections?: (ColumnsBlock | Divider | Post | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
 }
 
 export interface Feature extends SEOFields {
@@ -917,7 +931,7 @@ export interface Feature extends SEOFields {
   title?: string;
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | FeatureIndustrySelectorBlock | FeatureSliderBlock | ComparisonListBlock | LegalNoticeBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -927,7 +941,7 @@ export interface ProductPage extends SEOFields {
   title?: string;
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -937,7 +951,7 @@ export interface Industry extends SEOFields {
   title?: string;
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -950,7 +964,7 @@ export interface FeaturesLandingPage {
   _type: "featuresLandingPage";
   title?: string;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | FeatureCategoriesBlock | TestimonialCarouselReference | ReviewBadgesBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -962,7 +976,7 @@ export interface ProductLandingPage {
   _type: "productLandingPage";
   title?: string;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -973,7 +987,7 @@ export interface Partner extends SEOFields {
   title?: string;
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -982,7 +996,7 @@ export interface PartnersLandingPage extends SEOFields {
   _id: string;
   title?: string;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -993,7 +1007,7 @@ export interface Competitor extends SEOFields {
   title?: string;
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -1002,7 +1016,7 @@ export interface CompetitorsLandingPage extends SEOFields {
   _id: string;
   title?: string;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1237,7 +1251,7 @@ export interface LandingPage extends SEOFields {
   title: string;
   slug: { current: string };
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
   headerTheme?: "default" | "dark" | "light" | "industry_report";
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1248,7 +1262,7 @@ export interface Solution extends SEOFields {
   title: string;
   slug: { current: string };
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -1410,6 +1424,78 @@ export interface LogoCarouselBlock
 export interface CtaBannerBlock
   extends Omit<CtaBannerProps, 'documentId' | 'documentType'> {
   _type: 'ctaBanner';
+}
+
+/** Get Started hero: H1 and copy beside a HubSpot form (`hubspotForm` global). */
+export interface BookingFormBlock
+  extends Omit<BookingFormProps, 'documentId' | 'documentType'> {
+  _type: 'bookingFormBlock';
+}
+
+/** Get Started "Trusted by": H2, one customer quote, static logo wall image. */
+export interface TrustedByBlock
+  extends Omit<TrustedByProps, 'documentId' | 'documentType'> {
+  _type: 'trustedByBlock';
+}
+
+/** Get Started stats row: 2 to 4 typed figures with labels, no heading. */
+export interface StatsRowBlock
+  extends Omit<StatsRowProps, 'documentId' | 'documentType'> {
+  _type: 'statsRowBlock';
+}
+
+/** Site-wide FAQ section: H2 and native details/summary questions. */
+export interface FaqBlock
+  extends Omit<FaqBlockProps, 'documentId' | 'documentType'> {
+  _type: 'faqBlock';
+}
+
+/** Site-wide CTA band: H2, optional text and one button; one theme sets the colours. */
+export interface CtaBandBlock
+  extends Omit<CtaBandProps, 'documentId' | 'documentType'> {
+  _type: 'ctaBandBlock';
+}
+
+/** Feature pages "TAILORED FOR YOUR INDUSTRY": H2 and industry links from a global Feature Industry List. */
+export interface FeatureIndustrySelectorBlock
+  extends Omit<FeatureIndustrySelectorProps, 'documentId' | 'documentType'> {
+  _type: 'featureIndustrySelectorBlock';
+}
+
+/** Feature pages image slider: H2, then 2 or 3 crossfading images with a tab per slide. */
+export interface FeatureSliderBlock
+  extends Omit<FeatureSliderProps, 'documentId' | 'documentType'> {
+  _type: 'featureSliderBlock';
+}
+
+/** General one-column section intro: optional eyebrow, heading (H1 to H4), rich text, up to two buttons; centred or left. */
+export interface StandaloneOneColumnBlock
+  extends Omit<StandaloneOneColumnProps, 'documentId' | 'documentType'> {
+  _type: 'standaloneOneColumnBlock';
+}
+
+/** General card grid: optional eyebrow, H2, text, then up to 4 cards per row (icon, label, title, text, link). */
+export interface CardGridBlock
+  extends Omit<CardGridProps, 'documentId' | 'documentType'> {
+  _type: 'cardGridBlock';
+}
+
+/** Feature pages "HOW WE COMPARE": ROLLER (checks) vs Other Platforms (crosses). */
+export interface ComparisonListBlock
+  extends Omit<ComparisonListProps, 'documentId' | 'documentType'> {
+  _type: 'comparisonListBlock';
+}
+
+/** Feature pages legal notice card: eyebrow, H2, intro, one paragraph per region. */
+export interface LegalNoticeBlock
+  extends Omit<LegalNoticeProps, 'documentId' | 'documentType'> {
+  _type: 'legalNoticeBlock';
+}
+
+/** Features index "Explore all ROLLER features": H2, then groups (H3) of feature cards with a phone "Show more". */
+export interface FeatureCategoriesBlock
+  extends Omit<FeatureCategoriesProps, 'documentId' | 'documentType'> {
+  _type: 'featureCategoriesBlock';
 }
 
 /** Global review awards (self-hosted badge images with links): "See what other operators have to say". */

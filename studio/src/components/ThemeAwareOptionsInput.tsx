@@ -6,6 +6,7 @@ import {
   defaultStandaloneTwoColumnTextColor,
   resolveStandaloneTwoColumnTheme,
   STANDALONE_TWO_COLUMN_BACKGROUNDS,
+  STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_EYEBROW_COLORS,
   STANDALONE_TWO_COLUMN_TEXT_COLORS,
   standaloneTwoColumnOptionsForTheme,
@@ -14,6 +15,11 @@ import {
   type StandaloneTwoColumnTheme,
 } from '../../../astro-app/src/components/standaloneTwoColumn/options'
 import {CTA_BANNER_BACKGROUNDS} from '../../../astro-app/src/components/ctaBanner/options'
+import {STANDALONE_ONE_COLUMN_BACKGROUNDS} from '../../../astro-app/src/components/standaloneOneColumn/options'
+import {
+  STATS_ROW_BACKGROUNDS,
+  defaultStatsRowBackground,
+} from '../../../astro-app/src/components/statsRow/options'
 
 function createThemeAwareOptionsInput(
   allOptions: readonly StandaloneTwoColumnThemedOption[],
@@ -76,5 +82,23 @@ export const ThemeAwareEyebrowColorInput = createThemeAwareOptionsInput(
 /** CTA Banner backgrounds: the shared list plus the white-to-light-blue fade. */
 export const ThemeAwareCtaBannerBackgroundInput = createThemeAwareOptionsInput(
   CTA_BANNER_BACKGROUNDS,
+  defaultStandaloneTwoColumnBackground,
+)
+
+/** Stats Row backgrounds: the shared list plus soft blue (#EBF2FE). */
+export const ThemeAwareStatsRowBackgroundInput = createThemeAwareOptionsInput(
+  STATS_ROW_BACKGROUNDS,
+  defaultStatsRowBackground,
+)
+
+/** Standalone Two Column backgrounds: the shared list plus soft blue (#EBF2FE). */
+export const ThemeAwareTwoColumnBackgroundInput = createThemeAwareOptionsInput(
+  STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
+  defaultStandaloneTwoColumnBackground,
+)
+
+/** Standalone One Column backgrounds: the two-column list plus the navy gradient (hero). */
+export const ThemeAwareOneColumnBackgroundInput = createThemeAwareOptionsInput(
+  STANDALONE_ONE_COLUMN_BACKGROUNDS,
   defaultStandaloneTwoColumnBackground,
 )

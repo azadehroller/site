@@ -1,5 +1,33 @@
 ---
+/**
+ * Testimonial Carousel (global `testimonialCarousel` document)
+ *
+ * Two layouts:
+ * - `nested` (default): inside an old Columns section. Unchanged; the Columns
+ *   section supplies the background and spacing.
+ * - `section`: a page section of its own (TestimonialCarouselBlock). Spacing,
+ *   eyebrow, cards and icon positions copy live roller.software's HubSpot
+ *   `testimonial-carousel` module (module CSS, inline <style> and template
+ *   utilities). The page block supplies the background.
+ *
+ * Motion: unless the visitor prefers reduced motion, the script clones the
+ * list (inert, hidden from assistive tech) and the row scrolls on a loop, as
+ * on live. In the `section` layout:
+ *   - keyboard focus (:focus-visible) in the row stops the motion (not just
+ *     pauses it) and drops the edge fade: the real cards return to their
+ *     resting place and the row scrolls sideways, and the script scrolls the
+ *     focused card fully into view. When focus leaves, the row scrolls back to
+ *     the start and the loop restarts from the beginning. Mouse clicks do not
+ *     stop it, so a moving card does not jump under the pointer.
+ *   - without motion (reduced-motion preference or no scripting) the row is
+ *     static and scrolls sideways. It autoplays in Sanity Presentation too
+ *     (user decision 2026-12-15), so click-to-edit may land on inert clones.
+ *   - when no card is a link, the row itself is a focusable, labelled region
+ *     so keyboard users can scroll it.
+ * There is no pause button (open product decision; live has none).
+ */
 import { cleanStega } from "@utils/stega";
+import { createDataSanityAttrs, type SanityEditInfo } from "@utils/visualEditing";
 
 interface TestimonialLink {
   href?: string;
@@ -13,7 +41,7 @@ interface TestimonialItem {
   author?: string;
   position?: string;
   logo?: {
-    asset?: { _ref?: string; url?: string };
+    asset?: { _id?: string; _ref?: string; url?: string };
     alt?: string;
   };
   link?: TestimonialLink;
@@ -22,9 +50,29 @@ interface TestimonialItem {
 interface Props {
   eyebrow?: string;
   testimonials?: TestimonialItem[];
+  /** `section` = standalone page section matching live; default `nested`. */
+  layout?: 'nested' | 'section';
+  /** The global carousel document, for click-to-edit on cards and logos. */
+  globalDocumentId?: string;
+  globalDocumentType?: string;
 }
 
-const { eyebrow, testimonials } = Astro.props;
+const {
+  eyebrow,
+  testimonials,
+  layout = 'nested',
+  globalDocumentId,
+  globalDocumentType,
+} = Astro.props;
+
+const isSection = layout === 'section';
+
+// Section layout: with no linked card there is nothing to Tab to, so the row
+// becomes a focusable region keyboard users can scroll.
+const hasLinkedCard = Boolean(testimonials?.some((testimonial) => cleanStega(testimonial.link?.href)));
+const rowRegionAttrs = isSection && !hasLinkedCard
+  ? { tabindex: 0, role: 'region' as const, 'aria-label': cleanStega(eyebrow) || 'Testimonials' }
+  : {};
 
 // Helper to build rel attribute for links
 function buildRel(link?: TestimonialLink): string | undefined {
@@ -34,95 +82,103 @@ function buildRel(link?: TestimonialLink): string | undefined {
   if (link.openInNewTab) rels.push('noopener');
   return rels.length > 0 ? rels.join(' ') : undefined;
 }
+
+/** Edit info for a field of the global carousel document (only when given). */
+function globalFieldInfo(path: string): SanityEditInfo | null {
+  if (!globalDocumentId || !globalDocumentType) return null;
+  return { id: globalDocumentId, type: globalDocumentType, path };
+}
+
+function itemEditAttrs(itemKey: string | undefined, field?: string): Record<string, string> {
+  if (!itemKey) return {};
+  const base = `testimonials[_key=="${itemKey}"]`;
+  return createDataSanityAttrs(globalFieldInfo(field ? `${base}.${field}` : base));
+}
 ---
 
-<section 
-  class="testimonial-carousel padding-block-start-7 flex flex-col gap-6"
+<section
+  class:list={[
+    "testimonial-carousel padding-block-start-7 flex flex-col gap-6",
+    { "testimonial-carousel--section": isSection },
+  ]}
   data-sanity-edit-target
 >
   {eyebrow && (
-    <div class="text-eyebrow text-secondary-50 text-center" data-sanity-edit-target>
+    <div class="testimonial-carousel__eyebrow text-eyebrow text-secondary-50 text-center" data-sanity-edit-target>
       {eyebrow}
     </div>
   )}
-  <div class="testimonial-carousel--wrapper">
+  <div
+    class="testimonial-carousel--wrapper"
+    {...rowRegionAttrs}
+  >
     <div class="testimonial-carousel--wrapper__inner padding-block-end-5 flex flex-wrap justify-between gap-5">
       <ul class="flex list-none">
         {testimonials?.map((testimonial) => {
+          const itemKey = cleanStega(testimonial._key) || undefined;
           const logoUrl = testimonial.logo?.asset?.url;
-          const logoAlt = cleanStega(testimonial.logo?.alt) || cleanStega(testimonial.author) || 'Company logo';
+          // Section layout: the card link already reads the author, so a logo
+          // without alt text is decorative. Nested layout unchanged.
+          const logoAlt = isSection
+            ? cleanStega(testimonial.logo?.alt) || ''
+            : cleanStega(testimonial.logo?.alt) || cleanStega(testimonial.author) || 'Company logo';
           const href = cleanStega(testimonial.link?.href);
           const relAttr = buildRel(testimonial.link);
           const targetAttr = testimonial.link?.openInNewTab ? '_blank' : undefined;
-          
+          // A whole-card link when the testimonial has one, a plain box otherwise.
+          const CardBody = href ? 'a' : 'div';
+          // The edit attrs include data-sanity-edit-target; keep the bare one
+          // (nested layout, no global document) without emitting it twice.
+          const cardAttrs = {
+            'data-sanity-edit-target': true,
+            ...itemEditAttrs(itemKey),
+          };
+
           return (
-            <li class="testimonial-card text-center bg-neutral-white box-shadow-onlight-navy-40 gap-5 mo-card-md relative" data-sanity-edit-target>
-              {href ? (
-                <a 
-                  href={href} 
-                  class="testimonial-carousel--wrapper__inner--link grid gap-5"
-                  target={targetAttr}
-                  rel={relAttr}
-                >
-                  <div class="flex justify-center flex-col items-center gap-2">
-                    <div>
-                      <svg xmlns="http://www.w3.org/2000/svg" width="40" height="32" fill="none">
-                        <path fill="var(--bg-white-blue)" d="m11.79 0 5.238 4.248c-4.53 2.973-8.637 8.637-9.062 13.168.142 0 1.133-.142 1.841-.142 3.965 0 6.796 2.974 6.796 7.222C16.604 28.602 13.348 32 9.1 32 4.426 32 .32 28.177.32 21.239.32 12.602 5.276 4.673 11.79 0Zm22.654 0 5.24 4.248c-4.532 2.973-8.497 8.637-9.063 13.168.142 0 1.133-.142 1.84-.142 3.965 0 6.939 2.974 6.939 7.222 0 4.106-3.398 7.504-7.646 7.504-4.673 0-8.779-3.823-8.779-10.761 0-8.637 4.956-16.566 11.47-21.239Z"/>
-                      </svg>
-                    </div>
-                    <div class="text-2xl font-semibold text-primary-50" data-sanity-edit-target>{testimonial.content}</div>
+            <li
+              class="testimonial-card text-center bg-neutral-white box-shadow-onlight-navy-40 gap-5 mo-card-md relative"
+              {...cardAttrs}
+            >
+              <CardBody
+                href={href || undefined}
+                class="testimonial-carousel--wrapper__inner--link grid gap-5"
+                target={href ? targetAttr : undefined}
+                rel={href ? relAttr : undefined}
+              >
+                <div class="testimonial-card__head flex justify-center flex-col items-center gap-2">
+                  <div>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="32" fill="none" aria-hidden="true">
+                      <path fill="var(--bg-white-blue)" d="m11.79 0 5.238 4.248c-4.53 2.973-8.637 8.637-9.062 13.168.142 0 1.133-.142 1.841-.142 3.965 0 6.796 2.974 6.796 7.222C16.604 28.602 13.348 32 9.1 32 4.426 32 .32 28.177.32 21.239.32 12.602 5.276 4.673 11.79 0Zm22.654 0 5.24 4.248c-4.532 2.973-8.497 8.637-9.063 13.168.142 0 1.133-.142 1.84-.142 3.965 0 6.939 2.974 6.939 7.222 0 4.106-3.398 7.504-7.646 7.504-4.673 0-8.779-3.823-8.779-10.761 0-8.637 4.956-16.566 11.47-21.239Z"/>
+                    </svg>
                   </div>
-                  <div class="flex justify-center flex-col items-center gap-2 text-primary-50">
-                    <div class="text-lg font-semibold" data-sanity-edit-target>{testimonial.author}</div>
-                    <div class="text-lg" data-sanity-edit-target>{testimonial.position}</div>
-                    {logoUrl && (
-                      <div>
-                        <figure class="testimonial-logo grid justify-center items-center">
-                          <img 
-                            src={logoUrl} 
-                            alt={logoAlt}
-                            class="object-fill"
-                            loading="lazy"
-                          />
-                        </figure>
-                      </div>
-                    )}
+                  <div class="testimonial-card__quote text-2xl font-semibold text-primary-50" data-sanity-edit-target>{testimonial.content}</div>
+                </div>
+                <div class="testimonial-card__person flex justify-center flex-col items-center gap-2 text-primary-50">
+                  <div class="testimonial-card__name text-lg font-semibold" data-sanity-edit-target>{testimonial.author}</div>
+                  <div class="testimonial-card__role text-lg" data-sanity-edit-target>{testimonial.position}</div>
+                  {logoUrl && (
+                    <div>
+                      <figure class="testimonial-logo grid justify-center items-center" {...itemEditAttrs(itemKey, 'logo')}>
+                        <img
+                          src={logoUrl}
+                          alt={logoAlt}
+                          class="object-fill"
+                          loading="lazy"
+                        />
+                      </figure>
+                    </div>
+                  )}
+                  {href && (
                     <div class="absolute bottom-4 right-5 testimonial-carousel--wrapper__inner--link__icon">
-                      <svg class="transition duration-150 ease-out" xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none">
+                      <svg class="transition duration-150 ease-out" xmlns="http://www.w3.org/2000/svg" width="40" height="40" fill="none" aria-hidden="true">
                         <rect width="40" height="40" fill="var(--secondary-50)" rx="20"></rect>
                         <path fill="var(--neutral-white)" d="m20 12-1.41 1.41L24.17 19H12v2h12.17l-5.58 5.59L20 28l8-8-8-8Z"></path>
                       </svg>
                     </div>
-                  </div>
-                </a>
-              ) : (
-                <div class="testimonial-carousel--wrapper__inner--link grid gap-5">
-                  <div class="flex justify-center flex-col items-center gap-2">
-                    <div>
-                      <svg xmlns="http://www.w3.org/2000/svg" width="40" height="32" fill="none">
-                        <path fill="var(--bg-white-blue)" d="m11.79 0 5.238 4.248c-4.53 2.973-8.637 8.637-9.062 13.168.142 0 1.133-.142 1.841-.142 3.965 0 6.796 2.974 6.796 7.222C16.604 28.602 13.348 32 9.1 32 4.426 32 .32 28.177.32 21.239.32 12.602 5.276 4.673 11.79 0Zm22.654 0 5.24 4.248c-4.532 2.973-8.497 8.637-9.063 13.168.142 0 1.133-.142 1.84-.142 3.965 0 6.939 2.974 6.939 7.222 0 4.106-3.398 7.504-7.646 7.504-4.673 0-8.779-3.823-8.779-10.761 0-8.637 4.956-16.566 11.47-21.239Z"/>
-                      </svg>
-                    </div>
-                    <div class="text-2xl font-semibold text-primary-50" data-sanity-edit-target>{testimonial.content}</div>
-                  </div>
-                  <div class="flex justify-center flex-col items-center gap-2 text-primary-50">
-                    <div class="text-lg font-semibold" data-sanity-edit-target>{testimonial.author}</div>
-                    <div class="text-lg" data-sanity-edit-target>{testimonial.position}</div>
-                    {logoUrl && (
-                      <div>
-                        <figure class="testimonial-logo grid justify-center items-center">
-                          <img 
-                            src={logoUrl} 
-                            alt={logoAlt}
-                            class="object-fill"
-                            loading="lazy"
-                          />
-                        </figure>
-                      </div>
-                    )}
-                  </div>
+                  )}
+                  {href && isSection && <span class="sr-only">, read the case study</span>}
                 </div>
-              )}
+              </CardBody>
             </li>
           );
         })}
@@ -176,7 +232,7 @@ function buildRel(link?: TestimonialLink): string | undefined {
       transform: translate(calc(-50% - 0.5rem));
     }
   }
-  
+
   .testimonial-carousel--wrapper__inner--link:hover .testimonial-carousel--wrapper__inner--link__icon svg {
     transform: scale(1.2) rotate(-45deg);
   }
@@ -196,19 +252,220 @@ function buildRel(link?: TestimonialLink): string | undefined {
     max-width: 47rem;
     flex-shrink: 0;
   }
+
+  /* ═══ Section layout (page level) ══════════════════════════════════════════
+     Values in comments are live roller.software/get-started: the HubSpot
+     testimonial-carousel module CSS, its inline <style>, and the template's
+     Tailwind utilities. Live's Tailwind scale is custom (gap-5 = 2rem, gap-2 =
+     .5rem, bottom-4 = 1.5rem, right-5 = 2rem); live's rem is 14.224px below
+     768px, so rem values multiply by --phone-rem-scale. px values on live
+     (module CSS, card padding) do not scale. Every rule below is scoped to
+     .testimonial-carousel--section so the nested layout above is unchanged. */
+
+  /* Live: section.w-screen with -50vw margins inside a full-width row. The
+     block is already full width here, so no breakout (this also avoids a
+     scrollbar-wide horizontal overflow). Module CSS: gap 32px, padding-top
+     48px, 64px from 768px. Body on live: Proxima Nova, leading-snug,
+     break-words. */
+  .testimonial-carousel--section {
+    width: auto;
+    position: static;
+    margin-inline: 0;
+    gap: var(--spacing-8);
+    padding-block-start: var(--spacing-12);
+    font-family: var(--font-family-brand);
+    line-height: 1.375; /* live body leading-snug, no token */
+    overflow-wrap: break-word;
+  }
+
+  /* Live: strong.uppercase.font-extrabold.text-center; module CSS overrides
+     its red with #0960f6 and pads it 0 32px. Size is the body's 1rem (16px;
+     kept at 16px on phones, the site's body-size rule). */
+  .testimonial-carousel--section .testimonial-carousel__eyebrow {
+    padding-inline: var(--spacing-8);
+    color: var(--blue-50);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-800);
+    line-height: inherit;
+    letter-spacing: normal;
+    text-transform: uppercase;
+  }
+
+  /* Live inline style: flex, wrap; markup gap-5 (2rem). No bottom padding
+     here: the list carries it. */
+  .testimonial-carousel--section .testimonial-carousel--wrapper__inner {
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale));
+    padding-block-end: 0;
+  }
+
+  /* Live module CSS: ul margin 0, padding-bottom 64px, 80px from 768px. No
+     gap between cards: each card has 1em side margins. */
+  .testimonial-carousel--section .testimonial-carousel--wrapper__inner ul {
+    gap: 0;
+    margin: 0;
+    padding: 0 0 var(--spacing-16);
+  }
+
+  /* Live card: rounded-[32px], white, shadow-onlight-navy-40 (deeper on
+     hover), .mo-card-md padding 24px (32px from 1032px), li line-height 1.4. */
+  .testimonial-carousel--section .testimonial-card {
+    padding: var(--spacing-6);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadown-onlight-navy-40);
+    line-height: var(--line-height-22);
+  }
+
+  .testimonial-carousel--section .testimonial-card:hover {
+    box-shadow: var(--shadown-onlight-navy-40-hover);
+  }
+
+  /* Live inline style when animated: li width 47rem, margin 0 1em. */
+  .testimonial-carousel--section .testimonial-carousel--wrapper[data-animated="true"] .testimonial-carousel--wrapper__inner ul li {
+    width: calc(47rem * var(--phone-rem-scale)); /* live w 47rem, no token */
+    max-width: none;
+    margin: 0 calc(var(--spacing-4) * var(--phone-rem-scale));
+  }
+
+  /* Live has no hover pause. Keyboard focus in the row stops the motion and
+     the edge fade (pausing is not enough: a paused card can sit off-screen or
+     in the fade). The real cards return to the start and the row scrolls
+     sideways, so the focused card can be brought fully into view; the script
+     scrolls it back when focus leaves. :focus-visible, not :focus-within, so a
+     mouse click on a moving card (which focuses the link in Chrome and
+     Firefox) does not make the row jump between mousedown and mouseup. :is()
+     keeps the rule working where :has() is unsupported. */
+  .testimonial-carousel--section .testimonial-carousel--wrapper:is(:focus-visible, :has(:focus-visible)) {
+    -webkit-mask: none;
+    mask: none;
+    overflow-x: auto;
+  }
+
+  .testimonial-carousel--section .testimonial-carousel--wrapper:is(:focus-visible, :has(:focus-visible)) .testimonial-carousel--wrapper__inner {
+    animation: none;
+  }
+
+  /* The row is focusable only when no card is a link. Inset so the section's
+     overflow does not clip the ring. */
+  .testimonial-carousel--section .testimonial-carousel--wrapper[role="region"]:focus-visible {
+    outline: 2px solid var(--primary-50);
+    outline-offset: -2px;
+  }
+
+  /* Before the script runs, cards already have their animated size, so
+     nothing shifts when the row starts moving. */
+  .testimonial-carousel--section .testimonial-carousel--wrapper:not([data-animated="true"]) ul li {
+    width: calc(47rem * var(--phone-rem-scale)); /* live w 47rem, no token */
+    min-width: 0;
+    margin: 0 calc(var(--spacing-4) * var(--phone-rem-scale));
+  }
+
+  /* No motion (reduced-motion preference or no scripting): the row never
+     animates, so it scrolls sideways and every card can be reached and read.
+     Cards are capped so the next one shows at the edge on phones. */
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    .testimonial-carousel--section .testimonial-carousel--wrapper:not([data-animated="true"]) {
+      overflow-x: auto;
+    }
+
+    .testimonial-carousel--section .testimonial-carousel--wrapper:not([data-animated="true"]) ul li {
+      width: min(calc(47rem * var(--phone-rem-scale)), calc(100vw - var(--spacing-16)));
+    }
+  }
+
+  /* Live link: grid gap-5 (2rem); Tailwind preflight link colour. */
+  .testimonial-carousel--section .testimonial-carousel--wrapper__inner--link {
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale));
+    color: inherit;
+    text-decoration: none;
+  }
+
+  /* Live: quote mark and quote, then name, role and logo, each stack gap-2. */
+  .testimonial-carousel--section .testimonial-card__head,
+  .testimonial-carousel--section .testimonial-card__person {
+    gap: calc(var(--spacing-2) * var(--phone-rem-scale));
+  }
+
+  /* Live text-2xl: 1.5rem / 2rem, semibold. */
+  .testimonial-carousel--section .testimonial-card__quote {
+    font-size: calc(var(--font-size-24) * var(--phone-rem-scale));
+    line-height: 1.3333; /* live 2rem on 1.5rem, no token */
+  }
+
+  /* Live text-lg: 1.125rem / 1.75rem (16px on phones). */
+  .testimonial-carousel--section .testimonial-card__name,
+  .testimonial-carousel--section .testimonial-card__role {
+    font-size: calc(var(--font-size-18) * var(--phone-rem-scale));
+    line-height: 1.5556; /* live 1.75rem on 1.125rem, no token */
+  }
+
+  /* Live: absolute bottom-4 right-5; the arrow turns on hover over 150ms. */
+  .testimonial-carousel--section .testimonial-carousel--wrapper__inner--link__icon {
+    inset-block-end: calc(var(--spacing-6) * var(--phone-rem-scale));
+    inset-inline-end: calc(var(--spacing-8) * var(--phone-rem-scale));
+  }
+
+  .testimonial-carousel--section .testimonial-carousel--wrapper__inner--link__icon svg {
+    transition: transform 150ms ease-out;
+  }
+
+  @media (min-width: 768px) {
+    .testimonial-carousel--section {
+      padding-block-start: var(--spacing-16);
+    }
+
+    .testimonial-carousel--section .testimonial-carousel--wrapper__inner ul {
+      padding-block-end: var(--spacing-20);
+    }
+  }
+
+  @media (min-width: 1032px) {
+    .testimonial-carousel--section .testimonial-card {
+      padding: var(--spacing-8);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .testimonial-carousel--section .testimonial-carousel--wrapper__inner--link__icon svg {
+      transition: none;
+    }
+  }
 </style>
 
 <script>
   // Testimonial carousel animation script
   const addTestimonialAnimation = () => {
     const items = document.querySelectorAll('.testimonial-carousel--wrapper');
-    
+
     items.forEach((item) => {
       item.setAttribute("data-animated", "true");
 
+      // Section layout: CSS stops the motion while keyboard focus is in the
+      // row. Bring the focused card into view once that style applies, and
+      // scroll back to the start when focus leaves so the loop restarts cleanly.
+      const section = item.closest(".testimonial-carousel--section");
+      if (section) {
+        item.addEventListener("focusin", (event) => {
+          const target = event.target;
+          if (!(target instanceof Element)) return;
+          requestAnimationFrame(() => {
+            if (target.matches(":focus-visible")) {
+              target.scrollIntoView({ block: "nearest", inline: "nearest" });
+            }
+          });
+        });
+        item.addEventListener("focusout", () => {
+          // Wait for focus to land: a window blur keeps the card focused.
+          requestAnimationFrame(() => {
+            if (item.contains(document.activeElement)) return;
+            item.scrollLeft = 0;
+            section.scrollLeft = 0;
+          });
+        });
+      }
+
       const itemInner = item.querySelector(".testimonial-carousel--wrapper__inner");
       if (!itemInner) return;
-      
+
       const itemContent = Array.from(itemInner.children);
 
       itemContent.forEach((content) => {

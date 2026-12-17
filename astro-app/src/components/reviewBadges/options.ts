@@ -5,26 +5,27 @@
  * these lists. Theme, background, text colour, eyebrow colour and section
  * spacing reuse the Standalone Two Column lists (same constrained palette and
  * spacing steps as the other homepage sections, and the Studio theme-aware
- * inputs work as-is).
+ * inputs work as-is). Backgrounds include soft blue (#EBF2FE), as on the
+ * live features index.
  *
  * Badges come from a global Review Badges document (`reviewBadgesGlobal`):
  * self-hosted images with links, edited once for every page. No third-party
  * embed scripts or image requests.
  */
 import {
-  STANDALONE_TWO_COLUMN_BACKGROUNDS,
+  STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_EYEBROW_COLORS,
   STANDALONE_TWO_COLUMN_PADDINGS,
   STANDALONE_TWO_COLUMN_TEXT_COLORS,
   STANDALONE_TWO_COLUMN_THEMES,
   isStandaloneTwoColumnDarkTheme,
-  resolveStandaloneTwoColumnBackground,
+  resolveStandaloneTwoColumnSectionBackground,
   resolveStandaloneTwoColumnEyebrowColor,
   resolveStandaloneTwoColumnPadding,
   resolveStandaloneTwoColumnTextColor,
   resolveStandaloneTwoColumnTheme,
   toSanityList,
-  type StandaloneTwoColumnBackground,
+  type StandaloneTwoColumnSectionBackground,
   type StandaloneTwoColumnEyebrowColor,
   type StandaloneTwoColumnPadding,
   type StandaloneTwoColumnTextColor,
@@ -34,7 +35,7 @@ import {
 export { toSanityList };
 
 export const REVIEW_BADGES_THEMES = STANDALONE_TWO_COLUMN_THEMES;
-export const REVIEW_BADGES_BACKGROUNDS = STANDALONE_TWO_COLUMN_BACKGROUNDS;
+export const REVIEW_BADGES_BACKGROUNDS = STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS;
 export const REVIEW_BADGES_TEXT_COLORS = STANDALONE_TWO_COLUMN_TEXT_COLORS;
 export const REVIEW_BADGES_EYEBROW_COLORS = STANDALONE_TWO_COLUMN_EYEBROW_COLORS;
 export const REVIEW_BADGES_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
@@ -82,7 +83,7 @@ export const REVIEW_BADGES_DEFAULTS = {
 type OptionValue<T extends readonly { value: string }[]> = T[number]['value'];
 
 export type ReviewBadgesTheme = StandaloneTwoColumnTheme;
-export type ReviewBadgesBackground = StandaloneTwoColumnBackground;
+export type ReviewBadgesBackground = StandaloneTwoColumnSectionBackground;
 export type ReviewBadgesTextColor = StandaloneTwoColumnTextColor;
 export type ReviewBadgesEyebrowColor = StandaloneTwoColumnEyebrowColor;
 export type ReviewBadgesPadding = StandaloneTwoColumnPadding;
@@ -99,7 +100,7 @@ function resolveOption<T extends readonly { value: string }[]>(
 }
 
 export const resolveReviewBadgesTheme = resolveStandaloneTwoColumnTheme;
-export const resolveReviewBadgesBackground = resolveStandaloneTwoColumnBackground;
+export const resolveReviewBadgesBackground = resolveStandaloneTwoColumnSectionBackground;
 export const resolveReviewBadgesTextColor = resolveStandaloneTwoColumnTextColor;
 export const resolveReviewBadgesEyebrowColor = resolveStandaloneTwoColumnEyebrowColor;
 export const resolveReviewBadgesPadding = resolveStandaloneTwoColumnPadding;

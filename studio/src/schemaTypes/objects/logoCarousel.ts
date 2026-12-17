@@ -6,8 +6,10 @@ import {
   LOGO_CAROUSEL_DEFAULTS,
   LOGO_CAROUSEL_HEADING_LEVELS,
   LOGO_CAROUSEL_LIMITS,
+  LOGO_CAROUSEL_LOGO_COLOURS,
   LOGO_CAROUSEL_PADDINGS,
   LOGO_CAROUSEL_REGION_MODES,
+  LOGO_CAROUSEL_STYLES,
   LOGO_CAROUSEL_TEXT_COLORS,
   LOGO_CAROUSEL_THEMES,
   toSanityList,
@@ -98,13 +100,39 @@ export default defineType({
       type: 'string',
       group: 'layout',
       description:
-        'Dark shows the logos in their own colours. Light shows them as dark one-colour logos, because the logo artwork is made for dark backgrounds.',
+        'Light is dark text on a light background, dark is light text on a dark background. Pick the Logo Set made for that background (Light Background or Dark Background).',
       options: {
         list: toSanityList(LOGO_CAROUSEL_THEMES),
         layout: 'radio',
       },
       initialValue: LOGO_CAROUSEL_DEFAULTS.theme,
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'logoColour',
+      title: 'Logo colours',
+      type: 'string',
+      group: 'layout',
+      description:
+        'Original shows each logo as uploaded (live). One colour turns them into dark silhouettes on the light theme, for white logo artwork; no effect on the dark theme.',
+      options: {
+        list: toSanityList(LOGO_CAROUSEL_LOGO_COLOURS),
+        layout: 'radio',
+      },
+      initialValue: LOGO_CAROUSEL_DEFAULTS.logoColour,
+    }),
+    defineField({
+      name: 'style',
+      title: 'Size',
+      type: 'string',
+      group: 'layout',
+      description:
+        'Homepage matches the live homepage strip. Feature page matches the strip under the live feature-page heroes: lighter heading, more space above the logos and logos closer together.',
+      options: {
+        list: toSanityList(LOGO_CAROUSEL_STYLES),
+        layout: 'radio',
+      },
+      initialValue: LOGO_CAROUSEL_DEFAULTS.style,
     }),
     defineField({
       name: 'background',

@@ -1,0 +1,432 @@
+---
+/**
+ * Standalone One Column Block
+ * One column of copy, no media: optional eyebrow, heading (H1 to H4), rich
+ * text and up to two buttons, centred (default) or left aligned. The live
+ * heading-composition section intro (BLK-02), e.g. features index
+ * "USER REVIEWS / See what other operators have to say".
+ *
+ * Theme, backgrounds, colours, sizes, spacing and buttons share the
+ * Standalone Two Column options, resolvers and link helper. Two additions of
+ * its own serve text-only heroes (live roller.software/features): the navy
+ * gradient background and the extra large paragraph size.
+ */
+import { PortableText } from 'astro-portabletext';
+import type { PortableTextBlock } from '@portabletext/types';
+import { cleanStega } from '@utils/stega';
+import { createDataSanityAttrs, isVisualEditingEnabled, type SanityEditInfo } from '@utils/visualEditing';
+import WistiaTrigger from '@components/ui/WistiaTrigger.astro';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import Button from '@components/foundation/Button.astro';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import { standaloneButtonHref } from './standaloneTwoColumn/links';
+import type { StandaloneOneColumnProps } from './standaloneOneColumn/variants';
+import {
+  isStandaloneOneColumnDarkTheme,
+  resolveStandaloneOneColumnAlignment,
+  resolveStandaloneOneColumnBackground,
+  resolveStandaloneOneColumnBackgroundPosition,
+  resolveStandaloneOneColumnBackgroundSize,
+  resolveStandaloneOneColumnBodySize,
+  resolveStandaloneOneColumnButtonAction,
+  resolveStandaloneOneColumnButtonStyle,
+  resolveStandaloneOneColumnEyebrowColor,
+  resolveStandaloneOneColumnHeadingLevel,
+  resolveStandaloneOneColumnPadding,
+  resolveStandaloneOneColumnTextColor,
+  resolveStandaloneOneColumnTheme,
+  standaloneOneColumnButtonAppearance,
+  STANDALONE_ONE_COLUMN_LIMITS,
+} from './standaloneOneColumn/variants';
+
+export type Props = StandaloneOneColumnProps;
+
+const {
+  _key: blockKey,
+  theme: rawTheme,
+  background: rawBackground,
+  textColor: rawTextColor,
+  backgroundImage,
+  backgroundPosition: rawBackgroundPosition,
+  backgroundSize: rawBackgroundSize,
+  alignment: rawAlignment,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  eyebrow,
+  heading,
+  body,
+  bodySize: rawBodySize,
+  buttons,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const theme = resolveStandaloneOneColumnTheme(cleanStega(rawTheme), cleanStega(rawBackground));
+const background = resolveStandaloneOneColumnBackground(cleanStega(rawBackground), theme);
+const textColor = resolveStandaloneOneColumnTextColor(cleanStega(rawTextColor), theme);
+const backgroundPosition = resolveStandaloneOneColumnBackgroundPosition(cleanStega(rawBackgroundPosition));
+const backgroundSize = resolveStandaloneOneColumnBackgroundSize(cleanStega(rawBackgroundSize));
+const alignment = resolveStandaloneOneColumnAlignment(cleanStega(rawAlignment));
+const paddingTop = resolveStandaloneOneColumnPadding(cleanStega(rawPaddingTop));
+const paddingBottom = resolveStandaloneOneColumnPadding(cleanStega(rawPaddingBottom));
+// The level drives the look too: H1 gets the hero size, H2 to H4 the section size.
+const HeadingTag = resolveStandaloneOneColumnHeadingLevel(cleanStega(heading?.level));
+const bodySize = resolveStandaloneOneColumnBodySize(cleanStega(rawBodySize));
+const eyebrowColor = resolveStandaloneOneColumnEyebrowColor(cleanStega(eyebrow?.color), theme);
+const isDark = isStandaloneOneColumnDarkTheme(theme);
+
+const eyebrowText = cleanStega(eyebrow?.text).trim() ? eyebrow?.text : '';
+const headingText = cleanStega(heading?.text).trim() ? heading?.text : '';
+// Drop empty paragraphs so an untouched body never leaves an empty wrapper.
+const bodyBlocks: PortableTextBlock[] = (Array.isArray(body) ? body : []).filter((block) => {
+  if (block?._type !== 'block') return Boolean(block?._type);
+  const children = Array.isArray(block.children) ? block.children : [];
+  return children.some((child) => typeof child?.text === 'string' && cleanStega(child.text).trim().length > 0);
+});
+const visibleButtons = (buttons ?? [])
+  .filter((btn) => cleanStega(btn?.label).trim())
+  .slice(0, STANDALONE_ONE_COLUMN_LIMITS.buttonsMax);
+const hasCopy = Boolean(eyebrowText || headingText || bodyBlocks.length > 0);
+
+const visualEditing = isVisualEditingEnabled();
+const hasVideoButton = visibleButtons.some(
+  (btn) => resolveStandaloneOneColumnButtonAction(cleanStega(btn.action)) === 'wistia' && cleanStega(btn.wistiaId),
+);
+const portableTextComponents = { mark: { link: PortableTextLink } };
+
+const blockPath = documentId && documentType && blockKey ? `sections[_key=="${blockKey}"]` : null;
+
+function fieldInfo(field: string): SanityEditInfo | null {
+  if (!documentId || !documentType || !blockPath) return null;
+  return { id: documentId, type: documentType, path: `${blockPath}.${field}` };
+}
+
+// Decorative background image (CSS only, no alt text).
+const backgroundImageSrc = buildResponsiveImage(backgroundImage, [2000])?.src || '';
+
+const sectionClass = [
+  `bg-${background}`,
+  backgroundImageSrc && 'has-bg-image',
+  backgroundImageSrc && `bgpos-${backgroundPosition}`,
+  backgroundImageSrc && `bgsize-${backgroundSize}`,
+  paddingTop !== 'default' && `pt-${paddingTop}`,
+  paddingBottom !== 'default' && `pb-${paddingBottom}`,
+  isDark ? 'dark' : 'light',
+  `text-${textColor}`,
+  `align-${alignment}`,
+].filter(Boolean).join(' ');
+---
+
+{(hasCopy || visibleButtons.length > 0) && (
+  <section
+    class={sectionClass}
+    style={backgroundImageSrc ? `--s1c-bg-image: url("${backgroundImageSrc}")` : undefined}
+    {...createDataSanityAttrs(blockPath ? { id: documentId!, type: documentType!, path: blockPath } : null)}
+  >
+    <div class="inner">
+      {hasCopy && (
+        <div class:list={['copy', { 'copy--wide': bodySize === 'xlarge' }]}>
+          {eyebrowText && (
+            <strong class={`eyebrow eyebrow--${eyebrowColor}`} {...createDataSanityAttrs(fieldInfo('eyebrow'))}>
+              {eyebrowColor === 'gradient' ? <span class="eyebrow__text">{eyebrowText}</span> : eyebrowText}
+            </strong>
+          )}
+
+          {headingText && (
+            <HeadingTag class="heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
+              {headingText}
+            </HeadingTag>
+          )}
+
+          {bodyBlocks.length > 0 && (
+            <div class={`body body--${bodySize}`} {...createDataSanityAttrs(fieldInfo('body'))}>
+              <PortableText value={bodyBlocks} components={portableTextComponents} onMissingComponent={false} />
+            </div>
+          )}
+        </div>
+      )}
+
+      {visibleButtons.length > 0 && (
+        <div class="actions">
+          {visibleButtons.map((btn) => {
+            const style = resolveStandaloneOneColumnButtonStyle(cleanStega(btn.style));
+            const action = resolveStandaloneOneColumnButtonAction(cleanStega(btn.action));
+            const videoId = action === 'wistia' ? cleanStega(btn.wistiaId) : '';
+            const href = videoId ? undefined : standaloneButtonHref(btn);
+            const appearance = standaloneOneColumnButtonAppearance(style, theme);
+            const btnEdit = blockPath && btn._key
+              ? { id: documentId!, type: documentType!, path: `${blockPath}.buttons[_key=="${btn._key}"]` }
+              : null;
+
+            return (
+              <Button
+                label={btn.label}
+                href={href}
+                openInNewTab={videoId ? false : (btn.link?.openInNewTab ?? false)}
+                noFollow={videoId ? false : (btn.link?.noFollow ?? false)}
+                editAttrs={createDataSanityAttrs(btnEdit)}
+                /* In visual editing the button stays a plain click-to-edit target (no video). */
+                extraAttrs={videoId && !visualEditing ? { 'data-video': videoId, 'aria-haspopup': 'dialog' } : undefined}
+                {...appearance}
+              />
+            );
+          })}
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+{hasVideoButton && !visualEditing && <WistiaTrigger />}
+
+<style>
+  /* ─── Section root (same padding steps as the two-column block) ─────────── */
+  section {
+    container-type: inline-size;
+    display: flex;
+    justify-content: center;
+    padding-block: var(--spacing-20);
+    padding-inline: var(--spacing-12);
+  }
+
+  @media (min-width: 48rem) {
+    section {
+      padding-inline: var(--spacing-16);
+    }
+  }
+
+  section.pt-small { padding-block-start: var(--spacing-10); }
+  section.pt-none  { padding-block-start: 0; }
+  section.pb-small { padding-block-end: var(--spacing-10); }
+  section.pb-none  { padding-block-end: 0; }
+
+  /* ─── Surfaces (same tokens as the two-column block) ────────────────────── */
+  section.bg-white     { background-color: var(--neutral-white); }
+  section.bg-lightBlue { background-color: var(--blue-99); }
+  section.bg-navy      { background-color: var(--primary-50); }
+  section.bg-darkBlue  { background-color: var(--blue-10); }
+  section.bg-softBlue  { background-color: var(--blue-95); }
+  /* Live hero gradient over solid navy. A background image, when set,
+     replaces the gradient (rule below); the navy stays beneath it. */
+  section.bg-navyGradient {
+    background-color: var(--primary-50);
+    background-image: var(--gradient-hero-navy);
+  }
+
+  section.has-bg-image {
+    background-image: var(--s1c-bg-image);
+    background-repeat: no-repeat;
+  }
+  section.bgpos-center { background-position: center center; }
+  section.bgpos-top    { background-position: center top; }
+  section.bgpos-bottom { background-position: center bottom; }
+  section.bgsize-cover   { background-size: cover; }
+  section.bgsize-contain { background-size: contain; }
+
+  section.text-navy      { color: var(--primary-50); }
+  section.text-dark      { color: var(--blue-10); }
+  section.text-white     { color: var(--neutral-white); }
+  section.text-lightBlue { color: var(--primary-20); }
+
+  /* ─── Column ────────────────────────────────────────────────────────────
+     The heading may use the wider container (1012px; live centred intros
+     run to about 860px); body copy keeps a readable measure (768px). A hero
+     intro widens both to 1312px (.copy--wide). Left aligned
+     sits at the start of the page grid (1312px), like the two-column copy. */
+  .inner {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+    width: 100%;
+    max-inline-size: var(--container-xl);
+    min-width: 0;
+  }
+
+  section.align-center .inner {
+    align-items: center;
+    text-align: center;
+  }
+
+  /* 24px between eyebrow, heading and body (21.3px on phones), the same
+     spacing as the two-column copy. */
+  .copy {
+    display: flex;
+    flex-direction: column;
+    align-items: inherit;
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+    width: 100%;
+    max-inline-size: var(--container-lg);
+    min-width: 0;
+  }
+
+  /* Hero intro (extra large paragraph): heading and text may use the full
+     1312px column, as on the live /features hero (two lines at 1440px). */
+  .copy--wide {
+    max-inline-size: var(--container-xl);
+  }
+
+  @container (min-width: 512px) {
+    .inner {
+      gap: var(--spacing-10);
+    }
+  }
+
+  /* ─── Eyebrow (never a heading) ─────────────────────────────────────────── */
+  .eyebrow {
+    display: block;
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    letter-spacing: 0;
+    text-transform: uppercase;
+    line-height: var(--line-height-24);
+  }
+
+  .eyebrow--red       { color: var(--secondary-50); }
+  .eyebrow--blue      { color: var(--blue-50); }
+  .eyebrow--navy      { color: var(--primary-50); }
+  .eyebrow--dark      { color: var(--blue-10); }
+  .eyebrow--lightBlue { color: var(--primary-20); }
+  .eyebrow--white     { color: var(--neutral-white); }
+  /* Gradient on an inline span, solid red fallback (same as two-column). */
+  .eyebrow--gradient {
+    color: var(--secondary-50);
+  }
+
+  @supports ((background-clip: text) or (-webkit-background-clip: text)) {
+    .eyebrow--gradient .eyebrow__text {
+      background-image: var(--gradient-eyebrow);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      color: transparent;
+    }
+  }
+
+  @supports ((background-clip: text) or (-webkit-background-clip: text)) and (background-image: linear-gradient(in oklch, red, blue)) {
+    .eyebrow--gradient .eyebrow__text {
+      background-image: var(--gradient-eyebrow-oklch);
+    }
+  }
+
+  @media (forced-colors: active) {
+    .eyebrow--gradient .eyebrow__text {
+      -webkit-text-fill-color: CanvasText;
+      color: CanvasText;
+    }
+  }
+
+  /* ─── Heading: H2 to H4 use the live h2 scale, fluid 32 → 48px ─────────── */
+  .heading {
+    margin: 0;
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+    overflow-wrap: break-word;
+    text-wrap: balance;
+    color: inherit;
+  }
+
+  /* As the page h1 it follows the live heading-composition h1 (the
+     /features hero): 40px on phones, 48px from 768px, 1.25 line height
+     (live 40/50px and 48/60px). Live sets these in px, so unlike most
+     tokens here they are not multiplied by --phone-rem-scale. */
+  h1.heading {
+    font-size: var(--font-size-40);
+  }
+
+  @media (min-width: 48rem) {
+    h1.heading {
+      font-size: var(--font-size-48);
+    }
+  }
+
+  /* ─── Body ──────────────────────────────────────────────────────────────── */
+  .body {
+    width: 100%;
+    max-inline-size: var(--container-md);
+    color: inherit;
+  }
+
+  .body--small  { font-size: var(--font-size-14); line-height: var(--line-height-24); }
+  .body--normal { font-size: var(--font-size-16); line-height: var(--line-height-24); }
+  .body--large  { font-size: var(--font-size-16); line-height: var(--line-height-24); }
+
+  @media (min-width: 48rem) {
+    .body--large { font-size: var(--font-size-18); }
+  }
+
+  /* Hero intro: live `.s-hero .text-lg span` (1.5rem: 21.3px on phones,
+     24px from 768px; lines measured about 29px apart at 1440px, so 1.2).
+     Drops the 768px measure and fills the wide copy column (1312px). */
+  .body--xlarge {
+    max-inline-size: none;
+    font-size: calc(var(--font-size-24) * var(--phone-rem-scale));
+    line-height: var(--line-height-19);
+  }
+
+  /* The base p rule (typography.css) sets 1.4; the hero intro keeps 1.2. */
+  .body--xlarge :global(p) { line-height: inherit; }
+
+  .body :global(p) { font-size: inherit; }
+
+  .body :global(p),
+  .body :global(ul),
+  .body :global(ol),
+  .body :global(li) {
+    margin: 0;
+  }
+
+  .body :global(p + p),
+  .body :global(p + ul),
+  .body :global(p + ol),
+  .body :global(ul + p),
+  .body :global(ol + p) {
+    padding-block-start: var(--spacing-4);
+  }
+
+  .body :global(ul),
+  .body :global(ol) {
+    padding-inline-start: 1.25em;
+  }
+
+  /* Centred: a list stays left aligned as one centred block, so bullets line up. */
+  section.align-center .body :global(ul),
+  section.align-center .body :global(ol) {
+    display: inline-block;
+    text-align: start;
+  }
+
+  .body :global(li + li) {
+    padding-block-start: var(--spacing-2);
+  }
+
+  .body :global(strong) { font-weight: var(--font-weight-700); }
+  .body :global(em) { font-style: italic; }
+  .body :global(a) {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .body :global(a:hover) { text-decoration: none; }
+
+  .body :global(a:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* ─── Actions ───────────────────────────────────────────────────────────── */
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-4);
+    width: 100%;
+  }
+
+  section.align-center .actions {
+    justify-content: center;
+  }
+</style>

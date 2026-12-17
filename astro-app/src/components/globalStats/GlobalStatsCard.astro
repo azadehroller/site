@@ -22,9 +22,11 @@ interface Props {
   heading?: string;
   text?: string;
   stats: GlobalStatsItem[];
+  /** `feature`: the live feature-page band (see the styles below). */
+  variant?: 'default' | 'feature';
 }
 
-const { eyebrow = '', heading = '', text = '', stats } = Astro.props;
+const { eyebrow = '', heading = '', text = '', stats, variant = 'default' } = Astro.props;
 
 /** Icons render in a 48px box (live module size); raster files get a 2x source. */
 const ICON_SIZE = 48;
@@ -72,7 +74,7 @@ const hasCopy = Boolean(eyebrow || heading || text);
 ---
 
 <section
-  class="global-stats-card"
+  class:list={['global-stats-card', variant === 'feature' && 'global-stats-card--feature']}
   aria-labelledby={heading ? headingId : undefined}
   aria-label={heading ? undefined : eyebrow || 'Global stats'}
 >
@@ -308,6 +310,65 @@ const hasCopy = Boolean(eyebrow || heading || text);
     .value {
       font-size: var(--font-size-48);
       line-height: var(--line-height-16);
+    }
+  }
+
+  /* ─── Feature-page variant ──────────────────────────────────────────────
+     Live feature pages (global-4-stats after the industry selector): soft
+     blue band, no space above, 80px below (48px on phones). On phones the
+     card runs edge to edge with 1.5rem panel padding, a 1rem stats gap and
+     14.2px captions; 24px between the copy items at every width (rem sizes at live's 14.224px phone root, paired with
+     the scaled figures as in StatsRowBlock). */
+  .global-stats-card--feature {
+    padding-block: 0 var(--spacing-12);
+    padding-inline: 0;
+    background-color: var(--blue-95);
+  }
+
+  @media (min-width: 768px) {
+    .global-stats-card--feature {
+      padding-block-end: var(--spacing-20);
+      padding-inline: var(--spacing-16);
+    }
+  }
+
+  .global-stats-card--feature .copy,
+  .global-stats-card--feature .stats {
+    padding: calc(var(--size-4) * var(--phone-rem-scale));
+  }
+
+  .global-stats-card--feature .copy {
+    gap: calc(var(--size-4) * var(--phone-rem-scale));
+  }
+
+  .global-stats-card--feature .eyebrow {
+    line-height: var(--line-height-snug);
+  }
+
+  .global-stats-card--feature .icon {
+    margin-block-end: 0;
+  }
+
+  @media (max-width: 767.98px) {
+    .global-stats-card--feature .stats-list {
+      gap: calc(var(--size-3) * var(--phone-rem-scale));
+    }
+  }
+
+  .global-stats-card--feature .label {
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+  }
+
+  @media (max-width: 767.98px) {
+    .global-stats-card--feature .label {
+      line-height: var(--line-height-snug);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .global-stats-card--feature .copy,
+    .global-stats-card--feature .stats {
+      padding: var(--spacing-12);
     }
   }
 </style>

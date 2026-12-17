@@ -2,6 +2,10 @@ import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
 import type { ProductLandingPage, ProductPage } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
+import { faqBlockFields } from "./faqBlock";
+import { ctaBandFields } from "./ctaBand";
+import { cardGridFields } from "./cardGrid";
+import { standaloneOneColumnFields } from "./standaloneOneColumn";
 
 export async function getProductLandingPage(request?: Request) {
   return await loadQuery<ProductLandingPage | null>({
@@ -14,6 +18,18 @@ export async function getProductLandingPage(request?: Request) {
         ...,
         _type == 'standaloneTwoColumnBlock' => {
           ${standaloneTwoColumnFields}
+        },
+        _type == 'faqBlock' => {
+          ${faqBlockFields}
+        },
+        _type == 'ctaBandBlock' => {
+          ${ctaBandFields}
+        },
+        _type == 'cardGridBlock' => {
+          ${cardGridFields}
+        },
+        _type == 'standaloneOneColumnBlock' => {
+          ${standaloneOneColumnFields}
         },
         _type == 'columnsBlock' => {
           _type,
@@ -834,6 +850,18 @@ export async function getProductPage(slug: string, request?: Request) {
         ...,
         _type == 'standaloneTwoColumnBlock' => {
           ${standaloneTwoColumnFields}
+        },
+        _type == 'faqBlock' => {
+          ${faqBlockFields}
+        },
+        _type == 'ctaBandBlock' => {
+          ${ctaBandFields}
+        },
+        _type == 'cardGridBlock' => {
+          ${cardGridFields}
+        },
+        _type == 'standaloneOneColumnBlock' => {
+          ${standaloneOneColumnFields}
         },
         _type == 'columnsBlock' => {
           _type,

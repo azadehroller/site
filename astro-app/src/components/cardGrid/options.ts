@@ -1,0 +1,155 @@
+/**
+ * Single source of truth for Card Grid options.
+ *
+ * Read by the Astro component, the Storybook fixtures and the Sanity schema.
+ *
+ * A general section: optional eyebrow, an H2 and text, then up to 4 cards per
+ * row. Each card can carry an icon or logo, a small label, a title, text and
+ * one link. Two live sections use it today:
+ *   - /features/api-integrations "API Subscription Plans": white rounded
+ *     cards, centred (plan name in red capitals, calls per month, red
+ *     "Get started" button), heading centred.
+ *   - /features/channel-management "Meet our OTA partners": no card chrome,
+ *     a 64px logo tile, the partner name in bold running into its
+ *     description, a navy "Learn more" arrow link, heading on the left.
+ *
+ * Every visual difference between the two is a constrained choice here, so
+ * editors pick a style and never set colours or sizes.
+ *
+ * Section spacing reuses the Standalone Two Column steps (default 80px,
+ * small 40px, none) so the block lines up with the rows around it.
+ */
+import {
+  STANDALONE_TWO_COLUMN_PADDINGS,
+  resolveStandaloneTwoColumnPadding,
+  toSanityList,
+  type StandaloneTwoColumnPadding,
+} from '../standaloneTwoColumn/options';
+
+export { toSanityList };
+
+type OptionValue<T extends readonly { value: string }[]> = T[number]['value'];
+
+export const CARD_GRID_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
+
+/**
+ * Card style.
+ * - card: white card, 32px radius, soft shadow, everything centred; the title
+ *   is red capitals (live API plan cards).
+ * - plain: no card, left aligned, the image sits in a 64px light blue tile;
+ *   the title is navy and bold (live OTA partner list).
+ */
+export const CARD_GRID_CARD_STYLES = [
+  { title: 'White card, centred', value: 'card' },
+  { title: 'Plain, left aligned', value: 'plain' },
+] as const;
+
+/** Cards per row on wide screens. Phones always show one, tablets two. */
+export const CARD_GRID_COLUMNS = [
+  { title: '2', value: '2' },
+  { title: '3', value: '3' },
+  { title: '4', value: '4' },
+] as const;
+
+/** Heading, eyebrow and text alignment (live: centred on api-integrations, left on channel-management). */
+export const CARD_GRID_HEADING_ALIGNS = [
+  { title: 'Left', value: 'left' },
+  { title: 'Centred', value: 'center' },
+] as const;
+
+/**
+ * Plain style only: where the title sits.
+ * - above: its own line above the text (18px, extra bold).
+ * - inline: runs into the text, "Viator: A Tripadvisor company…" (live
+ *   channel-management).
+ */
+export const CARD_GRID_TITLE_PLACEMENTS = [
+  { title: 'Above the text', value: 'above' },
+  { title: 'At the start of the text', value: 'inline' },
+] as const;
+
+/**
+ * How card links look. One choice for the whole grid so the cards match.
+ * - button: red pill (live "Get started").
+ * - arrow: navy text link with an arrow (live "Learn more").
+ */
+export const CARD_GRID_LINK_STYLES = [
+  { title: 'Red button', value: 'button' },
+  { title: 'Navy link with arrow', value: 'arrow' },
+] as const;
+
+/**
+ * Section backgrounds. Both live sections sit on soft blue (#EBF2FE,
+ * --blue-95).
+ */
+export const CARD_GRID_BACKGROUNDS = [
+  { title: 'Soft blue (#EBF2FE)', value: 'softBlue' },
+  { title: 'Light blue (#F5F8FF)', value: 'lightBlue' },
+  { title: 'White', value: 'white' },
+] as const;
+
+/** Editor limits, shared by schema validation and the component. */
+export const CARD_GRID_LIMITS = {
+  eyebrowMax: 60,
+  headingMax: 90,
+  /** Soft limit: longer text still renders. */
+  textRecommendedMax: 300,
+  cardsMin: 1,
+  /** Three rows of four. More stops reading as one section. */
+  cardsMax: 12,
+  labelMax: 30,
+  titleMax: 60,
+  /** Soft limit: live's longest card text is about 110 characters. */
+  cardTextRecommendedMax: 200,
+  linkLabelMax: 30,
+} as const;
+
+/** Icon or logo box: 64px on live (OTA tiles); raster files get a 2x source. */
+export const CARD_GRID_IMAGE_SIZE = 64;
+
+export const CARD_GRID_DEFAULTS = {
+  cardStyle: 'card',
+  columns: '4',
+  headingAlign: 'center',
+  titlePlacement: 'above',
+  linkStyle: 'button',
+  background: 'softBlue',
+  paddingTop: 'default',
+  paddingBottom: 'default',
+} as const;
+
+export type CardGridCardStyle = OptionValue<typeof CARD_GRID_CARD_STYLES>;
+export type CardGridColumns = OptionValue<typeof CARD_GRID_COLUMNS>;
+export type CardGridHeadingAlign = OptionValue<typeof CARD_GRID_HEADING_ALIGNS>;
+export type CardGridTitlePlacement = OptionValue<typeof CARD_GRID_TITLE_PLACEMENTS>;
+export type CardGridLinkStyle = OptionValue<typeof CARD_GRID_LINK_STYLES>;
+export type CardGridBackground = OptionValue<typeof CARD_GRID_BACKGROUNDS>;
+export type CardGridPadding = StandaloneTwoColumnPadding;
+
+function resolveOption<T extends readonly { value: string }[]>(
+  list: T,
+  value: string | null | undefined,
+  fallback: OptionValue<T>,
+): OptionValue<T> {
+  return list.some((option) => option.value === value) ? (value as OptionValue<T>) : fallback;
+}
+
+export const resolveCardGridCardStyle = (value: string | null | undefined): CardGridCardStyle =>
+  resolveOption(CARD_GRID_CARD_STYLES, value, CARD_GRID_DEFAULTS.cardStyle);
+
+export const resolveCardGridColumns = (value: string | null | undefined): CardGridColumns =>
+  resolveOption(CARD_GRID_COLUMNS, value, CARD_GRID_DEFAULTS.columns);
+
+export const resolveCardGridHeadingAlign = (value: string | null | undefined): CardGridHeadingAlign =>
+  resolveOption(CARD_GRID_HEADING_ALIGNS, value, CARD_GRID_DEFAULTS.headingAlign);
+
+export const resolveCardGridTitlePlacement = (value: string | null | undefined): CardGridTitlePlacement =>
+  resolveOption(CARD_GRID_TITLE_PLACEMENTS, value, CARD_GRID_DEFAULTS.titlePlacement);
+
+export const resolveCardGridLinkStyle = (value: string | null | undefined): CardGridLinkStyle =>
+  resolveOption(CARD_GRID_LINK_STYLES, value, CARD_GRID_DEFAULTS.linkStyle);
+
+export const resolveCardGridBackground = (value: string | null | undefined): CardGridBackground =>
+  resolveOption(CARD_GRID_BACKGROUNDS, value, CARD_GRID_DEFAULTS.background);
+
+export const resolveCardGridPadding = resolveStandaloneTwoColumnPadding;

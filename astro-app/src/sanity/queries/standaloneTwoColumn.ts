@@ -1,24 +1,7 @@
 import groq from 'groq'
 
-export const standaloneTwoColumnFields = groq`
-  _type,
-  _key,
-  theme,
-  background,
-  textColor,
-  layout,
-  rowMode,
-  paddingTop,
-  paddingBottom,
-  columnLoop[] {
-    _key,
-    heading,
-    body,
-    image {
-      asset->{ _id, url },
-      alt
-    }
-  },
+/** Row content: text, media, stat, quote, buttons. Shared by the block and each "More rows" item. */
+export const standaloneTwoColumnRowFields = groq`
   mediaSide,
   mediaOnTopMobile,
   mediaType,
@@ -35,6 +18,20 @@ export const standaloneTwoColumnFields = groq`
   },
   imageLoading,
   imageShadow,
+  imageButton {
+    label,
+    link {
+      urlType,
+      href,
+      openInNewTab,
+      noFollow,
+      contentReference->{
+        _type,
+        title,
+        slug { current }
+      }
+    }
+  },
   wistiaId,
   posterImage {
     asset->{ _id, url },
@@ -66,10 +63,12 @@ export const standaloneTwoColumnFields = groq`
     }
   },
   bodySize,
+  textInset,
   quote {
     quoteText,
     quoterName,
     quoterPosition,
+    bold,
     quoterLogo {
       asset->{ _id, url, metadata { dimensions { width, height } } },
       alt,
@@ -81,6 +80,8 @@ export const standaloneTwoColumnFields = groq`
     _key,
     label,
     style,
+    action,
+    wistiaId,
     link {
       urlType,
       href,
@@ -92,5 +93,56 @@ export const standaloneTwoColumnFields = groq`
         slug { current }
       }
     }
+  },
+  reviewBadges {
+    label,
+    "badgeSet": badgeSet->{
+      _id,
+      _type,
+      "badges": badges[defined(image.asset)] {
+        _key,
+        alt,
+        href,
+        openInNewTab,
+        image {
+          asset->{ _id, url, metadata { dimensions { width, height } } },
+          crop,
+          hotspot
+        }
+      }
+    }
+  }
+`
+
+export const standaloneTwoColumnFields = groq`
+  _type,
+  _key,
+  theme,
+  background,
+  textColor,
+  backgroundImage {
+    asset->{ _id, url, metadata { dimensions { width, height } } },
+    crop,
+    hotspot
+  },
+  backgroundPosition,
+  backgroundSize,
+  layout,
+  rowMode,
+  paddingTop,
+  paddingBottom,
+  columnLoop[] {
+    _key,
+    heading,
+    body,
+    image {
+      asset->{ _id, url },
+      alt
+    }
+  },
+  ${standaloneTwoColumnRowFields},
+  moreRows[] {
+    _key,
+    ${standaloneTwoColumnRowFields}
   }
 `

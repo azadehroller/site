@@ -1,0 +1,12 @@
+import groq from 'groq'
+
+/** Fields rendered by CtaBandBlock. */
+export const ctaBandFields = groq`
+  _type,
+  _key,
+  theme,
+  heading,
+  text,
+  button{ label, href, openInNewTab },
+  buttonColour
+`

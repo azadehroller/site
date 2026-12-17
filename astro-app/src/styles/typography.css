@@ -93,6 +93,10 @@
   --line-height-44: 2.75;   /* 44px — leading-11 (MegaMenuDropdown)         */
   --line-height-60: 3.75;   /* 60px — StatsSet leading-[3.75rem]            */
   --line-height-72: 4.5;    /* 72px — StatsSet desktop                      */
+  --line-height-snug: 1.375; /* ~22px — eyebrows (live leading-snug)       */
+  /* Fixed length, not a ratio: live text-lg copy without <p> keeps a 1.75rem
+     line box (28px from 768px, 24.9px at live's phone root). */
+  --line-height-text-lg: 1.75rem;
 
 
   /* ─── LETTER SPACING ──────────────────────────────────────────────────── */
@@ -108,7 +112,9 @@
   /* ─── PHONE SCALE ─────────────────────────────────────────────────────── */
   /* Multiply a rem size by this where the element must match live's phone
      size (live renders rem at 14.224px below 768px). 1 from 768px up.
-     Headings, header, announcement bar and footer small print use it;
+     Headings, header, announcement bar and footer small print use it, and
+     so do stat captions paired with a scaled figure (StatsRowBlock: the
+     label stays above 16px and keeps live's figure/caption ratio);
      paragraphs and other body copy must not (they stay 16px on phones). */
   --phone-rem-scale: 1;
 

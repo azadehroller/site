@@ -1,0 +1,387 @@
+---
+/**
+ * Trusted By Block
+ * Live roller.software/get-started section "Trusted by over 3,500 venues
+ * worldwide": H2 on the left, a customer quote on the right (red rule, logo,
+ * name and role), and a static customer logo wall image full width below.
+ * Layout, spacing and type copy the live HubSpot template (heading-composition,
+ * quote module in its "dark" style = navy text on a light background, and a
+ * linked_image module with no link). Values without an exact token are the
+ * live px or rem values. No client JS.
+ *
+ * The logo wall is a plain image, not the global logo carousel, and it is
+ * hidden below 768px like live (`hideImageOnPhones`, on by default).
+ */
+import { cleanStega } from '@utils/stega';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import type { TrustedByProps } from './trustedBy/variants';
+import {
+  TRUSTED_BY_DEFAULTS,
+  isTrustedByDarkTheme,
+  resolveTrustedByBackground,
+  resolveTrustedByPadding,
+  resolveTrustedByTheme,
+} from './trustedBy/variants';
+
+export type Props = TrustedByProps;
+
+const {
+  _key: blockKey,
+  theme: rawTheme,
+  background: rawBackground,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  heading,
+  quote,
+  image,
+  hideImageOnPhones = TRUSTED_BY_DEFAULTS.hideImageOnPhones,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const theme = resolveTrustedByTheme(cleanStega(rawTheme), cleanStega(rawBackground));
+const background = resolveTrustedByBackground(cleanStega(rawBackground), theme);
+const paddingTop = resolveTrustedByPadding(cleanStega(rawPaddingTop) || TRUSTED_BY_DEFAULTS.paddingTop);
+const paddingBottom = resolveTrustedByPadding(
+  cleanStega(rawPaddingBottom) || TRUSTED_BY_DEFAULTS.paddingBottom,
+);
+const isDark = isTrustedByDarkTheme(theme);
+
+const hasHeading = Boolean(cleanStega(heading));
+const hasQuoteText = Boolean(cleanStega(quote?.quoteText));
+const hasName = Boolean(cleanStega(quote?.quoterName));
+const hasPosition = Boolean(cleanStega(quote?.quoterPosition));
+
+/** Live: 148 x 80 logo slot; the 2x candidate is dropped when the original is smaller. */
+const logo = buildResponsiveImage(quote?.quoterLogo ?? undefined, [148, 296]);
+const logoAlt = cleanStega(quote?.quoterLogo?.alt);
+const hasAuthor = hasName || hasPosition || Boolean(logo);
+const hasQuote = hasQuoteText || hasAuthor;
+
+/** Full content width (1312px) at 1x and 2x; never upscaled past the original. */
+const IMAGE_WIDTHS = [640, 960, 1312, 1920, 2624] as const;
+const wall = buildResponsiveImage(image ?? undefined, IMAGE_WIDTHS);
+const wallAlt = cleanStega(image?.alt);
+const wallSizes = '(min-width: 1440px) 1312px, 100vw';
+
+const hasContent = hasHeading || hasQuote || Boolean(wall);
+
+const idBase = `trusted-by-${
+  cleanStega(blockKey).replace(/[^a-zA-Z0-9_-]/g, '') || Math.random().toString(36).slice(2, 10)
+}`;
+const headingId = `${idBase}-heading`;
+
+const blockPath =
+  documentId && documentType && blockKey ? `sections[_key=="${blockKey}"]` : null;
+
+function fieldInfo(field: string): SanityEditInfo | null {
+  if (!documentId || !documentType || !blockPath) return null;
+  return { id: documentId, type: documentType, path: `${blockPath}.${field}` };
+}
+
+const sectionClass = [
+  'trusted-by',
+  `bg-${background}`,
+  isDark ? 'dark' : 'light',
+  `pt-${paddingTop}`,
+  `pb-${paddingBottom}`,
+].join(' ');
+---
+
+{hasContent && (
+  <section
+    class={sectionClass}
+    aria-labelledby={hasHeading ? headingId : undefined}
+    {...createDataSanityAttrs(blockPath ? { id: documentId!, type: documentType!, path: blockPath } : null)}
+  >
+    <div class="inner">
+      {(hasHeading || hasQuote) && (
+        <div class="row">
+          <div class="col col--heading">
+            {hasHeading && (
+              <h2 id={headingId} class="heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
+                {heading}
+              </h2>
+            )}
+          </div>
+
+          {hasQuote && (
+            <div class="col col--quote">
+              <figure class="quote" {...createDataSanityAttrs(fieldInfo('quote'))}>
+                {hasQuoteText && (
+                  <blockquote class="quote__text" {...createDataSanityAttrs(fieldInfo('quote.quoteText'))}>
+                    <p>{quote?.quoteText}</p>
+                  </blockquote>
+                )}
+                {hasAuthor && (
+                  <figcaption class="quote__author">
+                    {logo && (
+                      <span class="quote__logo" {...createDataSanityAttrs(fieldInfo('quote.quoterLogo'))}>
+                        <img
+                          src={logo.src}
+                          srcset={logo.srcset}
+                          sizes={logo.srcset ? '148px' : undefined}
+                          alt={logoAlt}
+                          width={logo.width ?? 148}
+                          height={logo.height ?? 80}
+                          loading="lazy"
+                          decoding="async"
+                        />
+                      </span>
+                    )}
+                    {(hasName || hasPosition) && (
+                      <span class="quote__person">
+                        {hasName && (
+                          <span class="quote__name" {...createDataSanityAttrs(fieldInfo('quote.quoterName'))}>
+                            {quote?.quoterName}
+                          </span>
+                        )}
+                        {hasPosition && (
+                          <span class="quote__position" {...createDataSanityAttrs(fieldInfo('quote.quoterPosition'))}>
+                            {quote?.quoterPosition}
+                          </span>
+                        )}
+                      </span>
+                    )}
+                  </figcaption>
+                )}
+              </figure>
+            </div>
+          )}
+        </div>
+      )}
+
+      {wall && (
+        <div
+          class:list={['wall', { 'wall--hide-phone': hideImageOnPhones !== false }]}
+          {...createDataSanityAttrs(fieldInfo('image'))}
+        >
+          <img
+            class="wall__image"
+            src={wall.src}
+            srcset={wall.srcset}
+            sizes={wall.srcset ? wallSizes : undefined}
+            alt={wallAlt}
+            width={wall.width}
+            height={wall.height}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+<style>
+  /* Values in comments are live roller.software/get-started (HubSpot template). */
+
+  /* ─── Section ─────────────────────────────────────────────────────────────
+     Live: the template's fluid section padding (48px at 375px, + 32px per
+     737px of viewport, 80px from 1032px), bottom padding 0 on this section.
+     Live sets Proxima Nova on every module (the app's body font is Inter). */
+  .trusted-by {
+    --trusted-by-section-space: calc(var(--spacing-12) + (100vw - 375px) * 32 / 737);
+    padding-block: var(--trusted-by-section-space);
+    font-family: var(--font-family-brand);
+  }
+
+  @media (min-width: 1032px) {
+    .trusted-by {
+      --trusted-by-section-space: var(--spacing-20);
+    }
+  }
+
+  .trusted-by.pt-small { padding-block-start: var(--spacing-10); }
+  .trusted-by.pt-none  { padding-block-start: 0; }
+  .trusted-by.pb-small { padding-block-end: var(--spacing-10); }
+  .trusted-by.pb-none  { padding-block-end: 0; }
+
+  /* Shared section backgrounds (same values as the other new blocks). */
+  .trusted-by.bg-white     { background-color: var(--neutral-white); }
+  .trusted-by.bg-lightBlue { background-color: var(--blue-99); }
+  .trusted-by.bg-navy      { background-color: var(--primary-50); }
+  .trusted-by.bg-darkBlue  { background-color: var(--blue-10); }
+
+  /* Live: heading, quote and names are all text-primary-50. */
+  .trusted-by.light { color: var(--primary-50); }
+  .trusted-by.dark  { color: var(--neutral-white); }
+
+  /* ─── Container ───────────────────────────────────────────────────────────
+     Live: one span12 column, max 1312px, padding 32px, 48px from 721px, none
+     from 1440px. The two inner cells have no side padding of their own. */
+  .inner {
+    max-width: var(--container-xl);
+    margin-inline: auto;
+    padding-inline: var(--spacing-8);
+  }
+
+  @media (min-width: 721px) {
+    .inner {
+      padding-inline: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .inner {
+      padding-inline: 0;
+    }
+  }
+
+  /* Live grid: two span6 cells (calc(50% - 2.13% / 2) each, --column-gap
+     2.13% in the template CSS) from 768px, both vertically centred; stacked
+     below. */
+  .row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  @media (min-width: 768px) {
+    .row {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      column-gap: 2.13%;
+      align-items: center;
+    }
+  }
+
+  .col {
+    min-width: 0;
+  }
+
+  /* Live: the heading cell has 2rem top and bottom padding at every width
+     (rem is 14.224px below 768px on live, hence the phone scale). */
+  .col--heading {
+    padding-block: calc(var(--spacing-8) * var(--phone-rem-scale));
+  }
+
+  /* ─── Heading (live heading-composition, .h2-heading) ─────────────────── */
+  .heading {
+    margin: 0;
+    color: inherit;
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+    overflow-wrap: break-word;
+    /* Live has no text-wrap; override the global reset's `balance` so the
+       H2 breaks where live breaks. */
+    text-wrap: wrap;
+  }
+
+  /* ─── Quote (live quote module, "dark" style) ─────────────────────────────
+     Live's Tailwind scale is custom: gap-3, pl-3 and my-3 are all 1rem (16px;
+     14.224px below 768px, where live's rem is smaller), and its md: breakpoint
+     is 720px. Live: my-2, md:my-3; 2px red rule on the left, pl-3; text and
+     author stacked with gap-3; author row: logo then name and role, gap-3;
+     box min-height 120px (module_quote .quote-module-grid). */
+  .quote {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing-4) * var(--phone-rem-scale));
+    min-block-size: 120px; /* live px value, no token */
+    margin: calc(var(--spacing-2) * var(--phone-rem-scale)) 0;
+    padding-inline-start: calc(var(--spacing-4) * var(--phone-rem-scale));
+    text-align: start;
+  }
+
+  @media (min-width: 720px) {
+    .quote {
+      margin-block: calc(var(--spacing-4) * var(--phone-rem-scale));
+    }
+  }
+
+  /* The rule sits over the start padding (live: absolute ::before), so it
+     does not push the text. */
+  .quote::before {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-start: 0;
+    inline-size: 2px;
+    background-color: var(--secondary-50);
+  }
+
+  .quote__text {
+    margin: 0;
+    padding: 0;
+  }
+
+  /* Live: module_quote .quote-text-container (18px, 800, 1.5) loads after the
+     template CSS and wins over the markup's text-base/leading-6, so the quote
+     is 18px bold at every width (px on live, so no phone scale). No
+     text-wrap on live: override the global reset's `pretty`. */
+  .quote__text p {
+    margin: 0;
+    color: inherit;
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    overflow-wrap: break-word;
+    text-wrap: wrap;
+  }
+
+  .quote__author {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: calc(var(--spacing-4) * var(--phone-rem-scale));
+  }
+
+  /* Live quote-logo-container: fixed 148 x 80 slot, logo contained,
+     rounded-lg (.5rem; no 8px radius token, so the raw value). */
+  .quote__logo {
+    display: block;
+    flex-shrink: 0;
+    inline-size: 148px;
+    block-size: 80px;
+    overflow: hidden;
+    border-radius: calc(0.5rem * var(--phone-rem-scale));
+  }
+
+  .quote__logo img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .quote__person {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    overflow-wrap: break-word;
+  }
+
+  .quote__name {
+    font-weight: var(--font-weight-600);
+  }
+
+  .quote__position {
+    font-weight: var(--font-weight-400);
+  }
+
+  /* ─── Logo wall (live linked_image, centred, max-width 100%) ──────────── */
+  .wall {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .wall__image {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  /* Live hides this image below 768px (module "hide on mobile"). */
+  @media (max-width: 767.98px) {
+    .wall--hide-phone {
+      display: none;
+    }
+  }
+</style>

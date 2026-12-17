@@ -1,0 +1,500 @@
+---
+/**
+ * Feature Industry Selector
+ * The "TAILORED FOR YOUR INDUSTRY" section of the live roller.software feature
+ * pages: a rounded white-to-light-blue card on a decorative section
+ * background, with an eyebrow, an H2, a sentence and one link per industry
+ * (icon + label). The industries come from a global Feature Industry List
+ * document (live has two: 19 and 13 industries), so a label or link is
+ * changed once for every page.
+ *
+ * Below 768px live swaps the links for a select and a "Discover" button. Here
+ * that is a real form: a labelled select (required, so an empty choice is
+ * caught by the browser) and a submit button; a small script opens the chosen
+ * page. Nothing navigates on change. The swap only happens when scripting is
+ * on (`@media (scripting: enabled)`); without JS phones keep the links.
+ *
+ * Icons are decorative (the label names the link) and have empty alt text.
+ * SVGs are served as-is from the Sanity CDN in <img>, which never runs
+ * scripts inside the file.
+ */
+import { cleanStega } from '@utils/stega';
+import { safeHref, WEB_LINK_PROTOCOLS } from '@utils/safeHref';
+import { urlFor } from '@utils/image';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import type { StandaloneTwoColumnImage } from './standaloneTwoColumn/variants';
+import type { FeatureIndustrySelectorProps } from './featureIndustrySelector/variants';
+import {
+  FEATURE_INDUSTRY_SELECTOR_DEFAULTS,
+  resolveFeatureIndustrySelectorCardStyle,
+  resolveFeatureIndustrySelectorPadding,
+} from './featureIndustrySelector/variants';
+
+export type Props = FeatureIndustrySelectorProps;
+
+const {
+  _key: blockKey,
+  eyebrow,
+  heading,
+  text,
+  pickerLabel,
+  buttonLabel,
+  industryList,
+  backgroundImage,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  cardStyle: rawCardStyle,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const paddingTop = resolveFeatureIndustrySelectorPadding(
+  cleanStega(rawPaddingTop) || FEATURE_INDUSTRY_SELECTOR_DEFAULTS.paddingTop,
+);
+const paddingBottom = resolveFeatureIndustrySelectorPadding(
+  cleanStega(rawPaddingBottom) || FEATURE_INDUSTRY_SELECTOR_DEFAULTS.paddingBottom,
+);
+const cardStyle = resolveFeatureIndustrySelectorCardStyle(cleanStega(rawCardStyle));
+
+/** Icons render in a 48px box (live); raster files get a 2x source. */
+const ICON_SIZE = 48;
+
+const isSvg = (url: string) => /\.svg($|\?)/i.test(url);
+
+function iconSrc(icon: StandaloneTwoColumnImage | null | undefined): string | undefined {
+  const asset = icon?.asset;
+  const url = cleanStega(asset?.url);
+  if (!asset || !url) return undefined;
+  const id = asset._id ?? asset._ref;
+  if (isSvg(url) || !id) return url;
+  return urlFor({ _type: 'image', asset: { _type: 'reference', _ref: id } })
+    .width(ICON_SIZE * 2)
+    .fit('max')
+    .auto('format')
+    .url();
+}
+
+// Industries need a label and a safe web link (http/https, or a site path).
+const industries = (Array.isArray(industryList?.industries) ? industryList.industries : [])
+  .map((item) => ({
+    ...item,
+    safeLink: safeHref(cleanStega(item?.href), WEB_LINK_PROTOCOLS),
+    icon: iconSrc(item?.icon),
+  }))
+  .filter((item) => Boolean(cleanStega(item.label)) && Boolean(item.safeLink));
+
+const hasHeading = Boolean(cleanStega(heading));
+const hasEyebrow = Boolean(cleanStega(eyebrow));
+const hasText = Boolean(cleanStega(text));
+const pickerText = cleanStega(pickerLabel) || FEATURE_INDUSTRY_SELECTOR_DEFAULTS.pickerLabel;
+const buttonText = cleanStega(buttonLabel) || FEATURE_INDUSTRY_SELECTOR_DEFAULTS.buttonLabel;
+
+// Decorative background. SVGs (live's wave) stay vector; other files get a
+// 2000px CDN rendition, as in the Standalone Two Column block.
+const backgroundUrl = cleanStega(backgroundImage?.asset?.url);
+const backgroundSrc = backgroundUrl
+  ? isSvg(backgroundUrl)
+    ? backgroundUrl
+    : buildResponsiveImage(backgroundImage ?? undefined, [2000])?.src || ''
+  : '';
+
+const sectionKey = cleanStega(blockKey);
+const idBase = stableId('feature-industries', sectionKey || cleanStega(heading));
+const headingId = `${idBase}-heading`;
+const selectId = `${idBase}-select`;
+
+const blockInfo: SanityEditInfo | null =
+  documentId && documentType && sectionKey
+    ? { id: documentId, type: documentType, path: `sections[_key=="${sectionKey}"]` }
+    : null;
+
+function fieldInfo(field: string): SanityEditInfo | null {
+  return blockInfo ? { ...blockInfo, path: `${blockInfo.path}.${field}` } : null;
+}
+
+// Items live on the global list: click-to-edit opens that document. Keep the
+// fetched id (drafts. included), as LogoCarouselBlock does.
+const listId = cleanStega(industryList?._id);
+const listType = cleanStega(industryList?._type) || 'featureIndustryList';
+
+function industryInfo(itemKey: string | undefined): SanityEditInfo | null {
+  const key = cleanStega(itemKey);
+  return listId && key ? { id: listId, type: listType, path: `industries[_key=="${key}"]` } : null;
+}
+
+const sectionClass = [
+  'feature-industries',
+  `pt-${paddingTop}`,
+  `pb-${paddingBottom}`,
+  backgroundSrc && 'has-bg-image',
+]
+  .filter(Boolean)
+  .join(' ');
+---
+
+{hasHeading && industries.length > 0 && (
+  <section
+    class={sectionClass}
+    aria-labelledby={headingId}
+    style={backgroundSrc ? `--feature-industries-bg-image: url("${backgroundSrc}")` : undefined}
+    {...createDataSanityAttrs(blockInfo)}
+  >
+    <div class:list={['feature-industries__card', cardStyle === 'compact' && 'feature-industries__card--compact']}>
+      <div class="feature-industries__header">
+        {hasEyebrow && (
+          <p class="feature-industries__eyebrow" {...createDataSanityAttrs(fieldInfo('eyebrow'))}>{eyebrow}</p>
+        )}
+        <h2 id={headingId} class="feature-industries__heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
+          {heading}
+        </h2>
+        {hasText && (
+          <p class="feature-industries__text" {...createDataSanityAttrs(fieldInfo('text'))}>{text}</p>
+        )}
+      </div>
+
+      <ul class="feature-industries__list" role="list" {...createDataSanityAttrs(fieldInfo('industryList'))}>
+        {industries.map((item) => (
+          <li>
+            <a class="feature-industries__link" href={item.safeLink} {...createDataSanityAttrs(industryInfo(item._key))}>
+              {item.icon && (
+                <img
+                  class="feature-industries__icon"
+                  src={item.icon}
+                  alt=""
+                  width={ICON_SIZE}
+                  height={ICON_SIZE}
+                  loading="lazy"
+                  decoding="async"
+                />
+              )}
+              <span>{item.label}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <form class="feature-industries__picker" data-feature-industries-picker>
+        <label class="sr-only" for={selectId}>{pickerText}</label>
+        <div class="feature-industries__select-wrap">
+          <select id={selectId} name="industry" class="feature-industries__select" required>
+            <option value="">{pickerText}</option>
+            {industries.map((item) => (
+              <option value={item.safeLink}>{cleanStega(item.label)}</option>
+            ))}
+          </select>
+        </div>
+        <button type="submit" class="feature-industries__button" {...createDataSanityAttrs(fieldInfo('buttonLabel'))}>
+          {buttonText}
+        </button>
+      </form>
+    </div>
+  </section>
+)}
+
+<script>
+  /*
+   * Phone picker: open the chosen industry page on submit. One listener for
+   * every block on the page. Only http(s) URLs on any host, or site paths,
+   * are followed (the server already dropped anything else).
+   */
+  document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.hasAttribute('data-feature-industries-picker')) return;
+    event.preventDefault();
+
+    const select = form.elements.namedItem('industry');
+    if (!(select instanceof HTMLSelectElement) || !select.value) return;
+
+    let url: URL;
+    try {
+      url = new URL(select.value, window.location.href);
+    } catch {
+      return;
+    }
+    if (url.protocol !== 'https:' && url.protocol !== 'http:') return;
+    window.location.assign(url.href);
+  });
+</script>
+
+<style>
+  /* Values in comments are live roller.software/features/ai-assistant
+     (industry-selector module, the page's inline row CSS and the theme's
+     heading-composition CSS). Live's Tailwind spacing follows the --size-*
+     scale (gap-3 = 1rem, gap-4 = 1.5rem, gap-5 = 2.5rem, p-6 = 3rem) and
+     live's rem is 14.224px below 768px, hence --phone-rem-scale on those. */
+
+  /* ─── Section ─────────────────────────────────────────────────────────────
+     Live: 80px above (~48px on phones, as the two-column block), Medium
+     (48px) below on most pages, decorative image as cover / center top on
+     white. Container: max 1312px with 32px side padding, 48px from 721px,
+     none from 1440px (same as the other new blocks), done with padding so
+     no wrapper element is needed. */
+  .feature-industries {
+    --feature-industries-gutter: var(--spacing-8);
+
+    padding-block: var(--spacing-12);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--feature-industries-gutter));
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+  }
+
+  .feature-industries.has-bg-image {
+    background-image: var(--feature-industries-bg-image);
+    background-position: center top;
+    background-size: cover;
+    background-repeat: no-repeat;
+  }
+
+  @media (min-width: 721px) {
+    .feature-industries {
+      --feature-industries-gutter: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .feature-industries {
+      padding-block: var(--spacing-20);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .feature-industries {
+      --feature-industries-gutter: 0px;
+    }
+  }
+
+  .feature-industries.pt-medium { padding-block-start: var(--spacing-12); }
+  .feature-industries.pt-small  { padding-block-start: var(--spacing-10); }
+  .feature-industries.pt-none   { padding-block-start: 0; }
+  .feature-industries.pb-medium { padding-block-end: var(--spacing-12); }
+  .feature-industries.pb-small  { padding-block-end: var(--spacing-10); }
+  .feature-industries.pb-none   { padding-block-end: 0; }
+
+  /* ─── Card ────────────────────────────────────────────────────────────────
+     Live .bg-widget-industries (100deg, white to #F5F8FF at 61.98%), 32px
+     radius, the "onlight" shadow, p-6, 32px between header and list
+     (28.4px on phones) and a 24px bottom margin from 768px. */
+  .feature-industries__card {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale));
+    padding: calc(var(--size-6) * var(--phone-rem-scale));
+    border-radius: var(--radius-xl);
+    background-image: linear-gradient(100deg, var(--neutral-white) 0%, var(--blue-99) 61.98%);
+    box-shadow: var(--shadown-onlight);
+  }
+
+  /* Compact (live H3 module): no gap under the heading block, and a 1.8rem
+     heading on phones (25.6px at live's phone root; 40px from 768px). */
+  .feature-industries__card--compact {
+    gap: 0;
+  }
+
+  .feature-industries__card--compact .feature-industries__heading {
+    font-size: calc(var(--font-size-29) * var(--phone-rem-scale));
+  }
+
+  /* ─── Header ──────────────────────────────────────────────────────────── */
+  .feature-industries__header {
+    display: grid;
+    gap: calc(var(--size-4) * var(--phone-rem-scale));
+    text-align: start;
+  }
+
+  .feature-industries__eyebrow,
+  .feature-industries__heading,
+  .feature-industries__text {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  /* Live .small eyebrow: 16px (14.2px on phones), 800, uppercase, 1.375. */
+  .feature-industries__eyebrow {
+    color: var(--secondary-50);
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-snug);
+    text-transform: uppercase;
+  }
+
+  /* Live h2.h3-heading: 32px / 40px on phones, 40px / 50px from 768px,
+     800, -0.01em (px on live, so no phone scale). */
+  .feature-industries__heading {
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  /* Live .text-lg without a paragraph: 18px / 28px from 768px, 16px /
+     24.9px on phones (a 1.75rem line box). */
+  .feature-industries__text {
+    font-size: var(--font-size-16);
+    line-height: calc(var(--line-height-text-lg) * var(--phone-rem-scale));
+  }
+
+  @media (min-width: 768px) {
+    .feature-industries:not(.pb-small, .pb-none) .feature-industries__card {
+      margin-block-end: var(--spacing-6);
+    }
+
+    .feature-industries__heading,
+    .feature-industries__card--compact .feature-industries__heading {
+      font-size: var(--font-size-40);
+    }
+
+    .feature-industries__text {
+      font-size: var(--font-size-18);
+    }
+  }
+
+  /* ─── Industry links (768px and up) ───────────────────────────────────────
+     Live: wrapping row from the start edge, 16px apart; each item is icon +
+     label, 600 navy, a 16px-radius tile with 32px padding (112px tall) that
+     turns white with a shadow on hover. */
+  .feature-industries__list {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: calc(var(--size-3) * var(--phone-rem-scale));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .feature-industries__link {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-2);
+    min-block-size: var(--spacing-14);
+    padding: var(--spacing-8);
+    border-radius: var(--radius-lg);
+    color: var(--primary-50);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+    text-decoration: none;
+    transition:
+      background-color 0.2s ease-in,
+      box-shadow 0.2s ease-in;
+  }
+
+  .feature-industries__link:hover {
+    background-color: var(--neutral-white);
+    box-shadow: var(--shadown-onlight);
+  }
+
+  .feature-industries__icon {
+    flex: none;
+    inline-size: var(--size-6);
+    block-size: var(--size-6);
+    object-fit: contain;
+  }
+
+  /* ─── Phone picker ────────────────────────────────────────────────────────
+     Live below 768px: grid gap-3, a white pill select with a navy triangle
+     and a red "Discover" pill under it. No margin: the global HubSpot form
+     rule (integrations.css) adds 2rem above every form below 992px. */
+  .feature-industries__picker {
+    display: none;
+    gap: calc(var(--size-3) * var(--phone-rem-scale));
+    margin: 0;
+  }
+
+  .feature-industries__select-wrap {
+    position: relative;
+  }
+
+  /* Decorative triangle (live 0.7em x 0.4em, 20px from the right). */
+  .feature-industries__select-wrap::after {
+    content: '';
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: var(--spacing-5);
+    inline-size: 0.7em;
+    block-size: 0.4em;
+    background-color: currentColor;
+    clip-path: polygon(100% 0%, 0 0%, 50% 100%);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  .feature-industries__select {
+    inline-size: 100%;
+    min-block-size: var(--spacing-10);
+    padding-block: calc(var(--size-2) * var(--phone-rem-scale));
+    padding-inline: calc(var(--size-4) * var(--phone-rem-scale));
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--neutral-white);
+    box-shadow: var(--shadown-onlight-navy-40);
+    color: var(--primary-50);
+    font: inherit;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-600);
+    text-align: center;
+    text-align-last: center;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  .feature-industries__button {
+    min-block-size: var(--spacing-10);
+    padding-block: calc(var(--size-2) * var(--phone-rem-scale));
+    padding-inline: calc(var(--size-4) * var(--phone-rem-scale));
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--secondary-50);
+    color: var(--neutral-white);
+    font: inherit;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-tight);
+    cursor: pointer;
+    transition: background-color 0.3s ease-in-out;
+  }
+
+  .feature-industries__button:hover {
+    background-color: var(--red-70);
+  }
+
+  /* Links on desktop. On phones the picker replaces them, but only when
+     scripting is on (it needs the script to navigate). */
+  @media (max-width: 767px) and (scripting: enabled) {
+    .feature-industries__list {
+      display: none;
+    }
+
+    .feature-industries__picker {
+      display: grid;
+    }
+  }
+
+  /* ─── Focus ─────────────────────────────────────────────────────────────── */
+  .feature-industries__link:focus-visible,
+  .feature-industries__select:focus-visible,
+  .feature-industries__button:focus-visible {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .feature-industries__link,
+    .feature-industries__button {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .feature-industries__select-wrap::after {
+      forced-color-adjust: none;
+      background-color: CanvasText;
+    }
+  }
+</style>

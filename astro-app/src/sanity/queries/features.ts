@@ -2,6 +2,18 @@ import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
 import type { FeaturesLandingPage, Feature } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
+import { faqBlockFields } from "./faqBlock";
+import { ctaBandFields } from "./ctaBand";
+import { cardGridFields } from "./cardGrid";
+import { standaloneOneColumnFields } from "./standaloneOneColumn";
+import { comparisonListFields } from "./comparisonList";
+import { legalNoticeFields } from "./legalNotice";
+import { logoCarouselFields } from "./logoCarousel";
+import { featureIndustrySelectorFields } from "./featureIndustrySelector";
+import { featureSliderFields } from "./featureSlider";
+import { featureCategoriesFields } from "./featureCategories";
+import { testimonialCarouselReferenceFields } from "./testimonialCarousel";
+import { reviewBadgesFields } from "./reviewBadges";
 
 export async function getFeaturesLandingPage(request?: Request) {
   return await loadQuery<FeaturesLandingPage | null>({
@@ -14,6 +26,27 @@ export async function getFeaturesLandingPage(request?: Request) {
         ...,
         _type == 'standaloneTwoColumnBlock' => {
           ${standaloneTwoColumnFields}
+        },
+        _type == 'faqBlock' => {
+          ${faqBlockFields}
+        },
+        _type == 'ctaBandBlock' => {
+          ${ctaBandFields}
+        },
+        _type == 'cardGridBlock' => {
+          ${cardGridFields}
+        },
+        _type == 'standaloneOneColumnBlock' => {
+          ${standaloneOneColumnFields}
+        },
+        _type == 'featureCategoriesBlock' => {
+          ${featureCategoriesFields}
+        },
+        _type == 'testimonialCarouselReference' => {
+          ${testimonialCarouselReferenceFields}
+        },
+        _type == 'reviewBadges' => {
+          ${reviewBadgesFields}
         },
         _type == 'columnsBlock' => {
           _type,
@@ -834,6 +867,33 @@ export async function getFeature(slug: string, request?: Request) {
         ...,
         _type == 'standaloneTwoColumnBlock' => {
           ${standaloneTwoColumnFields}
+        },
+        _type == 'faqBlock' => {
+          ${faqBlockFields}
+        },
+        _type == 'ctaBandBlock' => {
+          ${ctaBandFields}
+        },
+        _type == 'cardGridBlock' => {
+          ${cardGridFields}
+        },
+        _type == 'standaloneOneColumnBlock' => {
+          ${standaloneOneColumnFields}
+        },
+        _type == 'comparisonListBlock' => {
+          ${comparisonListFields}
+        },
+        _type == 'legalNoticeBlock' => {
+          ${legalNoticeFields}
+        },
+        _type == 'logoCarousel' => {
+          ${logoCarouselFields}
+        },
+        _type == 'featureIndustrySelectorBlock' => {
+          ${featureIndustrySelectorFields}
+        },
+        _type == 'featureSliderBlock' => {
+          ${featureSliderFields}
         },
         _type == 'columnsBlock' => {
           _type,

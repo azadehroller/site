@@ -1,20 +1,30 @@
 ---
 /**
- * PortableTextLink - Renders links within Portable Text content
- * 
- * astro-portabletext passes mark data as 'node' prop
- * The children are passed via the default slot
+ * PortableTextLink - Renders `link` marks within Portable Text content.
+ *
+ * astro-portabletext (0.10) passes mark components `{ node }`, where `node`
+ * is the span and the link data sits in `node.markDef`. Only safe schemes
+ * are rendered as links (http, https, mailto, tel, site-relative paths and
+ * in-page anchors); anything else renders as plain text, since Studio's
+ * `uri` rule does not apply to API writes.
  */
+import { stegaClean } from "@sanity/client/stega";
 
-// Get props - astro-portabletext may pass data in different ways
-const props = Astro.props as any;
-const markData = props.node || props.value || props;
+interface LinkMarkDef {
+  href?: string;
+  openInNewTab?: boolean;
+}
 
-const href = markData?.href || '#';
-const openInNewTab = markData?.openInNewTab || false;
-const target = openInNewTab ? '_blank' : undefined;
-const rel = openInNewTab ? 'noopener noreferrer' : undefined;
+const { node } = Astro.props as { node?: { markDef?: LinkMarkDef } };
+const raw = String(stegaClean(node?.markDef?.href ?? "")).trim();
+const href = /^(https?:|mailto:|tel:|\/(?!\/)|#)/i.test(raw) ? raw : undefined;
+const newTab = Boolean(node?.markDef?.openInNewTab) && Boolean(href);
 ---
 
-<a href={href} target={target} rel={rel}><slot /></a>
-
+{href ? (
+  <a href={href} target={newTab ? "_blank" : undefined} rel={newTab ? "noopener noreferrer" : undefined}>
+    <slot />{newTab && <span class="sr-only"> (opens in a new tab)</span>}
+  </a>
+) : (
+  <slot />
+)}
