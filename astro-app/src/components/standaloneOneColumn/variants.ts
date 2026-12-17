@@ -1,0 +1,56 @@
+export * from './options';
+
+import type { PortableTextBlock } from '@portabletext/types';
+import type {
+  StandaloneTwoColumnBackgroundPosition,
+  StandaloneTwoColumnBackgroundSize,
+  StandaloneTwoColumnEyebrowColor,
+  StandaloneTwoColumnPadding,
+  StandaloneTwoColumnTextColor,
+  StandaloneTwoColumnTheme,
+} from '../standaloneTwoColumn/options';
+import type {
+  StandaloneTwoColumnButton,
+  StandaloneTwoColumnImage,
+} from '../standaloneTwoColumn/variants';
+import type {
+  StandaloneOneColumnAlignment,
+  StandaloneOneColumnBackground,
+  StandaloneOneColumnBodySize,
+  StandaloneOneColumnHeadingLevel,
+} from './options';
+
+/** Same button object as the two-column block (link or Wistia popover). */
+export type StandaloneOneColumnButton = StandaloneTwoColumnButton;
+
+export interface StandaloneOneColumnProps {
+  _type?: 'standaloneOneColumnBlock';
+  _key?: string;
+  theme?: StandaloneTwoColumnTheme;
+  /** Two-column backgrounds plus the navy gradient (dark theme, hero). */
+  background?: StandaloneOneColumnBackground;
+  textColor?: StandaloneTwoColumnTextColor;
+  /** Decorative image behind the section (CSS background, no alt text). */
+  backgroundImage?: StandaloneTwoColumnImage;
+  backgroundPosition?: StandaloneTwoColumnBackgroundPosition;
+  backgroundSize?: StandaloneTwoColumnBackgroundSize;
+  /** Centred (default) or left aligned. Centred also centres the buttons. */
+  alignment?: StandaloneOneColumnAlignment;
+  paddingTop?: StandaloneTwoColumnPadding;
+  paddingBottom?: StandaloneTwoColumnPadding;
+  eyebrow?: {
+    text?: string;
+    color?: StandaloneTwoColumnEyebrowColor;
+  };
+  /** Level sets both the outline and the look (H1 hero size, else section size). */
+  heading?: {
+    text?: string;
+    level?: StandaloneOneColumnHeadingLevel;
+  };
+  body?: PortableTextBlock[];
+  /** Two-column sizes plus extra large (hero intro). */
+  bodySize?: StandaloneOneColumnBodySize;
+  buttons?: StandaloneOneColumnButton[];
+  documentId?: string;
+  documentType?: string;
+}

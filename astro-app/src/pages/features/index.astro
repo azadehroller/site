@@ -5,12 +5,13 @@ import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro
 import FaqBlock from "@components/FaqBlock.astro";
 import CtaBandBlock from "@components/CtaBandBlock.astro";
 import CardGridBlock from "@components/CardGridBlock.astro";
+import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
 import FeatureCategoriesBlock from "@components/FeatureCategoriesBlock.astro";
 import TestimonialCarouselBlock from "@components/TestimonialCarouselBlock.astro";
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
-import { getFeaturesLandingPage, getLayoutData, type ColumnsBlock, type Divider, type GlobalStatsBlock as GlobalStatsBlockType, type StandaloneTwoColumnBlock as StandaloneTwoColumnBlockType, type FaqBlock as FaqBlockType, type CtaBandBlock as CtaBandBlockType, type CardGridBlock as CardGridBlockType, type FeatureCategoriesBlock as FeatureCategoriesBlockType, type TestimonialCarouselReference } from "@utils/sanity";
+import { getFeaturesLandingPage, getLayoutData, type ColumnsBlock, type Divider, type GlobalStatsBlock as GlobalStatsBlockType, type StandaloneTwoColumnBlock as StandaloneTwoColumnBlockType, type FaqBlock as FaqBlockType, type CtaBandBlock as CtaBandBlockType, type CardGridBlock as CardGridBlockType, type StandaloneOneColumnBlock as StandaloneOneColumnBlockType, type FeatureCategoriesBlock as FeatureCategoriesBlockType, type TestimonialCarouselReference } from "@utils/sanity";
 
 // SSR enabled for preview/draft mode
 export const prerender = false;
@@ -32,7 +33,7 @@ const documentType = 'featuresLandingPage';
 
 <Layout title={page?.title || "Features"} headerTheme={page?.headerTheme} announcementBar={page?.announcementBar} layoutSanity={layoutSanity}>
   <div class="features-landing-page">
-    {page?.sections?.map((section: ColumnsBlock | Divider | StandaloneTwoColumnBlockType | GlobalStatsBlockType | FaqBlockType | CtaBandBlockType | CardGridBlockType | FeatureCategoriesBlockType | TestimonialCarouselReference) => {
+    {page?.sections?.map((section: ColumnsBlock | Divider | StandaloneTwoColumnBlockType | GlobalStatsBlockType | FaqBlockType | CtaBandBlockType | CardGridBlockType | StandaloneOneColumnBlockType | FeatureCategoriesBlockType | TestimonialCarouselReference) => {
       if (section._type === "columnsBlock") {
         const columnsBlock = section as ColumnsBlock;
         const sectionKey = columnsBlock._key;
@@ -96,6 +97,8 @@ const documentType = 'featuresLandingPage';
         return <CtaBandBlock {...section} documentId={documentId} documentType={documentType} />;
       } else if (section._type === "cardGridBlock") {
         return <CardGridBlock {...section} documentId={documentId} documentType={documentType} />;
+      } else if (section._type === "standaloneOneColumnBlock") {
+        return <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />;
       } else if (section._type === "featureCategoriesBlock") {
         return <FeatureCategoriesBlock {...section} documentId={documentId} documentType={documentType} />;
       } else if (section._type === "testimonialCarouselReference") {

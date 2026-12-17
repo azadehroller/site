@@ -99,6 +99,7 @@ import ctaBandBlock from './objects/ctaBandBlock'
 import featureIndustrySelectorBlock from './objects/featureIndustrySelectorBlock'
 import featureSliderBlock from './objects/featureSliderBlock'
 import cardGridBlock from './objects/cardGridBlock'
+import standaloneOneColumnBlock from './objects/standaloneOneColumnBlock'
 import comparisonListBlock from './objects/comparisonListBlock'
 import legalNoticeBlock from './objects/legalNoticeBlock'
 import featureCategoriesBlock from './objects/featureCategoriesBlock'
@@ -264,6 +265,8 @@ export const schemaTypes = [
   featureSliderBlock,
   // General card grid (feature plan cards, OTA partner list, …)
   cardGridBlock,
+  // General one-column section intro: eyebrow, heading, text, buttons (no media)
+  standaloneOneColumnBlock,
   // Feature pages: ROLLER vs other platforms comparison (payment-processing-software)
   comparisonListBlock,
   // Feature pages: regional legal notice card (capital)

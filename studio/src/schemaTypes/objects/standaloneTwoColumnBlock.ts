@@ -77,7 +77,8 @@ const contentReferences = [
   {type: 'competitorsLandingPage'},
 ]
 
-const linkFields = [
+/** Link object fields, shared with the Standalone One Column block. */
+export const linkFields = [
   defineField({
     name: 'urlType',
     title: 'URL Type',
@@ -130,6 +131,131 @@ const linkFields = [
     initialValue: false,
   }),
 ]
+
+/**
+ * Portable Text member for the block body (Normal, H3, H4, lists, bold,
+ * italic, link). Shared with the Standalone One Column block, which passes
+ * `{headings: false}` (Normal only). Fresh object per call.
+ */
+export function standaloneTwoColumnBodyMember({headings = true}: {headings?: boolean} = {}) {
+  return defineArrayMember({
+    type: 'block',
+    // `headings: false` leaves only Normal (one-column intros: the block's own
+    // heading field carries the outline). Default keeps H3 and H4.
+    styles: headings
+      ? [
+          {title: 'Normal', value: 'normal'},
+          {title: 'H3', value: 'h3'},
+          {title: 'H4', value: 'h4'},
+        ]
+      : [{title: 'Normal', value: 'normal'}],
+    lists: [
+      {title: 'Bullet', value: 'bullet'},
+      {title: 'Numbered', value: 'number'},
+    ],
+    marks: {
+      decorators: [
+        {title: 'Strong', value: 'strong'},
+        {title: 'Emphasis', value: 'em'},
+      ],
+      annotations: [
+        {
+          title: 'Link',
+          name: 'link',
+          type: 'object',
+          fields: [
+            defineField({name: 'href', title: 'URL', type: 'url'}),
+            defineField({
+              name: 'openInNewTab',
+              title: 'Open in new tab',
+              type: 'boolean',
+              initialValue: false,
+            }),
+          ],
+        },
+      ],
+    },
+  })
+}
+
+/**
+ * One button (label, action: link or Wistia popover, link, style). Shared with
+ * the Standalone One Column block, so both store the same `standaloneTwoColumnButton`
+ * objects. Fresh object per call.
+ */
+export function standaloneTwoColumnButtonMember() {
+  return defineArrayMember({
+    type: 'object',
+    name: 'standaloneTwoColumnButton',
+    title: 'Button',
+    fields: [
+      defineField({
+        name: 'label',
+        title: 'Label',
+        type: 'string',
+        validation: (Rule) => Rule.required(),
+      }),
+      defineField({
+        name: 'action',
+        title: 'Action',
+        type: 'string',
+        description: 'Open a link, or play a Wistia video in a popover (for example "Watch a demo").',
+        options: {
+          list: toSanityList(STANDALONE_TWO_COLUMN_BUTTON_ACTIONS),
+          layout: 'radio',
+          direction: 'horizontal',
+        },
+        initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.buttonAction,
+      }),
+      defineField({
+        name: 'wistiaId',
+        title: 'Wistia video ID',
+        type: 'string',
+        description: 'The Wistia video ID (e.g. "abc123xyz")',
+        hidden: ({parent}) => parent?.action !== 'wistia',
+        validation: (Rule) =>
+          Rule.custom((value, context) =>
+            (context.parent as {action?: string} | undefined)?.action === 'wistia' && !value
+              ? 'Add the Wistia video ID'
+              : true,
+          ),
+      }),
+      defineField({
+        name: 'link',
+        title: 'Link',
+        type: 'object',
+        fields: linkFields,
+        hidden: ({parent}) => parent?.action === 'wistia',
+      }),
+      defineField({
+        name: 'style',
+        title: 'Variation',
+        type: 'string',
+        description: 'Choose the button look — not a free colour picker.',
+        options: {
+          list: toSanityList(STANDALONE_TWO_COLUMN_BUTTON_STYLES),
+          layout: 'dropdown',
+        },
+        initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.buttonStyle,
+      }),
+    ],
+    preview: {
+      select: {
+        label: 'label',
+        style: 'style',
+      },
+      prepare({label, style}) {
+        const labels = Object.fromEntries(
+          STANDALONE_TWO_COLUMN_BUTTON_STYLES.map((option) => [option.value, option.title]),
+        )
+        return {
+          title: label || 'Button',
+          subtitle: labels[style] || style,
+        }
+      },
+    },
+  })
+}
 
 /**
  * Row content fields (text, media, stat, quote, buttons and their side/inset
@@ -378,42 +504,7 @@ function rowFields() {
       title: 'Body',
       type: 'array',
       group: 'content',
-      of: [
-        defineArrayMember({
-          type: 'block',
-          styles: [
-            {title: 'Normal', value: 'normal'},
-            {title: 'H3', value: 'h3'},
-            {title: 'H4', value: 'h4'},
-          ],
-          lists: [
-            {title: 'Bullet', value: 'bullet'},
-            {title: 'Numbered', value: 'number'},
-          ],
-          marks: {
-            decorators: [
-              {title: 'Strong', value: 'strong'},
-              {title: 'Emphasis', value: 'em'},
-            ],
-            annotations: [
-              {
-                title: 'Link',
-                name: 'link',
-                type: 'object',
-                fields: [
-                  defineField({name: 'href', title: 'URL', type: 'url'}),
-                  defineField({
-                    name: 'openInNewTab',
-                    title: 'Open in new tab',
-                    type: 'boolean',
-                    initialValue: false,
-                  }),
-                ],
-              },
-            ],
-          },
-        }),
-      ],
+      of: [standaloneTwoColumnBodyMember()],
       hidden: ({parent}) => isColumnLoop(parent),
     }),
     defineField({
@@ -508,79 +599,7 @@ function rowFields() {
       group: 'content',
       description: 'Optional. Up to two buttons.',
       validation: (Rule) => Rule.max(2),
-      of: [
-        {
-          type: 'object',
-          name: 'standaloneTwoColumnButton',
-          title: 'Button',
-          fields: [
-            defineField({
-              name: 'label',
-              title: 'Label',
-              type: 'string',
-              validation: (Rule) => Rule.required(),
-            }),
-            defineField({
-              name: 'action',
-              title: 'Action',
-              type: 'string',
-              description: 'Open a link, or play a Wistia video in a popover (for example "Watch a demo").',
-              options: {
-                list: toSanityList(STANDALONE_TWO_COLUMN_BUTTON_ACTIONS),
-                layout: 'radio',
-                direction: 'horizontal',
-              },
-              initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.buttonAction,
-            }),
-            defineField({
-              name: 'wistiaId',
-              title: 'Wistia video ID',
-              type: 'string',
-              description: 'The Wistia video ID (e.g. "abc123xyz")',
-              hidden: ({parent}) => parent?.action !== 'wistia',
-              validation: (Rule) =>
-                Rule.custom((value, context) =>
-                  (context.parent as {action?: string} | undefined)?.action === 'wistia' && !value
-                    ? 'Add the Wistia video ID'
-                    : true,
-                ),
-            }),
-            defineField({
-              name: 'link',
-              title: 'Link',
-              type: 'object',
-              fields: linkFields,
-              hidden: ({parent}) => parent?.action === 'wistia',
-            }),
-            defineField({
-              name: 'style',
-              title: 'Variation',
-              type: 'string',
-              description: 'Choose the button look — not a free colour picker.',
-              options: {
-                list: toSanityList(STANDALONE_TWO_COLUMN_BUTTON_STYLES),
-                layout: 'dropdown',
-              },
-              initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.buttonStyle,
-            }),
-          ],
-          preview: {
-            select: {
-              label: 'label',
-              style: 'style',
-            },
-            prepare({label, style}) {
-              const labels = Object.fromEntries(
-                STANDALONE_TWO_COLUMN_BUTTON_STYLES.map((option) => [option.value, option.title]),
-              )
-              return {
-                title: label || 'Button',
-                subtitle: labels[style] || style,
-              }
-            },
-          },
-        },
-      ],
+      of: [standaloneTwoColumnButtonMember()],
       hidden: ({parent}) => isColumnLoop(parent),
     }),
   ]

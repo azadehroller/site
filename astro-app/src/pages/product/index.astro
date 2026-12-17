@@ -5,10 +5,11 @@ import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro
 import FaqBlock from "@components/FaqBlock.astro";
 import CtaBandBlock from "@components/CtaBandBlock.astro";
 import CardGridBlock from "@components/CardGridBlock.astro";
+import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
-import { getProductLandingPage, getLayoutData, type ColumnsBlock, type Divider, type GlobalStatsBlock as GlobalStatsBlockType, type StandaloneTwoColumnBlock as StandaloneTwoColumnBlockType, type FaqBlock as FaqBlockType, type CtaBandBlock as CtaBandBlockType, type CardGridBlock as CardGridBlockType } from "@utils/sanity";
+import { getProductLandingPage, getLayoutData, type ColumnsBlock, type Divider, type GlobalStatsBlock as GlobalStatsBlockType, type StandaloneTwoColumnBlock as StandaloneTwoColumnBlockType, type FaqBlock as FaqBlockType, type CtaBandBlock as CtaBandBlockType, type CardGridBlock as CardGridBlockType, type StandaloneOneColumnBlock as StandaloneOneColumnBlockType } from "@utils/sanity";
 
 export const prerender = false;
 
@@ -27,7 +28,7 @@ const documentType = 'productLandingPage';
 
 <Layout title={page?.title || "Product"} headerTheme={page?.headerTheme} announcementBar={page?.announcementBar} layoutSanity={layoutSanity}>
   <div class="product-landing-page">
-    {page?.sections?.map((section: ColumnsBlock | Divider | StandaloneTwoColumnBlockType | GlobalStatsBlockType | FaqBlockType | CtaBandBlockType | CardGridBlockType) => {
+    {page?.sections?.map((section: ColumnsBlock | Divider | StandaloneTwoColumnBlockType | GlobalStatsBlockType | FaqBlockType | CtaBandBlockType | CardGridBlockType | StandaloneOneColumnBlockType) => {
       if (section._type === "columnsBlock") {
         const columnsBlock = section as ColumnsBlock;
         const sectionKey = columnsBlock._key;
@@ -91,6 +92,8 @@ const documentType = 'productLandingPage';
         return <CtaBandBlock {...section} documentId={documentId} documentType={documentType} />;
       } else if (section._type === "cardGridBlock") {
         return <CardGridBlock {...section} documentId={documentId} documentType={documentType} />;
+      } else if (section._type === "standaloneOneColumnBlock") {
+        return <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />;
       } else if (section._type === "standaloneTwoColumnBlock") {
         return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
       } else if (section._type === "globalStatsBlock") {

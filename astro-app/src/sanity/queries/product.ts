@@ -5,6 +5,7 @@ import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
 import { cardGridFields } from "./cardGrid";
+import { standaloneOneColumnFields } from "./standaloneOneColumn";
 
 export async function getProductLandingPage(request?: Request) {
   return await loadQuery<ProductLandingPage | null>({
@@ -26,6 +27,9 @@ export async function getProductLandingPage(request?: Request) {
         },
         _type == 'cardGridBlock' => {
           ${cardGridFields}
+        },
+        _type == 'standaloneOneColumnBlock' => {
+          ${standaloneOneColumnFields}
         },
         _type == 'columnsBlock' => {
           _type,
@@ -855,6 +859,9 @@ export async function getProductPage(slug: string, request?: Request) {
         },
         _type == 'cardGridBlock' => {
           ${cardGridFields}
+        },
+        _type == 'standaloneOneColumnBlock' => {
+          ${standaloneOneColumnFields}
         },
         _type == 'columnsBlock' => {
           _type,

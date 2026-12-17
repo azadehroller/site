@@ -5,6 +5,7 @@ import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro
 import FaqBlock from "@components/FaqBlock.astro";
 import CtaBandBlock from "@components/CtaBandBlock.astro";
 import CardGridBlock from "@components/CardGridBlock.astro";
+import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
 import ComparisonListBlock from "@components/ComparisonListBlock.astro";
 import LegalNoticeBlock from "@components/LegalNoticeBlock.astro";
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
@@ -110,6 +111,8 @@ const documentType = 'feature';
       return <CtaBandBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "cardGridBlock") {
       return <CardGridBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "standaloneOneColumnBlock") {
+      return <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "comparisonListBlock") {
       return <ComparisonListBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "legalNoticeBlock") {

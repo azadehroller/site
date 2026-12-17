@@ -5,6 +5,7 @@ import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
 import { cardGridFields } from "./cardGrid";
+import { standaloneOneColumnFields } from "./standaloneOneColumn";
 
 export async function getPartner(slug: string, request?: Request) {
   return await loadQuery<Partner | null>({
@@ -26,6 +27,9 @@ export async function getPartner(slug: string, request?: Request) {
         },
         _type == 'cardGridBlock' => {
           ${cardGridFields}
+        },
+        _type == 'standaloneOneColumnBlock' => {
+          ${standaloneOneColumnFields}
         },
         _type == 'columnsBlock' => {
           _type,
@@ -271,6 +275,9 @@ export async function getPartnersLandingPage(request?: Request) {
         },
         _type == 'cardGridBlock' => {
           ${cardGridFields}
+        },
+        _type == 'standaloneOneColumnBlock' => {
+          ${standaloneOneColumnFields}
         },
         _type == 'columnsBlock' => {
           _type,

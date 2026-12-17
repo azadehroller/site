@@ -1,0 +1,82 @@
+import type { Meta, StoryObj } from 'astrobook';
+import StandaloneOneColumnBlock from '@components/StandaloneOneColumnBlock.astro';
+import {
+  backgroundImageProps,
+  customerStoryIntroProps,
+  darkIntroProps,
+  featuresHeroProps,
+  headingOnlyProps,
+  heroH1Props,
+  leftIntroProps,
+  listProps,
+  softBlueButtonsProps,
+  userReviewsIntroProps,
+  videoButtonProps,
+} from './standaloneOneColumn/fixtures';
+
+const meta: Meta<typeof StandaloneOneColumnBlock> = {
+  title: 'Standalone One Column Block',
+  component: StandaloneOneColumnBlock,
+};
+
+export default meta;
+type Story = StoryObj<typeof StandaloneOneColumnBlock>;
+
+/** Live features index: red eyebrow, H2 and text, centred on white (the default). */
+export const CentredUserReviews: Story = {
+  args: userReviewsIntroProps,
+};
+
+/** Live features index: soft blue (#EBF2FE), runs into the carousel below (no bottom space). */
+export const CentredCustomerStorySoftBlue: Story = {
+  args: customerStoryIntroProps,
+};
+
+/** Left aligned with one arrow button: lines up with the page grid. */
+export const LeftAligned: Story = {
+  args: leftIntroProps,
+};
+
+/** Dark theme on navy, white eyebrow, red and white buttons. */
+export const DarkNavy: Story = {
+  args: darkIntroProps,
+};
+
+/** Soft blue with two buttons, centred. */
+export const SoftBlueWithButtons: Story = {
+  args: softBlueButtonsProps,
+};
+
+/** Second button plays a Wistia video in the shared popover. */
+export const WithVideoButton: Story = {
+  args: videoButtonProps,
+};
+
+/**
+ * Live /features hero: centred, navy gradient (`--gradient-hero-navy`), H1 (40px, 48px
+ * from 768px), extra large intro (24px), red "Get started" and white
+ * "Watch demo" (Wistia popover).
+ */
+export const FeaturesHeroNavyGradient: Story = {
+  args: featuresHeroProps,
+};
+
+/** Page hero as the H1 on dark blue, large intro. */
+export const HeroH1: Story = {
+  args: heroH1Props,
+};
+
+/** Decorative background image over light blue. */
+export const WithBackgroundImage: Story = {
+  args: backgroundImageProps,
+};
+
+/** Heading only (H3): blank eyebrow, empty body and an unlabeled button render nothing. */
+export const HeadingOnly: Story = {
+  args: headingOnlyProps,
+};
+
+/** H4 with a bulleted list and a link: the list stays left aligned inside the centred column. */
+export const WithList: Story = {
+  args: listProps,
+};

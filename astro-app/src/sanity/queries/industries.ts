@@ -5,6 +5,7 @@ import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
 import { cardGridFields } from "./cardGrid";
+import { standaloneOneColumnFields } from "./standaloneOneColumn";
 
 export async function getIndustriesLandingPage(request?: Request) {
   return await loadQuery<IndustriesLandingPage | null>({
@@ -27,6 +28,9 @@ export async function getIndustriesLandingPage(request?: Request) {
         },
         _type == 'cardGridBlock' => {
           ${cardGridFields}
+        },
+        _type == 'standaloneOneColumnBlock' => {
+          ${standaloneOneColumnFields}
         },
         _type == 'columnsBlock' => {
           _type,
@@ -1688,6 +1692,9 @@ export async function getIndustry(slug: string, request?: Request) {
         },
         _type == 'cardGridBlock' => {
           ${cardGridFields}
+        },
+        _type == 'standaloneOneColumnBlock' => {
+          ${standaloneOneColumnFields}
         },
         _type == 'columnsBlock' => {
           _type,

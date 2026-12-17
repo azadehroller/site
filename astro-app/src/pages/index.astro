@@ -6,6 +6,7 @@ import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro
 import FaqBlock from "@components/FaqBlock.astro";
 import CtaBandBlock from "@components/CtaBandBlock.astro";
 import CardGridBlock from "@components/CardGridBlock.astro";
+import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
 import CardsCarouselBlock from "@components/CardsCarouselBlock.astro";
 import LogoCarouselBlock from "@components/LogoCarouselBlock.astro";
 import CtaBannerBlock from "@components/CtaBannerBlock.astro";
@@ -193,6 +194,8 @@ const getDividerBgClass = (divider: DividerType): string => {
           return <CtaBandBlock {...section} documentId={documentId} documentType={documentType} />;
         } else if (section._type === "cardGridBlock") {
           return <CardGridBlock {...section} documentId={documentId} documentType={documentType} />;
+        } else if (section._type === "standaloneOneColumnBlock") {
+          return <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />;
         } else if (section._type === "standaloneTwoColumnBlock") {
           // The first section holds the LCP image: always load it eagerly with high
           // priority, whatever the editor picked (stored data is left untouched).

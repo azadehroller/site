@@ -2,6 +2,7 @@ import {defineField, defineType} from 'sanity'
 import {seoFields, seoGroup} from '../objects/seoFields'
 import {rendersBookingFormH1} from '../objects/bookingFormBlock'
 import {rendersStandaloneTwoColumnH1} from '../objects/standaloneTwoColumnBlock'
+import {rendersStandaloneOneColumnH1} from '../objects/standaloneOneColumnBlock'
 
 const LEGACY_COLUMNS = ['column1', 'column2', 'column3', 'column4'] as const
 
@@ -80,7 +81,11 @@ export default defineType({
           const h1Count = sections.reduce<number>(
             (count, section) =>
               count +
-              (rendersBookingFormH1(section) || rendersStandaloneTwoColumnH1(section) ? 1 : 0) +
+              (rendersBookingFormH1(section) ||
+              rendersStandaloneTwoColumnH1(section) ||
+              rendersStandaloneOneColumnH1(section)
+                ? 1
+                : 0) +
               legacyColumnsH1Count(section),
             0,
           )
@@ -98,6 +103,9 @@ export default defineType({
         },
         {
           type: 'standaloneTwoColumnBlock',
+        },
+        {
+          type: 'standaloneOneColumnBlock',
         },
         {
           type: 'faqBlock',

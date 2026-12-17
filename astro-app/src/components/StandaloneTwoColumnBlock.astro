@@ -14,9 +14,8 @@ import WistiaTrigger from '@components/ui/WistiaTrigger.astro';
 import Button from '@components/foundation/Button.astro';
 import StandaloneTwoColumnBlock from './StandaloneTwoColumnBlock.astro';
 import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import { standaloneButtonHref } from './standaloneTwoColumn/links';
 import type {
-  StandaloneTwoColumnButton,
-  StandaloneTwoColumnContentReference,
   StandaloneTwoColumnLoopItem,
   StandaloneTwoColumnProps,
 } from './standaloneTwoColumn/variants';
@@ -118,52 +117,8 @@ function fieldInfo(field: string): SanityEditInfo | null {
   return { id: documentId, type: documentType, path: `${blockPath}.${field}` };
 }
 
-function resolveContentRef(ref: StandaloneTwoColumnContentReference | undefined): string {
-  if (!ref?._type) return '#';
-  const singletons: Record<string, string> = {
-    homepage: '/',
-    getStartedPage: '/get-started',
-    industriesLandingPage: '/industries',
-    featuresLandingPage: '/features',
-    productLandingPage: '/product',
-    blogLandingPage: '/blog',
-    pricingPage: '/pricing',
-    partnersLandingPage: '/partners',
-    competitorsLandingPage: '/competitors',
-  };
-  if (singletons[ref._type]) return singletons[ref._type];
-  const slug = ref.slug?.current;
-  if (!slug) return '#';
-  const typeMap: Record<string, string> = {
-    page: '',
-    feature: '/features',
-    productPage: '/product',
-    industry: '/industries',
-    post: '/blog',
-    solution: '/solutions',
-    partner: '/partners',
-    competitor: '/competitors',
-    landingPage: '',
-    rawHtmlPage: '',
-  };
-  const base = typeMap[ref._type] ?? '';
-  return base ? `${base}/${slug}` : `/${slug}`;
-}
-
-function buttonHref(btn: { link?: StandaloneTwoColumnButton['link'] }): string {
-  const urlType = cleanStega(btn.link?.urlType) || 'EXTERNAL';
-  if (urlType === 'CONTENT') return resolveContentRef(btn.link?.contentReference);
-  let href = cleanStega(btn.link?.href) || '#';
-  if (urlType === 'EMAIL_ADDRESS' && href && !href.startsWith('mailto:')) {
-    href = `mailto:${href}`;
-  }
-  try {
-    new URL(href, 'https://example.com');
-  } catch {
-    href = '#';
-  }
-  return href;
-}
+// Shared with the Standalone One Column block (same button object).
+const buttonHref = standaloneButtonHref;
 
 const desktopImage = buildResponsiveImage(image);
 // Art-directed image below 768px (live hero pattern). Falls back to the main image.

@@ -46,6 +46,7 @@ export default defineType({
       of: [
         { type: 'columnsBlock' },
         { type: 'standaloneTwoColumnBlock' },
+        { type: 'standaloneOneColumnBlock' },
         { type: 'faqBlock' },
         { type: 'ctaBandBlock' },
         { type: 'cardGridBlock' },

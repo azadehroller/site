@@ -78,15 +78,16 @@ Dropped: "eyebrow is the H1". The eyebrow is already a `<strong>` in this block 
 | # | Name (proposed) | Scope | Pages | Content | Notes |
 |---|---|---|---|---|---|
 | N1 | `featureIndustrySelectorBlock` | Feature pages only | 24 | Eyebrow, H2, text, industry cards from a global list | Rounded card on a polygon image background. Two lists: 19 industries (20 pages) and 13 industries (cashless-wallets, guest-tabs, packages, pricing-strategy; slightly different labels, e.g. "Museum & Cultural centers"). Needs a new global list document. Old `industrySelector` and its global stay untouched. |
-| N2 | `featureSliderBlock` | To confirm | 4 (pos, guest-feedback-software, mobile-food-and-beverage-ordering, multi-venue-management) | Eyebrow, H2, text, 3 image-only slides with alt | Slides carry no text. |
+| N2 | `featureSliderBlock` | Feature pages only (decided 2026-12-17; industries may use it later). Allowed only on `feature` (checked 2026-12-17) | 4 (pos, guest-feedback-software, mobile-food-and-beverage-ordering, multi-venue-management) | Eyebrow, H2, text, 3 image-only slides with alt | Slides carry no text. |
 | N3 | `cardGridBlock` (name for now) | General, reusable | 2 | Optional eyebrow, H2, text, then a grid of up to 4 cards per row. Each card: optional icon or logo, optional small label, title, text, optional link or button | Page 1: api-integrations, 4 plan cards (name, "5,000 API calls per month", button). Page 2: channel-management, 4 OTA partner cards (logo, bold name plus description, "Learn more" link). Replaces the old `addOnPricingBlock` and `iconGridBlock` ideas. Not named after APIs. |
 | N4 | `comparisonListBlock` | Feature only | 1 (payment-processing-software) | Eyebrow, H2, text, two columns ("ROLLER" with checks, "Other Platforms" with crosses), 8 items each | |
 | N5 | `legalNoticeBlock` | Feature only | 1 (capital) | Title, intro line, regional paragraphs with a bold label | |
 | N6 | `featureCategoriesBlock` | Features index only | index | 5 groups (AI 2, Increase revenue 11, Serve your guests 4, Attract new guests 4, Save time 8 = 29 cards), each group: eyebrow, H2, text, cards (icon, title, text, "Read more" link) with a mobile "Show more" toggle | Could be a variant of N3 later; kept separate for now because of the groups and the mobile toggle. **Built 2026-12-16 (F3), uncommitted.** One block for the whole live section: optional eyebrow + H2 "Explore all ROLLER features" (missed in the first inventory), then groups as white cards with an H3 each (live uses H3), cards with an H4 title. Group options: layout (heading above / beside), "Collapse on phones", anchor ID. "Show more" is a native `<details>`/`<summary>` (no JS). |
+| N7 | `standaloneOneColumnBlock` | General, reusable (allowed wherever `cardGridBlock` is) | index (2 sections), later any page | Optional eyebrow, heading (H1 to H4), rich text, up to 2 buttons (same button object as the two-column block, incl. Wistia popover) | **Built 2026-12-17, uncommitted, not yet used on any draft.** One column, no media. Alignment centred (default) or left; centred also centres the buttons. Heading up to the 1012px container, text capped at 768px. Same theme, backgrounds (incl. soft blue), background image, text/eyebrow colours, sizes and spacing as the two-column block (shared options and resolvers). Eyebrow is a `<strong>`, never a heading. Counts towards the homepage and get-started H1 checks. **Hero options added 2026-12-17** (one-column block only; two-column block unchanged): background "Navy gradient (hero)" (dark theme; token `--gradient-hero-navy` in `colors.css`, live `linear-gradient(180deg, #033180 29.5%, #022765 100%)`, also used by the `.bg-hero` utility), paragraph size "Extra large (hero intro)" (24px, 21.3px on phones, 1.2 line height; heading and text widen to 1312px as on live), and as an H1 the live heading-composition size (40px, 48px from 768px, 1.25). Story `FeaturesHeroNavyGradient` reproduces the live /features hero. After review (2026-12-17): no heading size field (the level sets the look: H1 hero size, H2 to H4 the 32 to 48px section size), body text is Normal only (no H3/H4 styles), eyebrow capped at 60 characters, background image has no hotspot. H1 guard: exactly one H1 on `featuresLandingPage` (error) and on `feature` (warning, so legacy pages can still publish). |
 
 Decided 2026-12-16, no new block: the "Subscription plans" sections on digital-waiver-software and mobile-check-in use `standaloneTwoColumnBlock` with the bigger-left layout (heading, "Key features include" list in the body, button, image on the right).
 
-Heading-only sections (eyebrow, H2, text, no media; once on the index) need the separate centred one-column block you plan for later. Not part of this work.
+Heading-only sections (eyebrow, H2, text, no media) use N7 `standaloneOneColumnBlock` (built 2026-12-17).
 
 ### 4.4 Not used here
 
@@ -95,7 +96,7 @@ Heading-only sections (eyebrow, H2, text, no media; once on the index) need the 
 ## 5. Document type changes
 
 - `feature` (studio `documents/feature.ts`): allowed sections today are `columnsBlock`, `standaloneTwoColumnBlock`, `faqBlock`, `ctaBandBlock`, `globalStatsBlock`, `divider`. Add `logoCarousel`, `featureIndustrySelectorBlock`, `featureSliderBlock`, `cardGridBlock`, `comparisonListBlock`, `legalNoticeBlock`.
-- `featuresLandingPage`: same current list. Add `testimonialCarouselReference`, `featureCategoriesBlock`, and the one-column block when it exists. **Done 2026-12-16 (F3)** for `featureCategoriesBlock` and `testimonialCarouselReference`; one-column block still to come. Checked the same day: `feature` already allows all six new sections listed above.
+- `featuresLandingPage`: same current list. Add `testimonialCarouselReference`, `featureCategoriesBlock`, and the one-column block. **Done 2026-12-16 (F3)** for `featureCategoriesBlock` and `testimonialCarouselReference`; **2026-12-17** for `standaloneOneColumnBlock` (also added to `feature`). Checked the same day: `feature` already allows all six new sections listed above.
 - New global document for the industry lists.
 - Old slugs `/features/discount-codes`, `/features/guest-experience-score`, `/features/hq-add-on` and `/features/pos-system` now redirect to the current pages (checked live). They are redirect-plan items, not pages to build.
 
@@ -103,12 +104,12 @@ Heading-only sections (eyebrow, H2, text, no media; once on the index) need the 
 
 | # | Section | Component | Notes |
 |---|---|---|---|
-| 1 | Hero | `standaloneTwoColumnBlock` (hero, text only) | H1 "Maximize Efficiency and Growth with an All-in-One Attraction Business Software", text, buttons "Get started" and "Watch demo" (Wistia popover, X1). No image on live. |
+| 1 | Hero | `standaloneOneColumnBlock` (N7: centred, navy gradient, H1, extra large text). On the draft since 2026-12-17 (see below) | H1 "Maximize Efficiency and Growth with an All-in-One Attraction Business Software", text, buttons "Get started" and "Watch demo" (Wistia popover, X1). No image on live. |
 | 2 to 6 | Five feature groups | `featureCategoriesBlock` **NEW** (N6) | AI for attractions, Increase revenue, Serve your guests, Attract new guests, Save time. Each has an eyebrow, H2, text and feature cards with icon. |
 | 7 | "Need something else?" | `standaloneTwoColumnBlock` | H2, text, button "Find out more" → /partner-program, image on the right. |
-| 8 | "USER REVIEWS / See what other operators have to say" | one-column heading (later block) then `globalStatsBlock` | Heading and text, then the six global stats. Waits for the one-column block. |
+| 8 | "USER REVIEWS / See what other operators have to say" | `standaloneOneColumnBlock` (N7) then `globalStatsBlock` | Heading and text, then the six global stats. Block built 2026-12-17; not yet added to the draft. |
 | 9 | FAQ | `faqBlock` | 8 questions. |
-| 10 | "Grow your business with ROLLER" | one-column heading (later block) + `testimonialCarousel` global | Eyebrow CUSTOMER STORY, text, 10 quote cards each with a "Learn more" link. |
+| 10 | "Grow your business with ROLLER" | `standaloneOneColumnBlock` (N7) + `testimonialCarousel` global | Eyebrow CUSTOMER STORY, text, 10 quote cards each with a "Learn more" link. |
 
 Hero is not verified as no-image beyond markup; confirm when building.
 
@@ -123,20 +124,31 @@ Hero is not verified as no-image beyond markup; confirm when building.
 | `f3Faq` | `faqBlock` | "Frequently Asked Questions", 8 live questions and answers, light blue. |
 | `f3Testimonials` | `testimonialCarouselReference` | The global Testimonial Carousel. |
 
-Gaps on the draft (not built, see the F3 report): the heading-only sections "USER REVIEWS / See what other operators have to say" (on live this is a review-badge card: heading, text and 6 award badges, which looks like the existing `reviewBadges` block) and "CUSTOMER STORY / Grow your business with ROLLER"; the FAQ eyebrow "NEED SOME HELP?" (`faqBlock` eyebrow field added 2026-12-16 and filled on the index, ai-assistant and the six F4a drafts; live has it on all of them); the hero is left-aligned in the two-column block (live: centred, navy gradient); the global testimonial carousel has 5 cards on a light background (live: 10 cards on navy). Backups and rollback: `~/Documents/Frontend/sanity-backups/2026-12-16-f3/`.
+Gaps on the draft (not built, see the F3 report; the block for the two heading-only sections now exists as N7, still to be added to the draft): the heading-only sections "USER REVIEWS / See what other operators have to say" (on live this is a review-badge card: heading, text and 6 award badges, which looks like the existing `reviewBadges` block) and "CUSTOMER STORY / Grow your business with ROLLER"; the FAQ eyebrow "NEED SOME HELP?" (`faqBlock` eyebrow field added 2026-12-16 and filled on the index, ai-assistant and the six F4a drafts; live has it on all of them); the hero (fixed 2026-12-17: now a centred navy-gradient one-column hero, see below); the global testimonial carousel has 5 cards on a light background (live: 10 cards on navy). Backups and rollback: `~/Documents/Frontend/sanity-backups/2026-12-16-f3/`.
+
+**Hero swap (2026-12-17), draft only.** Section `f3Hero` in `drafts.ef787caa-3213-4f6e-b383-b73d560699db` replaced (same `_key`) with a `standaloneOneColumnBlock`: centred, dark theme, navy gradient, H1 (live text), live paragraph at extra large, "Get started" (red, live URL) and "Watch demo" (white, Wistia `fw30aqal7w`), both buttons carried over unchanged. Every other section and field identical (checked), published document untouched (revision unchanged). Draft revision `7JKmOQDs5c6ukWuLW7jVdL` → `7JKmOQDs5c6ukWuLWLnXx5`. Validates against the studio schema (exactly one H1). Backup, apply, verify and rollback (restores only `f3Hero`): `~/Documents/Frontend/sanity-backups/2026-12-17-hero/`.
 
 ## 7. Decisions and open questions
 
 Decided 2026-12-15:
 - Two-column block stays two columns always. Backgrounds and background image: add. Review badges: add as optional. Video button: add. All built (section 4.2).
 - Eyebrow is never an H1 (always a `<strong>`). The H1 goes on the headline.
-- Heading-only sections wait for the separate one-column block.
+- Heading-only sections wait for the separate one-column block. **Built 2026-12-17** as N7 `standaloneOneColumnBlock` (uncommitted, not on any draft yet).
 - Pricing: api-integrations uses a new general card grid block (N3, not named after APIs); the waiver and mobile check-in subscription plans use the two-column block, bigger-left layout. No pricing block.
 - Typos and legacy links are fixed on your side; build the pages as live is for now.
 - New blocks N1 to N6: nothing started.
 
-Still open:
-1. Is the slider (N2) feature-only or general?
+Decided 2026-12-17:
+- Slider (N2) is feature-only for now; industries may use it later. Checked: `featureSliderBlock` is allowed only on the `feature` document type.
+- Two-column block: no further changes (no centred hero, no 7/5 split). Its "bigger left" layout stays the hero option for split heroes. The one-column block (N7) is the hero for text-only heroes (e.g. the /features index) and stays a general block.
+
+Still open: none.
+
+Known issues:
+- Studio `tsc --noEmit` reports 30 type errors in 9 committed files that the features work does not touch (`logoSet.ts` 6, `statsSet.ts` 4, `comparisonTable.ts` 6, `cardSegmentation.ts` 4, `faqs.ts` 3, `featuresDetail.ts` 3, `globalStats.ts` 1, `button.ts` 1, `lib/presentation/resolve.ts` 2). Most are untyped `preview.prepare` arguments under the stricter Sanity 6 types. Studio `npm run build` does not type-check and passes, so they block neither build nor deploy. Unrelated to the features work and left alone. The two in `resolve.ts` (`locations`, `mainDocuments` not on `DocumentResolver`) belong to the dependency upgrade and are worth a look there.
+- Dark-theme eyebrow contrast: the "Red" eyebrow (#FF290C) on navy or the navy gradient is about 3.2:1, and the red start of the "Gradient" eyebrow is similar; both are below WCAG AA 4.5:1 for the 18px bold eyebrow (on dark blue #011840 red is about 4.6:1). Shared by the one-column and two-column blocks (same eyebrow options); left as is, to review with design.
+- Resolved 2026-12-17: the live hero end colour `#022765` now lives in one named token, `--gradient-hero-navy` (`colors.css`), used by the `.bg-hero` utility and the one-column "Navy gradient (hero)" background. It still has no primitive colour token (nearest `--primary-60` `#032663`).
+- Resolved 2026-12-17: `@types/node` (^24.19.5) added as an astro-app devDependency (lock: 18 added lines, nothing else changed), which removes the 13 "Buffer / process / node:crypto" check errors that appeared after the package reinstall.
 
 ## 8. Proposed build order
 

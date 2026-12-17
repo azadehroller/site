@@ -138,6 +138,10 @@
   /* White at the top fading to a faint blue wash (#E5EFFF at 35%): live
      /features "Explore all ROLLER features" row (dnd_area-row-1). */
   --gradient-white-to-blue-wash: linear-gradient(to bottom, var(--neutral-white), rgb(229 239 255 / 0.35));
+  /* Navy at the top, deepening to the live hero end colour at the bottom
+     (live `.bg-hero`, e.g. the roller.software/features hero). #022765 has
+     no primitive (nearest --primary-60 #032663); it lives only here. */
+  --gradient-hero-navy: linear-gradient(180deg, var(--primary-50) 29.5%, #022765 100%);
   /* Announcement bar "Cyan" theme (live announcement.module, cyan_theme). */
   --gradient-announcement-cyan: linear-gradient(90deg, #b2cdfc 0%, #8fb8fa 22%, #a4dafe 50%, #aef2fe 70%, #b9f9ff 90%, #c7fcff 100%);
   /* Gradient eyebrow text, left to right: red, purple, blue, then cyan

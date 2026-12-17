@@ -6,6 +6,7 @@ import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro
 import FaqBlock from "@components/FaqBlock.astro";
 import CtaBandBlock from "@components/CtaBandBlock.astro";
 import CardGridBlock from "@components/CardGridBlock.astro";
+import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
@@ -103,6 +104,8 @@ const headerTheme = landingPage?.headerTheme || regularPage?.headerTheme || 'def
       return <CtaBandBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "cardGridBlock") {
       return <CardGridBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "standaloneOneColumnBlock") {
+      return <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "standaloneTwoColumnBlock") {
       return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "globalStatsBlock") {

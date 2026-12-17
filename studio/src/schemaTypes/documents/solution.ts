@@ -54,6 +54,9 @@ export default defineType({
           type: 'standaloneTwoColumnBlock',
         },
         {
+          type: 'standaloneOneColumnBlock',
+        },
+        {
           type: 'faqBlock',
         },
         {

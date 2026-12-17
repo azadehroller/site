@@ -15,6 +15,7 @@ import {
   type StandaloneTwoColumnTheme,
 } from '../../../astro-app/src/components/standaloneTwoColumn/options'
 import {CTA_BANNER_BACKGROUNDS} from '../../../astro-app/src/components/ctaBanner/options'
+import {STANDALONE_ONE_COLUMN_BACKGROUNDS} from '../../../astro-app/src/components/standaloneOneColumn/options'
 import {
   STATS_ROW_BACKGROUNDS,
   defaultStatsRowBackground,
@@ -93,5 +94,11 @@ export const ThemeAwareStatsRowBackgroundInput = createThemeAwareOptionsInput(
 /** Standalone Two Column backgrounds: the shared list plus soft blue (#EBF2FE). */
 export const ThemeAwareTwoColumnBackgroundInput = createThemeAwareOptionsInput(
   STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
+  defaultStandaloneTwoColumnBackground,
+)
+
+/** Standalone One Column backgrounds: the two-column list plus the navy gradient (hero). */
+export const ThemeAwareOneColumnBackgroundInput = createThemeAwareOptionsInput(
+  STANDALONE_ONE_COLUMN_BACKGROUNDS,
   defaultStandaloneTwoColumnBackground,
 )
