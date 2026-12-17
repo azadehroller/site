@@ -129,7 +129,7 @@ function itemEditAttrs(itemKey: string | undefined, field?: string): Record<stri
           const CardBody = href ? 'a' : 'div';
           // The edit attrs include data-sanity-edit-target; keep the bare one
           // (nested layout, no global document) without emitting it twice.
-          const cardAttrs: Record<string, string | boolean> = {
+          const cardAttrs = {
             'data-sanity-edit-target': true,
             ...itemEditAttrs(itemKey),
           };
