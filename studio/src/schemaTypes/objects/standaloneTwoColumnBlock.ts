@@ -294,7 +294,7 @@ function rowFields() {
       type: 'boolean',
       group: 'layout',
       description:
-        'On by default when media is on the left. Turn on to put media first on mobile even when it sits on the right on desktop. Turn off to put text first on mobile.',
+        'Turn on to put media first on mobile, off to put text first. If left unset, the block puts media first when it sits on the left, and a row in "More rows" follows the block.',
       initialValue: true,
       hidden: ({parent}) => isColumnLoop(parent),
     }),
