@@ -1,6 +1,7 @@
 ---
 import CompetitorsLanding from "@templates/competitors/CompetitorsLanding.astro";
 import Layout from "@layouts/Layout.astro";
+import { pageSeo } from "@utils/seo";
 import { getCompetitorsLandingPage, getLayoutData } from "@utils/sanity";
 
 // SSR enabled for preview/draft mode
@@ -16,7 +17,7 @@ const documentId = competitorsLanding?._id || '';
 const documentType = 'competitorsLandingPage';
 ---
 
-<Layout title={competitorsLanding?.title || "Competitors"} headerTheme={competitorsLanding?.headerTheme} announcementBar={competitorsLanding?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={competitorsLanding?.title || "Competitors"} seo={pageSeo(competitorsLanding)} headerTheme={competitorsLanding?.headerTheme} announcementBar={competitorsLanding?.announcementBar} layoutSanity={layoutSanity}>
   <CompetitorsLanding 
     competitorsLanding={competitorsLanding}
     documentId={documentId}

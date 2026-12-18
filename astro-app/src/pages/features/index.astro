@@ -12,6 +12,7 @@ import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
 import ReviewBadgesBlock from "@components/ReviewBadgesBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
+import { pageSeo } from "@utils/seo";
 import { getFeaturesLandingPage, getLayoutData, type ColumnsBlock, type Divider, type GlobalStatsBlock as GlobalStatsBlockType, type StandaloneTwoColumnBlock as StandaloneTwoColumnBlockType, type FaqBlock as FaqBlockType, type CtaBandBlock as CtaBandBlockType, type CardGridBlock as CardGridBlockType, type StandaloneOneColumnBlock as StandaloneOneColumnBlockType, type FeatureCategoriesBlock as FeatureCategoriesBlockType, type TestimonialCarouselReference, type ReviewBadgesBlock as ReviewBadgesBlockType } from "@utils/sanity";
 
 // SSR enabled for preview/draft mode
@@ -32,7 +33,7 @@ const documentId = page?._id || '';
 const documentType = 'featuresLandingPage';
 ---
 
-<Layout title={page?.title || "Features"} headerTheme={page?.headerTheme} announcementBar={page?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={page?.title || "Features"} seo={pageSeo(page)} headerTheme={page?.headerTheme} announcementBar={page?.announcementBar} layoutSanity={layoutSanity}>
   <div class="features-landing-page">
     {page?.sections?.map((section: ColumnsBlock | Divider | StandaloneTwoColumnBlockType | GlobalStatsBlockType | FaqBlockType | CtaBandBlockType | CardGridBlockType | StandaloneOneColumnBlockType | FeatureCategoriesBlockType | TestimonialCarouselReference | ReviewBadgesBlockType) => {
       if (section._type === "columnsBlock") {

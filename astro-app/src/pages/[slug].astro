@@ -10,6 +10,7 @@ import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
+import { pageSeo } from "@utils/seo";
 import { getPage, getLandingPage, getLayoutData, type ColumnsBlock, type Post } from "@utils/sanity";
 
 // SSR enabled for preview/draft mode
@@ -40,7 +41,7 @@ const documentType = landingPage ? 'landingPage' : 'page';
 const headerTheme = landingPage?.headerTheme || regularPage?.headerTheme || 'default';
 ---
 
-<Layout title={page?.title || "Page"} headerTheme={headerTheme} announcementBar={landingPage?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={page?.title || "Page"} seo={pageSeo(page)} headerTheme={headerTheme} announcementBar={landingPage?.announcementBar} layoutSanity={layoutSanity}>
   {page?.sections?.map((section) => {
     if (section._type === "columnsBlock") {
       const columnsBlock = section as ColumnsBlock;

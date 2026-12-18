@@ -2,6 +2,7 @@
 import Card from "@components/ui/Card.astro";
 import Welcome from "@components/ui/Welcome.astro";
 import Layout from "@layouts/Layout.astro";
+import { pageSeo } from "@utils/seo";
 import Pagination from "@components/ui/Pagination.astro";
 import BlogHeader from "@components/blog/BlogHeader.astro";
 import BlogEditorPicks from "@components/blog/BlogEditorPicks.astro";
@@ -19,6 +20,8 @@ interface Props {
   topics?: (BlogTopic & { postCount?: number })[];
   /** From route when fetching in parallel with blog data (e.g. paginated /blog/page/N) */
   layoutSanity?: LayoutSanityResult;
+  /** Only /blog uses the blogLandingPage SEO fields; paginated pages also load that document. */
+  useLandingSeo?: boolean;
 }
 
 const { 
@@ -30,6 +33,7 @@ const {
   baseUrl = "/blog/page",
   topics: providedTopics,
   layoutSanity: layoutSanityProp,
+  useLandingSeo = false,
 } = Astro.props;
 
 // Use provided data or fetch everything in a single optimized query
@@ -38,6 +42,7 @@ let totalPages = providedTotalPages;
 let topics = providedTopics;
 let editorPicks: Post[] = [];
 let headerTheme: string | undefined;
+let landingSeo: ReturnType<typeof pageSeo> | undefined;
 let layoutSanityFetched: LayoutSanityResult | undefined;
 
 if (!posts || !topics) {
@@ -51,6 +56,7 @@ if (!posts || !topics) {
   editorPicks = data.editorPicks || [];
   totalPages = totalPages || Math.ceil(data.total / postsPerPage);
   headerTheme = data.settings?.headerTheme;
+  if (useLandingSeo && data.settings) landingSeo = pageSeo(data.settings);
   layoutSanityFetched = layoutSanityProp ? undefined : layoutRes;
 }
 
@@ -89,7 +95,7 @@ function toTopicClass(name: string | undefined): string {
 const lcpImageUrl = editorPicks[0]?.featuredImage?.asset?.url;
 ---
 
-<Layout title={title} headerTheme={headerTheme as 'default' | 'dark' | 'light' | 'industry_report' | undefined} lcpImage={lcpImageUrl} layoutSanity={layoutSanityForLayout}>
+<Layout title={title} seo={landingSeo} headerTheme={headerTheme as 'default' | 'dark' | 'light' | 'industry_report' | undefined} lcpImage={lcpImageUrl} layoutSanity={layoutSanityForLayout}>
 
   <BlogHeader title={title} />
 

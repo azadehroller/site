@@ -9,6 +9,7 @@ import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
+import { pageSeo } from "@utils/seo";
 import { getProductLandingPage, getLayoutData, type ColumnsBlock, type Divider, type GlobalStatsBlock as GlobalStatsBlockType, type StandaloneTwoColumnBlock as StandaloneTwoColumnBlockType, type FaqBlock as FaqBlockType, type CtaBandBlock as CtaBandBlockType, type CardGridBlock as CardGridBlockType, type StandaloneOneColumnBlock as StandaloneOneColumnBlockType } from "@utils/sanity";
 
 export const prerender = false;
@@ -26,7 +27,7 @@ const documentId = page?._id || '';
 const documentType = 'productLandingPage';
 ---
 
-<Layout title={page?.title || "Product"} headerTheme={page?.headerTheme} announcementBar={page?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={page?.title || "Product"} seo={pageSeo(page)} headerTheme={page?.headerTheme} announcementBar={page?.announcementBar} layoutSanity={layoutSanity}>
   <div class="product-landing-page">
     {page?.sections?.map((section: ColumnsBlock | Divider | StandaloneTwoColumnBlockType | GlobalStatsBlockType | FaqBlockType | CtaBandBlockType | CardGridBlockType | StandaloneOneColumnBlockType) => {
       if (section._type === "columnsBlock") {

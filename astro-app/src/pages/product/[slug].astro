@@ -9,6 +9,7 @@ import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
+import { pageSeo } from "@utils/seo";
 import { getProductPage, getLayoutData, type ColumnsBlock } from "@utils/sanity";
 
 export const prerender = false;
@@ -27,7 +28,7 @@ const documentId = productPage?._id || '';
 const documentType = 'productPage';
 ---
 
-<Layout title={productPage?.title || "Product"} announcementBar={productPage?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={productPage?.title || "Product"} seo={pageSeo(productPage)} announcementBar={productPage?.announcementBar} layoutSanity={layoutSanity}>
   {productPage?.sections?.map((section) => {
     if (section._type === "columnsBlock") {
       const columnsBlock = section as ColumnsBlock;

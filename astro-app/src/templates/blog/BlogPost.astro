@@ -3,6 +3,8 @@ import { PortableText } from "astro-portabletext";
 import Layout from "@layouts/Layout.astro";
 import { formatDate } from "@utils/index";
 import type { Post, LayoutSanityResult } from "@utils/sanity";
+import { cleanStega } from "@utils/stega";
+import { pageSeo } from "@utils/seo";
 import BlogTextBlock from "@components/blog/BlogTextBlock.astro";
 import BlogVideoBlock from "@components/blog/BlogVideoBlock.astro";
 import BlogImageBlock from "@components/blog/BlogImageBlock.astro";
@@ -60,18 +62,10 @@ const author = post.author || {
   slug: { current: 'roller-software' },
 };
 
-const seoProps = {
-  seoTitle: post.seoTitle || cleanTitle,
-  seoDescription: post.seoDescription || post.metaDescription,
-  seoImage: post.seoImage,
-  noIndex: post.noIndex,
-  canonicalUrl: post.canonicalUrl,
-  fallbackImage: post.featuredImage?.asset?.url ? {
-    url: post.featuredImage.asset.url,
-    alt: cleanAlt,
-  } : undefined,
-  fallbackDescription: post.excerpt,
-};
+const seoProps = pageSeo(post, {
+  fallbackDescription: cleanStega(post.metaDescription) || post.excerpt,
+  fallbackImage: { url: post.featuredImage?.asset?.url, alt: cleanAlt },
+});
 ---
 
 <Layout title={cleanTitle || "Blog Post"} seo={seoProps} lcpImage={post.featuredImage?.asset?.url} layoutSanity={layoutSanity}>
