@@ -4,6 +4,7 @@
  * Renders the Industries Landing singleton page from Sanity
  */
 import Layout from "@layouts/Layout.astro";
+import { pageSeo } from "@utils/seo";
 import Columns from "@components/blocks/Columns.astro";
 import TwoColumnSection from "@components/blocks/TwoColumnSection.astro";
 import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro";
@@ -56,7 +57,7 @@ const getDividerBgClass = (divider: DividerType): string => {
 };
 ---
 
-<Layout title={seoTitle} headerTheme={headerTheme} announcementBar={page?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={seoTitle} seo={pageSeo(page)} headerTheme={headerTheme} announcementBar={page?.announcementBar} layoutSanity={layoutSanity}>
   <div class="industries-landing-page">
     {sections.length > 0 ? (
       sections.map((section) => {

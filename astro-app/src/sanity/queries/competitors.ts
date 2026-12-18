@@ -1,5 +1,6 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
+import { seoFieldsProjection } from "./seo";
 import type { Competitor, CompetitorsLandingPage } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
@@ -14,6 +15,7 @@ export async function getCompetitor(slug: string, request?: Request) {
       title,
       slug,
       description,
+      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {
@@ -262,6 +264,7 @@ export async function getCompetitorsLandingPage(request?: Request) {
       _id,
       title,
       description,
+      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {

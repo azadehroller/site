@@ -14,6 +14,7 @@ import FeatureIndustrySelectorBlock from "@components/FeatureIndustrySelectorBlo
 import FeatureSliderBlock from "@components/FeatureSliderBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
+import { pageSeo } from "@utils/seo";
 import { getFeature, getLayoutData, type ColumnsBlock } from "@utils/sanity";
 import { cleanStega } from "@utils/stega";
 import { markResponseVariesByGeo } from "@utils/geo";
@@ -43,7 +44,7 @@ const documentId = feature?._id || '';
 const documentType = 'feature';
 ---
 
-<Layout title={feature?.title || "Feature"} announcementBar={feature?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={feature?.title || "Feature"} seo={pageSeo(feature)} announcementBar={feature?.announcementBar} layoutSanity={layoutSanity}>
   {feature?.sections?.map((section) => {
     if (section._type === "columnsBlock") {
       const columnsBlock = section as ColumnsBlock;

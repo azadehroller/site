@@ -1,5 +1,6 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
+import { seoFieldsProjection } from "./seo";
 import type { FeaturesLandingPage, Feature } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
@@ -22,6 +23,7 @@ export async function getFeaturesLandingPage(request?: Request) {
       _updatedAt,
       title,
       description,
+      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {
@@ -863,6 +865,7 @@ export async function getFeature(slug: string, request?: Request) {
       title,
       slug,
       description,
+      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {

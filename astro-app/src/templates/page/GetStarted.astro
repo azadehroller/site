@@ -20,6 +20,7 @@ import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Divider from "@components/blocks/Divider.astro";
 import type { GetStartedPage, ColumnsBlock, Divider as DividerType, LayoutSanityResult } from "@utils/sanity";
 import { cleanStega } from "@utils/stega";
+import { pageSeo } from "@utils/seo";
 
 interface Props {
   page: GetStartedPage | null;
@@ -32,16 +33,7 @@ const title = page?.title || "Get Started";
 const seoTitle = page?.seoTitle || title;
 const sections = page?.sections || [];
 
-// Head meta from the page's SEO fields (stega removed: these are attributes, not visible text).
-const seo = {
-  seoTitle: cleanStega(page?.seoTitle) || undefined,
-  seoDescription: cleanStega(page?.seoDescription) || undefined,
-  seoImage: page?.seoImage?.asset?.url
-    ? { asset: { url: page.seoImage.asset.url }, alt: cleanStega(page.seoImage.alt) || undefined }
-    : undefined,
-  noIndex: page?.noIndex === true,
-  canonicalUrl: cleanStega(page?.canonicalUrl) || undefined,
-};
+const seo = pageSeo(page);
 
 // Document info for visual editing - enables click-to-edit on nested elements
 const documentId = page?._id || '';

@@ -1,5 +1,6 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
+import { seoFieldsProjection } from "./seo";
 import type { Homepage } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
@@ -16,6 +17,7 @@ export async function getHomepage(request?: Request, experimentParams?: { experi
     query: groq`*[_type == "homepage"][0]{
       _id,
       _updatedAt,
+      ${seoFieldsProjection},
       "title": coalesce(
         newTitle.variants[experimentId == $experiment && variantId == $variant][0].value,
         newTitle.default,

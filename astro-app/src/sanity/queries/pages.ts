@@ -1,5 +1,6 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
+import { seoFieldsProjection } from "./seo";
 import type { Page, LandingPage, ColumnsBlock, Post } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
@@ -14,6 +15,7 @@ export async function getPage(slug: string, request?: Request) {
       title,
       slug,
       headerTheme,
+      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {
@@ -915,8 +917,7 @@ export async function getLandingPage(slug: string, request?: Request) {
       title,
       slug,
       description,
-      seoTitle,
-      seoDescription,
+      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {

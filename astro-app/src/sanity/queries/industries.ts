@@ -1,5 +1,6 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
+import { seoFieldsProjection } from "./seo";
 import type { IndustriesLandingPage, Industry } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
@@ -13,8 +14,7 @@ export async function getIndustriesLandingPage(request?: Request) {
       _id,
       _updatedAt,
       title,
-      seoTitle,
-      seoDescription,
+      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {
@@ -1679,6 +1679,7 @@ export async function getIndustry(slug: string, request?: Request) {
       title,
       slug,
       description,
+      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {
