@@ -1,5 +1,6 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
+import { seoFieldsProjection } from "./seo";
 import type { GetStartedPage } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
@@ -17,11 +18,7 @@ export async function getGetStartedPage(request?: Request) {
       _id,
       _updatedAt,
       title,
-      seoTitle,
-      seoDescription,
-      seoImage{ asset->{ _id, url }, alt },
-      noIndex,
-      canonicalUrl,
+      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {

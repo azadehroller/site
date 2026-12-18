@@ -958,7 +958,7 @@ export interface Industry extends SEOFields {
 
 // FeaturesLandingPage document type
 // FeaturesLandingPage interface
-export interface FeaturesLandingPage {
+export interface FeaturesLandingPage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   _type: "featuresLandingPage";
@@ -970,7 +970,7 @@ export interface FeaturesLandingPage {
 }
 
 /** Singleton — /product index */
-export interface ProductLandingPage {
+export interface ProductLandingPage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   _type: "productLandingPage";
