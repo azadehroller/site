@@ -61,8 +61,10 @@ const { title, headDocument, headerTheme = 'light', announcementBar, seo, lcpIma
 // SEO values with fallbacks
 const pageTitle = seo?.seoTitle || title;
 const metaDescription = seo?.seoDescription || seo?.fallbackDescription;
+// Same share image the live site uses on pages without their own.
+const DEFAULT_OG_IMAGE = 'https://www.roller.software/hubfs/raw_assets/public/rolls-theme/images/og.png';
 // Use seoImage if set, otherwise fall back to fallbackImage (e.g., featured image for blog posts)
-const ogImage = seo?.seoImage?.asset?.url || seo?.fallbackImage?.url;
+const ogImage = seo?.seoImage?.asset?.url || seo?.fallbackImage?.url || DEFAULT_OG_IMAGE;
 const ogImageAlt = seo?.seoImage?.alt || seo?.fallbackImage?.alt || pageTitle;
 const noIndex = seo?.noIndex;
 
