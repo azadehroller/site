@@ -9,6 +9,7 @@ import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
+import { pageSeo } from "@utils/seo";
 import { getSolution, getLayoutData, type ColumnsBlock } from "@utils/sanity";
 
 // SSR enabled for preview/draft mode
@@ -29,7 +30,7 @@ const documentId = solution?._id || '';
 const documentType = 'solution';
 ---
 
-<Layout title={solution?.title || "Solution"} announcementBar={solution?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={solution?.title || "Solution"} seo={pageSeo(solution)} announcementBar={solution?.announcementBar} layoutSanity={layoutSanity}>
   {solution?.sections?.map((section) => {
     if (section._type === "columnsBlock") {
       const columnsBlock = section as ColumnsBlock;

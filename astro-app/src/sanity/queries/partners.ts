@@ -6,11 +6,13 @@ import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
 import { cardGridFields } from "./cardGrid";
 import { standaloneOneColumnFields } from "./standaloneOneColumn";
+import { seoFields } from "./seo";
 
 export async function getPartner(slug: string, request?: Request) {
   return await loadQuery<Partner | null>({
     query: groq`*[_type == "partner" && slug.current == $slug][0]{
       _id,
+      ${seoFields}
       title,
       slug,
       description,
@@ -260,6 +262,7 @@ export async function getPartnersLandingPage(request?: Request) {
   return await loadQuery<PartnersLandingPage | null>({
     query: groq`*[_type == "partnersLandingPage"][0]{
       _id,
+      ${seoFields}
       title,
       description,
       sections[]{

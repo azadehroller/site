@@ -6,15 +6,15 @@ import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
 import { cardGridFields } from "./cardGrid";
 import { standaloneOneColumnFields } from "./standaloneOneColumn";
+import { seoFields } from "./seo";
 
 export async function getIndustriesLandingPage(request?: Request) {
   return await loadQuery<IndustriesLandingPage | null>({
     query: groq`*[_type == "industriesLandingPage" && !(_id in path("drafts.**"))][0]{
       _id,
+      ${seoFields}
       _updatedAt,
       title,
-      seoTitle,
-      seoDescription,
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {
@@ -1676,6 +1676,7 @@ export async function getIndustry(slug: string, request?: Request) {
   return await loadQuery<Industry | null>({
     query: groq`*[_type == "industry" && slug.current == $slug][0]{
       _id,
+      ${seoFields}
       title,
       slug,
       description,

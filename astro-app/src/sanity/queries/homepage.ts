@@ -10,11 +10,13 @@ import { cardsCarouselFields } from "./cardsCarousel";
 import { logoCarouselFields } from "./logoCarousel";
 import { ctaBannerFields } from "./ctaBanner";
 import { reviewBadgesFields } from "./reviewBadges";
+import { seoFields } from "./seo";
 
 export async function getHomepage(request?: Request, experimentParams?: { experiment: string; variant: string }) {
   return await loadQuery<Homepage | null>({
     query: groq`*[_type == "homepage"][0]{
       _id,
+      ${seoFields}
       _updatedAt,
       "title": coalesce(
         newTitle.variants[experimentId == $experiment && variantId == $variant][0].value,

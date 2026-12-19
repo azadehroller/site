@@ -1,5 +1,6 @@
 ---
 import Layout from "@layouts/Layout.astro";
+import { pageSeo } from "@utils/seo";
 import Columns from "@components/blocks/Columns.astro";
 import TwoColumnSection from "@components/blocks/TwoColumnSection.astro";
 import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro";
@@ -127,7 +128,7 @@ const getDividerBgClass = (divider: DividerType): string => {
 };
 ---
 
-<Layout title={title} headerTheme={homepage?.headerTheme} announcementBar={homepage?.announcementBar} lcpImage={lcpImageUrl} layoutSanity={layoutSanity}>
+<Layout title={title} seo={pageSeo(homepage)} headerTheme={homepage?.headerTheme} announcementBar={homepage?.announcementBar} lcpImage={lcpImageUrl} layoutSanity={layoutSanity}>
   <div class="homepage">
     {sections.length > 0 ? (
       sections.map((section, index) => {

@@ -6,11 +6,13 @@ import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
 import { cardGridFields } from "./cardGrid";
 import { standaloneOneColumnFields } from "./standaloneOneColumn";
+import { seoFields } from "./seo";
 
 export async function getSolution(slug: string, request?: Request) {
   return await loadQuery<Solution | null>({
     query: groq`*[_type == "solution" && slug.current == $slug][0]{
       _id,
+      ${seoFields}
       title,
       slug,
       description,
