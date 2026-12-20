@@ -6,6 +6,7 @@ import {
   FEATURE_INDUSTRY_SELECTOR_LIMITS,
   FEATURE_INDUSTRY_SELECTOR_CARD_STYLES,
   FEATURE_INDUSTRY_SELECTOR_PADDINGS,
+  isFeatureLinksList,
   toSanityList,
 } from '../../../../astro-app/src/components/featureIndustrySelector/options'
 
@@ -36,7 +37,15 @@ export default defineType({
       to: [{type: 'featureIndustryList'}],
       description:
         'Which global list to show: the full list (19 industries) or the short list (13) on feature pages, the feature links (16) on industry pages. Edit the lists under Globals.',
-      validation: (Rule) => Rule.required(),
+      validation: (Rule) => [
+        Rule.required(),
+        Rule.custom((value: {_ref?: string} | undefined, context) => {
+          const parent = context.parent as {cardStyle?: string} | undefined
+          return isFeatureLinksList(value?._ref) && parent?.cardStyle !== 'featureLinks'
+            ? 'This is the Feature links list: set Card style (Layout tab) to "Feature links", as on the live industry pages. Other styles turn its 16 features into a select on phones.'
+            : true
+        }).warning(),
+      ],
     }),
     defineField({
       name: 'eyebrow',
@@ -75,8 +84,11 @@ export default defineType({
       type: 'string',
       group: 'content',
       description:
-        'On phones the links become a select: this is its first line and its label for screen readers. The default ("Select your industry") is for industry lists: reword it for any other list (e.g. "Select a feature"). Not shown with the "Feature links" style when the list has a closing link.',
+        'On phones the links become a select: this is its first line and its label for screen readers. The default ("Select your industry") is for industry lists: reword it for any other list (e.g. "Select a feature"; the Feature links list shows that until you do). Not shown with the "Feature links" style when the list has a closing link.',
       initialValue: FEATURE_INDUSTRY_SELECTOR_DEFAULTS.pickerLabel,
+      // No "reword it" warning: the page already swaps the default label for
+      // "Select a feature" when the list is the Feature links list, so a
+      // warning would only nag on every industry page.
       validation: (Rule) => Rule.required().max(FEATURE_INDUSTRY_SELECTOR_LIMITS.pickerLabelMax),
     }),
     defineField({

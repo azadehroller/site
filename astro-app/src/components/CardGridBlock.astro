@@ -674,7 +674,11 @@ const sectionClass = [
   }
 
   /* Live .quote-text-container: 18px / 27px, extra bold, navy (px on live,
-     so the same on phones). Lines fill the width as on live (no balance). */
+     so the same on phones). Lines fill the width as on live (no balance).
+     The live markup also carries Tailwind text-2xl leading-7 (24px / 28px),
+     but module_quote.min.css loads after the theme CSS with the same
+     specificity and sets 18px / 1.5, so 18px is what renders (checked
+     Dec 2026 on adventure-parks-software). */
   .card-grid--story .card-grid__title {
     color: var(--primary-50);
     font-size: var(--font-size-18);

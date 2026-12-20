@@ -37,6 +37,8 @@ import type { StandaloneTwoColumnImage } from './standaloneTwoColumn/variants';
 import type { FeatureIndustrySelectorProps } from './featureIndustrySelector/variants';
 import {
   FEATURE_INDUSTRY_SELECTOR_DEFAULTS,
+  FEATURE_LINKS_PICKER_LABEL,
+  isFeatureLinksList,
   resolveFeatureIndustrySelectorBackground,
   resolveFeatureIndustrySelectorCardStyle,
   resolveFeatureIndustrySelectorPadding,
@@ -110,7 +112,15 @@ const phoneLinkOnly = isFeatureLinks && hasClosingLink;
 const hasHeading = Boolean(cleanStega(heading));
 const hasEyebrow = Boolean(cleanStega(eyebrow));
 const hasText = Boolean(cleanStega(text));
-const pickerText = cleanStega(pickerLabel) || FEATURE_INDUSTRY_SELECTOR_DEFAULTS.pickerLabel;
+const pickerSource = cleanStega(pickerLabel) || FEATURE_INDUSTRY_SELECTOR_DEFAULTS.pickerLabel;
+// The default label names industries. On the Feature links list (16
+// features) it would mislabel the select (WCAG 2.4.6, 3.3.2), so that list
+// gets a feature label until the editor rewords it (the Studio warns). Keyed
+// on the list, not the card style, so feature pages are unchanged.
+const pickerText =
+  pickerSource === FEATURE_INDUSTRY_SELECTOR_DEFAULTS.pickerLabel && isFeatureLinksList(cleanStega(industryList?._id))
+    ? FEATURE_LINKS_PICKER_LABEL
+    : pickerSource;
 const buttonText = cleanStega(buttonLabel) || FEATURE_INDUSTRY_SELECTOR_DEFAULTS.buttonLabel;
 
 // Decorative background. SVGs (live's wave) stay vector; other files get a

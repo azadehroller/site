@@ -37,6 +37,20 @@ function croppedAspect(value: unknown): number | undefined {
   return width > 0 && height > 0 ? width / height : undefined
 }
 
+type BenefitItemValue = {icon?: {asset?: {_ref?: string}} | null}
+
+/** The component shows the icon tile only when the icon has an asset. */
+function hasIcon(item: BenefitItemValue | undefined): boolean {
+  return Boolean(item?.icon?.asset?._ref)
+}
+
+/** [2] → "2", [2, 4] → "2 and 4", [1, 2, 4] → "1, 2 and 4". */
+function listPositions(positions: number[]): string {
+  return positions.length < 2
+    ? positions.join('')
+    : `${positions.slice(0, -1).join(', ')} and ${positions[positions.length - 1]}`
+}
+
 const PORTRAIT_ASPECT = BENEFIT_LIST_IMAGE_RATIO.width / BENEFIT_LIST_IMAGE_RATIO.height
 
 /**
@@ -92,9 +106,27 @@ export default defineType({
       title: 'Benefits',
       type: 'array',
       group: 'content',
-      description: `${BENEFIT_LIST_LIMITS.itemsMin} to ${BENEFIT_LIST_LIMITS.itemsMax} benefits, shown in this order: two per row beside the image on wide screens, one under the other on phones.`,
-      validation: (Rule) =>
+      description: `${BENEFIT_LIST_LIMITS.itemsMin} to ${BENEFIT_LIST_LIMITS.itemsMax} benefits (live always has ${BENEFIT_LIST_LIMITS.itemsMax}), shown in this order: two per row beside the image on wide screens, one under the other on phones. Give every benefit an icon, or none.`,
+      validation: (Rule) => [
         Rule.required().min(BENEFIT_LIST_LIMITS.itemsMin).max(BENEFIT_LIST_LIMITS.itemsMax),
+        // An error, not a warning: a mix sets titles at different heights in
+        // the 2 x 2 grid. Errors only block Publish, never typing or the
+        // draft, so adding icons one by one is not interrupted.
+        Rule.custom((items: BenefitItemValue[] | undefined) => {
+          if (!Array.isArray(items)) return true
+          const missing = items.flatMap((item, index) => (hasIcon(item) ? [] : [index + 1]))
+          if (missing.length === 0 || missing.length === items.length) return true
+          const which = missing.length === 1 ? `Benefit ${missing[0]} has` : `Benefits ${listPositions(missing)} have`
+          return `${which} no icon. Give every benefit an icon, or remove them all: a mix puts the titles at different heights.`
+        }),
+        Rule.custom((items: unknown[] | undefined) =>
+          Array.isArray(items) &&
+          items.length >= BENEFIT_LIST_LIMITS.itemsMin &&
+          items.length < BENEFIT_LIST_LIMITS.itemsMax
+            ? `Live always shows ${BENEFIT_LIST_LIMITS.itemsMax}; with fewer, the image gets short.`
+            : true,
+        ).warning(),
+      ],
       of: [
         defineArrayMember({
           type: 'object',
@@ -107,7 +139,7 @@ export default defineType({
               title: 'Icon',
               type: 'image',
               description:
-                'Square SVG, shown at 48 x 48 in a light blue tile. Decorative: the title names the benefit, so it has no alt text.',
+                'Square SVG, shown at 48 x 48 in a light blue tile. Decorative: the title names the benefit, so it has no alt text. All benefits in the block have one, or none do.',
               options: {accept: 'image/svg+xml,image/png,image/webp'},
             }),
             defineField({

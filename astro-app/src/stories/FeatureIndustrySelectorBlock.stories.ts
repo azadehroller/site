@@ -105,6 +105,21 @@ export const FeatureLinksWithoutClosingLink: Story = {
 };
 
 /**
+ * The Feature links list with the block's default phone label ("Select your
+ * industry") and no closing link: below 768px the select is labelled
+ * "Select a feature" instead, so it never names the wrong thing. The Studio
+ * warns the editor to reword the label.
+ */
+export const FeatureLinksDefaultPickerLabel: Story = {
+  args: {
+    ...featureLinksSelectorProps,
+    _key: 'featureLinksDefaultLabel',
+    pickerLabel: 'Select your industry',
+    industryList: { ...featureLinksSelectorProps.industryList, closingLink: null },
+  },
+};
+
+/**
  * A closing link on a feature-page list (default card style): it shows under
  * the industries at every width; phones keep the select above it.
  */

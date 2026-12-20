@@ -118,6 +118,23 @@ export const FEATURE_INDUSTRY_LIST_IDS = {
   featureLinks: 'featureIndustryListFeatureLinks',
 } as const;
 
+/**
+ * Phone select label for the Feature links list. The block's default
+ * ("Select your industry") names the wrong thing for a list of features, so
+ * the component uses this instead when that list still has the default
+ * label, and the Studio warns the editor to reword it.
+ */
+export const FEATURE_LINKS_PICKER_LABEL = 'Select a feature';
+
+/**
+ * True when a document id or reference (`_ref`) is the Feature links list,
+ * published, draft (`drafts.`) or release version (`versions.<id>.`).
+ */
+export function isFeatureLinksList(id: string | undefined | null): boolean {
+  if (!id) return false;
+  return id.replace(/^(drafts\.|versions\.[^.]+\.)/, '') === FEATURE_INDUSTRY_LIST_IDS.featureLinks;
+}
+
 export type FeatureIndustrySelectorPadding = (typeof FEATURE_INDUSTRY_SELECTOR_PADDINGS)[number]['value'];
 
 export function resolveFeatureIndustrySelectorPadding(

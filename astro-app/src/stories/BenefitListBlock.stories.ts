@@ -26,7 +26,11 @@ export const ImageLeft: Story = {
   args: { ...adventureParksBenefitListProps, _key: 'imageLeft', imageSide: 'left' },
 };
 
-/** Three benefits: the 2 x 2 grid leaves the last cell empty; the image still spans the grid. */
+/**
+ * Three benefits: the 2 x 2 grid leaves the last cell empty; the image still
+ * spans the grid. Allowed, but the Studio warns: live always shows four, and
+ * with two the image is cut to one row's height.
+ */
 export const ThreeBenefits: Story = {
   args: {
     ...adventureParksBenefitListProps,
@@ -50,8 +54,10 @@ export const H3WithEyebrow: Story = {
 };
 
 /**
- * Missing optional fields: one benefit without an icon (no empty tile), one
- * without a link, and no image (the benefits take the full width).
+ * Missing optional fields: no icons (no empty tiles, titles stay level), one
+ * benefit without a link, and no image (the benefits take the full width).
+ * Icons are all or none: the Studio blocks publishing a mix, which would
+ * set the titles in a row at different heights.
  */
 export const MissingOptionalFields: Story = {
   args: {
@@ -59,7 +65,7 @@ export const MissingOptionalFields: Story = {
     _key: 'missingFields',
     image: null,
     items: adventureParksBenefits.map((item, index) =>
-      index === 0 ? { ...item, icon: null } : index === 1 ? { ...item, linkLabel: undefined, linkHref: undefined } : item,
+      index === 1 ? { ...item, icon: null, linkLabel: undefined, linkHref: undefined } : { ...item, icon: null },
     ),
   },
 };
