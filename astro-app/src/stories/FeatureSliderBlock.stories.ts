@@ -70,3 +70,11 @@ export const LongCopy: Story = {
     })),
   },
 };
+
+/**
+ * Light blue band (#F5F8FF), the slider background on the live industry
+ * sub-pages (FEC ticketing's #EDF4FF snaps to soft blue, DQ-7).
+ */
+export const LightBlue: Story = {
+  args: { ...posSliderProps, _key: 'lightBlue', background: 'lightBlue' },
+};

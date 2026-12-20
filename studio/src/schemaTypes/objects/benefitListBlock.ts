@@ -1,0 +1,267 @@
+import {defineArrayMember, defineField, defineType, type PreviewValue} from 'sanity'
+import {CheckmarkCircleIcon} from '@sanity/icons/CheckmarkCircle'
+import {ThListIcon} from '@sanity/icons/ThList'
+import {
+  BENEFIT_LIST_BACKGROUNDS,
+  BENEFIT_LIST_DEFAULTS,
+  BENEFIT_LIST_HEADING_LEVELS,
+  BENEFIT_LIST_IMAGE_RATIO,
+  BENEFIT_LIST_IMAGE_SIDES,
+  BENEFIT_LIST_LIMITS,
+  BENEFIT_LIST_PADDINGS,
+  toSanityList,
+} from '../../../../astro-app/src/components/benefitList/options'
+
+/**
+ * Accepts /path, http(s)://, mailto: and tel:. A path may not start with //
+ * or /\ (browsers read both as another host). Same rule as the Card Grid.
+ */
+const LINK_PATTERN = /^(#[A-Za-z][\w-]*|\/(?![/\\])\S*|https?:\/\/\S+|mailto:\S+|tel:\S+)$/
+
+type ImageValue = {
+  asset?: {_ref?: string}
+  crop?: {top?: number; bottom?: number; left?: number; right?: number}
+}
+
+/**
+ * Width / height of the image after the editor's crop, read from the asset
+ * id ("image-<hash>-1600x1067-jpg"), or undefined when it cannot be read.
+ */
+function croppedAspect(value: unknown): number | undefined {
+  const image = value as ImageValue | undefined
+  const match = image?.asset?._ref?.match(/-(\d+)x(\d+)-[a-z0-9]+$/)
+  if (!match) return undefined
+  const crop = image?.crop
+  const width = Number(match[1]) * (1 - (crop?.left ?? 0) - (crop?.right ?? 0))
+  const height = Number(match[2]) * (1 - (crop?.top ?? 0) - (crop?.bottom ?? 0))
+  return width > 0 && height > 0 ? width / height : undefined
+}
+
+const PORTRAIT_ASPECT = BENEFIT_LIST_IMAGE_RATIO.width / BENEFIT_LIST_IMAGE_RATIO.height
+
+/**
+ * Benefit List: an optional eyebrow and a heading, then 2 to 4 benefits
+ * (icon, title, text, link) in a 2 x 2 grid beside one image. Live: the
+ * "Discover the benefits of …" section on the industry pages (results-list
+ * module, also on /solutions and other pages). Replaces the old Results List
+ * for new pages; the old block is unchanged.
+ */
+export default defineType({
+  name: 'benefitListBlock',
+  title: 'Benefit List',
+  type: 'object',
+  icon: ThListIcon,
+  groups: [
+    {name: 'content', title: 'Content', default: true},
+    {name: 'layout', title: 'Layout'},
+  ],
+  fields: [
+    defineField({
+      name: 'eyebrow',
+      title: 'Eyebrow',
+      type: 'string',
+      group: 'content',
+      description: 'Optional short line above the heading. Never a heading. Live industry pages have none.',
+      validation: (Rule) => Rule.max(BENEFIT_LIST_LIMITS.eyebrowMax),
+    }),
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      group: 'content',
+      description: 'e.g. "Discover the benefits of modern, all-in-one adventure park management software".',
+      validation: (Rule) => Rule.required().max(BENEFIT_LIST_LIMITS.headingMax),
+    }),
+    defineField({
+      name: 'headingLevel',
+      title: 'Heading level',
+      type: 'string',
+      group: 'content',
+      description:
+        'H2 for a page section (almost always). H3 only when this block sits under another section heading. The look stays the same; benefit titles are one level below.',
+      options: {
+        list: toSanityList(BENEFIT_LIST_HEADING_LEVELS),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: BENEFIT_LIST_DEFAULTS.headingLevel,
+      validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'items',
+      title: 'Benefits',
+      type: 'array',
+      group: 'content',
+      description: `${BENEFIT_LIST_LIMITS.itemsMin} to ${BENEFIT_LIST_LIMITS.itemsMax} benefits, shown in this order: two per row beside the image on wide screens, one under the other on phones.`,
+      validation: (Rule) =>
+        Rule.required().min(BENEFIT_LIST_LIMITS.itemsMin).max(BENEFIT_LIST_LIMITS.itemsMax),
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'benefitListItem',
+          title: 'Benefit',
+          icon: CheckmarkCircleIcon,
+          fields: [
+            defineField({
+              name: 'icon',
+              title: 'Icon',
+              type: 'image',
+              description:
+                'Square SVG, shown at 48 x 48 in a light blue tile. Decorative: the title names the benefit, so it has no alt text.',
+              options: {accept: 'image/svg+xml,image/png,image/webp'},
+            }),
+            defineField({
+              name: 'title',
+              title: 'Title',
+              type: 'string',
+              description: 'e.g. "Easy-to-use for both guests and staff".',
+              validation: (Rule) => Rule.required().max(BENEFIT_LIST_LIMITS.itemTitleMax),
+            }),
+            defineField({
+              name: 'text',
+              title: 'Text',
+              type: 'text',
+              rows: 4,
+              validation: (Rule) =>
+                Rule.max(BENEFIT_LIST_LIMITS.itemTextRecommendedMax).warning(
+                  `Keep it under ${BENEFIT_LIST_LIMITS.itemTextRecommendedMax} characters.`,
+                ),
+            }),
+            defineField({
+              name: 'linkLabel',
+              title: 'Link label',
+              type: 'string',
+              description: 'e.g. "See for yourself". Shown with a red arrow. Needs a link too.',
+              validation: (Rule) =>
+                Rule.max(BENEFIT_LIST_LIMITS.linkLabelMax).custom((value, context) => {
+                  const parent = context.parent as {linkHref?: string} | undefined
+                  return parent?.linkHref && !value ? 'Add a label, or remove the link.' : true
+                }),
+            }),
+            defineField({
+              name: 'linkHref',
+              title: 'Link',
+              type: 'string',
+              description: 'A path (/get-started, no trailing slash) or a full URL.',
+              validation: (Rule) => [
+                Rule.custom((value: string | undefined, context) => {
+                  const parent = context.parent as {linkLabel?: string} | undefined
+                  if (!value) return parent?.linkLabel ? 'Add a link, or remove the label.' : true
+                  return LINK_PATTERN.test(value) ? true : 'Use a path starting with /, https://…, mailto: or tel:.'
+                }),
+                Rule.custom((value: string | undefined) =>
+                  value && value.length > 1 && /^\/[^?#]*\/([?#]|$)/.test(value)
+                    ? 'Our pages have no trailing slash: remove the last /.'
+                    : true,
+                ).warning(),
+              ],
+            }),
+          ],
+          preview: {
+            select: {title: 'title', subtitle: 'linkLabel', media: 'icon'},
+            prepare({
+              title,
+              subtitle,
+              media,
+            }: {
+              title?: string
+              subtitle?: string
+              media?: PreviewValue['media']
+            }) {
+              return {title: title || 'Benefit', subtitle, media: media || CheckmarkCircleIcon}
+            },
+          },
+        }),
+      ],
+    }),
+    defineField({
+      name: 'image',
+      title: 'Image',
+      type: 'image',
+      group: 'content',
+      description:
+        'One photo beside the benefits on tablets and desktops (hidden on phones, as live). Use a portrait photo (3:4 or taller): it is cut to a 3:4 crop around the hotspot, then to the height of the benefits, with rounded corners.',
+      options: {hotspot: true},
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alt text',
+          type: 'string',
+          description: 'Describe the photo, e.g. "Child on a zipline". Required.',
+          validation: (Rule) => Rule.required(),
+        }),
+      ],
+      validation: (Rule) => [
+        Rule.required(),
+        Rule.custom((value) => {
+          const aspect = croppedAspect(value)
+          return aspect !== undefined && aspect > PORTRAIT_ASPECT + 0.01
+            ? 'This image (or its crop) is wider than 3:4. Only a narrow portrait slice around the hotspot will show; a portrait photo works better.'
+            : true
+        }).warning(),
+      ],
+    }),
+    defineField({
+      name: 'imageSide',
+      title: 'Image side',
+      type: 'string',
+      group: 'layout',
+      description: 'On wide screens. Live: right.',
+      options: {
+        list: toSanityList(BENEFIT_LIST_IMAGE_SIDES),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: BENEFIT_LIST_DEFAULTS.imageSide,
+    }),
+    defineField({
+      name: 'background',
+      title: 'Background',
+      type: 'string',
+      group: 'layout',
+      description: 'Soft blue is the benefits band on the live industry pages.',
+      options: {
+        list: toSanityList(BENEFIT_LIST_BACKGROUNDS),
+        layout: 'radio',
+      },
+      initialValue: BENEFIT_LIST_DEFAULTS.background,
+    }),
+    defineField({
+      name: 'paddingTop',
+      title: 'Space above',
+      type: 'string',
+      group: 'layout',
+      options: {
+        list: toSanityList(BENEFIT_LIST_PADDINGS),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: BENEFIT_LIST_DEFAULTS.paddingTop,
+    }),
+    defineField({
+      name: 'paddingBottom',
+      title: 'Space below',
+      type: 'string',
+      group: 'layout',
+      options: {
+        list: toSanityList(BENEFIT_LIST_PADDINGS),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: BENEFIT_LIST_DEFAULTS.paddingBottom,
+    }),
+  ],
+  preview: {
+    select: {heading: 'heading', items: 'items', media: 'image'},
+    prepare({heading, items, media}: {heading?: string; items?: unknown[]; media?: PreviewValue['media']}) {
+      const count = Array.isArray(items) ? items.length : 0
+      return {
+        title: heading || 'Benefit List',
+        subtitle: ['Benefit list', count ? `${count} benefit${count === 1 ? '' : 's'}` : undefined]
+          .filter(Boolean)
+          .join(' · '),
+        media: media || ThListIcon,
+      }
+    },
+  },
+})

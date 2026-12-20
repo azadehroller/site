@@ -24,6 +24,29 @@ const STYLE_LABELS: Record<string, string> = Object.fromEntries(
  */
 const LINK_PATTERN = /^(#[A-Za-z][\w-]*|\/(?![/\\])\S*|https?:\/\/\S+|mailto:\S+|tel:\S+)$/
 
+type PathSegment = string | number | {_key: string}
+
+/**
+ * The Card Grid block a card field belongs to: the document walked along
+ * the field's path up to the block (the path ends …, block, 'cards', card,
+ * field). Undefined when the path cannot be followed.
+ */
+function cardGridBlockOf(document: unknown, path: readonly PathSegment[] | undefined): {cardStyle?: string} | undefined {
+  if (!path || path.length < 3) return undefined
+  let node: unknown = document
+  for (const segment of path.slice(0, -3)) {
+    if (node === null || typeof node !== 'object') return undefined
+    if (typeof segment === 'object' && '_key' in segment) {
+      node = Array.isArray(node) ? node.find((item) => (item as {_key?: string})?._key === segment._key) : undefined
+    } else {
+      node = (node as Record<string | number, unknown>)[segment as string | number]
+    }
+  }
+  return node && typeof node === 'object' ? (node as {cardStyle?: string}) : undefined
+}
+
+const isStoryStyle = (parent: unknown) => (parent as {cardStyle?: string} | undefined)?.cardStyle === 'story'
+
 /** Plain text of a Portable Text value, for the length warning. */
 function blocksText(value: unknown): string {
   if (!Array.isArray(value)) return ''
@@ -42,8 +65,9 @@ function blocksText(value: unknown): string {
  * Card Grid: a general section with an optional eyebrow, an H2 and text,
  * then up to 4 cards per row. Each card: optional icon or logo, small label,
  * title, text and one link. Usable on any page. Live examples: the API plan
- * cards on /features/api-integrations ("White card, centred") and the OTA
- * partner list on /features/channel-management ("Plain, left aligned").
+ * cards on /features/api-integrations ("White card, centred"), the OTA
+ * partner list on /features/channel-management ("Plain, left aligned") and
+ * the two customer stories on the industry pages ("Story").
  */
 export default defineType({
   name: 'cardGridBlock',
@@ -142,7 +166,7 @@ export default defineType({
               title: 'Icon or logo',
               type: 'image',
               description:
-                'Optional. Shown in a 64 x 64 box; square SVG or PNG works best. Use the same kind of image on every card.',
+                'Optional. Shown in a 64 x 64 box; square SVG or PNG works best. Story style: the customer logo, in a 148 x 80 box. Use the same kind of image on every card.',
               options: {hotspot: true},
               fields: [
                 defineField({
@@ -150,7 +174,7 @@ export default defineType({
                   title: 'Alt text',
                   type: 'string',
                   description:
-                    'Leave empty when the title already names it (e.g. a partner logo above the partner name). Fill it in only when the image adds information.',
+                    'Leave empty when the title already names it (e.g. a partner logo above the partner name). Story style: the customer name (e.g. "Treeclimb"), unless the headline already names the customer.',
                 }),
               ],
             }),
@@ -165,8 +189,15 @@ export default defineType({
               name: 'title',
               title: 'Title',
               type: 'string',
-              description: 'Shown as an H3, e.g. "API Lite" or "Viator".',
-              validation: (Rule) => Rule.required().max(CARD_GRID_LIMITS.titleMax),
+              description: `Shown as an H3, e.g. "API Lite" or "Viator" (up to ${CARD_GRID_LIMITS.titleMax} characters). Story style: the headline, e.g. "TreeClimb automates 90% of transactions…" (up to ${CARD_GRID_LIMITS.storyTitleMax}).`,
+              validation: (Rule) =>
+                Rule.required().custom((value: string | undefined, context) => {
+                  const block = cardGridBlockOf(context.document, context.path as PathSegment[] | undefined)
+                  // If the block cannot be found, use the larger limit rather than block a save.
+                  const max =
+                    !block || block.cardStyle === 'story' ? CARD_GRID_LIMITS.storyTitleMax : CARD_GRID_LIMITS.titleMax
+                  return value && value.length > max ? `Keep it to ${max} characters or fewer.` : true
+                }),
             }),
             defineField({
               name: 'text',
@@ -257,7 +288,7 @@ export default defineType({
       type: 'string',
       group: 'layout',
       description:
-        'White card: rounded white cards, everything centred (API plans). Plain: no card, left aligned, image in a light blue tile (OTA partners).',
+        'White card: rounded white cards, everything centred (API plans). Plain: no card, left aligned, image in a light blue tile (OTA partners). Story: red rule on the left, customer logo, bold headline and a link with a red arrow (industry pages; use 2 per row and left heading alignment).',
       options: {
         list: toSanityList(CARD_GRID_CARD_STYLES),
         layout: 'radio',
@@ -283,7 +314,8 @@ export default defineType({
       title: 'Link style',
       type: 'string',
       group: 'layout',
-      description: 'How every card link looks.',
+      description: 'How every card link looks. Story cards always use a navy link with a red arrow circle.',
+      hidden: ({parent}) => (parent as {cardStyle?: string} | undefined)?.cardStyle === 'story',
       options: {
         list: toSanityList(CARD_GRID_LINK_STYLES),
         layout: 'radio',
@@ -296,26 +328,38 @@ export default defineType({
       title: 'Cards per row',
       type: 'string',
       group: 'layout',
-      description: 'On wide screens. Tablets show 2 and phones 1. A short last row is centred for white cards.',
+      description: 'On wide screens. Tablets show 2 and phones 1. A short last row is centred for white cards. Story cards: 2.',
       options: {
         list: toSanityList(CARD_GRID_COLUMNS),
         layout: 'radio',
         direction: 'horizontal',
       },
       initialValue: CARD_GRID_DEFAULTS.columns,
+      validation: (Rule) =>
+        Rule.custom((value: string | undefined, context) =>
+          isStoryStyle(context.parent) && (value ?? CARD_GRID_DEFAULTS.columns) !== '2'
+            ? 'Story cards are designed two per row (live industry pages).'
+            : true,
+        ).warning(),
     }),
     defineField({
       name: 'headingAlign',
       title: 'Heading alignment',
       type: 'string',
       group: 'layout',
-      description: 'Eyebrow, heading and text.',
+      description: 'Eyebrow, heading and text. Story cards: left.',
       options: {
         list: toSanityList(CARD_GRID_HEADING_ALIGNS),
         layout: 'radio',
         direction: 'horizontal',
       },
       initialValue: CARD_GRID_DEFAULTS.headingAlign,
+      validation: (Rule) =>
+        Rule.custom((value: string | undefined, context) =>
+          isStoryStyle(context.parent) && (value ?? CARD_GRID_DEFAULTS.headingAlign) !== 'left'
+            ? 'Story cards are designed with the heading on the left (live industry pages).'
+            : true,
+        ).warning(),
     }),
     defineField({
       name: 'background',

@@ -103,6 +103,7 @@ import standaloneOneColumnBlock from './objects/standaloneOneColumnBlock'
 import comparisonListBlock from './objects/comparisonListBlock'
 import legalNoticeBlock from './objects/legalNoticeBlock'
 import featureCategoriesBlock from './objects/featureCategoriesBlock'
+import benefitListBlock from './objects/benefitListBlock'
 import { featureIndustryList } from './documents/featureIndustryList'
 import reviewBadges from './objects/reviewBadges'
 import { reviewBadgesGlobal } from './documents/reviewBadgesGlobal'
@@ -273,6 +274,8 @@ export const schemaTypes = [
   legalNoticeBlock,
   // Features index: grouped feature cards with a phone "Show more"
   featureCategoriesBlock,
+  // Industry pages (and others): 2 to 4 benefits beside one image (live results-list)
+  benefitListBlock,
   // Global review awards: block + the global document it references
   reviewBadges,
   reviewBadgesGlobal,

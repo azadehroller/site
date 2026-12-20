@@ -114,6 +114,9 @@ export default defineType({
           type: 'reviewBadges',
         },
         {
+          type: 'benefitListBlock',
+        },
+        {
           type: 'comparisonListBlock',
         },
         {

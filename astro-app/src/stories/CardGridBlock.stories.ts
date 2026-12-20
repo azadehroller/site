@@ -1,6 +1,10 @@
 import type { Meta, StoryObj } from 'astrobook';
 import CardGridBlock from '@components/CardGridBlock.astro';
-import { apiPlansCardGridProps, otaPartnersCardGridProps } from './cardGrid/fixtures';
+import {
+  adventureParksStoriesCardGridProps,
+  apiPlansCardGridProps,
+  otaPartnersCardGridProps,
+} from './cardGrid/fixtures';
 
 const meta: Meta<typeof CardGridBlock> = {
   title: 'Card Grid',
@@ -68,6 +72,48 @@ export const LongCopy: Story = {
       title: `${card.title} Unternehmenspaket`,
       text: `${card.text} (inklusive Webhooks und Sandbox-Zugang)`,
       link: { label: 'Jetzt kostenlos starten', href: '/get-started' },
+    })),
+  },
+};
+
+/**
+ * Live /industries/adventure-parks-software "We work with the best in the
+ * business": story style, two per row, heading left, light blue, no space
+ * below (the review badges block follows on live). Each card: 2px red rule,
+ * 148 x 80 logo (empty alt: the headline names the customer), 18px
+ * extra-bold headline (H3), navy
+ * link with a red arrow circle described by the headline.
+ */
+export const IndustryStories: Story = {
+  args: adventureParksStoriesCardGridProps,
+};
+
+/**
+ * Live bowling, FEC and go-karting have cards without a logo or a link
+ * (DQ-5a): the headline moves to the top, and a card without a link ends at
+ * its headline. Space below Default here.
+ */
+export const StoriesMissingLogoOrLink: Story = {
+  args: {
+    ...adventureParksStoriesCardGridProps,
+    _key: 'storiesMissing',
+    paddingBottom: 'default',
+    cards: adventureParksStoriesCardGridProps.cards?.map((card, index) =>
+      index === 0 ? { ...card, image: null } : { ...card, link: null },
+    ),
+  },
+};
+
+/** German-length headlines and link labels wrap inside the story cards. */
+export const StoriesLongCopy: Story = {
+  args: {
+    ...adventureParksStoriesCardGridProps,
+    _key: 'storiesLongCopy',
+    paddingBottom: 'default',
+    cards: adventureParksStoriesCardGridProps.cards?.map((card) => ({
+      ...card,
+      title: `${card.title} – und spart dabei jede Woche viele Stunden Verwaltungsaufwand`,
+      link: { label: 'Die ganze Geschichte lesen', href: card.link?.href },
     })),
   },
 };

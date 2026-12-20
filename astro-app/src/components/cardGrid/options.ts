@@ -12,6 +12,9 @@
  *   - /features/channel-management "Meet our OTA partners": no card chrome,
  *     a 64px logo tile, the partner name in bold running into its
  *     description, a navy "Learn more" arrow link, heading on the left.
+ *   - /industries/* "We work with the best in the business" (story style):
+ *     two customer stories, each with a red rule on the left, a 148 x 80
+ *     logo, an extra-bold headline and a navy link with a red arrow circle.
  *
  * Every visual difference between the two is a constrained choice here, so
  * editors pick a style and never set colours or sizes.
@@ -38,10 +41,15 @@ export const CARD_GRID_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
  *   is red capitals (live API plan cards).
  * - plain: no card, left aligned, the image sits in a 64px light blue tile;
  *   the title is navy and bold (live OTA partner list).
+ * - story: no card, a 2px red rule on the left, the logo at 148 x 80
+ *   (contained), an 18px extra-bold headline and a navy link with a red
+ *   arrow circle (live industry proof strip, quote module). Without a logo
+ *   the headline moves to the top. The link style setting does not apply.
  */
 export const CARD_GRID_CARD_STYLES = [
   { title: 'White card, centred', value: 'card' },
   { title: 'Plain, left aligned', value: 'plain' },
+  { title: 'Story (logo, headline, link)', value: 'story' },
 ] as const;
 
 /** Cards per row on wide screens. Phones always show one, tablets two. */
@@ -99,6 +107,8 @@ export const CARD_GRID_LIMITS = {
   cardsMax: 12,
   labelMax: 30,
   titleMax: 60,
+  /** Story style only: live headlines reach 74 characters (Conifox). */
+  storyTitleMax: 120,
   /** Soft limit: live's longest card text is about 110 characters. */
   cardTextRecommendedMax: 200,
   linkLabelMax: 30,
@@ -106,6 +116,9 @@ export const CARD_GRID_LIMITS = {
 
 /** Icon or logo box: 64px on live (OTA tiles); raster files get a 2x source. */
 export const CARD_GRID_IMAGE_SIZE = 64;
+
+/** Story style logo box on live: 148 x 80, logo contained; raster files get a 2x source. */
+export const CARD_GRID_STORY_LOGO_SIZE = { width: 148, height: 80 } as const;
 
 export const CARD_GRID_DEFAULTS = {
   cardStyle: 'card',

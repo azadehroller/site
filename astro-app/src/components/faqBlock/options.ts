@@ -8,8 +8,8 @@
  * (#F5F8FF, token --blue-99), normal space above and below, all items closed.
  */
 import {
-  STANDALONE_TWO_COLUMN_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_PADDINGS,
+  STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_THEMES,
   defaultStandaloneTwoColumnBackground,
   isStandaloneTwoColumnDarkTheme,
@@ -17,15 +17,20 @@ import {
   resolveStandaloneTwoColumnTheme,
   standaloneTwoColumnOptionsForTheme,
   toSanityList,
-  type StandaloneTwoColumnBackground,
   type StandaloneTwoColumnPadding,
+  type StandaloneTwoColumnSectionBackground,
   type StandaloneTwoColumnTheme,
 } from '../standaloneTwoColumn/options';
 
 export { toSanityList };
 
 export const FAQ_BLOCK_THEMES = STANDALONE_TWO_COLUMN_THEMES;
-export const FAQ_BLOCK_BACKGROUNDS = STANDALONE_TWO_COLUMN_BACKGROUNDS;
+/**
+ * The two-column section list: white, light blue (#F5F8FF), navy, dark blue
+ * and soft blue (#EBF2FE, `--blue-95`). Soft blue is the FAQ band on 18 of
+ * the 24 live industry FAQs.
+ */
+export const FAQ_BLOCK_BACKGROUNDS = STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS;
 export const FAQ_BLOCK_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
 
 /** Editor limits, shared by schema validation and the component. */
@@ -46,7 +51,7 @@ export const FAQ_BLOCK_DEFAULTS = {
 } as const;
 
 export type FaqBlockTheme = StandaloneTwoColumnTheme;
-export type FaqBlockBackground = StandaloneTwoColumnBackground;
+export type FaqBlockBackground = StandaloneTwoColumnSectionBackground;
 export type FaqBlockPadding = StandaloneTwoColumnPadding;
 
 export const resolveFaqBlockTheme = resolveStandaloneTwoColumnTheme;

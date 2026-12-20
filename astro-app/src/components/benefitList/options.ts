@@ -1,0 +1,124 @@
+/**
+ * Single source of truth for Benefit List options.
+ *
+ * Read by the Astro component, the Storybook fixtures and the Sanity schema.
+ *
+ * The live roller.software "results-list" module (industry pages
+ * "Discover the benefits of …", also /solutions, partners and about 53
+ * pages site-wide): an optional eyebrow and a heading (two thirds wide from
+ * 768px), then 2 to 4 benefits in a 2 x 2 grid beside one rounded image in
+ * the third column. Each benefit: a 48px icon tile (#CEDFFD), an extra-bold
+ * title, a sentence or two and one link with a red arrow circle. Below 768px
+ * the benefits stack and the image is hidden, as on live.
+ *
+ * Every visual choice is a constrained option: no colour, size or free
+ * spacing fields. Section spacing reuses the Standalone Two Column steps.
+ */
+import {
+  STANDALONE_TWO_COLUMN_PADDINGS,
+  resolveStandaloneTwoColumnPadding,
+  toSanityList,
+  type StandaloneTwoColumnPadding,
+} from '../standaloneTwoColumn/options';
+
+export { toSanityList };
+
+type OptionValue<T extends readonly { value: string }[]> = T[number]['value'];
+
+export const BENEFIT_LIST_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
+
+/**
+ * Section backgrounds. Live: soft blue (#EBF2FE, `--blue-95`) on the
+ * industry pages; the museums page's #E5EFFF snaps to it (DQ-7).
+ */
+export const BENEFIT_LIST_BACKGROUNDS = [
+  { title: 'Soft blue (#EBF2FE)', value: 'softBlue' },
+  { title: 'Light blue (#F5F8FF)', value: 'lightBlue' },
+  { title: 'White', value: 'white' },
+] as const;
+
+/**
+ * Heading level. H2 for a page section (default); H3 when the block sits
+ * under another section's heading. Benefit titles are one level below.
+ * No H1: the page hero owns it.
+ */
+export const BENEFIT_LIST_HEADING_LEVELS = [
+  { title: 'H2', value: 'h2' },
+  { title: 'H3', value: 'h3' },
+] as const;
+
+/** Which column the image takes on wide screens. Live: right. */
+export const BENEFIT_LIST_IMAGE_SIDES = [
+  { title: 'Right', value: 'right' },
+  { title: 'Left', value: 'left' },
+] as const;
+
+/** Editor limits, shared by schema validation and the component. */
+export const BENEFIT_LIST_LIMITS = {
+  eyebrowMax: 60,
+  /** Live's longest benefits heading is about 95 characters. */
+  headingMax: 120,
+  itemsMin: 2,
+  /** Live always has 4: a 2 x 2 grid beside the image. */
+  itemsMax: 4,
+  /** Live titles reach about 60 characters. */
+  itemTitleMax: 80,
+  /** Soft limit: live's longest benefit text is about 290 characters. */
+  itemTextRecommendedMax: 320,
+  linkLabelMax: 40,
+} as const;
+
+/** Icon tile on live: 48 x 48, the 64-unit SVG scaled to fill it. */
+export const BENEFIT_LIST_ICON_SIZE = 48;
+
+/**
+ * The image cell is tall: about 3:4 at 1440px (416 x 542), down to about
+ * 1:4 at 768px (the benefits stack higher than the column is wide). The CDN
+ * serves a 3:4 portrait crop around the editor's hotspot, so a landscape
+ * upload is not stretched; object-fit: cover trims what is left. Schema
+ * warns when an upload is wider than 3:4.
+ */
+export const BENEFIT_LIST_IMAGE_RATIO = { width: 3, height: 4 } as const;
+
+/**
+ * srcset widths of the 3:4 crop. Cover fills the cell by height below
+ * 1440px, so the image is drawn wider than its column: 416px at 1440px,
+ * about half the viewport from 1024px and up to 640px on tablets
+ * (BENEFIT_LIST_IMAGE_SIZES); candidates go to 2x of that.
+ */
+export const BENEFIT_LIST_IMAGE_WIDTHS = [416, 640, 832, 1248] as const;
+
+/** `sizes` for the image (see BENEFIT_LIST_IMAGE_WIDTHS). */
+export const BENEFIT_LIST_IMAGE_SIZES = '(min-width: 1440px) 416px, (min-width: 1024px) 50vw, 640px';
+
+export const BENEFIT_LIST_DEFAULTS = {
+  headingLevel: 'h2',
+  imageSide: 'right',
+  background: 'softBlue',
+  paddingTop: 'default',
+  paddingBottom: 'default',
+} as const;
+
+export type BenefitListBackground = OptionValue<typeof BENEFIT_LIST_BACKGROUNDS>;
+export type BenefitListHeadingLevel = OptionValue<typeof BENEFIT_LIST_HEADING_LEVELS>;
+export type BenefitListImageSide = OptionValue<typeof BENEFIT_LIST_IMAGE_SIDES>;
+export type BenefitListPadding = StandaloneTwoColumnPadding;
+
+function resolveOption<T extends readonly { value: string }[]>(
+  list: T,
+  value: string | null | undefined,
+  fallback: OptionValue<T>,
+): OptionValue<T> {
+  return list.some((option) => option.value === value) ? (value as OptionValue<T>) : fallback;
+}
+
+export const resolveBenefitListBackground = (value: string | null | undefined): BenefitListBackground =>
+  resolveOption(BENEFIT_LIST_BACKGROUNDS, value, BENEFIT_LIST_DEFAULTS.background);
+
+export const resolveBenefitListHeadingLevel = (value: string | null | undefined): BenefitListHeadingLevel =>
+  resolveOption(BENEFIT_LIST_HEADING_LEVELS, value, BENEFIT_LIST_DEFAULTS.headingLevel);
+
+export const resolveBenefitListImageSide = (value: string | null | undefined): BenefitListImageSide =>
+  resolveOption(BENEFIT_LIST_IMAGE_SIDES, value, BENEFIT_LIST_DEFAULTS.imageSide);
+
+export const resolveBenefitListPadding = resolveStandaloneTwoColumnPadding;

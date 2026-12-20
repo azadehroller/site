@@ -34,3 +34,40 @@ export const paymentsComparisonListProps: ComparisonListProps = {
   },
   background: 'lightBlue',
 };
+
+/**
+ * Live roller.software/industries/adventure-parks-software "HOW WE COMPARE"
+ * (read 2026-12-20). Column headings on the industry pages reach 40
+ * characters ("ROLLER's Amusement & Theme Park Software").
+ */
+export const adventureParksComparisonListProps: ComparisonListProps = {
+  _key: 'adventureComparison',
+  eyebrow: 'HOW WE COMPARE',
+  heading: "The industry-leading attractions management software",
+  text: "Trust ROLLER to streamline your park with intuitive design and purpose-built features, leaving clunky, disjointed platforms in the dust. From integrated bookings to our modern interface, our platform ensures efficiency and empowers seasonal staff to get up and running quickly.",
+  rollerColumn: {
+    heading: "ROLLER's Adventure Park Software",
+    items: [
+      "Modern, cloud-based solution",
+      "Flexible add-ons designed to increase spend per head",
+      "Easy to use for seasonal staff",
+      "The truly all-in-one platform",
+      "Cost effective solution, built to grow with you as you scale",
+      "Purpose-built for outdoor adventure parks"
+    ],
+  },
+  othersColumn: {
+    heading: "Other Software",
+    items: [
+      "Clunky, dated, server-based solution",
+      "Rigid functionality that caps spending per guest",
+      "Requires hours and hours to train staff",
+      "Difficult to use, with disjointed connection between systems",
+      "High price tag, without the innovation to justify it",
+      "Missing key functionality like integrated group bookings"
+    ],
+  },
+  background: 'lightBlue',
+  paddingTop: 'default',
+  paddingBottom: 'default',
+};

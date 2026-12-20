@@ -78,3 +78,61 @@ export const cashlessIndustrySelectorProps: FeatureIndustrySelectorProps = {
   industryList: { _id: 'featureIndustryListShort', title: 'Short list (13 industries)', industries: shortIndustries },
   backgroundImage: { asset: { url: `${CDN}/9d37240dfdb82142a1ebdebb951c775e11230335-2000x500.webp` } },
 };
+
+/**
+ * Feature links (16), live roller.software/industries/adventure-parks-software
+ * ("Explore all of ROLLER's features"), as in the draft list
+ * drafts.featureIndustryListFeatureLinks. Labels and targets as live (the
+ * "Guest feedbacks" label and the /online-ticketing-and-bookings 301 are
+ * live's). [label, site path, 64 x 64 icon file on the Sanity CDN]
+ */
+export const featureLinks: FeatureIndustryItem[] = (
+  [
+    ['POS', '/features/pos', 'dcb922be32eb500fad650386f786fa01529194a5-64x64.svg'],
+    ['Online ticketing', '/online-ticketing-and-bookings', '75ea184302768c2f62f1a8535683a4425cd80c7b-64x64.svg'],
+    ['Memberships', '/features/membership-management-software', '843f905c1db70e5fa73f488d0a761b1d568569ee-64x64.svg'],
+    ['Party bookings', '/features/party-booking-software', 'e672e9740be22ea492c71b1b29638370c20da501-64x64.svg'],
+    ['Gift cards', '/features/giftcard', '88d16b7fb184fceaec68cd18d5c5e3cbe2d69e6d-64x64.svg'],
+    ['SSK', '/features/self-service-ticketing-kiosk', 'e9976e0f20eb81ce8e9e85e13338b59765128817-64x64.svg'],
+    ['Waivers', '/features/digital-waiver-software', 'de57db12389b078c7ffcdc9b82cbd541987d3206-64x64.svg'],
+    ['Guest feedbacks', '/features/guest-feedback-software', 'f018e9bd4ec8dd2d5c290ae251457f63f242b11b-64x64.svg'],
+    ['Online food & beverage', '/features/mobile-food-and-beverage-ordering', 'faf63b8368cad2d99956b95fbdd396ccb8321493-64x64.svg'],
+    ['Reporting & analytics', '/features/point-of-sale-reports', 'be742e654a3960c898164bc6c24bf2ad9051f1a1-64x64.svg'],
+    ['Payments', '/features/payment-processing-software', '9f697a6d808b95b92e2e35ee2254dcbd33836b04-64x64.svg'],
+    ['HQ', '/features/multi-venue-management', '0790bbb7b7539445c07d0726ba71135993844831-64x64.svg'],
+    ['CRM', '/features/crm-experience', '1a90df7874c2769586ba8b63f45145502e9fd910-64x64.svg'],
+    ['API & integrations', '/features/api-integrations', '75628daf1431caf087ad8a4a937f6ef5275df460-64x64.svg'],
+    ['Access control', '/partners/alvarado', '6e1a76c52362c448006873b30c66da20ed8903da-64x64.svg'],
+    ['Capacity management', '/features/capacity-management', 'db1138241130d3e86b9d06e070968fcca0f902cf-64x64.svg'],
+  ] as Row[]
+).map(([label, href, icon], index) => ({
+  _key: `feat${String(index + 1).padStart(2, '0')}`,
+  label,
+  href,
+  icon: { asset: { url: `${CDN}/${icon}` } },
+}));
+
+/**
+ * Live /industries/adventure-parks-software feature picker: "Feature links"
+ * card style (64px icons in 96px tiles, smaller heading on phones), the
+ * list's "See all features" closing link, a flat light blue band, no space
+ * above and Default below (live: 0 and 80px; 48px on phones here).
+ */
+export const featureLinksSelectorProps: FeatureIndustrySelectorProps = {
+  _key: 'featureLinks',
+  eyebrow: 'DESIGNED TO GROW WITH YOUR BUSINESS',
+  heading: "Explore all of ROLLER's features",
+  text: 'Select a feature and discover how ROLLER can help your business grow.',
+  pickerLabel: 'Select a feature',
+  buttonLabel: 'Discover',
+  industryList: {
+    _id: 'featureIndustryListFeatureLinks',
+    title: 'Feature links (16 features)',
+    industries: featureLinks,
+    closingLink: { label: 'See all features', href: '/features' },
+  },
+  cardStyle: 'featureLinks',
+  background: 'lightBlue',
+  paddingTop: 'none',
+  paddingBottom: 'default',
+};

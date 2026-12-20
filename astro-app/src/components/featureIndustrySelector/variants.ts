@@ -1,7 +1,11 @@
 export * from './options';
 
 import type { StandaloneTwoColumnImage } from '../standaloneTwoColumn/variants';
-import type { FeatureIndustrySelectorCardStyle, FeatureIndustrySelectorPadding } from './options';
+import type {
+  FeatureIndustrySelectorBackground,
+  FeatureIndustrySelectorCardStyle,
+  FeatureIndustrySelectorPadding,
+} from './options';
 
 /** One industry in a Feature Industry List: icon, label and the page it opens. */
 export interface FeatureIndustryItem {
@@ -14,12 +18,20 @@ export interface FeatureIndustryItem {
   href?: string;
 }
 
+/** Optional link under the list, e.g. "See all features" → /features. */
+export interface FeatureIndustryListClosingLink {
+  label?: string;
+  /** Full URL or site path. */
+  href?: string;
+}
+
 /** The referenced global Feature Industry List document, projected. */
 export interface FeatureIndustryList {
   _id?: string;
   _type?: string;
   title?: string;
   industries?: FeatureIndustryItem[] | null;
+  closingLink?: FeatureIndustryListClosingLink | null;
 }
 
 export interface FeatureIndustrySelectorProps {
@@ -38,8 +50,10 @@ export interface FeatureIndustrySelectorProps {
   backgroundImage?: StandaloneTwoColumnImage | null;
   paddingTop?: FeatureIndustrySelectorPadding;
   paddingBottom?: FeatureIndustrySelectorPadding;
-  /** Default or compact (see FEATURE_INDUSTRY_SELECTOR_CARD_STYLES). */
+  /** Default, compact or feature links (see FEATURE_INDUSTRY_SELECTOR_CARD_STYLES). */
   cardStyle?: FeatureIndustrySelectorCardStyle;
+  /** Section colour behind the card (a background image sits on top). */
+  background?: FeatureIndustrySelectorBackground;
   documentId?: string;
   documentType?: string;
 }

@@ -10,6 +10,13 @@
  * icon + label links. Below 768px the links become a select and a "Discover"
  * button, as on live.
  *
+ * The same live module is the feature picker on the industry pages
+ * ("Explore all of ROLLER's features"): larger 64px icons in tighter tiles,
+ * a closing "See all features" link under the list, a flat light blue band,
+ * and below 768px only that closing link (the list is hidden). That is the
+ * "Feature links" card style plus the light blue background; the closing
+ * link belongs to the list document, so one edit updates every page.
+ *
  * Section spacing: the Standalone Two Column steps (default, small, none)
  * plus Medium (48px), so the block lines up with the other new blocks.
  * Live on most feature pages: 80px above, Medium below, plus the card's own
@@ -29,20 +36,46 @@ export const FEATURE_INDUSTRY_SELECTOR_PADDINGS = [
  * Card style. Default: the module on most live feature pages. Compact: the
  * variant on packages, pricing-strategy and guest-tabs (an H3 module): a
  * smaller heading on phones (1.8rem at live's phone root) and no space
- * between the heading block and the industries.
+ * between the heading block and the industries. Feature links: the module
+ * on the live industry pages (an H3 module too): the smaller phone heading,
+ * the default spacing, 64px icons in 96px tiles (16px padding) and, below
+ * 768px, only the list's closing link (the links are hidden). A list
+ * without a closing link keeps the select on phones, so phones always have
+ * a way on.
  */
 export const FEATURE_INDUSTRY_SELECTOR_CARD_STYLES = [
   { title: 'Default', value: 'default' },
   { title: 'Compact', value: 'compact' },
+  { title: 'Feature links (industry pages)', value: 'featureLinks' },
 ] as const;
 
 export type FeatureIndustrySelectorCardStyle =
   (typeof FEATURE_INDUSTRY_SELECTOR_CARD_STYLES)[number]['value'];
 
+/**
+ * Section colour behind the card. White on the feature pages (often with a
+ * decorative background image, which sits on top of the colour); light blue
+ * (`--blue-99`, #F5F8FF) on the industry pages.
+ */
+export const FEATURE_INDUSTRY_SELECTOR_BACKGROUNDS = [
+  { title: 'White', value: 'white' },
+  { title: 'Light blue (#F5F8FF)', value: 'lightBlue' },
+] as const;
+
+export type FeatureIndustrySelectorBackground = (typeof FEATURE_INDUSTRY_SELECTOR_BACKGROUNDS)[number]['value'];
+
+export function resolveFeatureIndustrySelectorBackground(
+  value: string | undefined | null,
+): FeatureIndustrySelectorBackground {
+  return value === 'lightBlue' ? 'lightBlue' : 'white';
+}
+
 export function resolveFeatureIndustrySelectorCardStyle(
   value: string | undefined | null,
 ): FeatureIndustrySelectorCardStyle {
-  return value === 'compact' ? 'compact' : 'default';
+  return FEATURE_INDUSTRY_SELECTOR_CARD_STYLES.some((option) => option.value === value)
+    ? (value as FeatureIndustrySelectorCardStyle)
+    : 'default';
 }
 
 /** Editor limits, shared by schema validation and the component. */
@@ -54,6 +87,8 @@ export const FEATURE_INDUSTRY_SELECTOR_LIMITS = {
   pickerLabelMax: 40,
   buttonLabelMax: 20,
   industryLabelMax: 40,
+  /** Closing link label, e.g. "See all features". */
+  closingLinkLabelMax: 30,
   industriesMin: 1,
   /** Live lists hold 19 and 13; more than this stops reading as a picker. */
   industriesMax: 24,
@@ -69,6 +104,7 @@ export const FEATURE_INDUSTRY_SELECTOR_DEFAULTS = {
   paddingTop: 'default',
   paddingBottom: 'default',
   cardStyle: 'default',
+  background: 'white',
 } as const;
 
 /**
@@ -78,6 +114,8 @@ export const FEATURE_INDUSTRY_SELECTOR_DEFAULTS = {
 export const FEATURE_INDUSTRY_LIST_IDS = {
   full: 'featureIndustryListFull',
   short: 'featureIndustryListShort',
+  /** The 16 feature links on the industry pages (with "See all features"). */
+  featureLinks: 'featureIndustryListFeatureLinks',
 } as const;
 
 export type FeatureIndustrySelectorPadding = (typeof FEATURE_INDUSTRY_SELECTOR_PADDINGS)[number]['value'];

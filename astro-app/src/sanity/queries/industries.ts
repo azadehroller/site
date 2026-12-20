@@ -12,6 +12,7 @@ import { featureIndustrySelectorFields } from "./featureIndustrySelector";
 import { featureSliderFields } from "./featureSlider";
 import { testimonialCarouselReferenceFields } from "./testimonialCarousel";
 import { reviewBadgesFields } from "./reviewBadges";
+import { benefitListFields } from "./benefitList";
 import { seoFields } from "./seo";
 
 export async function getIndustriesLandingPage(request?: Request) {
@@ -1719,6 +1720,9 @@ export async function getIndustry(slug: string, request?: Request) {
         },
         _type == 'comparisonListBlock' => {
           ${comparisonListFields}
+        },
+        _type == 'benefitListBlock' => {
+          ${benefitListFields}
         },
         _type == 'featureIndustrySelectorBlock' => {
           ${featureIndustrySelectorFields}

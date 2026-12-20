@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from 'astrobook';
 import FaqBlock from '@components/FaqBlock.astro';
-import { getStartedFaqBlockProps, paragraph, richAnswer } from './faqBlock/fixtures';
+import { adventureParksFaqBlockProps, getStartedFaqBlockProps, paragraph, richAnswer } from './faqBlock/fixtures';
 
 const meta: Meta<typeof FaqBlock> = {
   title: 'FAQ Block',
@@ -99,4 +99,12 @@ export const LongCopy: Story = {
       },
     ],
   },
+};
+
+/**
+ * Live /industries/adventure-parks-software: eyebrow, H2 and five questions
+ * on soft blue (#EBF2FE), the FAQ background on most industry pages.
+ */
+export const IndustrySoftBlue: Story = {
+  args: adventureParksFaqBlockProps,
 };

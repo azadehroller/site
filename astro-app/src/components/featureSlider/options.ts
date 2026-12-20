@@ -36,10 +36,12 @@ export const FEATURE_SLIDER_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
  * Section backgrounds seen on live. Soft blue is `--blue-95` (#EBF2FE, pos);
  * mobile-food-and-beverage-ordering and multi-venue-management use #EDF4FF,
  * which is within 2 points per channel and maps to the same option.
- * guest-feedback-software has no row background (white).
+ * guest-feedback-software has no row background (white). Light blue
+ * (`--blue-99`, #F5F8FF) is the slider band on the live industry sub-pages.
  */
 export const FEATURE_SLIDER_BACKGROUNDS = [
   { title: 'Soft blue (#EBF2FE)', value: 'softBlue' },
+  { title: 'Light blue (#F5F8FF)', value: 'lightBlue' },
   { title: 'White', value: 'white' },
 ] as const;
 
