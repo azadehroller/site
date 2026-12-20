@@ -912,7 +912,7 @@ export interface IndustriesLandingPage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   title?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | FeatureIndustrySelectorBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -949,9 +949,10 @@ export interface Industry extends SEOFields {
   _type: "industry";
   _id: string;
   title?: string;
+  /** One segment ("go-karting") or two for industry x product pages ("family-entertainment-center-software/pos-system"). */
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | ReviewBadgesBlock | ComparisonListBlock | FeatureIndustrySelectorBlock | FeatureSliderBlock | TestimonialCarouselReference)[];
   announcementBar?: AnnouncementBarSettings;
 }
 

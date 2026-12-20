@@ -5,11 +5,20 @@
  */
 import IndustriesTemplate from "@templates/page/Industries.astro";
 import { getIndustriesLandingPage, getLayoutData } from "@utils/sanity";
+import { cleanStega } from "@utils/stega";
+import { markResponseVariesByGeo } from "@utils/geo";
+import { logoCarouselUsesVisitorRegion } from "@components/logoCarousel/options";
 
 const [{ data: page, perspective }, layoutSanity] = await Promise.all([
   getIndustriesLandingPage(Astro.request),
   getLayoutData(Astro.request),
 ]);
+
+// A Logo Carousel set to the visitor's region makes this page's HTML differ by
+// country: key the CDN cache on it (Vary: X-Vercel-IP-Country, see utils/geo.ts).
+if ((page?.sections ?? []).some((section) => logoCarouselUsesVisitorRegion(section, cleanStega))) {
+  markResponseVariesByGeo(Astro.locals);
+}
 
 // Debug logging in development
 if (import.meta.env.DEV) {
@@ -23,9 +32,9 @@ if (import.meta.env.DEV) {
   });
   
   if (!page) {
-    console.warn('[industries/index] ⚠️  No Industries Landing Page found. Make sure the document exists and is PUBLISHED in Sanity Studio.');
+    console.warn('[industries/index] ⚠️  No Industries Landing Page found. Make sure the document exists in Sanity Studio (publish it for the live site).');
   } else if (!page.sections || page.sections.length === 0) {
-    console.warn('[industries/index] ⚠️  Industries Landing Page found but has no sections. Add content in Sanity Studio and PUBLISH the document.');
+    console.warn('[industries/index] ⚠️  Industries Landing Page found but has no sections. Add content in Sanity Studio (publish it for the live site).');
     console.warn('[industries/index] Full page object:', JSON.stringify(page, null, 2));
   } else {
     console.log('[industries/index] ✅ Page loaded successfully with', page.sections.length, 'sections');

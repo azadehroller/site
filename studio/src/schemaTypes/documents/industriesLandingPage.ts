@@ -60,6 +60,12 @@ export default defineType({
           type: 'globalStatsBlock',
         },
         {
+          type: 'logoCarousel',
+        },
+        {
+          type: 'featureIndustrySelectorBlock',
+        },
+        {
           type: 'divider',
         },
       ],
