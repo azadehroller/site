@@ -107,8 +107,11 @@ export const CARD_GRID_LIMITS = {
   cardsMax: 12,
   labelMax: 30,
   titleMax: 60,
-  /** Story style only: live headlines reach 74 characters (Conifox). */
-  storyTitleMax: 120,
+  /**
+   * Story style only: some live headlines are customer quotes, up to 182
+   * characters (go-karting, Gridline Racing).
+   */
+  storyTitleMax: 200,
   /** Soft limit: live's longest card text is about 110 characters. */
   cardTextRecommendedMax: 200,
   linkLabelMax: 30,
