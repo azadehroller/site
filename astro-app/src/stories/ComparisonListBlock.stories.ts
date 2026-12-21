@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from 'astrobook';
 import ComparisonListBlock from '@components/ComparisonListBlock.astro';
-import { paymentsComparisonListProps } from './comparisonList/fixtures';
+import { adventureParksComparisonListProps, paymentsComparisonListProps } from './comparisonList/fixtures';
 
 const meta: Meta<typeof ComparisonListBlock> = {
   title: 'Comparison List',
@@ -39,5 +39,25 @@ export const WhiteMinimal: Story = {
     eyebrow: undefined,
     text: undefined,
     background: 'white',
+  },
+};
+
+/** Live /industries/adventure-parks-software: six items per column, light blue. */
+export const IndustryAdventureParks: Story = {
+  args: adventureParksComparisonListProps,
+};
+
+/**
+ * The longest live column heading (40 characters, amusement and theme
+ * parks): it wraps inside the blue bar on narrow screens.
+ */
+export const LongColumnHeading: Story = {
+  args: {
+    ...adventureParksComparisonListProps,
+    _key: 'longColumnHeading',
+    rollerColumn: {
+      ...adventureParksComparisonListProps.rollerColumn,
+      heading: "ROLLER's Amusement & Theme Park Software",
+    },
   },
 };

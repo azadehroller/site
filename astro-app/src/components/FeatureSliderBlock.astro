@@ -391,7 +391,8 @@ const sectionClass = [
 
   /* ─── Section ─────────────────────────────────────────────────────────────
      Live: .s-layout section padding, 48px on phones and 80px from 768px (as
-     the industry selector), row background #EBF2FE or none.
+     the industry selector), row background #EBF2FE, #F5F8FF (industry
+     sub-pages) or none.
      Container: max 1312px with 32px side padding, 48px from 721px, none from
      1440px (same as the other new blocks), done with padding so no wrapper
      element is needed. */
@@ -404,8 +405,9 @@ const sectionClass = [
     font-family: var(--font-family-brand);
   }
 
-  .feature-slider.bg-softBlue { background-color: var(--blue-95); }
-  .feature-slider.bg-white    { background-color: var(--neutral-white); }
+  .feature-slider.bg-softBlue  { background-color: var(--blue-95); }
+  .feature-slider.bg-lightBlue { background-color: var(--blue-99); }
+  .feature-slider.bg-white     { background-color: var(--neutral-white); }
 
   @media (min-width: 721px) {
     .feature-slider {

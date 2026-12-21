@@ -7,22 +7,50 @@ import CtaBandBlock from "@components/CtaBandBlock.astro";
 import CardGridBlock from "@components/CardGridBlock.astro";
 import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
+import ComparisonListBlock from "@components/ComparisonListBlock.astro";
+import BenefitListBlock from "@components/BenefitListBlock.astro";
+import LogoCarouselBlock from "@components/LogoCarouselBlock.astro";
+import FeatureIndustrySelectorBlock from "@components/FeatureIndustrySelectorBlock.astro";
+import FeatureSliderBlock from "@components/FeatureSliderBlock.astro";
+import ReviewBadgesBlock from "@components/ReviewBadgesBlock.astro";
+import TestimonialCarouselBlock from "@components/TestimonialCarouselBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
 import { pageSeo } from "@utils/seo";
 import { getIndustry, getLayoutData, type ColumnsBlock } from "@utils/sanity";
+import { cleanStega } from "@utils/stega";
+import { markResponseVariesByGeo } from "@utils/geo";
+import { logoCarouselUsesVisitorRegion } from "@components/logoCarousel/options";
 
 // SSR enabled for preview/draft mode
 export const prerender = false;
 
-const { slug } = Astro.params;
+// Catch-all: an industry page ("go-karting") or an industry x product page
+// ("family-entertainment-center-software/pos-system"), both `industry`
+// documents looked up by their full slug. /industries itself is served by
+// index.astro (a static route outranks this rest route). Industry slugs have
+// one or two segments, so anything deeper is a 404 without a query.
+// One trailing slash is tolerated (redirects come later); empty segments ("a//b") are not.
+const raw = (Astro.params.slug ?? "").replace(/\/$/, "");
+const segments = raw.split("/");
+if (!raw || segments.length > 2 || segments.some((s) => !s)) {
+  return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+const slug = segments.join("/");
+
 const [{ data: industry }, layoutSanity] = await Promise.all([
-  getIndustry(slug as string, Astro.request),
+  getIndustry(slug, Astro.request),
   getLayoutData(Astro.request),
 ]);
 
 if (!industry) {
   return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+
+// A Logo Carousel set to the visitor's region makes this page's HTML differ by
+// country: key the CDN cache on it (Vary: X-Vercel-IP-Country, see utils/geo.ts).
+if ((industry.sections ?? []).some((section) => logoCarouselUsesVisitorRegion(section, cleanStega))) {
+  markResponseVariesByGeo(Astro.locals);
 }
 
 // Document info for visual editing
@@ -102,6 +130,20 @@ const documentType = 'industry';
       return <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "standaloneTwoColumnBlock") {
       return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "logoCarousel") {
+      return <LogoCarouselBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "reviewBadges") {
+      return <ReviewBadgesBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "comparisonListBlock") {
+      return <ComparisonListBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "benefitListBlock") {
+      return <BenefitListBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "featureIndustrySelectorBlock") {
+      return <FeatureIndustrySelectorBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "featureSliderBlock") {
+      return <FeatureSliderBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "testimonialCarouselReference") {
+      return <TestimonialCarouselBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "globalStatsBlock") {
         return <GlobalStatsBlock language={section.language} design={section.design} />;
     } else if (section._type === "twoColumnSection") {

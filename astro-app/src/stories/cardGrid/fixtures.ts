@@ -85,3 +85,51 @@ export const otaPartnersCardGridProps: CardGridProps = {
   background: 'softBlue',
   paddingTop: 'none',
 };
+
+const HSFS = 'https://www.roller.software/hs-fs/hubfs';
+
+/** Live HubSpot logo at the story box (148 x 80), 2x. */
+const storyLogo = (file: string) => ({
+  asset: {
+    url: `${HSFS}/${file}?width=296&height=160&name=${file}`,
+    metadata: { dimensions: { width: 296, height: 160 } },
+  },
+});
+
+/**
+ * Live roller.software/industries/adventure-parks-software "We work with the
+ * best in the business" (two quote modules), read 2026-12-20. Logos are
+ * live's HubSpot files until the pages are built in Sanity (batch I2). Story
+ * links stay plain blog URLs (D7).
+ */
+export const adventureParksStoriesCardGridProps: CardGridProps = {
+  _key: 'adventureStories',
+  heading: 'We work with the best in the business',
+  text: [
+    paragraph(
+      'adventureStoriesText',
+      'ROLLER is the trusted adventure park management partner for leading brands worldwide.',
+    ),
+  ],
+  cards: [
+    {
+      _key: 'treeclimb',
+      // Decorative: the headline already names the customer.
+      image: { ...storyLogo('Treeclimb.png'), alt: '' },
+      title: 'TreeClimb automates 90% of transactions with ROLLER’s online tools',
+      link: { label: 'Read the full story', href: '/blog/treeclimb' },
+    },
+    {
+      _key: 'conifox',
+      image: { ...storyLogo('Conifox.png'), alt: '' },
+      title: 'Conifox Adventure Park saves 312 hours of party admin per year with ROLLER',
+      link: { label: 'See how they did it', href: '/blog/case-study-whoazone' },
+    },
+  ],
+  cardStyle: 'story',
+  columns: '2',
+  headingAlign: 'left',
+  background: 'lightBlue',
+  paddingTop: 'default',
+  paddingBottom: 'none',
+};

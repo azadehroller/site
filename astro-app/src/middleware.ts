@@ -73,6 +73,10 @@ function applyPrivateCache(response: Response): void {
   response.headers.set('Netlify-CDN-Cache-Control', 'private, no-store');
 }
 
+// Every public page carries this tag so /api/revalidate can mark the whole
+// site stale on Vercel after a publish (Vercel purges by tag, not by URL).
+const VERCEL_CACHE_TAG = 'sanity';
+
 const ASSET_RE = /\.(js|css|png|jpg|jpeg|gif|webp|avif|svg|woff|woff2|ttf|eot)$/;
 
 const handle: MiddlewareHandler = async (context, next) => {
@@ -211,6 +215,7 @@ const handle: MiddlewareHandler = async (context, next) => {
     );
     response.headers.set('Netlify-Vary', NETLIFY_VARY);
     response.headers.set('CDN-Cache-Control', CDN_CACHE_BLOG);
+    response.headers.set('Vercel-Cache-Tag', VERCEL_CACHE_TAG);
     appendHeader(response.headers, 'Vary', AB_VARIANT_HEADER);
     if (DEBUG_CACHE) {
       console.log(`[Cache] ${url.pathname} → BLOG INDEX (5min browser, 1hr CDN)`);
@@ -230,6 +235,7 @@ const handle: MiddlewareHandler = async (context, next) => {
     );
     response.headers.set('Netlify-Vary', NETLIFY_VARY);
     response.headers.set('CDN-Cache-Control', CDN_CACHE_BLOG);
+    response.headers.set('Vercel-Cache-Tag', VERCEL_CACHE_TAG);
     appendHeader(response.headers, 'Vary', AB_VARIANT_HEADER);
     if (DEBUG_CACHE) {
       console.log(`[Cache] ${url.pathname} → BLOG POST (5min browser, 1hr CDN)`);
@@ -250,6 +256,7 @@ const handle: MiddlewareHandler = async (context, next) => {
   );
   response.headers.set('Netlify-Vary', NETLIFY_VARY);
   response.headers.set('CDN-Cache-Control', CDN_CACHE_PAGE);
+  response.headers.set('Vercel-Cache-Tag', VERCEL_CACHE_TAG);
   appendHeader(response.headers, 'Vary', AB_VARIANT_HEADER);
   if (DEBUG_CACHE) {
     console.log(`[Cache] ${url.pathname} → PAGE (1min browser, 5min CDN)`);

@@ -10,11 +10,13 @@ const LINK_PATTERN = /^(\/(?![/\\])\S*|https?:\/\/\S+)$/
 
 /**
  * Feature Industry List (global)
- * The industries shown by the Feature Industry Selector block on feature
- * pages. Live has two lists: the full list (19 industries, most pages) and a
- * short list (13, with slightly different labels and links). Each list is
- * one document; the block picks a list. Edit a list once and every page that
- * uses it updates. The old Industry Selector global is separate and unchanged.
+ * The icon links shown by the Feature Industry Selector block. Live has two
+ * industry lists on feature pages: the full list (19 industries, most pages)
+ * and a short list (13, with slightly different labels and links), plus the
+ * feature links on the industry pages (16 features and "See all features").
+ * Each list is one document; the block picks a list. Edit a list once and
+ * every page that uses it updates. The old Industry Selector global is
+ * separate and unchanged.
  */
 export const featureIndustryList = defineType({
   name: 'featureIndustryList',
@@ -26,14 +28,16 @@ export const featureIndustryList = defineType({
       name: 'title',
       title: 'Name',
       type: 'string',
-      description: 'Internal name, shown in Studio when a page picks a list, e.g. "Full list (19 industries)".',
+      description:
+        'Internal name, shown in Studio when a page picks a list, e.g. "Full list (19 industries)" or "Feature links (16 features)".',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'industries',
-      title: 'Industries',
+      title: 'Links',
       type: 'array',
-      description: 'In display order. Shown as icon links on desktop and as a select on phones.',
+      description:
+        'In display order (industries, or features for the feature links list). Shown as icon links on desktop and as a select on phones, unless the block uses the "Feature links" style.',
       validation: (Rule) =>
         Rule.required()
           .min(FEATURE_INDUSTRY_SELECTOR_LIMITS.industriesMin)
@@ -42,7 +46,7 @@ export const featureIndustryList = defineType({
         defineArrayMember({
           type: 'object',
           name: 'featureIndustry',
-          title: 'Industry',
+          title: 'Link',
           fields: [
             defineField({
               name: 'label',
@@ -55,7 +59,7 @@ export const featureIndustryList = defineType({
               name: 'href',
               title: 'Link',
               type: 'string',
-              description: 'The industry page: a path (/industries/bowling) or a full URL.',
+              description: 'The page it opens: a path (/industries/bowling, /features/pos) or a full URL.',
               validation: (Rule) =>
                 Rule.required().custom((value: string | undefined) =>
                   !value || LINK_PATTERN.test(value) ? true : 'Use a path starting with / or a full https:// URL.',
@@ -73,9 +77,48 @@ export const featureIndustryList = defineType({
           preview: {
             select: {title: 'label', subtitle: 'href', media: 'icon'},
             prepare({title, subtitle, media}) {
-              return {title: title || 'Industry', subtitle: subtitle || 'No link', media}
+              return {title: title || 'Link', subtitle: subtitle || 'No link', media}
             },
           },
+        }),
+      ],
+    }),
+    defineField({
+      name: 'closingLink',
+      title: 'Closing link',
+      type: 'object',
+      description:
+        'Optional link under the icon links, e.g. "See all features" → /features. Shown on every page that uses this list; on phones it is the only link when the block uses the "Feature links" style.',
+      options: {collapsible: true, collapsed: false},
+      fields: [
+        defineField({
+          name: 'label',
+          title: 'Label',
+          type: 'string',
+          description: 'Say where it goes, e.g. "See all features". Needs a link too.',
+          validation: (Rule) =>
+            Rule.max(FEATURE_INDUSTRY_SELECTOR_LIMITS.closingLinkLabelMax).custom((value, context) => {
+              const parent = context.parent as {href?: string} | undefined
+              return parent?.href && !value ? 'Add a label, or remove the link.' : true
+            }),
+        }),
+        defineField({
+          name: 'href',
+          title: 'Link',
+          type: 'string',
+          description: 'A path (/features, no trailing slash) or a full URL.',
+          validation: (Rule) => [
+            Rule.custom((value: string | undefined, context) => {
+              const parent = context.parent as {label?: string} | undefined
+              if (!value) return parent?.label ? 'Add a link, or remove the label.' : true
+              return LINK_PATTERN.test(value) ? true : 'Use a path starting with / or a full https:// URL.'
+            }),
+            Rule.custom((value: string | undefined) =>
+              value && value.length > 1 && /^\/[^?#]*\/([?#]|$)/.test(value)
+                ? 'Our pages have no trailing slash: remove the last /.'
+                : true,
+            ).warning(),
+          ],
         }),
       ],
     }),
@@ -86,7 +129,7 @@ export const featureIndustryList = defineType({
       const count = Array.isArray(industries) ? industries.length : 0
       return {
         title: title || 'Feature industry list',
-        subtitle: `${count} industr${count === 1 ? 'y' : 'ies'}`,
+        subtitle: `${count} link${count === 1 ? '' : 's'}`,
         media: media || ThListIcon,
       }
     },

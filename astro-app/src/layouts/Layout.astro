@@ -19,6 +19,8 @@ const isPreview = isPreviewRequest(cookieHeader);
 const visualEditingEnabled = import.meta.env.PUBLIC_SANITY_VISUAL_EDITING_ENABLED === 'true' && isPreview;
 const VisualEditingIdle = visualEditingEnabled ? (await import('@components/ui/VisualEditingIdle.astro')).default : null;
 
+const DEFAULT_OG_IMAGE_PATH = '/images/og-default.png';
+
 interface SEOImage {
   asset?: {
     _ref?: string;
@@ -61,10 +63,10 @@ const { title, headDocument, headerTheme = 'light', announcementBar, seo, lcpIma
 // SEO values with fallbacks
 const pageTitle = seo?.seoTitle || title;
 const metaDescription = seo?.seoDescription || seo?.fallbackDescription;
-// Same share image the live site uses on pages without their own.
-const DEFAULT_OG_IMAGE = 'https://www.roller.software/hubfs/raw_assets/public/rolls-theme/images/og.png';
 // Use seoImage if set, otherwise fall back to fallbackImage (e.g., featured image for blog posts)
-const ogImage = seo?.seoImage?.asset?.url || seo?.fallbackImage?.url || DEFAULT_OG_IMAGE;
+// Last resort is one site-wide default (public/images/og-default.png, the image live uses on its pages),
+// so every page that goes through this layout has og:image and twitter:image.
+const ogImage = seo?.seoImage?.asset?.url || seo?.fallbackImage?.url || new URL(DEFAULT_OG_IMAGE_PATH, Astro.url.origin).href;
 const ogImageAlt = seo?.seoImage?.alt || seo?.fallbackImage?.alt || pageTitle;
 const noIndex = seo?.noIndex;
 

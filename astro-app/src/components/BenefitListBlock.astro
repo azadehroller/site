@@ -1,0 +1,495 @@
+---
+/**
+ * Benefit List
+ * The live roller.software "results-list" module ("Discover the benefits
+ * of …" on the industry pages, and about 53 pages site-wide): an optional
+ * eyebrow and a heading (H2 by default, H3 selectable), then 2 to 4
+ * benefits in a 2 x 2 grid with one rounded image in the third column.
+ * Each benefit: a 48px icon tile, a title one level below the heading, a
+ * sentence or two and one link (navy label, red arrow circle). Below 768px
+ * the benefits stack and the image is hidden, as on live. No client JS.
+ *
+ * Icons are decorative (the title names the benefit): always empty alt.
+ * SVGs are served as-is from the Sanity CDN in <img>, which never runs their
+ * scripts. The image needs alt text (schema); it is lazy and hidden with
+ * display: none on phones, so phones never download it.
+ *
+ * Generic link labels ("Learn more") are tied to the benefit title with
+ * aria-describedby so each link is told apart in a links list.
+ */
+import { cleanStega } from '@utils/stega';
+import { safeHref } from '@utils/safeHref';
+import { urlFor } from '@utils/image';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import Button from '@components/foundation/Button.astro';
+import type { StandaloneTwoColumnImage } from './standaloneTwoColumn/variants';
+import type { BenefitListProps } from './benefitList/variants';
+import {
+  BENEFIT_LIST_DEFAULTS,
+  BENEFIT_LIST_ICON_SIZE,
+  BENEFIT_LIST_IMAGE_RATIO,
+  BENEFIT_LIST_IMAGE_SIZES,
+  BENEFIT_LIST_IMAGE_WIDTHS,
+  resolveBenefitListBackground,
+  resolveBenefitListHeadingLevel,
+  resolveBenefitListImageSide,
+  resolveBenefitListPadding,
+} from './benefitList/variants';
+
+export type Props = BenefitListProps;
+
+const {
+  _key: blockKey,
+  eyebrow,
+  heading,
+  headingLevel: rawHeadingLevel,
+  items,
+  image,
+  imageSide: rawImageSide,
+  background: rawBackground,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const headingLevel = resolveBenefitListHeadingLevel(cleanStega(rawHeadingLevel));
+const Heading = headingLevel;
+const ItemHeading = headingLevel === 'h2' ? 'h3' : 'h4';
+const imageSide = resolveBenefitListImageSide(cleanStega(rawImageSide));
+const background = resolveBenefitListBackground(cleanStega(rawBackground));
+const paddingTop = resolveBenefitListPadding(cleanStega(rawPaddingTop) || BENEFIT_LIST_DEFAULTS.paddingTop);
+const paddingBottom = resolveBenefitListPadding(cleanStega(rawPaddingBottom) || BENEFIT_LIST_DEFAULTS.paddingBottom);
+
+const isSvg = (url: string) => /\.svg($|\?)/i.test(url);
+
+function iconSrc(icon: StandaloneTwoColumnImage | null | undefined): string | undefined {
+  const asset = icon?.asset;
+  const url = cleanStega(asset?.url);
+  if (!asset || !url) return undefined;
+  const id = asset._id ?? asset._ref;
+  if (isSvg(url) || !id) return url;
+  return urlFor({ _type: 'image', asset: { _type: 'reference', _ref: id } })
+    .width(BENEFIT_LIST_ICON_SIZE * 2)
+    .fit('max')
+    .auto('format')
+    .url();
+}
+
+const sectionKey = cleanStega(blockKey);
+const idBase = stableId('benefit-list', sectionKey || cleanStega(heading));
+const headingId = `${idBase}-heading`;
+
+// A benefit needs a title; a link needs both a safe URL and a label.
+const benefits = (Array.isArray(items) ? items : [])
+  .filter((item) => Boolean(cleanStega(item?.title)))
+  .map((item, index) => {
+    const href = safeHref(cleanStega(item.linkHref));
+    return {
+      ...item,
+      titleId: `${idBase}-item-${cleanStega(item._key).replace(/[^a-zA-Z0-9_-]/g, '') || index}`,
+      icon: iconSrc(item.icon),
+      hasText: Boolean(cleanStega(item.text)),
+      href,
+      hasLink: Boolean(href) && Boolean(cleanStega(item.linkLabel)),
+    };
+  });
+
+const cropHeight = (width: number) =>
+  Math.round((width * BENEFIT_LIST_IMAGE_RATIO.height) / BENEFIT_LIST_IMAGE_RATIO.width);
+
+/**
+ * A 3:4 portrait crop from the Sanity CDN (editor crop and hotspot kept by
+ * fit=crop), so the tall cell never stretches a landscape upload. Widths the
+ * original cannot fill are dropped (no upscaling); plain URLs (Storybook
+ * fixtures) pass through.
+ */
+function portraitImage(
+  value: StandaloneTwoColumnImage | null | undefined,
+): { src: string; srcset?: string; width?: number; height?: number } | null {
+  const asset = value?.asset;
+  const url = cleanStega(asset?.url);
+  if (!asset || !url) return null;
+  const id = asset._id ?? asset._ref;
+  if (!id) return { src: url };
+
+  // Widest 3:4 crop the original can give (asset size; an editor crop can
+  // only make it smaller, and the CDN then scales down within it).
+  const dims = asset.metadata?.dimensions;
+  const maxWidth =
+    dims?.width && dims?.height
+      ? Math.floor(Math.min(dims.width, (dims.height * BENEFIT_LIST_IMAGE_RATIO.width) / BENEFIT_LIST_IMAGE_RATIO.height))
+      : undefined;
+  const fitting: number[] = maxWidth ? BENEFIT_LIST_IMAGE_WIDTHS.filter((width) => width <= maxWidth) : [...BENEFIT_LIST_IMAGE_WIDTHS];
+  // A smaller original also serves at its full 3:4 size.
+  if (maxWidth && maxWidth < BENEFIT_LIST_IMAGE_WIDTHS[BENEFIT_LIST_IMAGE_WIDTHS.length - 1] && !fitting.includes(maxWidth)) {
+    fitting.push(maxWidth);
+  }
+  const candidates = fitting.length > 0 ? fitting : [BENEFIT_LIST_IMAGE_WIDTHS[0]];
+  const build = (width: number) =>
+    urlFor({ asset: { _ref: id }, crop: value?.crop, hotspot: value?.hotspot })
+      .width(width)
+      .height(cropHeight(width))
+      .fit('crop')
+      .auto('format')
+      .url();
+  const fallback = candidates[Math.min(1, candidates.length - 1)];
+  return {
+    src: build(fallback),
+    srcset: candidates.map((width) => `${build(width)} ${width}w`).join(', '),
+    width: fallback,
+    height: cropHeight(fallback),
+  };
+}
+
+// The image only renders with alt text (the schema requires it).
+const imageAlt = cleanStega(image?.alt);
+const media = imageAlt ? portraitImage(image) : null;
+
+const hasHeading = Boolean(cleanStega(heading));
+const hasEyebrow = Boolean(cleanStega(eyebrow));
+
+const blockInfo: SanityEditInfo | null =
+  documentId && documentType && sectionKey
+    ? { id: documentId, type: documentType, path: `sections[_key=="${sectionKey}"]` }
+    : null;
+
+function fieldInfo(field: string): SanityEditInfo | null {
+  return blockInfo ? { ...blockInfo, path: `${blockInfo.path}.${field}` } : null;
+}
+
+function itemInfo(itemKey: string | undefined, field?: string): SanityEditInfo | null {
+  const key = cleanStega(itemKey);
+  if (!blockInfo || !key) return null;
+  const path = `${blockInfo.path}.items[_key=="${key}"]`;
+  return { ...blockInfo, path: field ? `${path}.${field}` : path };
+}
+
+const sectionClass = [
+  'benefit-list',
+  `bg-${background}`,
+  `pt-${paddingTop}`,
+  `pb-${paddingBottom}`,
+].join(' ');
+---
+
+{hasHeading && benefits.length > 0 && (
+  <section class={sectionClass} aria-labelledby={headingId} {...createDataSanityAttrs(blockInfo)}>
+    <div class="benefit-list__header">
+      {hasEyebrow && (
+        <p class="benefit-list__eyebrow" {...createDataSanityAttrs(fieldInfo('eyebrow'))}>{eyebrow}</p>
+      )}
+      <Heading id={headingId} class="benefit-list__heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
+        {heading}
+      </Heading>
+    </div>
+
+    <div
+      class:list={[
+        'benefit-list__body',
+        media ? `benefit-list__body--image-${imageSide}` : 'benefit-list__body--no-image',
+      ]}
+    >
+      <ul class="benefit-list__items" role="list">
+        {benefits.map((item) => (
+          <li class="benefit-list__item" {...createDataSanityAttrs(itemInfo(item._key))}>
+            {item.icon && (
+              <span class="benefit-list__tile">
+                <img
+                  class="benefit-list__icon"
+                  src={item.icon}
+                  alt=""
+                  width={BENEFIT_LIST_ICON_SIZE}
+                  height={BENEFIT_LIST_ICON_SIZE}
+                  loading="lazy"
+                  decoding="async"
+                  {...createDataSanityAttrs(itemInfo(item._key, 'icon'))}
+                />
+              </span>
+            )}
+            <div class="benefit-list__content">
+              <ItemHeading
+                id={item.titleId}
+                class="benefit-list__title"
+                {...createDataSanityAttrs(itemInfo(item._key, 'title'))}
+              >
+                {item.title}
+              </ItemHeading>
+              {item.hasText && (
+                <p class="benefit-list__text" {...createDataSanityAttrs(itemInfo(item._key, 'text'))}>{item.text}</p>
+              )}
+              {item.hasLink && (
+                <p class="benefit-list__action">
+                  <Button
+                    label={item.linkLabel}
+                    href={item.href}
+                    kind="quaternary"
+                    tone="navy"
+                    icon="outsideTrailing"
+                    iconTone="red"
+                    describedBy={item.titleId}
+                    editAttrs={createDataSanityAttrs(itemInfo(item._key, 'linkLabel'))}
+                  />
+                </p>
+              )}
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      {media && (
+        <div class="benefit-list__media" {...createDataSanityAttrs(fieldInfo('image'))}>
+          <img
+            class="benefit-list__image"
+            src={media.src}
+            srcset={media.srcset}
+            sizes={BENEFIT_LIST_IMAGE_SIZES}
+            alt={imageAlt}
+            width={media.width}
+            height={media.height}
+            loading="lazy"
+            decoding="async"
+          />
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+<style>
+  /* Values in comments are live roller.software/industries/
+     adventure-parks-software (results-list and heading-composition modules,
+     the row's inline CSS), measured at 1440px and 390px. Live's Tailwind
+     spacing follows the --size-* scale (gap-2 = 0.5rem, gap-3 = 1rem,
+     gap-4 = 1.5rem, gap-5 = 2rem here, gap-6 = 3rem) and live's rem is
+     14.224px below 768px, hence --phone-rem-scale on those. */
+
+  /* ─── Section ─────────────────────────────────────────────────────────────
+     Live: 80px above and below (48px on phones), soft blue band.
+     Container: max 1312px with 32px side padding, 48px from 721px, none from
+     1440px (same as the other new blocks). The heading row and the list
+     are 24px apart (21.3px on phones) plus the list's 48px top margin. */
+  .benefit-list {
+    --benefit-list-gutter: var(--spacing-8);
+
+    display: grid;
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale) + var(--spacing-12));
+    padding-block: var(--spacing-12);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--benefit-list-gutter));
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+  }
+
+  .benefit-list.bg-softBlue  { background-color: var(--blue-95); }
+  .benefit-list.bg-lightBlue { background-color: var(--blue-99); }
+  .benefit-list.bg-white     { background-color: var(--neutral-white); }
+
+  @media (min-width: 721px) {
+    .benefit-list {
+      --benefit-list-gutter: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .benefit-list {
+      padding-block: var(--spacing-20);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .benefit-list {
+      --benefit-list-gutter: 0px;
+    }
+  }
+
+  .benefit-list.pt-small { padding-block-start: var(--spacing-10); }
+  .benefit-list.pt-none  { padding-block-start: 0; }
+  .benefit-list.pb-small { padding-block-end: var(--spacing-10); }
+  .benefit-list.pb-none  { padding-block-end: 0; }
+
+  /* Live: the list also keeps its 48px bottom margin inside the section
+     padding (128px under the list at 1440px). Dropped with Small or None. */
+  .benefit-list:not(.pb-small, .pb-none) .benefit-list__body {
+    margin-block-end: var(--spacing-12);
+  }
+
+  /* ─── Header (live heading-composition, md:w-8/12) ──────────────────────── */
+  .benefit-list__header {
+    display: grid;
+    gap: calc(var(--size-4) * var(--phone-rem-scale));
+  }
+
+  .benefit-list__eyebrow,
+  .benefit-list__heading,
+  .benefit-list__title,
+  .benefit-list__text,
+  .benefit-list__action {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  .benefit-list__eyebrow {
+    color: var(--secondary-50);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  /* Live h2.h2-heading: 48px / 60px, 28.4px / 35.6px on phones; the H3
+     level keeps the same look (the level is for the outline only). */
+  .benefit-list__heading {
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  /* Live lines fill the width: override the reset's balanced headings. */
+  .benefit-list__heading,
+  .benefit-list__title {
+    text-wrap: wrap;
+  }
+
+  @media (min-width: 768px) {
+    .benefit-list__header {
+      max-inline-size: calc(100% * 2 / 3);
+    }
+  }
+
+  /* ─── Body ────────────────────────────────────────────────────────────────
+     Live: one column on phones (2rem gaps, 28.4px); from 768px three equal
+     columns 32px apart, the benefits taking two (their own 2 x 2 grid, 48px
+     between rows) and the image one. */
+  .benefit-list__body {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .benefit-list__items {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .benefit-list__body {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--spacing-8);
+    }
+
+    .benefit-list__items {
+      grid-column: span 2;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--spacing-12) var(--spacing-8);
+    }
+
+    .benefit-list__body--no-image .benefit-list__items {
+      grid-column: 1 / -1;
+    }
+  }
+
+  /* ─── Benefit ─────────────────────────────────────────────────────────────
+     Live: flex column gap-3 (16px, 14.2px on phones); 48px #CEDFFD tile,
+     8px radius, the icon filling it; text column gap-2 (8px, 7.1px). */
+  .benefit-list__item {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing-4) * var(--phone-rem-scale));
+    min-inline-size: 0;
+  }
+
+  .benefit-list__tile {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    inline-size: var(--size-6);
+    block-size: var(--size-6);
+    overflow: hidden;
+    border-radius: var(--radius-base);
+    background-color: var(--primary-10);
+  }
+
+  .benefit-list__icon {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  .benefit-list__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--spacing-2) * var(--phone-rem-scale));
+    min-inline-size: 0;
+  }
+
+  /* Live h3.text-lg.font-extrabold: 18px / 28px (16px / 24.9px on phones). */
+  .benefit-list__title {
+    inline-size: 100%;
+    font-size: calc(var(--font-size-18) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: calc(var(--line-height-text-lg) * var(--phone-rem-scale));
+    letter-spacing: normal;
+  }
+
+  /* Live .results-list-text: 16px / 22px (body copy: no phone scale). */
+  .benefit-list__text {
+    inline-size: 100%;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-snug);
+    letter-spacing: normal;
+  }
+
+  .benefit-list__action {
+    display: flex;
+  }
+
+  /* ─── Image (768px and up) ────────────────────────────────────────────────
+     Live: hidden md:block, as tall as the benefits grid, cover, 42px radius.
+     The img is taken out of flow so the image never sets the row height. */
+  .benefit-list__media {
+    display: none;
+  }
+
+  @media (min-width: 768px) {
+    .benefit-list__media {
+      position: relative;
+      display: block;
+      overflow: hidden;
+      border-radius: var(--radius-2xl);
+    }
+
+    .benefit-list__body--image-left .benefit-list__media {
+      order: -1;
+    }
+  }
+
+  .benefit-list__image {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  /* ─── Focus ───────────────────────────────────────────────────────────────
+     Navy ring, visible on every background option. */
+  .benefit-list :global(a:focus-visible) {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .benefit-list__tile {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

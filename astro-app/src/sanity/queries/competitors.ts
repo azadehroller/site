@@ -1,21 +1,21 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
-import { seoFieldsProjection } from "./seo";
 import type { Competitor, CompetitorsLandingPage } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
 import { cardGridFields } from "./cardGrid";
 import { standaloneOneColumnFields } from "./standaloneOneColumn";
+import { seoFields } from "./seo";
 
 export async function getCompetitor(slug: string, request?: Request) {
   return await loadQuery<Competitor | null>({
     query: groq`*[_type == "competitor" && slug.current == $slug][0]{
       _id,
+      ${seoFields}
       title,
       slug,
       description,
-      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {
@@ -262,9 +262,9 @@ export async function getCompetitorsLandingPage(request?: Request) {
   return await loadQuery<CompetitorsLandingPage | null>({
     query: groq`*[_type == "competitorsLandingPage"][0]{
       _id,
+      ${seoFields}
       title,
       description,
-      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {

@@ -1,21 +1,21 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
-import { seoFieldsProjection } from "./seo";
 import type { ProductLandingPage, ProductPage } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
 import { cardGridFields } from "./cardGrid";
 import { standaloneOneColumnFields } from "./standaloneOneColumn";
+import { seoFields } from "./seo";
 
 export async function getProductLandingPage(request?: Request) {
   return await loadQuery<ProductLandingPage | null>({
     query: groq`*[_type == "productLandingPage"][0]{
       _id,
+      ${seoFields}
       _updatedAt,
       title,
       description,
-      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {
@@ -845,10 +845,10 @@ export async function getProductPage(slug: string, request?: Request) {
   return await loadQuery<ProductPage | null>({
     query: groq`*[_type == "productPage" && slug.current == $slug][0]{
       _id,
+      ${seoFields}
       title,
       slug,
       description,
-      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {

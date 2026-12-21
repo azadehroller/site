@@ -28,7 +28,7 @@ import {
  * 2. Create a webhook for EACH platform you want to keep fresh:
  *    - URL: https://<host>/api/revalidate
  *    - Trigger on: Create, Update, Delete
- *    - Filter: _type in ["post", "page", "landingPage", "homepage", "industry", "feature", "productPage", "productLandingPage", "header", "footer", "siteSettings"]
+ *    - Filter: _type in ["post", "page", "landingPage", "homepage", "industry", "industriesLandingPage", "feature", "featuresLandingPage", "featureIndustryList", "productPage", "productLandingPage", "header", "footer", "siteSettings"]
  *    - Secret: (generate a secure random string)
  *
  * Required env vars per platform:
@@ -83,11 +83,28 @@ function getUrlsForDocument(doc: any): string[] {
         urls.push(`${baseUrl}/industries`);
       }
       break;
-      
+
+    case 'industriesLandingPage':
+      urls.push(`${baseUrl}/industries`);
+      break;
+
+    case 'featureIndustryList':
+      // Shared list shown by the Feature Industry Selector block, which
+      // industry, feature and the industries landing pages can all use.
+      urls.push(`${baseUrl}/industries`);
+      urls.push(`${baseUrl}/industries/*`);
+      urls.push(`${baseUrl}/features`);
+      urls.push(`${baseUrl}/features/*`);
+      break;
+
     case 'feature':
       if (doc.slug?.current) {
         urls.push(`${baseUrl}/features/${doc.slug.current}`);
       }
+      break;
+
+    case 'featuresLandingPage':
+      urls.push(`${baseUrl}/features`);
       break;
 
     case 'productLandingPage':
@@ -209,15 +226,15 @@ async function purgeNetlify(urls: string[]): Promise<boolean> {
 }
 
 /**
- * Purge Vercel's edge cache via the platform's revalidation API.
+ * Invalidate Vercel's CDN cache by tag.
  * No-op when Vercel env vars are not configured.
  *
- * Vercel doesn't accept arbitrary path lists like Netlify; instead the API
- * triggers a revalidation that invalidates cached responses for the project.
- * For finer-grained control, Cache-Tag headers + purge-by-tag would be the
- * next iteration — see middleware.ts for the spot to add tags.
+ * Vercel purges by cache tag, not by URL. middleware.ts adds
+ * `Vercel-Cache-Tag: sanity` to every public page, so marking that tag stale
+ * refreshes the whole site: each cached page is re-rendered in the background
+ * on its next request. The per-document URL list is therefore only logged.
  *
- * Reference: https://vercel.com/docs/rest-api/endpoints#purge-data-cache
+ * Reference: https://vercel.com/docs/rest-api/reference/endpoints/edge-cache/invalidate-by-tag
  */
 async function purgeVercel(urls: string[]): Promise<boolean> {
   const token = VERCEL_TOKEN;
@@ -225,21 +242,23 @@ async function purgeVercel(urls: string[]): Promise<boolean> {
   const teamId = VERCEL_TEAM_ID; // optional for team-scoped projects
   if (!token || !projectId || urls.length === 0) return false;
 
-  const teamQuery = teamId ? `?teamId=${encodeURIComponent(teamId)}` : '';
+  const query = new URLSearchParams({ projectIdOrName: projectId });
+  if (teamId) query.set('teamId', teamId);
   const res = await fetch(
-    `https://api.vercel.com/v1/projects/${encodeURIComponent(projectId)}/cache${teamQuery}`,
+    `https://api.vercel.com/v1/edge-cache/invalidate-by-tags?${query}`,
     {
-      method: 'DELETE',
+      method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
         'Content-Type': 'application/json',
       },
+      body: JSON.stringify({ tags: ['sanity'] }),
     }
   );
 
   if (!res.ok) {
     throw new Error(`Vercel purge ${res.status}: ${await res.text()}`);
   }
-  console.log(`[Revalidate] Purged Vercel data cache (${urls.length} URLs touched in payload)`);
+  console.log(`[Revalidate] Invalidated Vercel cache tag "sanity" (${urls.length} URLs in payload)`);
   return true;
 }

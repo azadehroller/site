@@ -5,12 +5,16 @@
  * then a list of cards, up to 4 per row. Each card can have an icon or logo,
  * a small label, a title (H3), text and one link. No client JS.
  *
- * Two styles (cardGrid/options.ts):
+ * Three styles (cardGrid/options.ts):
  *   - card: white rounded cards, centred (live /features/api-integrations
  *     "API Subscription Plans").
  *   - plain: no card, left aligned, image in a 64px tile, the title can run
  *     into the text (live /features/channel-management "Meet our OTA
  *     partners").
+ *   - story: no card, 2px red rule on the left, a 148 x 80 logo, an
+ *     extra-bold headline and a navy link with a red arrow circle (live
+ *     industry pages, "We work with the best in the business"). A card
+ *     without a logo starts with its headline (no empty logo box).
  *
  * Cards sit in a flex row of fixed-width columns so an incomplete last row
  * centres (card style) or stays left (plain), as on live. Columns follow the
@@ -36,6 +40,7 @@ import type { CardGridProps } from './cardGrid/variants';
 import {
   CARD_GRID_DEFAULTS,
   CARD_GRID_IMAGE_SIZE,
+  CARD_GRID_STORY_LOGO_SIZE,
   resolveCardGridBackground,
   resolveCardGridCardStyle,
   resolveCardGridColumns,
@@ -66,6 +71,11 @@ const {
 } = Astro.props;
 
 const cardStyle = resolveCardGridCardStyle(cleanStega(rawCardStyle));
+const isStory = cardStyle === 'story';
+// Rendered box of the card image: the 64px tile, or the story logo box.
+const imageBox = isStory
+  ? CARD_GRID_STORY_LOGO_SIZE
+  : { width: CARD_GRID_IMAGE_SIZE, height: CARD_GRID_IMAGE_SIZE };
 const columns = resolveCardGridColumns(cleanStega(rawColumns));
 const headingAlign = resolveCardGridHeadingAlign(cleanStega(rawHeadingAlign));
 // The inline title only exists in the plain style (it is hidden in Studio otherwise).
@@ -84,7 +94,7 @@ function imageSrc(image: StandaloneTwoColumnImage | null | undefined): string | 
   const id = asset._id ?? asset._ref;
   if (isSvg(url) || !id) return url;
   return urlFor({ _type: 'image', asset: { _type: 'reference', _ref: id } })
-    .width(CARD_GRID_IMAGE_SIZE * 2)
+    .width(imageBox.width * 2)
     .fit('max')
     .auto('format')
     .url();
@@ -141,6 +151,16 @@ function cardInfo(cardKey: string | undefined, field?: string): SanityEditInfo |
 
 const portableTextComponents = { mark: { link: PortableTextLink } };
 
+// The story logo box comes from the shared constant, so CSS and the img
+// width/height attributes cannot drift apart.
+const listStyle = [
+  `--card-grid-columns: ${columns}`,
+  isStory && `--card-grid-logo-width: ${imageBox.width}px`,
+  isStory && `--card-grid-logo-ratio: ${imageBox.width} / ${imageBox.height}`,
+]
+  .filter(Boolean)
+  .join('; ');
+
 const sectionClass = [
   'card-grid',
   `card-grid--${cardStyle}`,
@@ -171,7 +191,7 @@ const sectionClass = [
     </div>
 
     <div class="card-grid__body">
-      <ul class="card-grid__list" role="list" style={`--card-grid-columns: ${columns}`}>
+      <ul class="card-grid__list" role="list" style={listStyle}>
         {items.map((card) => (
           <li class="card-grid__card" {...createDataSanityAttrs(cardInfo(card._key))}>
             {card.src && (
@@ -180,8 +200,8 @@ const sectionClass = [
                   class="card-grid__image"
                   src={card.src}
                   alt={card.alt || ''}
-                  width={CARD_GRID_IMAGE_SIZE}
-                  height={CARD_GRID_IMAGE_SIZE}
+                  width={imageBox.width}
+                  height={imageBox.height}
                   loading="lazy"
                   decoding="async"
                   {...createDataSanityAttrs(cardInfo(card._key, 'image'))}
@@ -202,7 +222,19 @@ const sectionClass = [
             </div>
             {card.hasLink && (
               <div class="card-grid__action">
-                {linkStyle === 'button' ? (
+                {isStory ? (
+                  <Button
+                    label={card.link?.label}
+                    href={card.linkHref}
+                    kind="quaternary"
+                    tone="navy"
+                    icon="outsideTrailing"
+                    iconTone="red"
+                    openInNewTab={card.link?.openInNewTab === true}
+                    describedBy={card.titleId}
+                    editAttrs={createDataSanityAttrs(cardInfo(card._key, 'link'))}
+                  />
+                ) : linkStyle === 'button' ? (
                   <Button
                     label={card.link?.label}
                     href={card.linkHref}
@@ -586,6 +618,87 @@ const sectionClass = [
 
   .card-grid--plain .card-grid__action {
     margin-block-start: auto;
+  }
+
+  /* ─── Story style ─────────────────────────────────────────────────────────
+     Live industry proof strip (quote module): heading block, then the cards
+     40px below (1.5rem cell gap plus the module's 1rem margin; 28.4px on
+     phones). Two cards 642px wide with 28px between them at 1440px; stacked
+     14.2px apart on phones (each module's my-2). Each card: a 2px red rule
+     the full height of the card, content 16px from its outer edge
+     (14.2px on phones), 12px between logo, headline and link (10.7px on
+     phones). Intro text stays 16px / 24px (live text-base). */
+  .card-grid--story {
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale));
+  }
+
+  @media (min-width: 768px) {
+    .card-grid--story {
+      gap: var(--spacing-10);
+    }
+
+    .card-grid--story .card-grid__text :global(p) {
+      font-size: var(--font-size-16);
+    }
+  }
+
+  /* Cards keep their own height (live: the red rule ends with each card's
+     content, not at the row's tallest card). */
+  .card-grid--story .card-grid__list {
+    --card-grid-row-gap: calc(var(--spacing-4) * var(--phone-rem-scale));
+    --card-grid-col-gap: var(--spacing-7);
+
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+
+  .card-grid--story .card-grid__card {
+    --card-grid-rule: 2px;
+
+    gap: calc(var(--spacing-3) * var(--phone-rem-scale));
+    padding-inline-start: calc(var(--size-3) * var(--phone-rem-scale) - var(--card-grid-rule));
+    border-inline-start: var(--card-grid-rule) solid var(--secondary-50);
+  }
+
+  .card-grid--story .card-grid__media {
+    display: flex;
+    inline-size: var(--card-grid-logo-width);
+    max-inline-size: 100%;
+    aspect-ratio: var(--card-grid-logo-ratio);
+    overflow: hidden;
+    border-radius: var(--radius-base);
+  }
+
+  .card-grid--story .card-grid__image {
+    object-fit: contain;
+  }
+
+  /* Live .quote-text-container: 18px / 27px, extra bold, navy (px on live,
+     so the same on phones). Lines fill the width as on live (no balance).
+     The live markup also carries Tailwind text-2xl leading-7 (24px / 28px),
+     but module_quote.min.css loads after the theme CSS with the same
+     specificity and sets 18px / 1.5, so 18px is what renders (checked
+     Dec 2026 on adventure-parks-software). */
+  .card-grid--story .card-grid__title {
+    color: var(--primary-50);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-wrap: wrap;
+  }
+
+  .card-grid--story .card-grid__content {
+    gap: calc(var(--spacing-3) * var(--phone-rem-scale));
+  }
+
+  .card-grid--story .card-grid__action {
+    display: flex;
+  }
+
+  @media (forced-colors: active) {
+    .card-grid--story .card-grid__card {
+      border-inline-start-color: CanvasText;
+    }
   }
 
   /* ─── Focus ───────────────────────────────────────────────────────────────

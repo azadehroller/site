@@ -1,35 +1,35 @@
-import { cleanStega } from "@utils/stega";
+import { cleanStega } from '@utils/stega';
+import type { SEOFields } from '../sanity/types';
 
-interface SeoSource {
-  seoTitle?: string;
-  seoDescription?: string;
-  seoImage?: { asset?: { url?: string }; alt?: string };
-  noIndex?: boolean;
-  canonicalUrl?: string;
-}
-
-interface SeoFallbacks {
-  fallbackDescription?: string;
-  fallbackImage?: { url?: string; alt?: string };
-}
-
+/** Shape `Layout.astro` reads from its `seo` prop. */
 export interface PageSeo {
   seoTitle?: string;
   seoDescription?: string;
   seoImage?: { asset: { url: string }; alt?: string };
-  noIndex: boolean;
+  noIndex?: boolean;
   canonicalUrl?: string;
   fallbackDescription?: string;
-  fallbackImage?: { url: string; alt?: string };
+  fallbackImage?: { url?: string; alt?: string };
+}
+
+interface PageSeoFallbacks {
+  /** Used when the document has no SEO description (e.g. a blog excerpt). */
+  description?: string;
+  /** Used when the document has no share image (e.g. a blog featured image). */
+  image?: { url?: string; alt?: string };
 }
 
 /**
- * Builds the `seo` prop for Layout from a Sanity document's SEO fields.
- * Stega is stripped because these values end up in attributes, not visible text.
+ * Build the `seo` prop for `Layout` from a page document that was queried with the
+ * `seoFields` fragment (`sanity/queries/seo.ts`). Stega is stripped because these values
+ * end up in attributes, not visible text. Missing fields stay undefined, so the layout
+ * prints no tag rather than an empty one.
+ *
+ * `noIndex` here is the per-page switch for after go-live. It does not control the staging
+ * lock, which `Layout.astro`, `vercel.json` and `robots.txt` apply to every page.
  */
-export function pageSeo(doc: SeoSource | null | undefined, fallbacks: SeoFallbacks = {}): PageSeo {
+export function pageSeo(doc: Partial<SEOFields> | null | undefined, fallbacks: PageSeoFallbacks = {}): PageSeo {
   const imageUrl = doc?.seoImage?.asset?.url;
-  const fallbackImageUrl = fallbacks.fallbackImage?.url;
   return {
     seoTitle: cleanStega(doc?.seoTitle) || undefined,
     seoDescription: cleanStega(doc?.seoDescription) || undefined,
@@ -38,9 +38,7 @@ export function pageSeo(doc: SeoSource | null | undefined, fallbacks: SeoFallbac
       : undefined,
     noIndex: doc?.noIndex === true,
     canonicalUrl: cleanStega(doc?.canonicalUrl) || undefined,
-    fallbackDescription: cleanStega(fallbacks.fallbackDescription) || undefined,
-    fallbackImage: fallbackImageUrl
-      ? { url: fallbackImageUrl, alt: cleanStega(fallbacks.fallbackImage?.alt) || undefined }
-      : undefined,
+    fallbackDescription: fallbacks.description ? cleanStega(fallbacks.description) || undefined : undefined,
+    fallbackImage: fallbacks.image?.url ? fallbacks.image : undefined,
   };
 }

@@ -1,0 +1,39 @@
+export * from './options';
+
+import type { StandaloneTwoColumnImage } from '../standaloneTwoColumn/variants';
+import type {
+  BenefitListBackground,
+  BenefitListHeadingLevel,
+  BenefitListImageSide,
+  BenefitListPadding,
+} from './options';
+
+export interface BenefitListItem {
+  _key?: string;
+  /** Decorative SVG (the title names the benefit): always rendered with empty alt. */
+  icon?: StandaloneTwoColumnImage | null;
+  /** One level below the block heading (H3 under an H2). */
+  title?: string;
+  text?: string;
+  /** e.g. "See for yourself". Shown only with a link. */
+  linkLabel?: string;
+  /** Full URL or site path. */
+  linkHref?: string;
+}
+
+export interface BenefitListProps {
+  _type?: 'benefitListBlock';
+  _key?: string;
+  eyebrow?: string;
+  heading?: string;
+  headingLevel?: BenefitListHeadingLevel;
+  items?: BenefitListItem[] | null;
+  /** One image beside the benefits from 768px; alt text required (hidden on phones, as live). */
+  image?: StandaloneTwoColumnImage | null;
+  imageSide?: BenefitListImageSide;
+  background?: BenefitListBackground;
+  paddingTop?: BenefitListPadding;
+  paddingBottom?: BenefitListPadding;
+  documentId?: string;
+  documentType?: string;
+}

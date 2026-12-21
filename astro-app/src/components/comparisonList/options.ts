@@ -39,7 +39,8 @@ export const COMPARISON_LIST_LIMITS = {
   headingMax: 90,
   /** Soft limit: longer text still renders. */
   textRecommendedMax: 300,
-  columnHeadingMax: 30,
+  /** Live industry pages reach 40 ("ROLLER's Amusement & Theme Park Software"). */
+  columnHeadingMax: 40,
   itemsMin: 1,
   /** Live has 8 per column. */
   itemsMax: 12,

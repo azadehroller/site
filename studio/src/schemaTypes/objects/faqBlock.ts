@@ -8,7 +8,7 @@ import {
   FAQ_BLOCK_THEMES,
   toSanityList,
 } from '../../../../astro-app/src/components/faqBlock/options'
-import {ThemeAwareBackgroundInput} from '../../components/ThemeAwareOptionsInput'
+import {ThemeAwareTwoColumnBackgroundInput} from '../../components/ThemeAwareOptionsInput'
 
 const BACKGROUND_LABELS: Record<string, string> = Object.fromEntries(
   FAQ_BLOCK_BACKGROUNDS.map(({title, value}) => [value, title]),
@@ -175,14 +175,15 @@ export default defineType({
       title: 'Background',
       type: 'string',
       group: 'layout',
-      description: 'Light blue (#F5F8FF) is the FAQ background on the live Get Started page.',
+      description:
+        'Light blue (#F5F8FF) is the FAQ background on the live Get Started page; soft blue (#EBF2FE) on most live industry pages.',
       options: {
         list: toSanityList(FAQ_BLOCK_BACKGROUNDS),
         layout: 'radio',
       },
       initialValue: FAQ_BLOCK_DEFAULTS.background,
       validation: (Rule) => Rule.required(),
-      components: {input: ThemeAwareBackgroundInput},
+      components: {input: ThemeAwareTwoColumnBackgroundInput},
     }),
     defineField({
       name: 'paddingTop',

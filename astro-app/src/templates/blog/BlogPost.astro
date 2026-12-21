@@ -63,8 +63,8 @@ const author = post.author || {
 };
 
 const seoProps = pageSeo(post, {
-  fallbackDescription: cleanStega(post.metaDescription) || post.excerpt,
-  fallbackImage: { url: post.featuredImage?.asset?.url, alt: cleanAlt },
+  description: cleanStega(post.metaDescription) || post.excerpt,
+  image: { url: post.featuredImage?.asset?.url, alt: cleanAlt },
 });
 ---
 

@@ -107,3 +107,46 @@ export const richAnswer: PortableTextBlock[] = [
     children: [{ _type: 'span', _key: 'rich-li2-s', text: 'Payments and reporting', marks: [] }],
   },
 ];
+
+/**
+ * Live roller.software/industries/adventure-parks-software FAQ (read
+ * 2026-12-20): soft blue (#EBF2FE), the background on 18 of the 24 live
+ * industry FAQs. Copy verbatim; live's trailing non-breaking spaces trimmed.
+ */
+export const adventureParksFaqBlockProps: FaqBlockProps = {
+  _key: 'adventureFaq',
+  theme: 'light',
+  background: 'softBlue',
+  paddingTop: 'default',
+  paddingBottom: 'default',
+  eyebrow: 'NEED SOME HELP?',
+  heading: 'Frequently Asked Adventure Park Software Questions',
+  openFirst: false,
+  items: [
+    {
+      _key: 'adventureFaq1',
+      question: "How can adventure park management software benefit my business?",
+      answer: [paragraph('adventureFaq1a', "Adventure park management software like ROLLER can significantly benefit your business by enhancing online booking systems to increase conversion rates, integrating POS systems for streamlined operations, and the easy-to-use interface makes training seasonal staff a breeze. These features can help save time, boost revenue, and improve guest experiences.")],
+    },
+    {
+      _key: 'adventureFaq2',
+      question: "What features does ROLLER software offer for adventure park management?",
+      answer: [paragraph('adventureFaq2a', "ROLLER software offers features tailored for adventure park management, including online ticketing, POS systems, guest management, CRM, and reporting tools. These features aim to streamline operations, enhance guest experiences, and optimize revenue generation.")],
+    },
+    {
+      _key: 'adventureFaq3',
+      question: "Can ROLLER software handle group bookings, events, and birthday parties at my adventure park?",
+      answer: [paragraph('adventureFaq3a', "ROLLER software enhances the online booking experience by making it seamless and straightforward, catering to individual and group needs. It simplifies group check-ins, ensuring a smooth process for attendees of events, birthday parties, or group outings at adventure parks. This streamlined approach aims to improve guest satisfaction and operational efficiency.")],
+    },
+    {
+      _key: 'adventureFaq4',
+      question: "What type of customer support is available with ROLLER software?",
+      answer: [paragraph('adventureFaq4a', "ROLLER support is available 24/7 through our support ticketing system, and for more immediate or critical issues, phone support is provided through a regional local number.")],
+    },
+    {
+      _key: 'adventureFaq5',
+      question: "Is ROLLER software customizable to meet the unique needs of my adventure park?",
+      answer: [paragraph('adventureFaq5a', "ROLLER software is designed to be adaptable, aiming to meet the specific requirements of adventure parks. It offers customizable features that allow for tailoring to the unique needs of each venue, enhancing both the guest experience and operational efficiency.")],
+    },
+  ],
+};

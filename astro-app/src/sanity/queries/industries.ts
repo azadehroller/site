@@ -1,20 +1,29 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
-import { seoFieldsProjection } from "./seo";
 import type { IndustriesLandingPage, Industry } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
 import { cardGridFields } from "./cardGrid";
 import { standaloneOneColumnFields } from "./standaloneOneColumn";
+import { comparisonListFields } from "./comparisonList";
+import { logoCarouselFields } from "./logoCarousel";
+import { featureIndustrySelectorFields } from "./featureIndustrySelector";
+import { featureSliderFields } from "./featureSlider";
+import { testimonialCarouselReferenceFields } from "./testimonialCarousel";
+import { reviewBadgesFields } from "./reviewBadges";
+import { benefitListFields } from "./benefitList";
+import { seoFields } from "./seo";
 
 export async function getIndustriesLandingPage(request?: Request) {
   return await loadQuery<IndustriesLandingPage | null>({
-    query: groq`*[_type == "industriesLandingPage" && !(_id in path("drafts.**"))][0]{
+    // No draft filter: loadQuery reads the published perspective for normal
+    // requests and the Studio's perspective (drafts) in preview, as on /features.
+    query: groq`*[_type == "industriesLandingPage"][0]{
       _id,
+      ${seoFields}
       _updatedAt,
       title,
-      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {
@@ -31,6 +40,12 @@ export async function getIndustriesLandingPage(request?: Request) {
         },
         _type == 'standaloneOneColumnBlock' => {
           ${standaloneOneColumnFields}
+        },
+        _type == 'logoCarousel' => {
+          ${logoCarouselFields}
+        },
+        _type == 'featureIndustrySelectorBlock' => {
+          ${featureIndustrySelectorFields}
         },
         _type == 'columnsBlock' => {
           _type,
@@ -1676,10 +1691,10 @@ export async function getIndustry(slug: string, request?: Request) {
   return await loadQuery<Industry | null>({
     query: groq`*[_type == "industry" && slug.current == $slug][0]{
       _id,
+      ${seoFields}
       title,
       slug,
       description,
-      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {
@@ -1696,6 +1711,27 @@ export async function getIndustry(slug: string, request?: Request) {
         },
         _type == 'standaloneOneColumnBlock' => {
           ${standaloneOneColumnFields}
+        },
+        _type == 'logoCarousel' => {
+          ${logoCarouselFields}
+        },
+        _type == 'reviewBadges' => {
+          ${reviewBadgesFields}
+        },
+        _type == 'comparisonListBlock' => {
+          ${comparisonListFields}
+        },
+        _type == 'benefitListBlock' => {
+          ${benefitListFields}
+        },
+        _type == 'featureIndustrySelectorBlock' => {
+          ${featureIndustrySelectorFields}
+        },
+        _type == 'featureSliderBlock' => {
+          ${featureSliderFields}
+        },
+        _type == 'testimonialCarouselReference' => {
+          ${testimonialCarouselReferenceFields}
         },
         _type == 'columnsBlock' => {
           _type,

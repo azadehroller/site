@@ -13,6 +13,8 @@ import CtaBandBlock from "@components/CtaBandBlock.astro";
 import CardGridBlock from "@components/CardGridBlock.astro";
 import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
+import LogoCarouselBlock from "@components/LogoCarouselBlock.astro";
+import FeatureIndustrySelectorBlock from "@components/FeatureIndustrySelectorBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Divider from "@components/blocks/Divider.astro";
 import type { IndustriesLandingPage, ColumnsBlock, Divider as DividerType, LayoutSanityResult } from "@utils/sanity";
@@ -128,6 +130,10 @@ const getDividerBgClass = (divider: DividerType): string => {
           return <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />;
         } else if (section._type === "standaloneTwoColumnBlock") {
           return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+        } else if (section._type === "logoCarousel") {
+          return <LogoCarouselBlock {...section} documentId={documentId} documentType={documentType} />;
+        } else if (section._type === "featureIndustrySelectorBlock") {
+          return <FeatureIndustrySelectorBlock {...section} documentId={documentId} documentType={documentType} />;
         } else if (section._type === "globalStatsBlock") {
             return <GlobalStatsBlock language={section.language} design={section.design} />;
         } else if (section._type === "twoColumnSection") {

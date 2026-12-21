@@ -1,6 +1,5 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
-import { seoFieldsProjection } from "./seo";
 import type { Homepage } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
@@ -11,13 +10,14 @@ import { cardsCarouselFields } from "./cardsCarousel";
 import { logoCarouselFields } from "./logoCarousel";
 import { ctaBannerFields } from "./ctaBanner";
 import { reviewBadgesFields } from "./reviewBadges";
+import { seoFields } from "./seo";
 
 export async function getHomepage(request?: Request, experimentParams?: { experiment: string; variant: string }) {
   return await loadQuery<Homepage | null>({
     query: groq`*[_type == "homepage"][0]{
       _id,
+      ${seoFields}
       _updatedAt,
-      ${seoFieldsProjection},
       "title": coalesce(
         newTitle.variants[experimentId == $experiment && variantId == $variant][0].value,
         newTitle.default,

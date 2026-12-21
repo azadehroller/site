@@ -3,6 +3,7 @@ import FeatureIndustrySelectorBlock from '@components/FeatureIndustrySelectorBlo
 import {
   aiAssistantIndustrySelectorProps,
   cashlessIndustrySelectorProps,
+  featureLinksSelectorProps,
   fullIndustries,
 } from './featureIndustrySelector/fixtures';
 
@@ -75,6 +76,60 @@ export const LongCopy: Story = {
       industries: fullIndustries.map((item, index) =>
         index % 4 === 0 ? { ...item, label: `${item.label} und Freizeitanlagen` } : item,
       ),
+    },
+  },
+};
+
+/**
+ * Live /industries/adventure-parks-software "Explore all of ROLLER's
+ * features": card style "Feature links" with the Feature links list (16
+ * links and the list's "See all features" closing link) on light blue.
+ * From 768px: 64px icons in 96px tiles, then the closing link. Below 768px
+ * the 16 links are hidden and only "See all features" shows (works without
+ * JS); there is no select.
+ */
+export const FeatureLinks: Story = {
+  args: featureLinksSelectorProps,
+};
+
+/**
+ * Feature links style with a list that has no closing link: phones fall
+ * back to the select and "Discover" button, so they always have a way on.
+ */
+export const FeatureLinksWithoutClosingLink: Story = {
+  args: {
+    ...featureLinksSelectorProps,
+    _key: 'featureLinksNoClosing',
+    industryList: { ...featureLinksSelectorProps.industryList, closingLink: null },
+  },
+};
+
+/**
+ * The Feature links list with the block's default phone label ("Select your
+ * industry") and no closing link: below 768px the select is labelled
+ * "Select a feature" instead, so it never names the wrong thing. The Studio
+ * warns the editor to reword the label.
+ */
+export const FeatureLinksDefaultPickerLabel: Story = {
+  args: {
+    ...featureLinksSelectorProps,
+    _key: 'featureLinksDefaultLabel',
+    pickerLabel: 'Select your industry',
+    industryList: { ...featureLinksSelectorProps.industryList, closingLink: null },
+  },
+};
+
+/**
+ * A closing link on a feature-page list (default card style): it shows under
+ * the industries at every width; phones keep the select above it.
+ */
+export const DefaultWithClosingLink: Story = {
+  args: {
+    ...aiAssistantIndustrySelectorProps,
+    _key: 'defaultClosing',
+    industryList: {
+      ...aiAssistantIndustrySelectorProps.industryList,
+      closingLink: { label: 'See all industries', href: '/industries' },
     },
   },
 };

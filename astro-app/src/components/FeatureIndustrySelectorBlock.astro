@@ -14,6 +14,14 @@
  * page. Nothing navigates on change. The swap only happens when scripting is
  * on (`@media (scripting: enabled)`); without JS phones keep the links.
  *
+ * Card style "Feature links" (industry pages, same live module): 64px
+ * icons in 96px tiles, the compact phone heading with the default spacing,
+ * and below 768px the links are hidden and only the list's closing link
+ * shows ("See all features"), with or without JS (it is a plain link).
+ * Without a closing link on the list, phones fall back to the select. The
+ * closing link, when the list has one, shows under the links in every card
+ * style.
+ *
  * Icons are decorative (the label names the link) and have empty alt text.
  * SVGs are served as-is from the Sanity CDN in <img>, which never runs
  * scripts inside the file.
@@ -23,11 +31,15 @@ import { safeHref, WEB_LINK_PROTOCOLS } from '@utils/safeHref';
 import { urlFor } from '@utils/image';
 import { stableId } from '@utils/stableId';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import Button from '@components/foundation/Button.astro';
 import { buildResponsiveImage } from './standaloneTwoColumn/image';
 import type { StandaloneTwoColumnImage } from './standaloneTwoColumn/variants';
 import type { FeatureIndustrySelectorProps } from './featureIndustrySelector/variants';
 import {
   FEATURE_INDUSTRY_SELECTOR_DEFAULTS,
+  FEATURE_LINKS_PICKER_LABEL,
+  isFeatureLinksList,
+  resolveFeatureIndustrySelectorBackground,
   resolveFeatureIndustrySelectorCardStyle,
   resolveFeatureIndustrySelectorPadding,
 } from './featureIndustrySelector/variants';
@@ -46,6 +58,7 @@ const {
   paddingTop: rawPaddingTop,
   paddingBottom: rawPaddingBottom,
   cardStyle: rawCardStyle,
+  background: rawBackground,
   documentId,
   documentType,
 } = Astro.props;
@@ -57,9 +70,11 @@ const paddingBottom = resolveFeatureIndustrySelectorPadding(
   cleanStega(rawPaddingBottom) || FEATURE_INDUSTRY_SELECTOR_DEFAULTS.paddingBottom,
 );
 const cardStyle = resolveFeatureIndustrySelectorCardStyle(cleanStega(rawCardStyle));
+const isFeatureLinks = cardStyle === 'featureLinks';
+const background = resolveFeatureIndustrySelectorBackground(cleanStega(rawBackground));
 
-/** Icons render in a 48px box (live); raster files get a 2x source. */
-const ICON_SIZE = 48;
+/** Icons render in a 48px box (live feature pages) or 64px (live industry pages); raster files get a 2x source. */
+const ICON_SIZE = isFeatureLinks ? 64 : 48;
 
 const isSvg = (url: string) => /\.svg($|\?)/i.test(url);
 
@@ -85,10 +100,27 @@ const industries = (Array.isArray(industryList?.industries) ? industryList.indus
   }))
   .filter((item) => Boolean(cleanStega(item.label)) && Boolean(item.safeLink));
 
+// Optional link under the list, from the list document (one edit updates
+// every page that shows the list).
+const closingHref = safeHref(cleanStega(industryList?.closingLink?.href), WEB_LINK_PROTOCOLS);
+const closingLabel = industryList?.closingLink?.label;
+const hasClosingLink = Boolean(closingHref) && Boolean(cleanStega(closingLabel));
+// Feature links hide the links on phones and keep only the closing link;
+// without one phones keep the select.
+const phoneLinkOnly = isFeatureLinks && hasClosingLink;
+
 const hasHeading = Boolean(cleanStega(heading));
 const hasEyebrow = Boolean(cleanStega(eyebrow));
 const hasText = Boolean(cleanStega(text));
-const pickerText = cleanStega(pickerLabel) || FEATURE_INDUSTRY_SELECTOR_DEFAULTS.pickerLabel;
+const pickerSource = cleanStega(pickerLabel) || FEATURE_INDUSTRY_SELECTOR_DEFAULTS.pickerLabel;
+// The default label names industries. On the Feature links list (16
+// features) it would mislabel the select (WCAG 2.4.6, 3.3.2), so that list
+// gets a feature label until the editor rewords it (the Studio warns). Keyed
+// on the list, not the card style, so feature pages are unchanged.
+const pickerText =
+  pickerSource === FEATURE_INDUSTRY_SELECTOR_DEFAULTS.pickerLabel && isFeatureLinksList(cleanStega(industryList?._id))
+    ? FEATURE_LINKS_PICKER_LABEL
+    : pickerSource;
 const buttonText = cleanStega(buttonLabel) || FEATURE_INDUSTRY_SELECTOR_DEFAULTS.buttonLabel;
 
 // Decorative background. SVGs (live's wave) stay vector; other files get a
@@ -124,10 +156,14 @@ function industryInfo(itemKey: string | undefined): SanityEditInfo | null {
   return listId && key ? { id: listId, type: listType, path: `industries[_key=="${key}"]` } : null;
 }
 
+const closingLinkInfo: SanityEditInfo | null = listId ? { id: listId, type: listType, path: 'closingLink.label' } : null;
+
 const sectionClass = [
   'feature-industries',
+  `bg-${background}`,
   `pt-${paddingTop}`,
   `pb-${paddingBottom}`,
+  phoneLinkOnly && 'feature-industries--phone-link',
   backgroundSrc && 'has-bg-image',
 ]
   .filter(Boolean)
@@ -141,7 +177,13 @@ const sectionClass = [
     style={backgroundSrc ? `--feature-industries-bg-image: url("${backgroundSrc}")` : undefined}
     {...createDataSanityAttrs(blockInfo)}
   >
-    <div class:list={['feature-industries__card', cardStyle === 'compact' && 'feature-industries__card--compact']}>
+    <div
+      class:list={[
+        'feature-industries__card',
+        cardStyle === 'compact' && 'feature-industries__card--compact',
+        isFeatureLinks && 'feature-industries__card--feature-links',
+      ]}
+    >
       <div class="feature-industries__header">
         {hasEyebrow && (
           <p class="feature-industries__eyebrow" {...createDataSanityAttrs(fieldInfo('eyebrow'))}>{eyebrow}</p>
@@ -175,20 +217,38 @@ const sectionClass = [
         ))}
       </ul>
 
-      <form class="feature-industries__picker" data-feature-industries-picker>
-        <label class="sr-only" for={selectId}>{pickerText}</label>
-        <div class="feature-industries__select-wrap">
-          <select id={selectId} name="industry" class="feature-industries__select" required>
-            <option value="">{pickerText}</option>
-            {industries.map((item) => (
-              <option value={item.safeLink}>{cleanStega(item.label)}</option>
-            ))}
-          </select>
-        </div>
-        <button type="submit" class="feature-industries__button" {...createDataSanityAttrs(fieldInfo('buttonLabel'))}>
-          {buttonText}
-        </button>
-      </form>
+      {!phoneLinkOnly && (
+        <form class="feature-industries__picker" data-feature-industries-picker>
+          <label class="sr-only" for={selectId}>{pickerText}</label>
+          <div class="feature-industries__select-wrap">
+            <select id={selectId} name="industry" class="feature-industries__select" required>
+              <option value="">{pickerText}</option>
+              {industries.map((item) => (
+                <option value={item.safeLink}>{cleanStega(item.label)}</option>
+              ))}
+            </select>
+          </div>
+          <button type="submit" class="feature-industries__button" {...createDataSanityAttrs(fieldInfo('buttonLabel'))}>
+            {buttonText}
+          </button>
+        </form>
+      )}
+
+      {/* After the phone form: on phones with the select, the select comes
+          first and the closing link last; from 768px the form is hidden. */}
+      {hasClosingLink && (
+        <p class="feature-industries__closing">
+          <Button
+            label={closingLabel}
+            href={closingHref}
+            kind="quaternary"
+            tone="navy"
+            icon="outsideTrailing"
+            iconTone="red"
+            editAttrs={createDataSanityAttrs(closingLinkInfo)}
+          />
+        </p>
+      )}
     </div>
   </section>
 )}
@@ -239,6 +299,11 @@ const sectionClass = [
     background-color: var(--neutral-white);
     color: var(--primary-50);
     font-family: var(--font-family-brand);
+  }
+
+  /* Live industry pages: a flat #F5F8FF band. */
+  .feature-industries.bg-lightBlue {
+    background-color: var(--blue-99);
   }
 
   .feature-industries.has-bg-image {
@@ -293,7 +358,8 @@ const sectionClass = [
     gap: 0;
   }
 
-  .feature-industries__card--compact .feature-industries__heading {
+  .feature-industries__card--compact .feature-industries__heading,
+  .feature-industries__card--feature-links .feature-industries__heading {
     font-size: calc(var(--font-size-29) * var(--phone-rem-scale));
   }
 
@@ -343,7 +409,8 @@ const sectionClass = [
     }
 
     .feature-industries__heading,
-    .feature-industries__card--compact .feature-industries__heading {
+    .feature-industries__card--compact .feature-industries__heading,
+    .feature-industries__card--feature-links .feature-industries__heading {
       font-size: var(--font-size-40);
     }
 
@@ -394,6 +461,23 @@ const sectionClass = [
     inline-size: var(--size-6);
     block-size: var(--size-6);
     object-fit: contain;
+  }
+
+  /* Feature links (live industry pages, p-3 tiles): 64px icon, 16px
+     padding, so a 96px tile. */
+  .feature-industries__card--feature-links .feature-industries__link {
+    padding: var(--spacing-4);
+  }
+
+  .feature-industries__card--feature-links .feature-industries__icon {
+    inline-size: var(--size-7);
+    block-size: var(--size-7);
+  }
+
+  /* Closing link ("See all features"): live sits one card gap under the
+     list, navy label with the red arrow circle. */
+  .feature-industries__closing {
+    margin: 0;
   }
 
   /* ─── Phone picker ────────────────────────────────────────────────────────
@@ -462,6 +546,14 @@ const sectionClass = [
 
   .feature-industries__button:hover {
     background-color: var(--red-70);
+  }
+
+  /* "Closing link only": below 768px the links are hidden and the closing
+     link (a plain link, no script needed) is the way on, as on live. */
+  @media (max-width: 767px) {
+    .feature-industries--phone-link .feature-industries__list {
+      display: none;
+    }
   }
 
   /* Links on desktop. On phones the picker replaces them, but only when

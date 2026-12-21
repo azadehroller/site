@@ -14,6 +14,7 @@ import type { StandaloneOneColumnProps } from "../components/standaloneOneColumn
 import type { ComparisonListProps } from "../components/comparisonList/variants";
 import type { LegalNoticeProps } from "../components/legalNotice/variants";
 import type { FeatureCategoriesProps } from "../components/featureCategories/variants";
+import type { BenefitListProps } from "../components/benefitList/variants";
 import type { ReviewBadgesProps } from "../components/reviewBadges/variants";
 import type { FeatureIndustrySelectorProps } from "../components/featureIndustrySelector/variants";
 import type { FeatureSliderProps } from "../components/featureSlider/variants";
@@ -912,7 +913,7 @@ export interface IndustriesLandingPage extends SEOFields {
   _id: string;
   _updatedAt?: string;
   title?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | FeatureIndustrySelectorBlock)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -949,9 +950,10 @@ export interface Industry extends SEOFields {
   _type: "industry";
   _id: string;
   title?: string;
+  /** One segment ("go-karting") or two for industry x product pages ("family-entertainment-center-software/pos-system"). */
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | ReviewBadgesBlock | ComparisonListBlock | BenefitListBlock | FeatureIndustrySelectorBlock | FeatureSliderBlock | TestimonialCarouselReference)[];
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -1490,6 +1492,12 @@ export interface ComparisonListBlock
 export interface LegalNoticeBlock
   extends Omit<LegalNoticeProps, 'documentId' | 'documentType'> {
   _type: 'legalNoticeBlock';
+}
+
+/** Industry pages "Discover the benefits of …": heading, 2 to 4 benefits (icon, title, text, link) beside one image. */
+export interface BenefitListBlock
+  extends Omit<BenefitListProps, 'documentId' | 'documentType'> {
+  _type: 'benefitListBlock';
 }
 
 /** Features index "Explore all ROLLER features": H2, then groups (H3) of feature cards with a phone "Show more". */

@@ -1,6 +1,5 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
-import { seoFieldsProjection } from "./seo";
 import type { FeaturesLandingPage, Feature } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
@@ -15,15 +14,16 @@ import { featureSliderFields } from "./featureSlider";
 import { featureCategoriesFields } from "./featureCategories";
 import { testimonialCarouselReferenceFields } from "./testimonialCarousel";
 import { reviewBadgesFields } from "./reviewBadges";
+import { seoFields } from "./seo";
 
 export async function getFeaturesLandingPage(request?: Request) {
   return await loadQuery<FeaturesLandingPage | null>({
     query: groq`*[_type == "featuresLandingPage"][0]{
       _id,
+      ${seoFields}
       _updatedAt,
       title,
       description,
-      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {
@@ -862,10 +862,10 @@ export async function getFeature(slug: string, request?: Request) {
   return await loadQuery<Feature | null>({
     query: groq`*[_type == "feature" && slug.current == $slug][0]{
       _id,
+      ${seoFields}
       title,
       slug,
       description,
-      ${seoFieldsProjection},
       sections[]{
         ...,
         _type == 'standaloneTwoColumnBlock' => {

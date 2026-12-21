@@ -58,6 +58,7 @@
   --radius-md:   0.75rem;   /* 12px — cards, overlay badges                 */
   --radius-lg:   1rem;      /* 16px — large cards                           */
   --radius-xl:   2rem;      /* 32px — full-bleed image cards (Cards carousel) */
+  --radius-2xl:  2.625rem;  /* 42px — benefit list image (live rounded-[42px]) */
   --radius-pill: 9999px;    /* buttons, tags — guarantees fully-rounded ends */
 
 

@@ -270,6 +270,12 @@ export const resolve: DocumentResolver = {
       filter: `_type == "industry" && slug.current == $slug`,
     },
     {
+      // Industry x product sub-pages: an `industry` document whose slug holds two
+      // segments, e.g. "family-entertainment-center-software/pos-system".
+      route: '/industries/:industry/:product',
+      filter: `_type == "industry" && slug.current == $industry + "/" + $product`,
+    },
+    {
       route: '/solutions/:slug',
       filter: `_type == "solution" && slug.current == $slug`,
     },
