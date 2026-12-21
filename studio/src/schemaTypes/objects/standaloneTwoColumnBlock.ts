@@ -477,6 +477,8 @@ function rowFields() {
           name: 'size',
           title: 'Size',
           type: 'string',
+          description:
+            'Normal follows the heading level (an H1 gets the hero size). Section and Large keep their size at any level: use them to match a page whose hero headline is smaller (Section) or larger (Large) than the H1 default.',
           options: {
             list: toSanityList(STANDALONE_TWO_COLUMN_HEADING_SIZES),
             layout: 'radio',

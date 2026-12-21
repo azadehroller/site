@@ -362,6 +362,9 @@ const sectionClass = [
     justify-content: center;
     padding-block: var(--spacing-16);
     padding-inline: var(--lc-pad-inline);
+    /* Live sets Proxima Nova on every module (the app's body font is Inter,
+       which is not loaded). */
+    font-family: var(--font-family-brand);
   }
 
   @media (min-width: 48rem) {

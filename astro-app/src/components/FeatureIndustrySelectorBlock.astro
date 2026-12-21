@@ -28,6 +28,7 @@
  */
 import { cleanStega } from '@utils/stega';
 import { safeHref, WEB_LINK_PROTOCOLS } from '@utils/safeHref';
+import { toSiteRelativeHref } from '@utils/host';
 import { urlFor } from '@utils/image';
 import { stableId } from '@utils/stableId';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
@@ -92,17 +93,18 @@ function iconSrc(icon: StandaloneTwoColumnImage | null | undefined): string | un
 }
 
 // Industries need a label and a safe web link (http/https, or a site path).
+// Links to roller.software are served as site paths so they stay on previews.
 const industries = (Array.isArray(industryList?.industries) ? industryList.industries : [])
   .map((item) => ({
     ...item,
-    safeLink: safeHref(cleanStega(item?.href), WEB_LINK_PROTOCOLS),
+    safeLink: safeHref(toSiteRelativeHref(cleanStega(item?.href)), WEB_LINK_PROTOCOLS),
     icon: iconSrc(item?.icon),
   }))
   .filter((item) => Boolean(cleanStega(item.label)) && Boolean(item.safeLink));
 
 // Optional link under the list, from the list document (one edit updates
 // every page that shows the list).
-const closingHref = safeHref(cleanStega(industryList?.closingLink?.href), WEB_LINK_PROTOCOLS);
+const closingHref = safeHref(toSiteRelativeHref(cleanStega(industryList?.closingLink?.href)), WEB_LINK_PROTOCOLS);
 const closingLabel = industryList?.closingLink?.label;
 const hasClosingLink = Boolean(closingHref) && Boolean(cleanStega(closingLabel));
 // Feature links hide the links on phones and keep only the closing link;

@@ -27,7 +27,7 @@ export const MediaLeft: Story = {
     ...baseStandaloneTwoColumnProps,
     mediaSide: 'left',
     mediaOnTopMobile: true,
-    heading: { text: 'Intelligence built for attractions', size: 'big' },
+    heading: { text: 'Intelligence built for attractions', size: 'normal' },
   },
 };
 
@@ -100,7 +100,7 @@ export const DarkThemeLightBlueText: Story = {
     background: 'darkBlue',
     textColor: 'lightBlue',
     eyebrow: { text: 'Always-on guest service', color: 'lightBlue' },
-    heading: { text: 'Dark theme with light colour options', size: 'big' },
+    heading: { text: 'Dark theme with light colour options', size: 'normal' },
     buttons: [{ label: 'Request a demo', style: 'outlined', link: { href: '#' } }],
   },
 };
@@ -112,7 +112,7 @@ export const BiggerLeft: Story = {
     rowMode: 'single',
     mediaSide: 'right',
     eyebrow: { text: 'Make the most of ROLLER', color: 'red' },
-    heading: { text: 'Accelerate your success', size: 'big' },
+    heading: { text: 'Accelerate your success', size: 'normal' },
     body: storyParagraph(
       'ROLLER’s professional services team is here to help you during every step of your journey with us.',
       'Whether you’re new to ROLLER or an existing customer looking to refresh your strategy, we’re here to partner with you.',

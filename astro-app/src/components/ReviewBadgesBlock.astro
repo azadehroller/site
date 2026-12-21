@@ -186,7 +186,17 @@ const sectionClass = [
     display: flex;
     justify-content: center;
     padding-block: var(--spacing-20);
-    padding-inline: var(--spacing-12);
+    /* Live: 32px gutter on phones, 48px from 721px, 64px from 768px. */
+    padding-inline: var(--spacing-8);
+    /* Live sets Proxima Nova on every module (the app's body font is Inter,
+       which is not loaded). */
+    font-family: var(--font-family-brand);
+  }
+
+  @media (min-width: 721px) {
+    section {
+      padding-inline: var(--spacing-12);
+    }
   }
 
   @media (min-width: 48rem) {

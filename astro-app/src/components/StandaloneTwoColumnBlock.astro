@@ -127,7 +127,8 @@ const imageSrc = phoneImage?.src || desktopImage?.src || '';
 const imageAlt = cleanStega(image?.alt) || '';
 // Rendered media width for a full-width section, so the browser picks the
 // smallest candidate that covers it. Derived from the CSS below:
-//   - section padding-inline: 48px each side, 64px from 768px (--spacing-12 / --spacing-16)
+//   - section padding-inline: 32px each side, 48px from 721px, 64px from 768px
+//     (--spacing-8 / --spacing-12 / --spacing-16)
 //   - columns start at a 768px viewport (live's desktop breakpoint);
 //     column gap 32px (--spacing-8); layout max 1312px
 //   - equal: (container - gap) / 2; biggerLeft: min(26rem = 416px, 38% of container)
@@ -136,8 +137,8 @@ const imageAlt = cleanStega(image?.alt) || '';
 // upper bounds, which is safe.
 const imageSizes =
   layout === 'biggerLeft'
-    ? '(min-width: 1223px) 416px, (min-width: 768px) calc(38vw - 48px), calc(100vw - 96px)'
-    : '(min-width: 1440px) 640px, (min-width: 768px) calc(50vw - 80px), calc(100vw - 96px)';
+    ? '(min-width: 1223px) 416px, (min-width: 768px) calc(38vw - 48px), (min-width: 721px) calc(100vw - 96px), calc(100vw - 64px)'
+    : '(min-width: 1440px) 640px, (min-width: 768px) calc(50vw - 80px), (min-width: 721px) calc(100vw - 96px), calc(100vw - 64px)';
 
 // Logo renders at its own size, capped at 130px wide (live quote signature).
 // SVGs are served as-is (vector, no upscaled raster); rasters get 1x–3x
@@ -479,13 +480,23 @@ const sectionClass = [
 {hasVideoButton && !visualEditing && <WistiaTrigger />}
 
 <style>
-  /* ─── Section root ──────────────────────────────────────────────────────── */
+  /* ─── Section root ──────────────────────────────────────────────────────────
+     Live sets Proxima Nova on every module (the app's body font is Inter,
+     which is not loaded). Side gutter as live: 32px on phones, 48px from
+     721px, 64px from 768px. */
   section {
     container-type: inline-size;
     display: flex;
     justify-content: center;
     padding-block: var(--spacing-20);
-    padding-inline: var(--spacing-12);
+    padding-inline: var(--spacing-8);
+    font-family: var(--font-family-brand);
+  }
+
+  @media (min-width: 721px) {
+    section {
+      padding-inline: var(--spacing-12);
+    }
   }
 
   /* Section itself is the container root, so padding responds to the viewport. */
@@ -850,27 +861,38 @@ const sectionClass = [
     color: inherit;
   }
 
-  /* Note: --big and --bigger currently match --normal visually.
-     Differentiate here once design specs for those sizes are confirmed.
-     Fluid 32px → 48px, the same scale as the live site's h2-heading. */
+  /* Normal and Section: the live h2-heading scale, 28.45px on phones
+     (fluid-48's floor at live's phone root), fluid up to 48px, 1.25. */
   .heading--normal,
-  .heading--big,
-  .heading--bigger {
+  .heading--section {
     font-size: var(--font-size-fluid-48);
     line-height: var(--line-height-20);
   }
 
-  /* As the page h1 (the hero) it follows live's h1: 2.5rem on phones
+  /* Normal as the page h1 (the hero) follows live's h1: 2.5rem on phones
      (35.56px, live's phone root), then the fluid 32 → 48px scale with a
-     tighter 1.12 line height from 768px. */
-  h1.heading {
+     tighter 1.12 line height from 768px. Section and Large ignore the level. */
+  h1.heading--normal {
     font-size: calc(var(--size-5) * var(--phone-rem-scale));
   }
 
   @media (min-width: 48rem) {
-    h1.heading {
+    h1.heading--normal {
       font-size: var(--font-size-fluid-48);
       line-height: var(--line-height-18);
+    }
+  }
+
+  /* Large: live h1-heading at any level. 2.5rem on phones (35.56px), then
+     clamp(32px, 4vw, 64px) (57.6px at 1440), 1.25 throughout. */
+  .heading--large {
+    font-size: calc(var(--size-5) * var(--phone-rem-scale));
+    line-height: var(--line-height-20);
+  }
+
+  @media (min-width: 48rem) {
+    .heading--large {
+      font-size: var(--font-size-fluid-64);
     }
   }
 

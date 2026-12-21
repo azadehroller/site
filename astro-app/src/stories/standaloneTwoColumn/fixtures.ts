@@ -31,7 +31,7 @@ export const baseStandaloneTwoColumnProps: StandaloneTwoColumnProps = {
   image: storyImage,
   imageLoading: 'eager',
   eyebrow: { text: 'Online ticket booking', color: 'red' },
-  heading: { text: 'Increase your online conversion rate', size: 'bigger' },
+  heading: { text: 'Increase your online conversion rate', size: 'normal' },
   body: storyParagraph(
     'Sell more tickets online with a booking flow designed for attractions — less friction for guests, more revenue for you.',
   ),
