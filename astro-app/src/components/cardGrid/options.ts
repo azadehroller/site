@@ -114,7 +114,8 @@ export const CARD_GRID_LIMITS = {
   storyTitleMax: 200,
   /** Soft limit: live's longest card text is about 110 characters. */
   cardTextRecommendedMax: 200,
-  linkLabelMax: 30,
+  /** Live story links reach 36 characters (skating rink: "Read more about Pigeon's Roller Rink"). */
+  linkLabelMax: 40,
 } as const;
 
 /** Icon or logo box: 64px on live (OTA tiles); raster files get a 2x source. */

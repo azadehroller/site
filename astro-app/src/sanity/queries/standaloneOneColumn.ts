@@ -2,7 +2,8 @@ import groq from 'groq'
 
 /**
  * Fields rendered by StandaloneOneColumnBlock. Same shapes as the Standalone
- * Two Column copy, buttons and background image; no media.
+ * Two Column copy, buttons and background image, plus the optional image
+ * above or below the text and the boxed card surround.
  */
 export const standaloneOneColumnFields = groq`
   _type,
@@ -17,6 +18,7 @@ export const standaloneOneColumnFields = groq`
   },
   backgroundPosition,
   backgroundSize,
+  boxed,
   alignment,
   paddingTop,
   paddingBottom,
@@ -39,6 +41,14 @@ export const standaloneOneColumnFields = groq`
     }
   },
   bodySize,
+  image {
+    asset->{ _id, url, metadata { dimensions { width, height } } },
+    alt,
+    crop,
+    hotspot
+  },
+  imagePosition,
+  imageWidth,
   "buttons": buttons[defined(label)] {
     _key,
     label,

@@ -65,7 +65,8 @@ export const BENEFIT_LIST_LIMITS = {
   itemTitleMax: 80,
   /** Soft limit: live's longest benefit text is about 290 characters. */
   itemTextRecommendedMax: 320,
-  linkLabelMax: 40,
+  /** Live link labels reach 48 characters (climbing: "How Rockstar Climbing personalized their service"). */
+  linkLabelMax: 60,
 } as const;
 
 /** Icon tile on live: 48 x 48, the 64-unit SVG scaled to fill it. */

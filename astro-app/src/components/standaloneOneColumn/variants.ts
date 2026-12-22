@@ -17,7 +17,10 @@ import type {
   StandaloneOneColumnAlignment,
   StandaloneOneColumnBackground,
   StandaloneOneColumnBodySize,
+  StandaloneOneColumnBoxed,
   StandaloneOneColumnHeadingLevel,
+  StandaloneOneColumnImagePosition,
+  StandaloneOneColumnImageWidth,
 } from './options';
 
 /** Same button object as the two-column block (link or Wistia popover). */
@@ -51,6 +54,14 @@ export interface StandaloneOneColumnProps {
   /** Two-column sizes plus extra large (hero intro). */
   bodySize?: StandaloneOneColumnBodySize;
   buttons?: StandaloneOneColumnButton[];
+  /** Optional image (logo lockup, logo wall) with required alt text. */
+  image?: StandaloneTwoColumnImage;
+  /** Above the text (default) or below it, before the buttons. */
+  imagePosition?: StandaloneOneColumnImagePosition;
+  /** Largest width the image may take (small, for logos, by default). */
+  imageWidth?: StandaloneOneColumnImageWidth;
+  /** Rounded card filled with the background, on this light surround; none by default. */
+  boxed?: StandaloneOneColumnBoxed;
   documentId?: string;
   documentType?: string;
 }

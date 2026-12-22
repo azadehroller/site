@@ -168,3 +168,80 @@ export const listProps: StandaloneOneColumnProps = {
     },
   ],
 };
+
+/*
+ * E3 image and DQ-9 boxed card. The image is the shared placeholder; on the
+ * live bowling page it is the ROLLER x QubicaAMF logo lockup (SVG, 488 x 40).
+ */
+
+/**
+ * Live bowling QubicaAMF promo (static, no animated stream): a dark blue card
+ * on light blue, logo lockup above an H2, the live text with its two links,
+ * blue "Learn more" button. Copy is the live text.
+ */
+export const boxedPromoProps: StandaloneOneColumnProps = {
+  _key: 'boxedPromo',
+  theme: 'dark',
+  background: 'darkBlue',
+  textColor: 'white',
+  alignment: 'center',
+  boxed: 'lightBlue',
+  image: {
+    asset: { url: storyImage.asset.url, metadata: { dimensions: { width: 488, height: 40 } } },
+    alt: 'ROLLER and QubicaAMF logos',
+  },
+  imagePosition: 'above',
+  imageWidth: 'small',
+  heading: { text: 'Unify the guest experience', level: 'h2' },
+  body: [
+    {
+      _type: 'block',
+      _key: 'p1',
+      style: 'normal',
+      markDefs: [
+        { _key: 'partner', _type: 'link', href: '/partners/qubicaamf' },
+        { _key: 'qubica', _type: 'link', href: 'https://www.qubicaamfbowling.com/', openInNewTab: true },
+      ],
+      children: [
+        { _type: 'span', _key: 's1', text: 'ROLLER now ', marks: [] },
+        { _type: 'span', _key: 's2', text: 'integrates', marks: ['partner'] },
+        { _type: 'span', _key: 's3', text: ' with ', marks: [] },
+        { _type: 'span', _key: 's4', text: "QubicaAMF's", marks: ['qubica'] },
+        {
+          _type: 'span',
+          _key: 's5',
+          text: " Conqueror X. One check-in activates the lane, and lane status updates in real time so you always know what's free.",
+          marks: [],
+        },
+      ],
+    },
+  ],
+  bodySize: 'large',
+  buttons: [{ _key: 'b1', label: 'Learn more', style: 'blue', link: { href: '/partners/qubicaamf' } }],
+};
+
+/** Image below the text (a logo wall under an intro), full column width, before the button. */
+export const imageBelowProps: StandaloneOneColumnProps = {
+  ...userReviewsIntroProps,
+  _key: 'imageBelow',
+  background: 'softBlue',
+  image: {
+    asset: { url: storyImage.asset.url, metadata: { dimensions: { width: 1248, height: 400 } } },
+    alt: 'Logos of 24 ROLLER customers',
+  },
+  imagePosition: 'below',
+  imageWidth: 'full',
+  buttons: [{ _key: 'b1', label: 'Read the reviews', style: 'transparentRedArrow', link: { href: '#' } }],
+};
+
+/** Left aligned, small image above (a partner logo on the start edge), no card. */
+export const leftImageAboveProps: StandaloneOneColumnProps = {
+  ...leftIntroProps,
+  _key: 'leftImageAbove',
+  image: {
+    asset: { url: storyImage.asset.url, metadata: { dimensions: { width: 488, height: 40 } } },
+    alt: 'ROLLER and QubicaAMF logos',
+  },
+  imagePosition: 'above',
+  imageWidth: 'small',
+};

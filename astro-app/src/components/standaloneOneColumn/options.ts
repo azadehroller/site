@@ -3,9 +3,11 @@
  *
  * Read by the Astro component, the Storybook fixtures and the Sanity schema.
  *
- * One column of copy (eyebrow, heading, body, buttons), no media: the live
- * heading-composition section intro (BLK-02, left or centred), e.g. the
- * features index "USER REVIEWS / See what other operators have to say".
+ * One column of copy (eyebrow, heading, body, buttons) and an optional
+ * image above or below it: the live heading-composition section intro
+ * (BLK-02, left or centred), e.g. the features index "USER REVIEWS / See
+ * what other operators have to say", and the boxed promo card (bowling
+ * QubicaAMF, a logo lockup above the heading).
  *
  * Everything except alignment, heading level, the navy gradient background
  * and the extra large paragraph size reuses the Standalone Two Column lists
@@ -83,6 +85,42 @@ export const STANDALONE_ONE_COLUMN_HEADING_LEVELS = [
   { title: 'H4', value: 'h4' },
 ] as const;
 
+/**
+ * Optional image (E3): a partner logo lockup above the heading (bowling
+ * QubicaAMF promo) or a logo wall below the text (index). Below sits between
+ * the text and the buttons.
+ */
+export const STANDALONE_ONE_COLUMN_IMAGE_POSITIONS = [
+  { title: 'Above the text', value: 'above' },
+  { title: 'Below the text', value: 'below' },
+] as const;
+
+/**
+ * Largest width the image may take; it never grows past its own size, and
+ * shrinks with the column on phones. The pixel values are the layout.css
+ * container tokens (`px` feeds the `sizes` attribute, which cannot read CSS
+ * variables).
+ */
+export const STANDALONE_ONE_COLUMN_IMAGE_WIDTHS = [
+  { title: 'Small (up to 544px, logos)', value: 'small', px: 544 },
+  { title: 'Medium (up to 768px)', value: 'medium', px: 768 },
+  { title: 'Large (up to 1012px)', value: 'large', px: 1012 },
+  { title: 'Full column (up to 1312px)', value: 'full', px: 1312 },
+] as const;
+
+/**
+ * Boxed card (DQ-9): the block sits in a rounded card filled with its
+ * Background (and background image); the section around the card takes the
+ * colour chosen here. Live: the bowling QubicaAMF promo, a navy card on light
+ * blue. Only light surrounds: a card reads as a card on a light page.
+ */
+export const STANDALONE_ONE_COLUMN_BOXED = [
+  { title: 'No card (full width)', value: 'none' },
+  { title: 'Card on white', value: 'white' },
+  { title: 'Card on light blue (#F5F8FF)', value: 'lightBlue' },
+  { title: 'Card on soft blue (#EBF2FE)', value: 'softBlue' },
+] as const;
+
 export const STANDALONE_ONE_COLUMN_DEFAULTS = {
   theme: STANDALONE_TWO_COLUMN_DEFAULTS.theme,
   background: STANDALONE_TWO_COLUMN_DEFAULTS.background,
@@ -96,6 +134,9 @@ export const STANDALONE_ONE_COLUMN_DEFAULTS = {
   buttonAction: STANDALONE_TWO_COLUMN_DEFAULTS.buttonAction,
   backgroundPosition: STANDALONE_TWO_COLUMN_DEFAULTS.backgroundPosition,
   backgroundSize: STANDALONE_TWO_COLUMN_DEFAULTS.backgroundSize,
+  imagePosition: 'above',
+  imageWidth: 'small',
+  boxed: 'none',
 } as const;
 
 /** Editor limits, shared by schema validation and the component. */
@@ -111,6 +152,9 @@ export type StandaloneOneColumnAlignment = OptionValue<typeof STANDALONE_ONE_COL
 export type StandaloneOneColumnHeadingLevel = OptionValue<typeof STANDALONE_ONE_COLUMN_HEADING_LEVELS>;
 export type StandaloneOneColumnBackground = OptionValue<typeof STANDALONE_ONE_COLUMN_BACKGROUNDS>;
 export type StandaloneOneColumnBodySize = OptionValue<typeof STANDALONE_ONE_COLUMN_BODY_SIZES>;
+export type StandaloneOneColumnImagePosition = OptionValue<typeof STANDALONE_ONE_COLUMN_IMAGE_POSITIONS>;
+export type StandaloneOneColumnImageWidth = OptionValue<typeof STANDALONE_ONE_COLUMN_IMAGE_WIDTHS>;
+export type StandaloneOneColumnBoxed = OptionValue<typeof STANDALONE_ONE_COLUMN_BOXED>;
 
 /**
  * Theme as stored; when missing, a dark background (incl. the navy gradient)
@@ -163,6 +207,33 @@ export function resolveStandaloneOneColumnHeadingLevel(
   return STANDALONE_ONE_COLUMN_HEADING_LEVELS.some((option) => option.value === raw)
     ? (raw as StandaloneOneColumnHeadingLevel)
     : STANDALONE_ONE_COLUMN_DEFAULTS.headingLevel;
+}
+
+export function resolveStandaloneOneColumnImagePosition(
+  raw: string | undefined,
+): StandaloneOneColumnImagePosition {
+  return STANDALONE_ONE_COLUMN_IMAGE_POSITIONS.some((option) => option.value === raw)
+    ? (raw as StandaloneOneColumnImagePosition)
+    : STANDALONE_ONE_COLUMN_DEFAULTS.imagePosition;
+}
+
+/** Width option, falling back to the default (small, for logos). */
+export function resolveStandaloneOneColumnImageWidth(
+  raw: string | undefined,
+): (typeof STANDALONE_ONE_COLUMN_IMAGE_WIDTHS)[number] {
+  return (
+    STANDALONE_ONE_COLUMN_IMAGE_WIDTHS.find((option) => option.value === raw) ??
+    STANDALONE_ONE_COLUMN_IMAGE_WIDTHS.find(
+      (option) => option.value === STANDALONE_ONE_COLUMN_DEFAULTS.imageWidth,
+    ) ??
+    STANDALONE_ONE_COLUMN_IMAGE_WIDTHS[0]
+  );
+}
+
+export function resolveStandaloneOneColumnBoxed(raw: string | undefined): StandaloneOneColumnBoxed {
+  return STANDALONE_ONE_COLUMN_BOXED.some((option) => option.value === raw)
+    ? (raw as StandaloneOneColumnBoxed)
+    : STANDALONE_ONE_COLUMN_DEFAULTS.boxed;
 }
 
 // Colours, padding and buttons resolve exactly as in the two-column block.
