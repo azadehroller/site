@@ -60,6 +60,7 @@ const {
   columnLoop = [],
   mediaSide: rawMediaSide,
   mediaOnTopMobile: rawMediaOnTopMobile,
+  hideMediaOnPhones,
   mediaType: rawMediaType,
   image,
   mobileImage,
@@ -101,7 +102,11 @@ const paddingTop = resolveStandaloneTwoColumnPadding(cleanStega(rawPaddingTop));
 const paddingBottom = resolveStandaloneTwoColumnPadding(cleanStega(rawPaddingBottom));
 const bodySize = resolveStandaloneTwoColumnBodySize(cleanStega(rawBodySize));
 const eyebrowColor = resolveStandaloneTwoColumnEyebrowColor(cleanStega(eyebrow?.color), theme);
-const imageLoading = resolveStandaloneTwoColumnImageLoading(cleanStega(rawImageLoading));
+// Media hidden on phones: keep the image lazy, so phones never download it
+// (a hidden eager image is still fetched).
+const imageLoading = hideMediaOnPhones === true
+  ? 'lazy'
+  : resolveStandaloneTwoColumnImageLoading(cleanStega(rawImageLoading));
 const statPlacement = resolveStandaloneTwoColumnStatPlacement(cleanStega(stat?.placement));
 
 // Default mobile stack: media on top when media is on the left.
@@ -216,6 +221,8 @@ const sectionClass = [
   isColumnLoop ? 'loop' : layout,
   !isColumnLoop && `media-${mediaSide}`,
   !isColumnLoop && (mediaOnTopMobile ? 'media-top' : 'content-top'),
+  // GROQ returns null for unset fields: only an explicit `true` hides the media.
+  !isColumnLoop && hideMediaOnPhones === true && 'media-hide-phone',
   embedded && 'embedded',
 ].filter(Boolean).join(' ');
 ---
@@ -483,12 +490,14 @@ const sectionClass = [
   /* ─── Section root ──────────────────────────────────────────────────────────
      Live sets Proxima Nova on every module (the app's body font is Inter,
      which is not loaded). Side gutter as live: 32px on phones, 48px from
-     721px, 64px from 768px. */
+     721px, 64px from 768px. Default space above and below: 48px on phones,
+     80px from 768px, the step the other new blocks use (live rows run 80px
+     down to about 48px at 390px). */
   section {
     container-type: inline-size;
     display: flex;
     justify-content: center;
-    padding-block: var(--spacing-20);
+    padding-block: var(--spacing-12);
     padding-inline: var(--spacing-8);
     font-family: var(--font-family-brand);
   }
@@ -502,11 +511,13 @@ const sectionClass = [
   /* Section itself is the container root, so padding responds to the viewport. */
   @media (min-width: 48rem) {
     section {
+      padding-block: var(--spacing-20);
       padding-inline: var(--spacing-16);
     }
   }
 
-  /* Padding steps (default = --spacing-20 above). Lets stacked rows sit close
+  /* Padding steps (default = 48px / 80px above; Small and None keep their
+     size on phones, as live). Lets stacked rows sit close
      together and lets a hero run straight into the next section. */
   section.pt-small { padding-block-start: var(--spacing-10); }
   section.pt-none  { padding-block-start: 0; }
@@ -602,6 +613,14 @@ const sectionClass = [
   section.media-top > .stack > .layout > .content { order: 2; }
   section.content-top > .stack > .layout > .content { order: 1; }
   section.content-top > .stack > .layout > .media   { order: 2; }
+
+  /* Optional: text only below 768px (live case-study rows hide the photo on
+     phones). A viewport query, as live: the media comes back from 768px. */
+  section.media-hide-phone > .stack > .layout > .media { display: none; }
+
+  @media (min-width: 48rem) {
+    section.media-hide-phone > .stack > .layout > .media { display: flex; }
+  }
 
   /* Two columns from a 768px viewport, stacked below (live's breakpoint).
      The section is the container, but its padding grows at 768px, so its
@@ -869,9 +888,10 @@ const sectionClass = [
     line-height: var(--line-height-20);
   }
 
-  /* Normal as the page h1 (the hero) follows live's h1: 2.5rem on phones
-     (35.56px, live's phone root), then the fluid 32 → 48px scale with a
-     tighter 1.12 line height from 768px. Section and Large ignore the level. */
+  /* Normal as the page h1 (the hero) follows the live homepage and feature
+     page h1 (an h2-heading on an h1): 2.5rem on phones (35.56px, live's
+     phone root), then the fluid 32 → 48px scale with a tighter 1.12 line
+     height from 768px. Section, Large and Title ignore the level. */
   h1.heading--normal {
     font-size: calc(var(--size-5) * var(--phone-rem-scale));
   }
@@ -893,6 +913,21 @@ const sectionClass = [
   @media (min-width: 48rem) {
     .heading--large {
       font-size: var(--font-size-fluid-64);
+    }
+  }
+
+  /* Title: the h1 element of the live industry-page heroes (heading
+     composition h1), at any level. Live sets it in px: 40px on phones, 48px
+     from 768px, 1.25 throughout (40/50px, 48/60px), so it is not multiplied
+     by --phone-rem-scale. Same look as the One Column block's H1. */
+  .heading--title {
+    font-size: var(--font-size-40);
+    line-height: var(--line-height-20);
+  }
+
+  @media (min-width: 48rem) {
+    .heading--title {
+      font-size: var(--font-size-48);
     }
   }
 

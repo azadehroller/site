@@ -178,3 +178,47 @@ export const WithMobileImage: Story = {
     mobileImage: { asset: { url: '/images/family-fun.png' } },
   },
 };
+
+/**
+ * Live /industries/zoos-management-software hero: heading size "Title" on
+ * the H1 (48px on a 60px line from 768px, 40px on a 50px line on phones),
+ * text first on phones.
+ */
+export const IndustryHeroTitle: Story = {
+  args: {
+    ...baseStandaloneTwoColumnProps,
+    layout: 'biggerLeft',
+    mediaSide: 'right',
+    mediaOnTopMobile: false,
+    paddingBottom: 'small',
+    eyebrow: { text: 'Aquarium & zoo management software', color: 'red' },
+    heading: {
+      text: 'Make your park wildly successful with aquarium and zoo software',
+      size: 'title',
+      level: 'h1',
+    },
+    buttons: [{ label: 'Get a demo', style: 'red', link: { href: '#' } }],
+  },
+};
+
+/**
+ * Live zoos case study: "Hide media on phones" on. Below 768px only the
+ * text shows; from 768px the photo is back in its column.
+ */
+export const HideMediaOnPhones: Story = {
+  args: {
+    ...baseStandaloneTwoColumnProps,
+    background: 'lightBlue',
+    mediaSide: 'right',
+    mediaOnTopMobile: false,
+    hideMediaOnPhones: true,
+    eyebrow: { text: 'Case study', color: 'red' },
+    heading: { text: 'Photo hidden below 768px', size: 'normal' },
+    quote: {
+      quoteText: 'ROLLER has made it easier for us to manage our visitors and grow repeat visits.',
+      quoterName: 'Park manager',
+      bold: true,
+    },
+    buttons: [{ label: 'Read the full story', style: 'red', link: { href: '#' } }],
+  },
+};

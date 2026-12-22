@@ -33,6 +33,18 @@ export const COMPARISON_LIST_BACKGROUNDS = [
   { title: 'White', value: 'white' },
 ] as const;
 
+/**
+ * Width of the eyebrow, H2 and text above the table. Full: the whole 1312px
+ * column (live feature pages and most industry pages). Narrow: two thirds
+ * of it, centred, from 720px (live heading composition `md:w-8/12`, e.g.
+ * /industries/playground-software), so a long heading wraps as on live.
+ * Phones always use the full width.
+ */
+export const COMPARISON_LIST_HEADER_WIDTHS = [
+  { title: 'Full', value: 'full' },
+  { title: 'Narrow (two thirds, centred)', value: 'narrow' },
+] as const;
+
 /** Editor limits, shared by schema validation and the component. */
 export const COMPARISON_LIST_LIMITS = {
   eyebrowMax: 60,
@@ -54,12 +66,14 @@ export const COMPARISON_LIST_DEFAULTS = {
   rollerHeading: 'ROLLER',
   othersHeading: 'Other Platforms',
   background: 'lightBlue',
+  headerWidth: 'full',
   paddingTop: 'default',
   paddingBottom: 'default',
 } as const;
 
 export type ComparisonListBackground = OptionValue<typeof COMPARISON_LIST_BACKGROUNDS>;
 export type ComparisonListPadding = StandaloneTwoColumnPadding;
+export type ComparisonListHeaderWidth = OptionValue<typeof COMPARISON_LIST_HEADER_WIDTHS>;
 
 export const resolveComparisonListBackground = (
   value: string | null | undefined,
@@ -69,3 +83,10 @@ export const resolveComparisonListBackground = (
     : COMPARISON_LIST_DEFAULTS.background;
 
 export const resolveComparisonListPadding = resolveStandaloneTwoColumnPadding;
+
+export const resolveComparisonListHeaderWidth = (
+  value: string | null | undefined,
+): ComparisonListHeaderWidth =>
+  COMPARISON_LIST_HEADER_WIDTHS.some((option) => option.value === value)
+    ? (value as ComparisonListHeaderWidth)
+    : COMPARISON_LIST_DEFAULTS.headerWidth;

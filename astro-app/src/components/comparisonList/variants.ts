@@ -1,6 +1,6 @@
 export * from './options';
 
-import type { ComparisonListBackground, ComparisonListPadding } from './options';
+import type { ComparisonListBackground, ComparisonListHeaderWidth, ComparisonListPadding } from './options';
 
 /** One column: a heading bar and its items (plain strings). */
 export interface ComparisonListColumn {
@@ -21,6 +21,8 @@ export interface ComparisonListProps {
   /** Dark navy bar, a cross per item. */
   othersColumn?: ComparisonListColumn | null;
   background?: ComparisonListBackground;
+  /** Eyebrow, heading and text across the full column or two thirds of it (from 720px). */
+  headerWidth?: ComparisonListHeaderWidth;
   paddingTop?: ComparisonListPadding;
   paddingBottom?: ComparisonListPadding;
   documentId?: string;

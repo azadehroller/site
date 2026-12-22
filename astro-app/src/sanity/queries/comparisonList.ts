@@ -10,6 +10,7 @@ export const comparisonListFields = groq`
   rollerColumn{ heading, items },
   othersColumn{ heading, items },
   background,
+  headerWidth,
   paddingTop,
   paddingBottom
 `

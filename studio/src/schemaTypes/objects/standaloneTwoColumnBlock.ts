@@ -299,6 +299,34 @@ function rowFields() {
       hidden: ({parent}) => isColumnLoop(parent),
     }),
     defineField({
+      name: 'hideMediaOnPhones',
+      title: 'Hide media on phones',
+      type: 'boolean',
+      group: 'layout',
+      description:
+        'Turn on to show only the text below 768px (live case-study rows hide the photo on phones). The media still shows on tablets and desktops. Use it only when the media adds nothing the text does not already say.',
+      initialValue: false,
+      hidden: ({parent}) => isColumnLoop(parent),
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          if (value !== true) return true
+          const row = context.parent as
+            | {
+                imageButton?: {label?: string}
+                stat?: {number?: string}
+                mediaType?: string
+              }
+            | undefined
+          const hidden: string[] = []
+          if (row?.imageButton?.label) hidden.push('the image button')
+          if (row?.stat?.number) hidden.push('the stat')
+          if (row?.mediaType === 'wistia') hidden.push('the video')
+          return hidden.length
+            ? `Below 768px this also hides ${hidden.join(', ')}. Phone visitors will not see ${hidden.length > 1 ? 'them' : 'it'}.`
+            : true
+        }).warning(),
+    }),
+    defineField({
       name: 'mediaType',
       title: 'Media type',
       type: 'string',
@@ -478,7 +506,7 @@ function rowFields() {
           title: 'Size',
           type: 'string',
           description:
-            'Normal follows the heading level (an H1 gets the hero size). Section and Large keep their size at any level: use them to match a page whose hero headline is smaller (Section) or larger (Large) than the H1 default.',
+            'Normal follows the heading level (an H1 gets the hero size of the homepage and feature pages). Section, Large and Title keep their size at any level: use them to match a page whose hero headline is smaller (Section) or larger (Large) than the H1 default, or the industry-page hero H1 (Title: same 48px on desktop with more space between lines, 40px on phones).',
           options: {
             list: toSanityList(STANDALONE_TWO_COLUMN_HEADING_SIZES),
             layout: 'radio',

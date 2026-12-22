@@ -97,6 +97,10 @@
   /* Fixed length, not a ratio: live text-lg copy without <p> keeps a 1.75rem
      line box (28px from 768px, 24.9px at live's phone root). */
   --line-height-text-lg: 1.75rem;
+  /* Same for live text-2xl (24px): a 2rem line box, 32px from 768px. Where
+     live's phone size is kept (headings), multiply by --phone-rem-scale
+     (28.4px). Comparison List column headings. */
+  --line-height-text-2xl: 2rem;
 
 
   /* ─── LETTER SPACING ──────────────────────────────────────────────────── */

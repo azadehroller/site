@@ -135,7 +135,7 @@ export const HeadingSizes: Story = {
   args: {
     items: itemsFrom(STANDALONE_TWO_COLUMN_HEADING_SIZES, (size) => ({
       ...baseStandaloneTwoColumnProps,
-      // As H1 (the hero case): Normal follows the level, Section and Large do not.
+      // As H1 (the hero case): Normal follows the level, Section, Large and Title do not.
       heading: { text: `${size.title} heading size`, size: size.value, level: 'h1' },
     })),
   },

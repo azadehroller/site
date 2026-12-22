@@ -93,6 +93,14 @@ export const FeatureLinks: Story = {
 };
 
 /**
+ * Live /industries/amusement-and-theme-parks-software and water-parks: the
+ * same Feature links picker on the soft blue (#EBF2FE) band.
+ */
+export const FeatureLinksSoftBlue: Story = {
+  args: { ...featureLinksSelectorProps, _key: 'featureLinksSoftBlue', background: 'softBlue' },
+};
+
+/**
  * Feature links style with a list that has no closing link: phones fall
  * back to the select and "Discover" button, so they always have a way on.
  */

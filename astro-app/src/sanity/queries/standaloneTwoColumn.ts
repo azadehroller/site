@@ -4,6 +4,7 @@ import groq from 'groq'
 export const standaloneTwoColumnRowFields = groq`
   mediaSide,
   mediaOnTopMobile,
+  hideMediaOnPhones,
   mediaType,
   image {
     asset->{ _id, url, metadata { dimensions { width, height } } },

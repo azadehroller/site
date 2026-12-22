@@ -61,3 +61,39 @@ export const LongColumnHeading: Story = {
     },
   },
 };
+
+/**
+ * Live /industries/playground-software: heading width "Narrow". From 720px
+ * the eyebrow, H2 and text take the middle two thirds, so the H2 wraps onto
+ * two lines as on live; phones use the full width.
+ */
+export const NarrowHeading: Story = {
+  args: {
+    ...adventureParksComparisonListProps,
+    _key: 'narrowHeading',
+    headerWidth: 'narrow',
+    heading: 'The industry-leading platform for playcenters',
+    text: 'ROLLER is a modern, cloud-based platform built for playcenters. From POS to booking tools, ROLLER gives you everything you need in one solution. See how we compare to other software providers.',
+    rollerColumn: {
+      ...adventureParksComparisonListProps.rollerColumn,
+      heading: "ROLLER's playground software",
+    },
+    othersColumn: {
+      ...adventureParksComparisonListProps.othersColumn,
+      heading: 'Other software',
+    },
+  },
+};
+
+/**
+ * Space below "None" (live wake, water-park, amusement, visitor and museums
+ * pages): the table keeps the module's own 24px margin underneath.
+ */
+export const NoSpaceBelow: Story = {
+  args: {
+    ...adventureParksComparisonListProps,
+    _key: 'noSpaceBelow',
+    text: undefined,
+    paddingBottom: 'none',
+  },
+};

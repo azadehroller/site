@@ -55,19 +55,26 @@ export type FeatureIndustrySelectorCardStyle =
 /**
  * Section colour behind the card. White on the feature pages (often with a
  * decorative background image, which sits on top of the colour); light blue
- * (`--blue-99`, #F5F8FF) on the industry pages.
+ * (`--blue-99`, #F5F8FF) on most industry pages; soft blue (`--blue-95`,
+ * #EBF2FE) on the industry pages that run the band in that tint (live
+ * amusement-and-theme-parks and water-parks), the same soft blue as the FAQ
+ * and two-column blocks.
  */
 export const FEATURE_INDUSTRY_SELECTOR_BACKGROUNDS = [
   { title: 'White', value: 'white' },
   { title: 'Light blue (#F5F8FF)', value: 'lightBlue' },
+  { title: 'Soft blue (#EBF2FE)', value: 'softBlue' },
 ] as const;
 
 export type FeatureIndustrySelectorBackground = (typeof FEATURE_INDUSTRY_SELECTOR_BACKGROUNDS)[number]['value'];
 
+/** Unset or unknown values fall back to the schema default (white). */
 export function resolveFeatureIndustrySelectorBackground(
   value: string | undefined | null,
 ): FeatureIndustrySelectorBackground {
-  return value === 'lightBlue' ? 'lightBlue' : 'white';
+  return FEATURE_INDUSTRY_SELECTOR_BACKGROUNDS.some((option) => option.value === value)
+    ? (value as FeatureIndustrySelectorBackground)
+    : FEATURE_INDUSTRY_SELECTOR_DEFAULTS.background;
 }
 
 export function resolveFeatureIndustrySelectorCardStyle(

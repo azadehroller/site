@@ -183,12 +183,13 @@ const sectionClass = [
   /* ─── Section root (same padding steps as the two-column block) ───────────
      Live sets Proxima Nova on every module (the app's body font is Inter,
      which is not loaded). Side gutter as live: 32px on phones, 48px from
-     721px, 64px from 768px. */
+     721px, 64px from 768px. Default space above and below: 48px on phones,
+     80px from 768px (live about 48px at 390px). */
   section {
     container-type: inline-size;
     display: flex;
     justify-content: center;
-    padding-block: var(--spacing-20);
+    padding-block: var(--spacing-12);
     padding-inline: var(--spacing-8);
     font-family: var(--font-family-brand);
   }
@@ -201,6 +202,7 @@ const sectionClass = [
 
   @media (min-width: 48rem) {
     section {
+      padding-block: var(--spacing-20);
       padding-inline: var(--spacing-16);
     }
   }

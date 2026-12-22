@@ -114,7 +114,7 @@ export default defineType({
       title: 'Background',
       type: 'string',
       group: 'layout',
-      description: 'Colour behind the card. Light blue is the band on the live industry pages.',
+      description: 'Colour behind the card. Light blue is the band on most live industry pages; soft blue on the ones with a deeper tint (amusement, water parks).',
       options: {
         list: toSanityList(FEATURE_INDUSTRY_SELECTOR_BACKGROUNDS),
         layout: 'radio',

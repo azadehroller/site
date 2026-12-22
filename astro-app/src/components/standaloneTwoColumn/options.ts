@@ -94,17 +94,21 @@ export const STANDALONE_TWO_COLUMN_EYEBROW_COLORS = [
 ] as const;
 
 /**
- * Heading look. Normal follows the level (as an H1 the live hero size, 36px
- * on phones; otherwise the section size). Section and Large ignore the level,
- * so a hero H1 can take the look live gives that page: live's h2-heading
- * (28px on phones, 48px desktop) or h1-heading (36px on phones, up to 58px
- * desktop). Retired values ("big", "bigger") were identical to Normal and
- * still render as Normal.
+ * Heading look. Normal follows the level (as an H1 the live homepage and
+ * feature-page hero: 36px on phones, 48px with tight 1.12 lines from 768px;
+ * otherwise the section size). Section, Large and Title ignore the level, so
+ * a hero H1 can take the look live gives that page: live's h2-heading (28px
+ * on phones, 48px desktop), h1-heading (36px on phones, up to 58px desktop)
+ * or the h1 element of the industry-page heroes (Title: 40px on phones, 48px
+ * from 768px, 1.25 lines throughout; the One Column block's H1 look).
+ * Retired values ("big", "bigger") were identical to Normal and still render
+ * as Normal.
  */
 export const STANDALONE_TWO_COLUMN_HEADING_SIZES = [
   { title: 'Normal (set by the heading level)', value: 'normal' },
   { title: 'Section (smaller hero, same as section headings)', value: 'section' },
   { title: 'Large (bigger hero)', value: 'large' },
+  { title: 'Title (industry-page hero: 48px, 40px on phones)', value: 'title' },
 ] as const;
 
 /**

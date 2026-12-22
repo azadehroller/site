@@ -111,6 +111,8 @@ export interface StandaloneTwoColumnProps {
   columnLoop?: StandaloneTwoColumnLoopItem[];
   mediaSide?: StandaloneTwoColumnMediaSide;
   mediaOnTopMobile?: boolean;
+  /** Hide the media column below 768px (text only on phones). Off by default. */
+  hideMediaOnPhones?: boolean;
   mediaType?: StandaloneTwoColumnMediaType;
   image?: StandaloneTwoColumnImage;
   /** Optional art-directed image for viewports below 768px. Uses the main image alt. */
@@ -167,6 +169,7 @@ export type StandaloneTwoColumnRow = Pick<
   | '_key'
   | 'mediaSide'
   | 'mediaOnTopMobile'
+  | 'hideMediaOnPhones'
   | 'mediaType'
   | 'image'
   | 'mobileImage'
