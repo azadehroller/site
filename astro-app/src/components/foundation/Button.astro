@@ -178,6 +178,26 @@ const classes = [
     min-height: var(--spacing-10);
   }
 
+  /* A label longer than the row wraps on phones instead of widening the page.
+     The icon keeps its size and stays beside the text; labels that fit on one
+     line are unchanged. */
+  @media (max-width: 767.98px) {
+    .btn {
+      max-width: 100%;
+      white-space: normal;
+    }
+
+    .btn--primary,
+    .btn--tertiary {
+      text-align: center;
+    }
+
+    .btn--quaternary,
+    .btn--ghost {
+      text-align: start;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .btn {
       transition:

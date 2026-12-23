@@ -7,9 +7,12 @@ import {
   STANDALONE_ONE_COLUMN_BACKGROUNDS,
   STANDALONE_ONE_COLUMN_BODY_SIZES,
   STANDALONE_ONE_COLUMN_BOXED,
+  STANDALONE_ONE_COLUMN_BUTTON_POSITIONS,
   STANDALONE_ONE_COLUMN_DEFAULTS,
   STANDALONE_ONE_COLUMN_EYEBROW_COLORS,
   STANDALONE_ONE_COLUMN_HEADING_LEVELS,
+  STANDALONE_ONE_COLUMN_HEADING_SIZES,
+  STANDALONE_ONE_COLUMN_HEADING_WRAPS,
   STANDALONE_ONE_COLUMN_IMAGE_POSITIONS,
   STANDALONE_ONE_COLUMN_IMAGE_WIDTHS,
   STANDALONE_ONE_COLUMN_LIMITS,
@@ -135,6 +138,28 @@ export default defineType({
           },
           initialValue: STANDALONE_ONE_COLUMN_DEFAULTS.headingLevel,
         }),
+        // No initial value on size and line breaks: unset is the usual look.
+        defineField({
+          name: 'size',
+          title: 'Size',
+          type: 'string',
+          description: 'Leave empty for the usual section heading size. An H1 always keeps the hero size.',
+          options: {
+            list: toSanityList(STANDALONE_ONE_COLUMN_HEADING_SIZES),
+            layout: 'dropdown',
+          },
+          hidden: ({parent}) => parent?.level === 'h1',
+        }),
+        defineField({
+          name: 'wrap',
+          title: 'Line breaks',
+          type: 'string',
+          description: 'Leave empty for balanced lines. Fill the width uses the whole column before it breaks.',
+          options: {
+            list: toSanityList(STANDALONE_ONE_COLUMN_HEADING_WRAPS),
+            layout: 'dropdown',
+          },
+        }),
       ],
     }),
     defineField({
@@ -166,6 +191,22 @@ export default defineType({
         'Optional. Up to two buttons. Each opens a link or plays a Wistia video in a popover. Centred alignment centres them too.',
       validation: (Rule) => Rule.max(STANDALONE_ONE_COLUMN_LIMITS.buttonsMax),
       of: [standaloneTwoColumnButtonMember()],
+    }),
+    defineField({
+      name: 'buttonPosition',
+      title: 'Button position',
+      type: 'string',
+      group: 'content',
+      description: 'Leave empty to keep the buttons under the text. Beside works with left aligned text, without a card or an image below the text; phones always stack.',
+      options: {
+        list: toSanityList(STANDALONE_ONE_COLUMN_BUTTON_POSITIONS),
+        layout: 'dropdown',
+      },
+      hidden: ({parent}) =>
+        !parent?.buttons?.length ||
+        parent?.alignment !== 'left' ||
+        (Boolean(parent?.boxed) && parent.boxed !== 'none') ||
+        (hasImageAsset(parent) && parent?.imagePosition === 'below'),
     }),
     defineField({
       name: 'image',

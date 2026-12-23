@@ -64,3 +64,14 @@ export const LongButtonLabel: Story = {
     button: { label: 'Kostenlose Produktdemo buchen!', href: '#book-a-demo' },
   },
 };
+
+/** Live industry sub-pages: wider text, lines that fill the width, 48px more under the text. */
+export const WideExtraSpace: Story = {
+  args: {
+    ...getStartedCtaBandProps,
+    _key: 'wideExtraSpace',
+    copyWidth: 'wide',
+    headingWrap: 'fill',
+    extraSpaceBelow: true,
+  },
+};

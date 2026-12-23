@@ -53,6 +53,16 @@ export const BENEFIT_LIST_IMAGE_SIDES = [
   { title: 'Left', value: 'left' },
 ] as const;
 
+/**
+ * Height of the benefits and image from 768px. Content follows the text;
+ * Tall is at least 536px (live industry sub-pages: 528 to 542px), with the
+ * benefit rows spread over it.
+ */
+export const BENEFIT_LIST_IMAGE_HEIGHTS = [
+  { title: 'Follows the text', value: 'content' },
+  { title: 'Tall (at least 536px)', value: 'tall' },
+] as const;
+
 /** Editor limits, shared by schema validation and the component. */
 export const BENEFIT_LIST_LIMITS = {
   eyebrowMax: 60,
@@ -98,11 +108,13 @@ export const BENEFIT_LIST_DEFAULTS = {
   background: 'softBlue',
   paddingTop: 'default',
   paddingBottom: 'default',
+  imageHeight: 'content',
 } as const;
 
 export type BenefitListBackground = OptionValue<typeof BENEFIT_LIST_BACKGROUNDS>;
 export type BenefitListHeadingLevel = OptionValue<typeof BENEFIT_LIST_HEADING_LEVELS>;
 export type BenefitListImageSide = OptionValue<typeof BENEFIT_LIST_IMAGE_SIDES>;
+export type BenefitListImageHeight = OptionValue<typeof BENEFIT_LIST_IMAGE_HEIGHTS>;
 export type BenefitListPadding = StandaloneTwoColumnPadding;
 
 function resolveOption<T extends readonly { value: string }[]>(
@@ -121,5 +133,8 @@ export const resolveBenefitListHeadingLevel = (value: string | null | undefined)
 
 export const resolveBenefitListImageSide = (value: string | null | undefined): BenefitListImageSide =>
   resolveOption(BENEFIT_LIST_IMAGE_SIDES, value, BENEFIT_LIST_DEFAULTS.imageSide);
+
+export const resolveBenefitListImageHeight = (value: string | null | undefined): BenefitListImageHeight =>
+  resolveOption(BENEFIT_LIST_IMAGE_HEIGHTS, value, BENEFIT_LIST_DEFAULTS.imageHeight);
 
 export const resolveBenefitListPadding = resolveStandaloneTwoColumnPadding;

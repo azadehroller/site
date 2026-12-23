@@ -35,12 +35,14 @@ export const FEATURE_SLIDER_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
 /**
  * Section backgrounds seen on live. Soft blue is `--blue-95` (#EBF2FE, pos);
  * mobile-food-and-beverage-ordering and multi-venue-management use #EDF4FF,
- * which is within 2 points per channel and maps to the same option.
+ * which is within 2 points per channel and maps to the same option. Pale
+ * blue (`--blue-96`) is that exact #EDF4FF, for the FEC ticketing sub-page.
  * guest-feedback-software has no row background (white). Light blue
  * (`--blue-99`, #F5F8FF) is the slider band on the live industry sub-pages.
  */
 export const FEATURE_SLIDER_BACKGROUNDS = [
   { title: 'Soft blue (#EBF2FE)', value: 'softBlue' },
+  { title: 'Pale blue (#EDF4FF)', value: 'paleBlue' },
   { title: 'Light blue (#F5F8FF)', value: 'lightBlue' },
   { title: 'White', value: 'white' },
 ] as const;
@@ -54,10 +56,12 @@ export const FEATURE_SLIDER_TEXT_SIZES = [
 /**
  * Space between the heading and the image. Live: 1.5rem module gap, plus a
  * 3rem slider margin on pos and guest-feedback-software (large) and none on
- * mobile-food-and-beverage-ordering and multi-venue-management (small).
+ * mobile-food-and-beverage-ordering and multi-venue-management (small);
+ * 40px on the trampoline and wake park ticketing sub-pages (medium).
  */
 export const FEATURE_SLIDER_SLIDES_GAPS = [
   { title: 'Small (24px)', value: 'small' },
+  { title: 'Medium (40px)', value: 'medium' },
   { title: 'Large (72px)', value: 'large' },
 ] as const;
 

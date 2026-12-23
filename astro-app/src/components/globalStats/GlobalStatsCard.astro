@@ -16,17 +16,37 @@ import { cleanStega } from '@utils/stega';
 import { urlFor } from '@utils/image';
 import { stableId } from '@utils/stableId';
 import type { GlobalStatsIcon, GlobalStatsItem } from '../../sanity/types';
+import type { GlobalStatsPadding } from './options';
 
 interface Props {
   eyebrow?: string;
   heading?: string;
   text?: string;
   stats: GlobalStatsItem[];
-  /** `feature`: the live feature-page band (see the styles below). */
-  variant?: 'default' | 'feature';
+  /** `feature`: the live feature-page band; `industry`: the industry sub-page one (see the styles below). */
+  variant?: 'default' | 'feature' | 'industry';
+  /** Decorative image behind the card (CSS background, industry variant). */
+  backgroundImageSrc?: string;
+  /** Smaller file for the same image below 768px. */
+  backgroundImagePhoneSrc?: string;
+  /** Unset keeps the variant's own space above. */
+  paddingTop?: GlobalStatsPadding;
 }
 
-const { eyebrow = '', heading = '', text = '', stats, variant = 'default' } = Astro.props;
+const {
+  eyebrow = '',
+  heading = '',
+  text = '',
+  stats,
+  variant = 'default',
+  paddingTop,
+  backgroundImageSrc,
+  backgroundImagePhoneSrc,
+} = Astro.props;
+
+const backgroundStyle = backgroundImageSrc
+  ? `--gs-bg-image: url("${backgroundImageSrc}"); --gs-bg-image-phone: url("${backgroundImagePhoneSrc ?? backgroundImageSrc}")`
+  : undefined;
 
 /** Icons render in a 48px box (live module size); raster files get a 2x source. */
 const ICON_SIZE = 48;
@@ -74,7 +94,14 @@ const hasCopy = Boolean(eyebrow || heading || text);
 ---
 
 <section
-  class:list={['global-stats-card', variant === 'feature' && 'global-stats-card--feature']}
+  class:list={[
+    'global-stats-card',
+    // The industry card is the feature card with its own band.
+    variant !== 'default' && 'global-stats-card--feature',
+    variant === 'industry' && 'global-stats-card--industry',
+    paddingTop && `pt-${paddingTop}`,
+  ]}
+  style={backgroundStyle}
   aria-labelledby={heading ? headingId : undefined}
   aria-label={heading ? undefined : eyebrow || 'Global stats'}
 >
@@ -370,5 +397,47 @@ const hasCopy = Boolean(eyebrow || heading || text);
     .global-stats-card--feature .stats {
       padding: var(--spacing-12);
     }
+  }
+
+  /* ─── Industry sub-page variant ──────────────────────────────────────────
+     The feature card on white or a decorative image: 80px above and 48px
+     below (48px both on phones), the card inset by the 32px page gutter on
+     phones, heading lines that fill the panel. */
+  .global-stats-card--industry {
+    padding-block: var(--spacing-12);
+    padding-inline: var(--spacing-8);
+    background: var(--neutral-white) var(--gs-bg-image-phone, none) center top / cover no-repeat;
+  }
+
+  .global-stats-card--industry .heading {
+    text-wrap: wrap;
+  }
+
+  @media (min-width: 768px) {
+    .global-stats-card--industry {
+      padding-block-start: var(--spacing-20);
+      padding-inline: var(--spacing-16);
+      background-image: var(--gs-bg-image, none);
+    }
+  }
+
+  /* The inset card leaves a 283px panel on a 390px phone, where live's three
+     columns fit. From 280px: narrower (375px phones) "3,800+" would break
+     mid-number, so those keep two columns. */
+  @container global-stats-panel (min-width: 280px) {
+    .global-stats-card--industry .stats-list {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  /* ─── Optional space above ──────────────────────────────────────────────
+     The shared padding steps (same values as the two-column block). Only set
+     when an editor picks one; otherwise the variant's own space applies. */
+  .global-stats-card.pt-default { padding-block-start: var(--spacing-12); }
+  .global-stats-card.pt-small { padding-block-start: var(--spacing-10); }
+  .global-stats-card.pt-none { padding-block-start: 0; }
+
+  @media (min-width: 768px) {
+    .global-stats-card.pt-default { padding-block-start: var(--spacing-20); }
   }
 </style>

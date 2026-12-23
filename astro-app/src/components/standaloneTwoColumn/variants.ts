@@ -11,11 +11,15 @@ import type {
   StandaloneTwoColumnEyebrowColor,
   StandaloneTwoColumnHeadingLevel,
   StandaloneTwoColumnHeadingSize,
+  StandaloneTwoColumnHeadingWrap,
+  StandaloneTwoColumnHeroSpacing,
   StandaloneTwoColumnImageLoading,
+  StandaloneTwoColumnImageWidth,
   StandaloneTwoColumnLayout,
   StandaloneTwoColumnMediaSide,
   StandaloneTwoColumnMediaType,
   StandaloneTwoColumnPadding,
+  StandaloneTwoColumnQuoteSize,
   StandaloneTwoColumnRowMode,
   StandaloneTwoColumnStatPlacement,
   StandaloneTwoColumnTextColor,
@@ -77,7 +81,7 @@ export interface StandaloneTwoColumnReviewBadge {
   image?: StandaloneTwoColumnImage;
 }
 
-/** Optional strip of review awards under the buttons (badges come from the global Review Badges document). */
+/** Optional strip of review awards under the buttons: the global Review Badges set, or badges for this page only. */
 export interface StandaloneTwoColumnReviewBadges {
   label?: string;
   badgeSet?: {
@@ -85,6 +89,8 @@ export interface StandaloneTwoColumnReviewBadges {
     _type?: string;
     badges?: StandaloneTwoColumnReviewBadge[];
   };
+  /** Badges for this block only. When any has an image and a description, they replace the global set. */
+  customBadges?: StandaloneTwoColumnReviewBadge[];
 }
 
 export interface StandaloneTwoColumnLoopItem {
@@ -105,6 +111,8 @@ export interface StandaloneTwoColumnProps {
   backgroundPosition?: StandaloneTwoColumnBackgroundPosition;
   backgroundSize?: StandaloneTwoColumnBackgroundSize;
   layout?: StandaloneTwoColumnLayout;
+  /** Live industry sub-page hero spacing. Unset keeps the usual spacing. */
+  heroSpacing?: StandaloneTwoColumnHeroSpacing;
   rowMode?: StandaloneTwoColumnRowMode;
   paddingTop?: StandaloneTwoColumnPadding;
   paddingBottom?: StandaloneTwoColumnPadding;
@@ -118,6 +126,8 @@ export interface StandaloneTwoColumnProps {
   /** Optional art-directed image for viewports below 768px. Uses the main image alt. */
   mobileImage?: StandaloneTwoColumnImage;
   imageLoading?: StandaloneTwoColumnImageLoading;
+  /** Fill the media column (default) or stop at 640px, centred. */
+  imageWidth?: StandaloneTwoColumnImageWidth;
   /** Soft drop shadow behind the image. Defaults to on (original block look). */
   imageShadow?: boolean;
   imageButton?: StandaloneTwoColumnImageButton;
@@ -138,6 +148,8 @@ export interface StandaloneTwoColumnProps {
     text?: string;
     size?: StandaloneTwoColumnHeadingSize;
     level?: StandaloneTwoColumnHeadingLevel;
+    /** Balanced lines (default) or lines that fill the width. */
+    wrap?: StandaloneTwoColumnHeadingWrap;
   };
   body?: PortableTextBlock[];
   bodySize?: StandaloneTwoColumnBodySize;
@@ -148,6 +160,10 @@ export interface StandaloneTwoColumnProps {
     quoterLogo?: StandaloneTwoColumnImage;
     /** Quote text in 800 (live quote module "Bold" option). */
     bold?: boolean;
+    /** Large: 18px with more space around it (live customer stories). */
+    size?: StandaloneTwoColumnQuoteSize;
+    /** Keep the logo beside the name on phones instead of wrapping. */
+    logoBeside?: boolean;
   };
   /** Extra 32px side space for the text column on desktop (live hero cell padding). */
   textInset?: boolean;
@@ -175,6 +191,7 @@ export type StandaloneTwoColumnRow = Pick<
   | 'mobileImage'
   | 'imageLoading'
   | 'imageShadow'
+  | 'imageWidth'
   | 'imageButton'
   | 'wistiaId'
   | 'posterImage'

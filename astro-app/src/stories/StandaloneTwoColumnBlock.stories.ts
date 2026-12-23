@@ -222,3 +222,50 @@ export const HideMediaOnPhones: Story = {
     buttons: [{ label: 'Read the full story', style: 'red', link: { href: '#' } }],
   },
 };
+
+/**
+ * Live industry sub-page customer story: large quote, heading lines that fill
+ * the width, and badges set on this block instead of the global set.
+ */
+export const CustomerStoryPageBadges: Story = {
+  args: {
+    ...baseStandaloneTwoColumnProps,
+    background: 'lightBlue',
+    layout: 'biggerLeft',
+    mediaSide: 'right',
+    mediaOnTopMobile: true,
+    heading: { text: 'Booking birthday parties online with ROLLER is a seamless process', wrap: 'fill' },
+    quote: {
+      quoteText: 'This shift has made capacity management a breeze and freed up venue staff to spend more time on guests.',
+      quoterName: 'Brian Link',
+      quoterPosition: 'Co-Founder and Managing Partner',
+      bold: true,
+      size: 'large',
+    },
+    buttons: [{ label: 'Check out the customer story', style: 'red', link: { href: '#' } }],
+    reviewBadges: {
+      label: 'Check out our consistently high industry ratings:',
+      customBadges: [
+        { _key: 'one', alt: 'First review site rating', href: 'https://example.com/one', image: storyLogo },
+        { _key: 'two', alt: 'Second review site rating', image: storyLogo },
+      ],
+    },
+  },
+};
+
+/** Quote logo kept beside the name on phones; red arrow before the button text; image stops at 640px. */
+export const LogoBesideLeadingArrow: Story = {
+  args: {
+    ...baseStandaloneTwoColumnProps,
+    layout: 'widerMedia',
+    imageWidth: 'medium',
+    quote: {
+      quoteText: 'No one else in the market provides all the facilities that ROLLER does!',
+      quoterName: 'Anson Li',
+      quoterPosition: 'Founder and Owner, Jago Town',
+      quoterLogo: storyLogo,
+      logoBeside: true,
+    },
+    buttons: [{ label: 'Read the full story', style: 'transparentRedArrowLeading', link: { href: '#' } }],
+  },
+};

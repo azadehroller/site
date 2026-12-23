@@ -17,6 +17,12 @@
  * platform".
  */
 
+import {
+  STANDALONE_TWO_COLUMN_HEADING_WRAPS,
+  resolveStandaloneTwoColumnHeadingWrap,
+  type StandaloneTwoColumnHeadingWrap,
+} from '../standaloneTwoColumn/options';
+
 export const CTA_BAND_THEMES = [
   { title: 'Soft blue (#CEDFFC), navy text', value: 'softBlue', dark: false },
   { title: 'Light blue (#F5F8FF), navy text', value: 'lightBlue', dark: false },
@@ -35,6 +41,15 @@ export const CTA_BAND_BUTTON_COLOURS = [
   { title: 'Red (#FF290C)', value: 'red' },
 ] as const;
 
+/** Width of the text from 768px, on a 12-column grid; the button takes the rest. */
+export const CTA_BAND_COPY_WIDTHS = [
+  { title: 'Normal (9 of 12 columns)', value: 'normal' },
+  { title: 'Wide (10 of 12 columns)', value: 'wide' },
+] as const;
+
+/** Heading line breaks: same choice as the Two Column block. */
+export const CTA_BAND_HEADING_WRAPS = STANDALONE_TWO_COLUMN_HEADING_WRAPS;
+
 /** Editor limits, shared by schema validation and the component. */
 export const CTA_BAND_LIMITS = {
   headingMax: 90,
@@ -46,10 +61,14 @@ export const CTA_BAND_LIMITS = {
 export const CTA_BAND_DEFAULTS = {
   theme: 'softBlue',
   buttonColour: 'navy',
+  copyWidth: 'normal',
 } as const;
 
 export type CtaBandTheme = (typeof CTA_BAND_THEMES)[number]['value'];
 export type CtaBandButtonColour = (typeof CTA_BAND_BUTTON_COLOURS)[number]['value'];
+
+export type CtaBandCopyWidth = (typeof CTA_BAND_COPY_WIDTHS)[number]['value'];
+export type CtaBandHeadingWrap = StandaloneTwoColumnHeadingWrap;
 
 /** `{ title, value }` lists for Sanity `options.list`. */
 export function toSanityList<T extends readonly { title: string; value: string }[]>(
@@ -71,6 +90,15 @@ export function resolveCtaBandButtonColour(raw: string | undefined): CtaBandButt
     ? (raw as CtaBandButtonColour)
     : CTA_BAND_DEFAULTS.buttonColour;
 }
+
+/** Unset or unknown: 9 columns. */
+export function resolveCtaBandCopyWidth(raw: string | undefined): CtaBandCopyWidth {
+  return CTA_BAND_COPY_WIDTHS.some((option) => option.value === raw)
+    ? (raw as CtaBandCopyWidth)
+    : CTA_BAND_DEFAULTS.copyWidth;
+}
+
+export const resolveCtaBandHeadingWrap = resolveStandaloneTwoColumnHeadingWrap;
 
 /** Foundation Button tone for a colour on a theme: navy turns white on dark bands. */
 export function ctaBandButtonTone(colour: CtaBandButtonColour, isDarkTheme: boolean): 'navy' | 'red' | 'white' {

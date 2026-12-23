@@ -5,6 +5,7 @@ import type {
   StandaloneTwoColumnBackgroundPosition,
   StandaloneTwoColumnBackgroundSize,
   StandaloneTwoColumnEyebrowColor,
+  StandaloneTwoColumnHeadingWrap,
   StandaloneTwoColumnPadding,
   StandaloneTwoColumnTextColor,
   StandaloneTwoColumnTheme,
@@ -18,7 +19,9 @@ import type {
   StandaloneOneColumnBackground,
   StandaloneOneColumnBodySize,
   StandaloneOneColumnBoxed,
+  StandaloneOneColumnButtonPosition,
   StandaloneOneColumnHeadingLevel,
+  StandaloneOneColumnHeadingSize,
   StandaloneOneColumnImagePosition,
   StandaloneOneColumnImageWidth,
 } from './options';
@@ -49,11 +52,17 @@ export interface StandaloneOneColumnProps {
   heading?: {
     text?: string;
     level?: StandaloneOneColumnHeadingLevel;
+    /** H2 to H4 only: normal (up to 48px) or medium (40px). */
+    size?: StandaloneOneColumnHeadingSize;
+    /** Balanced lines (default) or lines that fill the width. */
+    wrap?: StandaloneTwoColumnHeadingWrap;
   };
   body?: PortableTextBlock[];
   /** Two-column sizes plus extra large (hero intro). */
   bodySize?: StandaloneOneColumnBodySize;
   buttons?: StandaloneOneColumnButton[];
+  /** Under the text (default) or beside it from 768px (left aligned only). */
+  buttonPosition?: StandaloneOneColumnButtonPosition;
   /** Optional image (logo lockup, logo wall) with required alt text. */
   image?: StandaloneTwoColumnImage;
   /** Above the text (default) or below it, before the buttons. */

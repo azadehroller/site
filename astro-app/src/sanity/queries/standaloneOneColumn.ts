@@ -28,7 +28,9 @@ export const standaloneOneColumnFields = groq`
   },
   heading {
     text,
-    level
+    level,
+    size,
+    wrap
   },
   body[] {
     ...,
@@ -49,6 +51,7 @@ export const standaloneOneColumnFields = groq`
   },
   imagePosition,
   imageWidth,
+  buttonPosition,
   "buttons": buttons[defined(label)] {
     _key,
     label,

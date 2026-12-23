@@ -20,6 +20,8 @@ import {
   ctaBandButtonTone,
   isCtaBandDarkTheme,
   resolveCtaBandButtonColour,
+  resolveCtaBandCopyWidth,
+  resolveCtaBandHeadingWrap,
   resolveCtaBandTheme,
 } from './ctaBand/variants';
 
@@ -32,6 +34,9 @@ const {
   text,
   button,
   buttonColour: rawButtonColour,
+  headingWrap: rawHeadingWrap,
+  copyWidth: rawCopyWidth,
+  extraSpaceBelow,
   documentId,
   documentType,
 } = Astro.props;
@@ -60,7 +65,15 @@ function fieldInfo(field: string): SanityEditInfo | null {
   return blockInfo ? { ...blockInfo, path: `${blockInfo.path}.${field}` } : null;
 }
 
-const sectionClass = ['cta-band', `cta-band--${theme}`, isDark ? 'dark' : 'light'].join(' ');
+const sectionClass = [
+  'cta-band',
+  `cta-band--${theme}`,
+  isDark ? 'dark' : 'light',
+  resolveCtaBandHeadingWrap(cleanStega(rawHeadingWrap)) === 'fill' && 'cta-band--fill',
+  resolveCtaBandCopyWidth(cleanStega(rawCopyWidth)) === 'wide' && 'cta-band--wide',
+  // GROQ returns null for unset fields: only an explicit `true` adds the space.
+  extraSpaceBelow === true && 'cta-band--space-below',
+].filter(Boolean).join(' ');
 ---
 
 {hasHeading && (
@@ -160,6 +173,22 @@ const sectionClass = ['cta-band', `cta-band--${theme}`, isDark ? 'dark' : 'light
       flex: 0 1 calc((100% - 11 * var(--spacing-7)) / 12 * 9 + 8 * var(--spacing-7));
       max-inline-size: none;
     }
+  }
+
+  /* Optional: 10 of 12 columns, and 48px more under the text (the button
+     stays centred on the taller row, as live). */
+  @media (min-width: 768px) {
+    .cta-band--wide .cta-band__copy {
+      flex-basis: calc((100% - 11 * var(--spacing-7)) / 12 * 10 + 9 * var(--spacing-7));
+    }
+
+    .cta-band--space-below .cta-band__copy {
+      padding-block-end: var(--spacing-12);
+    }
+  }
+
+  .cta-band--fill .cta-band__heading {
+    text-wrap: wrap;
   }
 
   /* Live h2-heading scale (same as the FAQ and Standalone Two Column H2s). */

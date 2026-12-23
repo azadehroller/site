@@ -39,9 +39,12 @@ import {
   resolveStandaloneOneColumnBodySize,
   resolveStandaloneOneColumnBoxed,
   resolveStandaloneOneColumnButtonAction,
+  resolveStandaloneOneColumnButtonPosition,
   resolveStandaloneOneColumnButtonStyle,
   resolveStandaloneOneColumnEyebrowColor,
   resolveStandaloneOneColumnHeadingLevel,
+  resolveStandaloneOneColumnHeadingSize,
+  resolveStandaloneOneColumnHeadingWrap,
   resolveStandaloneOneColumnImagePosition,
   resolveStandaloneOneColumnImageWidth,
   resolveStandaloneOneColumnPadding,
@@ -69,6 +72,7 @@ const {
   body,
   bodySize: rawBodySize,
   buttons,
+  buttonPosition: rawButtonPosition,
   image,
   imagePosition: rawImagePosition,
   imageWidth: rawImageWidth,
@@ -87,6 +91,8 @@ const paddingTop = resolveStandaloneOneColumnPadding(cleanStega(rawPaddingTop));
 const paddingBottom = resolveStandaloneOneColumnPadding(cleanStega(rawPaddingBottom));
 // The level drives the look too: H1 gets the hero size, H2 to H4 the section size.
 const HeadingTag = resolveStandaloneOneColumnHeadingLevel(cleanStega(heading?.level));
+const headingSize = resolveStandaloneOneColumnHeadingSize(cleanStega(heading?.size));
+const headingWrap = resolveStandaloneOneColumnHeadingWrap(cleanStega(heading?.wrap));
 const bodySize = resolveStandaloneOneColumnBodySize(cleanStega(rawBodySize));
 const eyebrowColor = resolveStandaloneOneColumnEyebrowColor(cleanStega(eyebrow?.color), theme);
 const isDark = isStandaloneOneColumnDarkTheme(theme);
@@ -154,6 +160,16 @@ function fieldInfo(field: string): SanityEditInfo | null {
 const backgroundImageSrc = buildResponsiveImage(backgroundImage, [2000])?.src || '';
 const backgroundImageStyle = backgroundImageSrc ? `--s1c-bg-image: url("${backgroundImageSrc}")` : undefined;
 
+// Beside the text only makes sense with left aligned copy, no card and no
+// image between the text and the buttons.
+const buttonsBeside =
+  alignment === 'left' &&
+  !isBoxed &&
+  !(hasImage && imagePosition === 'below') &&
+  hasCopy &&
+  visibleButtons.length > 0 &&
+  resolveStandaloneOneColumnButtonPosition(cleanStega(rawButtonPosition)) === 'beside';
+
 // Background, background image, theme and text colour: on the section, or on
 // the card when boxed (the section then takes the surround colour).
 const surfaceClasses = [
@@ -182,7 +198,7 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', ...surfaceClasses] : [])
     {...createDataSanityAttrs(blockPath ? { id: documentId!, type: documentType!, path: blockPath } : null)}
   >
     <div class={surfaceClass} style={isBoxed ? backgroundImageStyle : undefined}>
-    <div class="inner">
+    <div class:list={['inner', buttonsBeside && 'inner--beside']}>
       {imageAttrs && imagePosition === 'above' && (
         <img {...imageAttrs} {...createDataSanityAttrs(fieldInfo('image'))} />
       )}
@@ -196,7 +212,9 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', ...surfaceClasses] : [])
           )}
 
           {headingText && (
-            <HeadingTag class="heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
+            <HeadingTag
+              class:list={['heading', headingSize === 'medium' && 'heading--medium', headingWrap === 'fill' && 'heading--fill']}
+              {...createDataSanityAttrs(fieldInfo('heading'))}>
               {headingText}
             </HeadingTag>
           )}
@@ -446,6 +464,50 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', ...surfaceClasses] : [])
     }
   }
 
+  /* Buttons beside the text from 768px: text on live's 9 of 12 columns (28px
+     gutters), buttons from column 10, centred on the text. An image keeps a
+     row of its own. As live: 16px under the text, 32px under the button on
+     phones. */
+  .inner--beside {
+    padding-block-end: var(--spacing-8);
+  }
+
+  .inner--beside .copy {
+    padding-block-end: var(--spacing-4);
+  }
+
+  @media (min-width: 48rem) {
+    .inner--beside {
+      flex-flow: row wrap;
+      align-items: center;
+      gap: var(--spacing-7);
+      padding-block-end: 0;
+    }
+
+    .inner--beside .copy {
+      /* The base rule inherits the row's centring. */
+      align-items: flex-start;
+      flex: 0 1 calc((100% - 11 * var(--spacing-7)) / 12 * 9 + 8 * var(--spacing-7));
+      max-inline-size: none;
+    }
+
+    .inner--beside .body {
+      max-inline-size: none;
+    }
+
+    .inner--beside .actions {
+      width: auto;
+    }
+
+    .inner--beside .image {
+      margin-inline-end: 100%;
+    }
+  }
+
+  .inner--beside .body :global(p) {
+    line-height: inherit;
+  }
+
   /* ─── Eyebrow (never a heading) ─────────────────────────────────────────── */
   .eyebrow {
     display: block;
@@ -500,6 +562,21 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', ...surfaceClasses] : [])
     overflow-wrap: break-word;
     text-wrap: balance;
     color: inherit;
+  }
+
+  .heading--fill {
+    text-wrap: wrap;
+  }
+
+  /* Medium: live closing text, 40px from 768px and about 25px on phones. */
+  .heading--medium {
+    font-size: calc(var(--font-size-28) * var(--phone-rem-scale));
+  }
+
+  @media (min-width: 48rem) {
+    .heading--medium {
+      font-size: var(--font-size-40);
+    }
   }
 
   /* As the page h1 it follows the live heading-composition h1 (the

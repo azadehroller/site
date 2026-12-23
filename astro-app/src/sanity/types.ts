@@ -18,7 +18,8 @@ import type { BenefitListProps } from "../components/benefitList/variants";
 import type { ReviewBadgesProps } from "../components/reviewBadges/variants";
 import type { FeatureIndustrySelectorProps } from "../components/featureIndustrySelector/variants";
 import type { FeatureSliderProps } from "../components/featureSlider/variants";
-import type { GlobalStatsDesign } from "../components/globalStats/options";
+import type { GlobalStatsDesign, GlobalStatsPadding } from "../components/globalStats/options";
+import type { StandaloneTwoColumnImage } from "../components/standaloneTwoColumn/variants";
 
 // Column content types
 export interface TextBlock {
@@ -1558,4 +1559,8 @@ export interface GlobalStatsBlock {
   language?: GlobalStatsLanguage | string;
   /** 'map' (navy, default when unset) or 'card' (white card with icons). */
   design?: GlobalStatsDesign | string;
+  /** Card designs only. Unset keeps the design's own space above. */
+  paddingTop?: GlobalStatsPadding | string;
+  /** Industry sub-page card only: decorative image behind the card. */
+  backgroundImage?: StandaloneTwoColumnImage;
 }

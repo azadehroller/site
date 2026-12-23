@@ -11,6 +11,7 @@ export const benefitListFields = groq`
   heading,
   headingLevel,
   imageSide,
+  imageHeight,
   background,
   paddingTop,
   paddingBottom,

@@ -135,6 +135,13 @@ export default defineType({
       initialValue: LOGO_CAROUSEL_DEFAULTS.style,
     }),
     defineField({
+      name: 'inset',
+      title: 'Extra side space',
+      type: 'boolean',
+      group: 'layout',
+      description: 'Starts and ends the strip 32px further in from 768px, as on the live industry sub-pages.',
+    }),
+    defineField({
       name: 'background',
       title: 'Background',
       type: 'string',

@@ -7,15 +7,20 @@ import {
   STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_BODY_SIZES,
   STANDALONE_TWO_COLUMN_BUTTON_STYLES,
+  STANDALONE_TWO_COLUMN_CUSTOM_BADGES_MAX,
   STANDALONE_TWO_COLUMN_DEFAULTS,
   STANDALONE_TWO_COLUMN_EYEBROW_COLORS,
   STANDALONE_TWO_COLUMN_HEADING_LEVELS,
   STANDALONE_TWO_COLUMN_HEADING_SIZES,
+  STANDALONE_TWO_COLUMN_HEADING_WRAPS,
+  STANDALONE_TWO_COLUMN_HERO_SPACINGS,
   STANDALONE_TWO_COLUMN_IMAGE_LOADING,
+  STANDALONE_TWO_COLUMN_IMAGE_WIDTHS,
   STANDALONE_TWO_COLUMN_LAYOUTS,
   STANDALONE_TWO_COLUMN_MEDIA_SIDES,
   STANDALONE_TWO_COLUMN_MEDIA_TYPES,
   STANDALONE_TWO_COLUMN_PADDINGS,
+  STANDALONE_TWO_COLUMN_QUOTE_SIZES,
   STANDALONE_TWO_COLUMN_ROW_MODES,
   STANDALONE_TWO_COLUMN_STAT_PLACEMENTS,
   STANDALONE_TWO_COLUMN_TEXT_COLORS,
@@ -27,6 +32,15 @@ import {
   ThemeAwareEyebrowColorInput,
   ThemeAwareTextColorInput,
 } from '../../components/ThemeAwareOptionsInput'
+import {reviewBadgeMember} from '../documents/reviewBadgesGlobal'
+
+/** Short layout names for the block preview. */
+const LAYOUT_LABELS: Record<string, string> = {
+  equal: 'equal',
+  biggerLeft: 'bigger left',
+  widerText: 'bigger text',
+  widerMedia: 'bigger media',
+}
 
 function isColumnLoop(parent: {layout?: string; rowMode?: string} | undefined) {
   return parent?.layout === 'biggerLeft' && parent?.rowMode === 'loop'
@@ -374,6 +388,19 @@ function rowFields() {
       initialValue: true,
       hidden: ({parent}) => isColumnLoop(parent) || parent?.mediaType !== 'image',
     }),
+    // No initial value on the optional looks below: unset is the usual look.
+    defineField({
+      name: 'imageWidth',
+      title: 'Image width',
+      type: 'string',
+      group: 'media',
+      description: 'Leave empty to fill the column. Up to 640px suits an image that looks too big in the bigger media column.',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_IMAGE_WIDTHS),
+        layout: 'dropdown',
+      },
+      hidden: ({parent}) => isColumnLoop(parent) || parent?.mediaType !== 'image',
+    }),
     defineField({
       name: 'imageButton',
       title: 'Button on the image',
@@ -526,6 +553,16 @@ function rowFields() {
           },
           initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.headingLevel,
         }),
+        defineField({
+          name: 'wrap',
+          title: 'Line breaks',
+          type: 'string',
+          description: 'Leave empty for balanced lines. Fill the width uses the whole column before it breaks, as on the live industry sub-pages.',
+          options: {
+            list: toSanityList(STANDALONE_TWO_COLUMN_HEADING_WRAPS),
+            layout: 'dropdown',
+          },
+        }),
       ],
       hidden: ({parent}) => isColumnLoop(parent),
     }),
@@ -583,6 +620,23 @@ function rowFields() {
           initialValue: false,
         }),
         defineField({
+          name: 'size',
+          title: 'Quote size',
+          type: 'string',
+          description: 'Leave empty for normal. Large is the customer-story quote.',
+          options: {
+            list: toSanityList(STANDALONE_TWO_COLUMN_QUOTE_SIZES),
+            layout: 'dropdown',
+          },
+        }),
+        defineField({
+          name: 'logoBeside',
+          title: 'Keep the logo beside the name on phones',
+          type: 'boolean',
+          description: 'Off: a long name moves under the logo on narrow screens.',
+          hidden: ({parent}) => !parent?.quoterLogo?.asset,
+        }),
+        defineField({
           name: 'quoterLogo',
           title: 'Logo',
           type: 'image',
@@ -604,14 +658,22 @@ function rowFields() {
       type: 'object',
       group: 'content',
       description:
-        'Optional strip of review awards (G2, Capterra...) under the buttons. Badges come from the global Review Badges document. Leave empty to hide.',
+        'Optional strip of review awards (G2, Capterra...) under the buttons. Pick the global Review Badges set, or add badges for this page only. Leave both empty to hide.',
       options: {collapsible: true, collapsed: true},
       fields: [
         defineField({
           name: 'badgeSet',
-          title: 'Badges',
+          title: 'Badges (global set)',
           type: 'reference',
           to: [{type: 'reviewBadgesGlobal'}],
+        }),
+        defineField({
+          name: 'customBadges',
+          title: 'Badges for this page only',
+          type: 'array',
+          description: 'Optional. When filled in, these replace the global set here. They are not updated when the global badges change.',
+          validation: (Rule) => Rule.max(STANDALONE_TWO_COLUMN_CUSTOM_BADGES_MAX),
+          of: [reviewBadgeMember()],
         }),
         defineField({
           name: 'label',
@@ -633,6 +695,13 @@ function rowFields() {
       hidden: ({parent}) => isColumnLoop(parent),
     }),
   ]
+}
+
+/** Hero spacing only makes sense on the page hero (H1); hidden elsewhere unless already set. */
+function hidesHeroSpacing(
+  parent: {layout?: string; rowMode?: string; heading?: {level?: string}; heroSpacing?: string} | undefined,
+) {
+  return isColumnLoop(parent) || (parent?.heading?.level !== 'h1' && !parent?.heroSpacing)
 }
 
 export default defineType({
@@ -731,6 +800,19 @@ export default defineType({
         layout: 'radio',
       },
       initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.layout,
+    }),
+    defineField({
+      name: 'heroSpacing',
+      title: 'Hero spacing',
+      type: 'string',
+      group: 'layout',
+      description:
+        'For the page hero (H1). Leave empty for the usual spacing. Roomy and Compact match the live industry sub-page heroes.',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_HERO_SPACINGS),
+        layout: 'dropdown',
+      },
+      hidden: ({parent}) => hidesHeroSpacing(parent),
     }),
     defineField({
       name: 'rowMode',
@@ -846,7 +928,7 @@ export default defineType({
     },
     prepare({heading, headingLevel, eyebrow, firstLoop, layout, rowMode, theme, background}) {
       const isLoop = layout === 'biggerLeft' && rowMode === 'loop'
-      const split = layout === 'biggerLeft' ? 'bigger left' : 'equal'
+      const split = LAYOUT_LABELS[layout] ?? LAYOUT_LABELS.equal
       const mode = isLoop ? 'column loop' : split
       const level = !isLoop && headingLevel === 'h1' ? 'H1 · ' : ''
       return {

@@ -33,6 +33,7 @@ import {
   BENEFIT_LIST_IMAGE_WIDTHS,
   resolveBenefitListBackground,
   resolveBenefitListHeadingLevel,
+  resolveBenefitListImageHeight,
   resolveBenefitListImageSide,
   resolveBenefitListPadding,
 } from './benefitList/variants';
@@ -47,6 +48,7 @@ const {
   items,
   image,
   imageSide: rawImageSide,
+  imageHeight: rawImageHeight,
   background: rawBackground,
   paddingTop: rawPaddingTop,
   paddingBottom: rawPaddingBottom,
@@ -57,6 +59,7 @@ const {
 const headingLevel = resolveBenefitListHeadingLevel(cleanStega(rawHeadingLevel));
 const Heading = headingLevel;
 const ItemHeading = headingLevel === 'h2' ? 'h3' : 'h4';
+const imageHeight = resolveBenefitListImageHeight(cleanStega(rawImageHeight));
 const imageSide = resolveBenefitListImageSide(cleanStega(rawImageSide));
 const background = resolveBenefitListBackground(cleanStega(rawBackground));
 const paddingTop = resolveBenefitListPadding(cleanStega(rawPaddingTop) || BENEFIT_LIST_DEFAULTS.paddingTop);
@@ -189,6 +192,7 @@ const sectionClass = [
       class:list={[
         'benefit-list__body',
         media ? `benefit-list__body--image-${imageSide}` : 'benefit-list__body--no-image',
+        media && imageHeight === 'tall' && 'benefit-list__body--tall',
       ]}
     >
       <ul class="benefit-list__items" role="list">
@@ -387,6 +391,11 @@ const sectionClass = [
       grid-column: span 2;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: var(--spacing-12) var(--spacing-8);
+    }
+
+    /* Optional: at least live's sub-page height; the rows share the rest. */
+    .benefit-list__body--tall .benefit-list__items {
+      min-block-size: 33.5rem;
     }
 
     .benefit-list__body--no-image .benefit-list__items {

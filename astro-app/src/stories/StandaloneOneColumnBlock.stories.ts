@@ -102,3 +102,15 @@ export const ImageBelow: Story = {
 export const LeftAlignedImageAbove: Story = {
   args: leftImageAboveProps,
 };
+
+/** Live industry sub-page closing text: 40px heading, navy button beside the text from 768px. */
+export const ButtonBeside: Story = {
+  args: {
+    ...leftIntroProps,
+    _key: 'buttonBeside',
+    background: 'softBlue',
+    heading: { text: 'Online ticketing in modern playcenters', level: 'h2', size: 'medium', wrap: 'fill' },
+    buttons: [{ _key: 'demo', label: 'Get a demo', style: 'navy', link: { href: '#' } }],
+    buttonPosition: 'beside',
+  },
+};

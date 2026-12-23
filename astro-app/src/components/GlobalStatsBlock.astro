@@ -5,25 +5,42 @@
  * French). The page block only chooses which language to show and which of
  * two designs shows it:
  *   - map  (default): navy band with the world map, rendered below.
- *   - card: white card with icons (live homepage), see globalStats/GlobalStatsCard.
+ *   - card, cardFeature, cardIndustry: white card with icons, see globalStats/GlobalStatsCard.
  * Both designs read the same data. Stat icons are only used by the card.
  */
 import { cleanStega } from '@utils/stega';
 import { getGlobalStats } from '@utils/sanity';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import type { StandaloneTwoColumnImage } from './standaloneTwoColumn/variants';
 import type { GlobalStatsLanguage, GlobalStatsLocale } from '../sanity/types';
 import GlobalStatsCard from './globalStats/GlobalStatsCard.astro';
-import { resolveGlobalStatsDesign } from './globalStats/options';
+import {
+  resolveGlobalStatsDesign,
+  resolveGlobalStatsPadding,
+} from './globalStats/options';
 
 interface Props {
   language?: string;
-  /** 'map' (default), 'card' or 'cardFeature'. Unknown or missing values use the map. */
+  /** 'map' (default), 'card', 'cardFeature' or 'cardIndustry'. Unknown or missing values use the map. */
   design?: string;
+  /** Card designs only: 'default', 'small' or 'none'. Unset keeps the design's own space above. */
+  paddingTop?: string;
+  /** Decorative image behind the industry sub-page card. Ignored by the other designs. */
+  backgroundImage?: StandaloneTwoColumnImage | null;
   /** Fixture override used by the local preview page. Skips the Sanity fetch. */
   content?: GlobalStatsLocale;
 }
 
-const { language: rawLanguage, design: rawDesign, content } = Astro.props;
+const { language: rawLanguage, design: rawDesign, paddingTop: rawPaddingTop, backgroundImage, content } = Astro.props;
 const design = resolveGlobalStatsDesign(cleanStega(rawDesign));
+const paddingTop = resolveGlobalStatsPadding(cleanStega(rawPaddingTop));
+
+// Desktop and phone (below 768px) sources; CSS picks one, so only one downloads.
+const cardBackground = design === 'cardIndustry' ? (backgroundImage ?? undefined) : undefined;
+const backgroundImageSrc = buildResponsiveImage(cardBackground, [2000])?.src;
+const backgroundImagePhoneSrc = buildResponsiveImage(cardBackground, [1200])?.src;
+
+const CARD_VARIANTS = { card: 'default', cardFeature: 'feature', cardIndustry: 'industry' } as const;
 
 function resolveLanguage(value?: string): GlobalStatsLanguage {
   const cleaned = cleanStega(value);
@@ -89,13 +106,16 @@ const show = Boolean(eyebrow || heading || text || stats.length);
   )
 }
 {
-  show && (design === 'card' || design === 'cardFeature') && (
+  show && design !== 'map' && (
     <GlobalStatsCard
       eyebrow={eyebrow}
       heading={heading}
       text={text}
       stats={stats}
-      variant={design === 'cardFeature' ? 'feature' : 'default'}
+      variant={CARD_VARIANTS[design]}
+      backgroundImageSrc={backgroundImageSrc}
+      backgroundImagePhoneSrc={backgroundImagePhoneSrc}
+      paddingTop={paddingTop}
     />
   )
 }

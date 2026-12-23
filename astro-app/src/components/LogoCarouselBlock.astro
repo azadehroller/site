@@ -51,6 +51,7 @@ const {
   region: rawRegion,
   logoColour: rawLogoColour,
   style: rawStyle,
+  inset,
   heading,
   logoSet,
   documentId,
@@ -146,6 +147,8 @@ const sectionClass = [
   isDark ? 'dark' : 'light',
   monoLogos && 'mono-logos',
   style !== 'default' && `style-${style}`,
+  // GROQ returns null for unset fields: only an explicit `true` insets the strip.
+  inset === true && 'inset',
   `align-${alignment}`,
   paddingTop !== 'default' && `pt-${paddingTop}`,
   paddingBottom !== 'default' && `pb-${paddingBottom}`,
@@ -370,6 +373,17 @@ const sectionClass = [
   @media (min-width: 48rem) {
     section {
       --lc-pad-inline: var(--spacing-16);
+    }
+  }
+
+  /* Optional: the strip starts 32px further in than the page grid. */
+  @media (min-width: 48rem) {
+    section.inset {
+      --lc-pad-inline: var(--size-9);
+    }
+
+    section.inset .inner {
+      max-width: calc(var(--container-xl) - 2 * var(--spacing-8));
     }
   }
 

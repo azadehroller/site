@@ -8,5 +8,8 @@ export const ctaBandFields = groq`
   heading,
   text,
   button{ label, href, openInNewTab },
-  buttonColour
+  buttonColour,
+  headingWrap,
+  copyWidth,
+  extraSpaceBelow
 `

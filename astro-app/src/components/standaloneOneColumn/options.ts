@@ -29,6 +29,7 @@ import {
   STANDALONE_TWO_COLUMN_DEFAULTS,
   STANDALONE_TWO_COLUMN_EYEBROW_COLORS,
   STANDALONE_TWO_COLUMN_HEADING_LEVELS,
+  STANDALONE_TWO_COLUMN_HEADING_WRAPS,
   STANDALONE_TWO_COLUMN_PADDINGS,
   STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_TEXT_COLORS,
@@ -85,6 +86,28 @@ export const STANDALONE_ONE_COLUMN_HEADING_LEVELS = [
   { title: 'H4', value: 'h4' },
 ] as const;
 
+export const STANDALONE_ONE_COLUMN_HEADING_WRAPS = STANDALONE_TWO_COLUMN_HEADING_WRAPS;
+
+/**
+ * Size of an H2 to H4. Normal is the section heading (up to 48px); Medium is
+ * 40px (25px on phones), the closing text of the live industry sub-pages. An
+ * H1 keeps the hero size.
+ */
+export const STANDALONE_ONE_COLUMN_HEADING_SIZES = [
+  { title: 'Normal (48px)', value: 'normal' },
+  { title: 'Medium (40px)', value: 'medium' },
+] as const;
+
+/**
+ * Buttons under the text, or to its right from 768px (text on 9 of 12
+ * columns, live industry sub-page closing text). Beside applies to left
+ * aligned text; phones always stack.
+ */
+export const STANDALONE_ONE_COLUMN_BUTTON_POSITIONS = [
+  { title: 'Under the text', value: 'below' },
+  { title: 'Beside the text (from tablet)', value: 'beside' },
+] as const;
+
 /**
  * Optional image (E3): a partner logo lockup above the heading (bowling
  * QubicaAMF promo) or a logo wall below the text (index). Below sits between
@@ -137,6 +160,8 @@ export const STANDALONE_ONE_COLUMN_DEFAULTS = {
   imagePosition: 'above',
   imageWidth: 'small',
   boxed: 'none',
+  headingSize: 'normal',
+  buttonPosition: 'below',
 } as const;
 
 /** Editor limits, shared by schema validation and the component. */
@@ -155,6 +180,25 @@ export type StandaloneOneColumnBodySize = OptionValue<typeof STANDALONE_ONE_COLU
 export type StandaloneOneColumnImagePosition = OptionValue<typeof STANDALONE_ONE_COLUMN_IMAGE_POSITIONS>;
 export type StandaloneOneColumnImageWidth = OptionValue<typeof STANDALONE_ONE_COLUMN_IMAGE_WIDTHS>;
 export type StandaloneOneColumnBoxed = OptionValue<typeof STANDALONE_ONE_COLUMN_BOXED>;
+
+export type StandaloneOneColumnHeadingSize = OptionValue<typeof STANDALONE_ONE_COLUMN_HEADING_SIZES>;
+export type StandaloneOneColumnButtonPosition = OptionValue<typeof STANDALONE_ONE_COLUMN_BUTTON_POSITIONS>;
+
+export function resolveStandaloneOneColumnHeadingSize(
+  raw: string | undefined,
+): StandaloneOneColumnHeadingSize {
+  return STANDALONE_ONE_COLUMN_HEADING_SIZES.some((option) => option.value === raw)
+    ? (raw as StandaloneOneColumnHeadingSize)
+    : STANDALONE_ONE_COLUMN_DEFAULTS.headingSize;
+}
+
+export function resolveStandaloneOneColumnButtonPosition(
+  raw: string | undefined,
+): StandaloneOneColumnButtonPosition {
+  return STANDALONE_ONE_COLUMN_BUTTON_POSITIONS.some((option) => option.value === raw)
+    ? (raw as StandaloneOneColumnButtonPosition)
+    : STANDALONE_ONE_COLUMN_DEFAULTS.buttonPosition;
+}
 
 /**
  * Theme as stored; when missing, a dark background (incl. the navy gradient)
@@ -242,6 +286,7 @@ export {
   resolveStandaloneTwoColumnBackgroundPosition as resolveStandaloneOneColumnBackgroundPosition,
   resolveStandaloneTwoColumnBackgroundSize as resolveStandaloneOneColumnBackgroundSize,
   resolveStandaloneTwoColumnEyebrowColor as resolveStandaloneOneColumnEyebrowColor,
+  resolveStandaloneTwoColumnHeadingWrap as resolveStandaloneOneColumnHeadingWrap,
   resolveStandaloneTwoColumnPadding as resolveStandaloneOneColumnPadding,
   resolveStandaloneTwoColumnButtonStyle as resolveStandaloneOneColumnButtonStyle,
   resolveStandaloneTwoColumnButtonAction as resolveStandaloneOneColumnButtonAction,
