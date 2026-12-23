@@ -44,6 +44,8 @@ export interface LogoCarouselProps {
   logoColour?: LogoCarouselLogoColour;
   /** Homepage (default) or feature-page sizing. */
   style?: LogoCarouselStyle;
+  /** 32px more side space from 768px (live industry sub-pages). */
+  inset?: boolean;
   heading?: {
     text?: string;
     level?: LogoCarouselHeadingLevel;

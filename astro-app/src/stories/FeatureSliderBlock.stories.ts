@@ -73,8 +73,13 @@ export const LongCopy: Story = {
 
 /**
  * Light blue band (#F5F8FF), the slider background on the live industry
- * sub-pages (FEC ticketing's #EDF4FF snaps to soft blue, DQ-7).
+ * sub-pages.
  */
 export const LightBlue: Story = {
   args: { ...posSliderProps, _key: 'lightBlue', background: 'lightBlue' },
+};
+
+/** Pale blue band (#EDF4FF, live FEC ticketing) with the medium 40px gap (live trampoline ticketing). */
+export const PaleBlueMediumGap: Story = {
+  args: { ...posSliderProps, _key: 'paleBlue', background: 'paleBlue', slidesGap: 'medium' },
 };

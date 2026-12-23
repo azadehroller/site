@@ -18,6 +18,7 @@ import { standaloneButtonHref } from './standaloneTwoColumn/links';
 import type {
   StandaloneTwoColumnLoopItem,
   StandaloneTwoColumnProps,
+  StandaloneTwoColumnReviewBadge,
 } from './standaloneTwoColumn/variants';
 import {
   isStandaloneTwoColumnDarkTheme,
@@ -31,11 +32,18 @@ import {
   resolveStandaloneTwoColumnEyebrowColor,
   resolveStandaloneTwoColumnHeadingLevel,
   resolveStandaloneTwoColumnHeadingSize,
+  resolveStandaloneTwoColumnHeadingWrap,
+  resolveStandaloneTwoColumnHeroSpacing,
   resolveStandaloneTwoColumnImageLoading,
+  resolveStandaloneTwoColumnImageWidth,
   resolveStandaloneTwoColumnLayout,
   resolveStandaloneTwoColumnMediaSide,
   resolveStandaloneTwoColumnMediaType,
   resolveStandaloneTwoColumnPadding,
+  resolveStandaloneTwoColumnQuoteImageStyle,
+  resolveStandaloneTwoColumnQuoteLineColor,
+  resolveStandaloneTwoColumnQuotePlacement,
+  resolveStandaloneTwoColumnQuoteSize,
   resolveStandaloneTwoColumnRowMode,
   resolveStandaloneTwoColumnStatPlacement,
   resolveStandaloneTwoColumnTextColor,
@@ -54,17 +62,20 @@ const {
   backgroundPosition: rawBackgroundPosition,
   backgroundSize: rawBackgroundSize,
   layout: rawLayout,
+  heroSpacing: rawHeroSpacing,
   rowMode: rawRowMode,
   paddingTop: rawPaddingTop,
   paddingBottom: rawPaddingBottom,
   columnLoop = [],
   mediaSide: rawMediaSide,
   mediaOnTopMobile: rawMediaOnTopMobile,
+  hideMediaOnPhones,
   mediaType: rawMediaType,
   image,
   mobileImage,
   imageLoading: rawImageLoading,
   imageShadow,
+  imageWidth: rawImageWidth,
   imageButton,
   wistiaId,
   posterImage,
@@ -95,13 +106,22 @@ const isColumnLoop = isStandaloneTwoColumnLoop(layout, rowMode);
 const mediaSide = resolveStandaloneTwoColumnMediaSide(cleanStega(rawMediaSide));
 const mediaType = resolveStandaloneTwoColumnMediaType(cleanStega(rawMediaType));
 const headingSize = resolveStandaloneTwoColumnHeadingSize(cleanStega(heading?.size));
+const headingWrap = resolveStandaloneTwoColumnHeadingWrap(cleanStega(heading?.wrap));
+const quoteSize = resolveStandaloneTwoColumnQuoteSize(cleanStega(quote?.size));
+const quoteLineColor = resolveStandaloneTwoColumnQuoteLineColor(cleanStega(quote?.lineColor));
+const imageWidth = resolveStandaloneTwoColumnImageWidth(cleanStega(rawImageWidth));
+const heroSpacing = resolveStandaloneTwoColumnHeroSpacing(cleanStega(rawHeroSpacing));
 // Outline level is independent of visual size (hero can be an H1 styled like an H2).
 const HeadingTag = resolveStandaloneTwoColumnHeadingLevel(cleanStega(heading?.level));
 const paddingTop = resolveStandaloneTwoColumnPadding(cleanStega(rawPaddingTop));
 const paddingBottom = resolveStandaloneTwoColumnPadding(cleanStega(rawPaddingBottom));
 const bodySize = resolveStandaloneTwoColumnBodySize(cleanStega(rawBodySize));
 const eyebrowColor = resolveStandaloneTwoColumnEyebrowColor(cleanStega(eyebrow?.color), theme);
-const imageLoading = resolveStandaloneTwoColumnImageLoading(cleanStega(rawImageLoading));
+// Media hidden on phones: keep the image lazy, so phones never download it
+// (a hidden eager image is still fetched).
+const imageLoading = hideMediaOnPhones === true
+  ? 'lazy'
+  : resolveStandaloneTwoColumnImageLoading(cleanStega(rawImageLoading));
 const statPlacement = resolveStandaloneTwoColumnStatPlacement(cleanStega(stat?.placement));
 
 // Default mobile stack: media on top when media is on the left.
@@ -127,22 +147,35 @@ const imageSrc = phoneImage?.src || desktopImage?.src || '';
 const imageAlt = cleanStega(image?.alt) || '';
 // Rendered media width for a full-width section, so the browser picks the
 // smallest candidate that covers it. Derived from the CSS below:
-//   - section padding-inline: 48px each side, 64px from 768px (--spacing-12 / --spacing-16)
+//   - section padding-inline: 32px each side, 48px from 721px, 64px from 768px
+//     (--spacing-8 / --spacing-12 / --spacing-16)
 //   - columns start at a 768px viewport (live's desktop breakpoint);
 //     column gap 32px (--spacing-8); layout max 1312px
 //   - equal: (container - gap) / 2; biggerLeft: min(26rem = 416px, 38% of container)
+//   - widerText / widerMedia: 12 columns with 28px gutters (--spacing-7), the
+//     media taking 5 or 7; `medium` stops the image at 640px
+//   - roomy hero spacing: edge to edge below 768px
 // The same list serves the phone <img> and the desktop <source>: each only uses
 // the part of the range where it applies. Inside narrower parents these are
 // upper bounds, which is safe.
-const imageSizes =
-  layout === 'biggerLeft'
-    ? '(min-width: 1223px) 416px, (min-width: 768px) calc(38vw - 48px), calc(100vw - 96px)'
-    : '(min-width: 1440px) 640px, (min-width: 768px) calc(50vw - 80px), calc(100vw - 96px)';
+const DESKTOP_IMAGE_SIZES = {
+  equal: '(min-width: 1440px) 640px, (min-width: 768px) calc(50vw - 80px)',
+  biggerLeft: '(min-width: 1223px) 416px, (min-width: 768px) calc(38vw - 48px)',
+  widerText: '(min-width: 1440px) 530px, (min-width: 768px) calc(41.67vw - 70px)',
+  widerMedia:
+    imageWidth === 'medium'
+      ? '(min-width: 1245px) 640px, (min-width: 768px) calc(58.33vw - 86px)'
+      : '(min-width: 1440px) 754px, (min-width: 768px) calc(58.33vw - 86px)',
+} as const;
+const phoneImageSizes =
+  heroSpacing === 'roomy' ? '100vw' : '(min-width: 721px) calc(100vw - 96px), calc(100vw - 64px)';
+const imageSizes = `${DESKTOP_IMAGE_SIZES[layout]}, ${phoneImageSizes}`;
 
 // Logo renders at its own size, capped at 130px wide (live quote signature).
 // SVGs are served as-is (vector, no upscaled raster); rasters get 1x–3x
 // candidates for the width they actually render at, so a small logo is
 // never stretched to the 130px cap.
+// Portrait style: a 72px round photo, cropped square around the hotspot.
 const LOGO_MAX_WIDTH = 130;
 const rawLogoUrl = cleanStega(quote?.quoterLogo?.asset?.url);
 const logoIsSvg = /\.svg($|\?)/i.test(rawLogoUrl);
@@ -154,6 +187,29 @@ const logoSrc = logo?.src || '';
 const logoRenderWidth = Math.min(LOGO_MAX_WIDTH, logo?.width ?? LOGO_MAX_WIDTH);
 const logoAlt = cleanStega(quote?.quoterLogo?.alt) || '';
 const rawLogoAlt = quote?.quoterLogo?.alt;
+const PORTRAIT_SIZE = 72;
+const isPortrait =
+  Boolean(logoSrc) && resolveStandaloneTwoColumnQuoteImageStyle(cleanStega(quote?.imageStyle)) === 'portrait';
+const portraitId = quote?.quoterLogo?.asset?._id ?? quote?.quoterLogo?.asset?._ref;
+const portraitSrcset =
+  isPortrait && !logoIsSvg && portraitId
+    ? [1, 2, 3].map((scale) => {
+        const size = PORTRAIT_SIZE * scale;
+        const src = urlFor({
+          _type: 'image',
+          asset: { _type: 'reference', _ref: portraitId },
+          crop: quote?.quoterLogo?.crop,
+          hotspot: quote?.quoterLogo?.hotspot,
+        } as Parameters<typeof urlFor>[0])
+          .width(size)
+          .height(size)
+          .fit('crop')
+          .auto('format')
+          .url();
+        return { src, scale };
+      })
+    : [];
+const portraitSrc = portraitSrcset[0]?.src ?? logoSrc;
 
 const hasStat = Boolean(stat?.number || stat?.label);
 const statSuffix = stat?.suffix?.trim() ? stat.suffix : '';
@@ -169,10 +225,22 @@ const hasVideoButton = visibleButtons.some(
 // Optional review awards under the buttons. A badge needs an image and a description.
 const badgeSet = reviewBadges?.badgeSet;
 const badgeLabel = cleanStega(reviewBadges?.label);
-const badges = (badgeSet?.badges ?? []).filter((badge) => badge?.image?.asset && cleanStega(badge.alt));
-const BADGE_IMAGE_WIDTHS = [80, 160, 240] as const;
+const isUsableBadge = (badge: StandaloneTwoColumnReviewBadge | undefined) =>
+  Boolean(badge?.image?.asset && cleanStega(badge.alt));
+// Badges set on this block win over the global set.
+const customBadges = (reviewBadges?.customBadges ?? []).filter(isUsableBadge);
+const hasCustomBadges = customBadges.length > 0;
+const badges = hasCustomBadges ? customBadges : (badgeSet?.badges ?? []).filter(isUsableBadge);
+// 80px slot for the global set, 125px for custom badges; up to 3x.
+const BADGE_IMAGE_WIDTHS = hasCustomBadges ? [125, 250, 375] : [80, 160, 240];
 function badgeHref(raw: string | undefined): string | undefined {
   return safeHref(cleanStega(raw), WEB_LINK_PROTOCOLS);
+}
+function badgeEditAttrs(key: string | undefined): Record<string, string> {
+  if (!key) return {};
+  return hasCustomBadges
+    ? createDataSanityAttrs(fieldInfo(`reviewBadges.customBadges[_key=="${key}"]`))
+    : badgeSetEditAttrs(`badges[_key=="${key}"]`);
 }
 function badgeSetEditAttrs(path: string): Record<string, string> {
   const id = cleanStega(badgeSet?._id);
@@ -188,6 +256,12 @@ const hasMedia = (mediaType === 'image' && imageSrc) || (mediaType === 'wistia' 
 const extraRows = embedded || isColumnLoop
   ? []
   : (moreRows || []).filter((row) => row && (row.heading?.text || row.eyebrow?.text || row.body?.length || row.image?.asset || row.wistiaId));
+// Quote in the other column: only when that column is free and there is copy beside it.
+const quoteBeside =
+  hasQuote &&
+  !hasMedia &&
+  Boolean(eyebrow?.text || heading?.text || body?.length) &&
+  resolveStandaloneTwoColumnQuotePlacement(cleanStega(quote?.placement)) === 'column';
 const loopItems = (columnLoop || []).filter((item) => item?.heading || item?.body || item?.image?.asset);
 
 function loopImageSrc(item: StandaloneTwoColumnLoopItem): string {
@@ -214,7 +288,10 @@ const sectionClass = [
   `text-${textColor}`,
   isColumnLoop ? 'loop' : layout,
   !isColumnLoop && `media-${mediaSide}`,
+  !isColumnLoop && heroSpacing && `hero-${heroSpacing}`,
   !isColumnLoop && (mediaOnTopMobile ? 'media-top' : 'content-top'),
+  // GROQ returns null for unset fields: only an explicit `true` hides the media.
+  !isColumnLoop && hideMediaOnPhones === true && 'media-hide-phone',
   embedded && 'embedded',
 ].filter(Boolean).join(' ');
 ---
@@ -252,8 +329,8 @@ const sectionClass = [
     </div>
   ) : (
   <div class:list={['stack', extraRows.length > 0 && 'stack--rows']}>
-  <div class="layout">
-    <div class="content">
+  <div class:list={['layout', quoteBeside && 'layout--single']}>
+    <div class:list={['content', quoteBeside && 'content--quote-beside']}>
       {(eyebrow?.text || heading?.text || (body && body.length > 0)) && (
         <div class="copy">
           {eyebrow?.text && (
@@ -263,7 +340,7 @@ const sectionClass = [
           )}
 
           {heading?.text && (
-            <HeadingTag class={`heading heading--${headingSize}`} {...createDataSanityAttrs(fieldInfo('heading'))}>
+            <HeadingTag class:list={['heading', `heading--${headingSize}`, headingWrap === 'fill' && 'heading--fill']} {...createDataSanityAttrs(fieldInfo('heading'))}>
               {heading.text}
             </HeadingTag>
           )}
@@ -296,11 +373,34 @@ const sectionClass = [
       )}
 
       {hasQuote && (
-        <blockquote class="quote" {...createDataSanityAttrs(fieldInfo('quote'))}>
+        <blockquote
+          class:list={[
+            'quote',
+            quoteSize === 'large' && 'quote--large',
+            isPortrait && 'quote--portrait',
+            quoteLineColor === 'blue' && 'quote--blue-line',
+          ]}
+          {...createDataSanityAttrs(fieldInfo('quote'))}
+        >
+          {isPortrait && (
+            <figure class="portrait-wrap" {...createDataSanityAttrs(fieldInfo('quote.quoterLogo'))}>
+              <img
+                class="portrait"
+                src={portraitSrc}
+                srcset={portraitSrcset.length > 0 ? portraitSrcset.map(({ src, scale }) => `${src} ${scale}x`).join(', ') : undefined}
+                alt={logoAlt}
+                width={PORTRAIT_SIZE}
+                height={PORTRAIT_SIZE}
+                loading="lazy"
+                decoding="async"
+              />
+              {rawLogoAlt && <span class="sr-only" aria-hidden="true">{rawLogoAlt}</span>}
+            </figure>
+          )}
           <p class:list={['quote-text', quote?.bold === true && 'quote-text--bold']}>{quote?.quoteText}</p>
-          {(quote?.quoterName || quote?.quoterPosition || logoSrc) && (
-            <footer class="quote-footer">
-              {logoSrc && (
+          {(quote?.quoterName || quote?.quoterPosition || (logoSrc && !isPortrait)) && (
+            <footer class:list={['quote-footer', quote?.logoBeside === true && 'quote-footer--beside']}>
+              {logoSrc && !isPortrait && (
                 <figure class="logo-wrap" {...createDataSanityAttrs(fieldInfo('quote.quoterLogo'))}>
                   <img
                     class="logo"
@@ -355,7 +455,7 @@ const sectionClass = [
       )}
 
       {badges.length > 0 && (
-        <div class="badge-strip" {...createDataSanityAttrs(fieldInfo('reviewBadges'))}>
+        <div class:list={['badge-strip', hasCustomBadges && 'badge-strip--custom']} {...createDataSanityAttrs(fieldInfo('reviewBadges'))}>
           {badgeLabel && <p class="badge-label">{badgeLabel}</p>}
           {/* role="list" keeps list semantics in Safari once list-style is removed. */}
           <ul class="badges" role="list">
@@ -364,13 +464,13 @@ const sectionClass = [
               const alt = cleanStega(badge.alt);
               const href = badgeHref(badge.href);
               const newTab = badge.openInNewTab ?? true;
-              const editAttrs = badge._key ? badgeSetEditAttrs(`badges[_key=="${badge._key}"]`) : {};
+              const editAttrs = badgeEditAttrs(badge._key);
               const img = image && (
                 <img
                   class="badge-image"
                   src={image.src}
                   srcset={image.srcset}
-                  sizes={image.srcset ? '5rem' : undefined}
+                  sizes={image.srcset ? (hasCustomBadges ? '7.8125rem' : '5rem') : undefined}
                   alt={alt}
                   width={image.width}
                   height={image.height}
@@ -416,7 +516,7 @@ const sectionClass = [
                 />
               )}
               <img
-                class="image"
+                class:list={['image', imageWidth === 'medium' && 'image--medium']}
                 src={imageSrc}
                 srcset={(phoneImage ?? desktopImage)?.srcset}
                 sizes={(phoneImage ?? desktopImage)?.srcset ? imageSizes : undefined}
@@ -479,23 +579,37 @@ const sectionClass = [
 {hasVideoButton && !visualEditing && <WistiaTrigger />}
 
 <style>
-  /* ─── Section root ──────────────────────────────────────────────────────── */
+  /* ─── Section root ──────────────────────────────────────────────────────────
+     Live sets Proxima Nova on every module (the app's body font is Inter,
+     which is not loaded). Side gutter as live: 32px on phones, 48px from
+     721px, 64px from 768px. Default space above and below: 48px on phones,
+     80px from 768px, the step the other new blocks use (live rows run 80px
+     down to about 48px at 390px). */
   section {
     container-type: inline-size;
     display: flex;
     justify-content: center;
-    padding-block: var(--spacing-20);
-    padding-inline: var(--spacing-12);
+    padding-block: var(--spacing-12);
+    padding-inline: var(--spacing-8);
+    font-family: var(--font-family-brand);
+  }
+
+  @media (min-width: 721px) {
+    section {
+      padding-inline: var(--spacing-12);
+    }
   }
 
   /* Section itself is the container root, so padding responds to the viewport. */
   @media (min-width: 48rem) {
     section {
+      padding-block: var(--spacing-20);
       padding-inline: var(--spacing-16);
     }
   }
 
-  /* Padding steps (default = --spacing-20 above). Lets stacked rows sit close
+  /* Padding steps (default = 48px / 80px above; Small and None keep their
+     size on phones, as live). Lets stacked rows sit close
      together and lets a hero run straight into the next section. */
   section.pt-small { padding-block-start: var(--spacing-10); }
   section.pt-none  { padding-block-start: 0; }
@@ -592,6 +706,14 @@ const sectionClass = [
   section.content-top > .stack > .layout > .content { order: 1; }
   section.content-top > .stack > .layout > .media   { order: 2; }
 
+  /* Optional: text only below 768px (live case-study rows hide the photo on
+     phones). A viewport query, as live: the media comes back from 768px. */
+  section.media-hide-phone > .stack > .layout > .media { display: none; }
+
+  @media (min-width: 48rem) {
+    section.media-hide-phone > .stack > .layout > .media { display: flex; }
+  }
+
   /* Two columns from a 768px viewport, stacked below (live's breakpoint).
      The section is the container, but its padding grows at 768px, so its
      width alone cannot express that switch: the viewport query sets it and
@@ -610,6 +732,25 @@ const sectionClass = [
         grid-template-columns: minmax(0, min(26rem, 38%)) minmax(0, 1fr);
       }
 
+      /* 7/5 splits on live's 12-column grid (28px gutters). The narrow
+         column spans 5: five columns plus the four gutters between them. */
+      section.widerText > .stack > .layout,
+      section.widerMedia > .stack > .layout {
+        --s2c-five-columns: calc((100% - 11 * var(--spacing-7)) / 12 * 5 + 4 * var(--spacing-7));
+
+        gap: var(--spacing-7);
+      }
+
+      section.widerText.media-right > .stack > .layout,
+      section.widerMedia.media-left > .stack > .layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, var(--s2c-five-columns));
+      }
+
+      section.widerText.media-left > .stack > .layout,
+      section.widerMedia.media-right > .stack > .layout {
+        grid-template-columns: minmax(0, var(--s2c-five-columns)) minmax(0, 1fr);
+      }
+
       section.media-left > .stack > .layout > .media    { order: 1; }
       section.media-left > .stack > .layout > .content  { order: 2; }
       section.media-right > .stack > .layout > .content { order: 1; }
@@ -623,6 +764,92 @@ const sectionClass = [
          padding: 32px left and right on desktop). */
       section.text-inset > .stack > .layout > .content {
         padding-inline: var(--spacing-8);
+      }
+    }
+  }
+
+  /* Quote in the other column (no media): the content spans the block and
+     lays the copy and the quote side by side from the same 768px switch.
+     Anything else (stat, buttons, badges) follows under the copy. */
+  @media (min-width: 48rem) {
+    @container (min-width: 512px) {
+      section > .stack > .layout.layout--single.layout--single {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .content--quote-beside {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        gap: var(--spacing-8);
+      }
+
+      .content--quote-beside > * {
+        grid-column: 1;
+      }
+
+      .content--quote-beside > .quote {
+        grid-column: 2;
+        grid-row: 1;
+      }
+    }
+  }
+
+  /* ─── Hero spacing (optional, live industry sub-page heroes) ──────────────
+     Body copy keeps the 1.5 line height of its size class; the base p rule
+     (typography.css) would set 1.4. Child combinators: "More rows" keep their
+     own line height. */
+  section:is(.hero-roomy, .hero-compact, .hero-compactLowImage) > .stack > .layout > .content .body :global(p) {
+    line-height: inherit;
+  }
+
+  /* Compact: 24px (21.3px on phones) between text and button. */
+  section:is(.hero-compact, .hero-compactLowImage) > .stack > .layout > .content {
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+  }
+
+  section.hero-compactLowImage > .stack > .layout > .media {
+    padding-block-start: var(--spacing-8);
+  }
+
+  @media (max-width: 767.98px) {
+    /* Image tight to the text above or below it. */
+    section:is(.hero-compact, .hero-compactLowImage) > .stack > .layout {
+      gap: 0;
+    }
+
+    /* Roomy: image edge to edge (100vw would include the scrollbar, so the
+       side padding is undone instead) and 85px around the text. */
+    section.hero-roomy {
+      --s2c-gutter: var(--spacing-8);
+    }
+
+    section.hero-roomy > .stack > .layout {
+      gap: calc(var(--size-9) * var(--phone-rem-scale));
+    }
+
+    /* Only when the text comes last: above the image the gap is enough. */
+    section.hero-roomy.media-top > .stack > .layout > .content {
+      padding-block-end: calc(var(--size-9) * var(--phone-rem-scale));
+    }
+
+    section.hero-roomy > .stack > .layout > .media {
+      width: auto;
+      margin-inline: calc(-1 * var(--s2c-gutter));
+    }
+  }
+
+  @media (min-width: 721px) and (max-width: 767.98px) {
+    section.hero-roomy {
+      --s2c-gutter: var(--spacing-12);
+    }
+  }
+
+  /* Roomy from 768px: the text starts 32px further in. */
+  @media (min-width: 48rem) {
+    @container (min-width: 512px) {
+      section.hero-roomy > .stack > .layout > .content {
+        padding-inline-start: var(--spacing-8);
       }
     }
   }
@@ -775,6 +1002,32 @@ const sectionClass = [
     inline-size: 5rem;
   }
 
+  /* Badges set on the block: 125px wide with more space around (live G2 and
+     Capterra pair under the customer stories). */
+  .badge-strip--custom {
+    gap: var(--spacing-12);
+    padding-block-end: var(--spacing-5);
+  }
+
+  .badge-strip--custom .badge-label {
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+  }
+
+  .badge-strip--custom .badges {
+    gap: calc(var(--spacing-4) * var(--phone-rem-scale));
+    padding-inline-start: var(--spacing-2);
+  }
+
+  .badge-strip--custom .badge {
+    inline-size: 7.8125rem;
+  }
+
+  @media (min-width: 48rem) {
+    .badge-strip--custom .badges {
+      gap: var(--spacing-12);
+    }
+  }
+
   .badge-link {
     display: block;
     inline-size: 100%;
@@ -850,27 +1103,71 @@ const sectionClass = [
     color: inherit;
   }
 
-  /* Note: --big and --bigger currently match --normal visually.
-     Differentiate here once design specs for those sizes are confirmed.
-     Fluid 32px → 48px, the same scale as the live site's h2-heading. */
+  /* Lines fill the width (the reset balances headings). */
+  .heading--fill {
+    text-wrap: wrap;
+  }
+
+  /* Normal and Section: the live h2-heading scale, 28.45px on phones
+     (fluid-48's floor at live's phone root), fluid up to 48px, 1.25. */
   .heading--normal,
-  .heading--big,
-  .heading--bigger {
+  .heading--section {
     font-size: var(--font-size-fluid-48);
     line-height: var(--line-height-20);
   }
 
-  /* As the page h1 (the hero) it follows live's h1: 2.5rem on phones
-     (35.56px, live's phone root), then the fluid 32 → 48px scale with a
-     tighter 1.12 line height from 768px. */
-  h1.heading {
+  /* Normal as the page h1 (the hero) follows the live homepage and feature
+     page h1 (an h2-heading on an h1): 2.5rem on phones (35.56px, live's
+     phone root), then the fluid 32 → 48px scale with a tighter 1.12 line
+     height from 768px. Section, Large and Title ignore the level. */
+  h1.heading--normal {
     font-size: calc(var(--size-5) * var(--phone-rem-scale));
   }
 
   @media (min-width: 48rem) {
-    h1.heading {
+    h1.heading--normal {
       font-size: var(--font-size-fluid-48);
       line-height: var(--line-height-18);
+    }
+  }
+
+  /* Large: live h1-heading at any level. 2.5rem on phones (35.56px), then
+     clamp(32px, 4vw, 64px) (57.6px at 1440), 1.25 throughout. */
+  .heading--large {
+    font-size: calc(var(--size-5) * var(--phone-rem-scale));
+    line-height: var(--line-height-20);
+  }
+
+  @media (min-width: 48rem) {
+    .heading--large {
+      font-size: var(--font-size-fluid-64);
+    }
+  }
+
+  /* Title: the h1 element of the live industry-page heroes (heading
+     composition h1), at any level. Live sets it in px: 40px on phones, 48px
+     from 768px, 1.25 throughout (40/50px, 48/60px), so it is not multiplied
+     by --phone-rem-scale. Same look as the One Column block's H1. */
+  .heading--title {
+    font-size: var(--font-size-40);
+    line-height: var(--line-height-20);
+  }
+
+  @media (min-width: 48rem) {
+    .heading--title {
+      font-size: var(--font-size-48);
+    }
+  }
+
+  /* Medium: live h3-heading (1.8rem on phones, 40px from 768px), 1.25. */
+  .heading--medium {
+    font-size: calc(var(--font-size-29) * var(--phone-rem-scale));
+    line-height: var(--line-height-20);
+  }
+
+  @media (min-width: 48rem) {
+    .heading--medium {
+      font-size: var(--font-size-40);
     }
   }
 
@@ -993,11 +1290,70 @@ const sectionClass = [
     font-weight: var(--font-weight-800);
   }
 
+  /* Large: live customer-story quote. 18px at every width, 16px above and
+     below the text, name and role without a gap. */
+  .quote--large {
+    gap: var(--spacing-4);
+    padding-block: var(--spacing-4);
+  }
+
+  .quote--large .quote-text {
+    font-size: var(--font-size-18);
+  }
+
+  .quote--large .attribution {
+    gap: 0;
+  }
+
+  /* Captions follow live's phone root (14.2px), body copy does not. */
+  .quote--large :is(.attribution-name, .attribution-role) {
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+  }
+
+  @media (min-width: 48rem) {
+    .quote--large {
+      margin-block-end: var(--spacing-3);
+    }
+  }
+
+  /* Round portrait above the quote (live industries index). The line runs
+     along the content only, without the large quote's outer space. */
+  .quote--portrait {
+    margin-block-end: 0;
+    padding-block: 0;
+  }
+
+  .portrait-wrap {
+    position: relative;
+    margin: 0;
+  }
+
+  .portrait {
+    display: block;
+    inline-size: 4.5rem; /* 72px, live quote avatar */
+    block-size: 4.5rem;
+    border-radius: var(--radius-pill);
+    object-fit: cover;
+  }
+
+  .quote--blue-line {
+    border-inline-start-color: var(--blue-52);
+  }
+
   .quote-footer {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: var(--spacing-3);
+  }
+
+  /* Optional: logo beside the name at every width; long names wrap. */
+  .quote-footer--beside {
+    flex-wrap: nowrap;
+  }
+
+  .quote-footer--beside .attribution {
+    min-width: 0;
   }
 
   /* Logo keeps its own aspect ratio, capped at the live signature width. */
@@ -1071,6 +1427,11 @@ const sectionClass = [
     box-shadow: var(--shadow-image);
   }
 
+  .image--medium {
+    max-width: min(100%, var(--small-container));
+    margin-inline: auto;
+  }
+
   /* Transparent product shots (live homepage) carry their own depth. */
   section.no-shadow > .stack > .layout > .media .image {
     box-shadow: none;
@@ -1082,6 +1443,9 @@ const sectionClass = [
     top: 50%;
     left: 50%;
     z-index: 2;
+    /* Offset by 50%, so shrink-to-fit would only allow half the image width. */
+    width: max-content;
+    max-width: 100%;
     transform: translate(-50%, -50%);
   }
 

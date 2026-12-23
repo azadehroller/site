@@ -51,7 +51,7 @@ const title = `${topic.name} - Blog`;
 const baseUrl = `/blog/topic/${slug}`;
 ---
 
-<Layout title={title} layoutSanity={layoutSanity}>
+<Layout title={title} headerTheme={topic.headerTheme} layoutSanity={layoutSanity}>
   {/* Blog Header */}
   <div class="blog-header">
     <div class="blog-header__inner">

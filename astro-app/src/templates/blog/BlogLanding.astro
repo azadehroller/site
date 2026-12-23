@@ -8,7 +8,7 @@ import BlogHeader from "@components/blog/BlogHeader.astro";
 import BlogEditorPicks from "@components/blog/BlogEditorPicks.astro";
 import BlogTopicFilters from "@components/blog/BlogTopicFilters.astro";
 import { getBlogLandingData, getLayoutData, type LayoutSanityResult } from "@utils/sanity";
-import type { Post, BlogTopic } from "@utils/sanity";
+import type { Post, BlogTopic, HeaderTheme } from "@utils/sanity";
 
 interface Props {
   title?: string;
@@ -41,7 +41,7 @@ let posts = providedPosts;
 let totalPages = providedTotalPages;
 let topics = providedTopics;
 let editorPicks: Post[] = [];
-let headerTheme: string | undefined;
+let headerTheme: HeaderTheme | undefined;
 let landingSeo: ReturnType<typeof pageSeo> | undefined;
 let layoutSanityFetched: LayoutSanityResult | undefined;
 
@@ -95,7 +95,7 @@ function toTopicClass(name: string | undefined): string {
 const lcpImageUrl = editorPicks[0]?.featuredImage?.asset?.url;
 ---
 
-<Layout title={title} seo={landingSeo} headerTheme={headerTheme as 'default' | 'dark' | 'light' | 'industry_report' | undefined} lcpImage={lcpImageUrl} layoutSanity={layoutSanityForLayout}>
+<Layout title={title} seo={landingSeo} headerTheme={headerTheme} lcpImage={lcpImageUrl} layoutSanity={layoutSanityForLayout}>
 
   <BlogHeader title={title} />
 

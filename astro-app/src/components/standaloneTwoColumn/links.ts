@@ -4,6 +4,7 @@
  * urlType, href, contentReference, openInNewTab, noFollow).
  */
 import { cleanStega } from '@utils/stega';
+import { toSiteRelativeHref } from '@utils/host';
 import type { StandaloneTwoColumnButton, StandaloneTwoColumnContentReference } from './variants';
 
 /** Site path for a referenced document (singletons first, then by type and slug). */
@@ -39,11 +40,15 @@ export function resolveStandaloneContentRef(ref: StandaloneTwoColumnContentRefer
   return base ? `${base}/${slug}` : `/${slug}`;
 }
 
-/** href for a block button (or the two-column image button). Invalid URLs become '#'. */
+/**
+ * href for a block button (or the two-column image button). Invalid URLs
+ * become '#'. Links to roller.software are served as site paths, so they stay
+ * on previews and staging (toSiteRelativeHref).
+ */
 export function standaloneButtonHref(btn: { link?: StandaloneTwoColumnButton['link'] }): string {
   const urlType = cleanStega(btn.link?.urlType) || 'EXTERNAL';
   if (urlType === 'CONTENT') return resolveStandaloneContentRef(btn.link?.contentReference);
-  let href = cleanStega(btn.link?.href) || '#';
+  let href = toSiteRelativeHref(cleanStega(btn.link?.href) || '#');
   if (urlType === 'EMAIL_ADDRESS' && href && !href.startsWith('mailto:')) {
     href = `mailto:${href}`;
   }

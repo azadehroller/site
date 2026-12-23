@@ -3,6 +3,7 @@ import {SplitVerticalIcon} from '@sanity/icons/SplitVertical'
 import {
   COMPARISON_LIST_BACKGROUNDS,
   COMPARISON_LIST_DEFAULTS,
+  COMPARISON_LIST_HEADER_WIDTHS,
   COMPARISON_LIST_LIMITS,
   COMPARISON_LIST_PADDINGS,
   toSanityList,
@@ -141,6 +142,20 @@ export default defineType({
         direction: 'horizontal',
       },
       initialValue: COMPARISON_LIST_DEFAULTS.background,
+    }),
+    defineField({
+      name: 'headerWidth',
+      title: 'Heading width',
+      type: 'string',
+      group: 'layout',
+      description:
+        'Width of the eyebrow, heading and text above the table. Narrow keeps them to the middle two thirds from tablet up, so a long heading wraps onto two lines (live playground page). Phones always use the full width.',
+      options: {
+        list: toSanityList(COMPARISON_LIST_HEADER_WIDTHS),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: COMPARISON_LIST_DEFAULTS.headerWidth,
     }),
     defineField({
       name: 'paddingTop',

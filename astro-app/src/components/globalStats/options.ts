@@ -7,6 +7,8 @@
  * them. Both designs read the same data.
  */
 
+import { STANDALONE_TWO_COLUMN_PADDINGS } from '../standaloneTwoColumn/options';
+
 export const GLOBAL_STATS_DESIGNS = [
   {
     title: 'Map (navy)',
@@ -25,6 +27,12 @@ export const GLOBAL_STATS_DESIGNS = [
     description:
       'The same card as on the live feature pages: soft blue band with no space above, the card edge to edge on phones with smaller captions.',
   },
+  {
+    title: 'Card with icons (industry sub-pages)',
+    value: 'cardIndustry',
+    description:
+      'The same card on white with 80px above and 48px below, inset on phones. Takes an optional decorative background image.',
+  },
 ] as const;
 
 export type GlobalStatsDesign = (typeof GLOBAL_STATS_DESIGNS)[number]['value'];
@@ -38,4 +46,25 @@ function isGlobalStatsDesign(value: unknown): value is GlobalStatsDesign {
 
 export function resolveGlobalStatsDesign(value: string | undefined | null): GlobalStatsDesign {
   return isGlobalStatsDesign(value) ? value : GLOBAL_STATS_DEFAULT_DESIGN;
+}
+
+/**
+ * Optional space above, card designs only: the shared padding steps
+ * (Default 80px, 48px on phones; Small 40px; None). Unset keeps the design's
+ * own space: 24px for the homepage card, none for the feature-page card, the
+ * default step for the industry sub-page card.
+ */
+export const GLOBAL_STATS_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
+
+export type GlobalStatsPadding = (typeof GLOBAL_STATS_PADDINGS)[number]['value'];
+
+/** Undefined when unset or unknown, so existing blocks keep the design's own space. */
+export function resolveGlobalStatsPadding(
+  value: string | undefined | null,
+): GlobalStatsPadding | undefined {
+  return GLOBAL_STATS_PADDINGS.find((option) => option.value === value)?.value;
+}
+
+export function isGlobalStatsCardDesign(design: GlobalStatsDesign): boolean {
+  return design !== 'map';
 }

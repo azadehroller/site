@@ -70,3 +70,8 @@ export const EmptyRegionFallsBack: Story = {
     logoSet: { ...globalLogoSet, logos: { ...globalLogoSet.logos, uk: [] } },
   },
 };
+
+/** Strip starts and ends 32px further in from 768px (live industry sub-pages). */
+export const Inset: Story = {
+  args: { ...lightLogoCarouselProps, _key: 'inset', style: 'feature', inset: true },
+};

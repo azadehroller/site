@@ -5,6 +5,7 @@ import {
   BENEFIT_LIST_BACKGROUNDS,
   BENEFIT_LIST_DEFAULTS,
   BENEFIT_LIST_HEADING_LEVELS,
+  BENEFIT_LIST_IMAGE_HEIGHTS,
   BENEFIT_LIST_IMAGE_RATIO,
   BENEFIT_LIST_IMAGE_SIDES,
   BENEFIT_LIST_LIMITS,
@@ -245,6 +246,18 @@ export default defineType({
         direction: 'horizontal',
       },
       initialValue: BENEFIT_LIST_DEFAULTS.imageSide,
+    }),
+    // No initial value: unset follows the text, as every block before this option.
+    defineField({
+      name: 'imageHeight',
+      title: 'Image height',
+      type: 'string',
+      group: 'layout',
+      description: 'On wide screens. Leave empty to follow the height of the benefits.',
+      options: {
+        list: toSanityList(BENEFIT_LIST_IMAGE_HEIGHTS),
+        layout: 'dropdown',
+      },
     }),
     defineField({
       name: 'background',

@@ -93,10 +93,24 @@ export const STANDALONE_TWO_COLUMN_EYEBROW_COLORS = [
   { title: 'White', value: 'white', themes: ['dark'] },
 ] as const;
 
+/**
+ * Heading look. Normal follows the level (as an H1 the live homepage and
+ * feature-page hero: 36px on phones, 48px with tight 1.12 lines from 768px;
+ * otherwise the section size). Section, Large and Title ignore the level, so
+ * a hero H1 can take the look live gives that page: live's h2-heading (28px
+ * on phones, 48px desktop), h1-heading (36px on phones, up to 58px desktop)
+ * or the h1 element of the industry-page heroes (Title: 40px on phones, 48px
+ * from 768px, 1.25 lines throughout; the One Column block's H1 look). Medium
+ * is live's h3-heading (26px on phones, 40px desktop) on the industries index.
+ * Retired values ("big", "bigger") were identical to Normal and still render
+ * as Normal.
+ */
 export const STANDALONE_TWO_COLUMN_HEADING_SIZES = [
-  { title: 'Normal', value: 'normal' },
-  { title: 'Big', value: 'big' },
-  { title: 'Bigger', value: 'bigger' },
+  { title: 'Normal (set by the heading level)', value: 'normal' },
+  { title: 'Section (smaller hero, same as section headings)', value: 'section' },
+  { title: 'Large (bigger hero)', value: 'large' },
+  { title: 'Title (industry-page hero: 48px, 40px on phones)', value: 'title' },
+  { title: 'Medium (40px, 26px on phones)', value: 'medium' },
 ] as const;
 
 /**
@@ -129,7 +143,73 @@ export const STANDALONE_TWO_COLUMN_BODY_SIZES = [
 export const STANDALONE_TWO_COLUMN_LAYOUTS = [
   { title: 'Equal columns', value: 'equal' },
   { title: 'Bigger left column', value: 'biggerLeft' },
+  { title: 'Bigger text column (7 of 12 columns)', value: 'widerText' },
+  { title: 'Bigger media column (7 of 12 columns)', value: 'widerMedia' },
 ] as const;
+
+/**
+ * Hero spacing of the live industry sub-pages. Unset keeps the block's usual
+ * spacing. Roomy: text starts 32px further in on desktop; on phones the
+ * image runs edge to edge with more space around the text. Compact: 24px
+ * between text and button, image tight to the text on phones. Compact, lower
+ * image: the same with 32px above the image.
+ */
+export const STANDALONE_TWO_COLUMN_HERO_SPACINGS = [
+  { title: 'Roomy (image edge to edge on phones)', value: 'roomy' },
+  { title: 'Compact', value: 'compact' },
+  { title: 'Compact, image 32px lower', value: 'compactLowImage' },
+] as const;
+
+/** Largest width of the image inside its column. */
+export const STANDALONE_TWO_COLUMN_IMAGE_WIDTHS = [
+  { title: 'Fill the column', value: 'full' },
+  { title: 'Up to 640px, centred', value: 'medium' },
+] as const;
+
+/**
+ * How heading lines break. Balanced evens out the lines; Fill uses the whole
+ * width before it breaks (live industry sub-page headings). Shared with the
+ * One Column block and the CTA Band.
+ */
+export const STANDALONE_TWO_COLUMN_HEADING_WRAPS = [
+  { title: 'Balanced lines', value: 'balance' },
+  { title: 'Fill the width', value: 'fill' },
+] as const;
+
+/** Quote text: 16px, or the 18px customer-story quote with more space around it. */
+export const STANDALONE_TWO_COLUMN_QUOTE_SIZES = [
+  { title: 'Normal (16px)', value: 'normal' },
+  { title: 'Large (18px, customer stories)', value: 'large' },
+] as const;
+
+/**
+ * Quote image: a customer logo beside the name (contained, up to 130px wide)
+ * or a round 72px portrait of the person above the quote (live industries
+ * index). Unset is the logo.
+ */
+export const STANDALONE_TWO_COLUMN_QUOTE_IMAGE_STYLES = [
+  { title: 'Logo, beside the name', value: 'logo' },
+  { title: 'Round portrait, above the quote', value: 'portrait' },
+] as const;
+
+/**
+ * Where the quote sits. Other column needs a block without media: heading on
+ * one side, quote on the other (live industries index). With media the quote
+ * stays under the text.
+ */
+export const STANDALONE_TWO_COLUMN_QUOTE_PLACEMENTS = [
+  { title: 'Under the text', value: 'content' },
+  { title: 'In the other column (blocks without media)', value: 'column' },
+] as const;
+
+/** Line beside the quote: red, or the blue of the live industries index. */
+export const STANDALONE_TWO_COLUMN_QUOTE_LINE_COLORS = [
+  { title: 'Red', value: 'red' },
+  { title: 'Blue', value: 'blue' },
+] as const;
+
+/** Page-specific review badges (used instead of the global set). */
+export const STANDALONE_TWO_COLUMN_CUSTOM_BADGES_MAX = 4;
 
 export const STANDALONE_TWO_COLUMN_ROW_MODES = [
   { title: 'Single', value: 'single' },
@@ -142,10 +222,12 @@ export const STANDALONE_TWO_COLUMN_ROW_MODES = [
  */
 export const STANDALONE_TWO_COLUMN_BUTTON_STYLES = [
   { title: 'Transparent with red arrow', value: 'transparentRedArrow', kind: 'arrow' },
+  { title: 'Transparent with red arrow before the text', value: 'transparentRedArrowLeading', kind: 'arrow' },
   { title: 'Transparent with blue arrow', value: 'transparentBlueArrow', kind: 'arrow' },
   { title: 'Red', value: 'red', kind: 'pill' },
   { title: 'Blue', value: 'blue', kind: 'pill' },
   { title: 'Blue with arrow', value: 'blueArrow', kind: 'pill' },
+  { title: 'Navy (white on dark backgrounds)', value: 'navy', kind: 'pill' },
   { title: 'White (for dark backgrounds)', value: 'white', kind: 'pill' },
   { title: 'Outlined', value: 'outlined', kind: 'pill' },
 ] as const;
@@ -169,6 +251,12 @@ export const STANDALONE_TWO_COLUMN_DEFAULTS = {
   backgroundPosition: 'center',
   backgroundSize: 'cover',
   buttonAction: 'link',
+  imageWidth: 'full',
+  headingWrap: 'balance',
+  quoteSize: 'normal',
+  quoteImageStyle: 'logo',
+  quotePlacement: 'content',
+  quoteLineColor: 'red',
 } as const;
 
 type OptionValue<T extends readonly { value: string }[]> = T[number]['value'];
@@ -192,6 +280,13 @@ export type StandaloneTwoColumnHeadingLevel = OptionValue<typeof STANDALONE_TWO_
 export type StandaloneTwoColumnPadding = OptionValue<typeof STANDALONE_TWO_COLUMN_PADDINGS>;
 export type StandaloneTwoColumnBodySize = OptionValue<typeof STANDALONE_TWO_COLUMN_BODY_SIZES>;
 export type StandaloneTwoColumnButtonStyle = OptionValue<typeof STANDALONE_TWO_COLUMN_BUTTON_STYLES>;
+export type StandaloneTwoColumnHeroSpacing = OptionValue<typeof STANDALONE_TWO_COLUMN_HERO_SPACINGS>;
+export type StandaloneTwoColumnImageWidth = OptionValue<typeof STANDALONE_TWO_COLUMN_IMAGE_WIDTHS>;
+export type StandaloneTwoColumnHeadingWrap = OptionValue<typeof STANDALONE_TWO_COLUMN_HEADING_WRAPS>;
+export type StandaloneTwoColumnQuoteSize = OptionValue<typeof STANDALONE_TWO_COLUMN_QUOTE_SIZES>;
+export type StandaloneTwoColumnQuoteImageStyle = OptionValue<typeof STANDALONE_TWO_COLUMN_QUOTE_IMAGE_STYLES>;
+export type StandaloneTwoColumnQuotePlacement = OptionValue<typeof STANDALONE_TWO_COLUMN_QUOTE_PLACEMENTS>;
+export type StandaloneTwoColumnQuoteLineColor = OptionValue<typeof STANDALONE_TWO_COLUMN_QUOTE_LINE_COLORS>;
 export type StandaloneTwoColumnButtonKind = (typeof STANDALONE_TWO_COLUMN_BUTTON_STYLES)[number]['kind'];
 
 export type StandaloneTwoColumnThemedOption = {
@@ -310,6 +405,73 @@ export function resolveStandaloneTwoColumnLayout(
     STANDALONE_TWO_COLUMN_LAYOUTS,
     raw,
     STANDALONE_TWO_COLUMN_DEFAULTS.layout,
+  );
+}
+
+/** Undefined when unset or unknown, so existing blocks keep their spacing. */
+export function resolveStandaloneTwoColumnHeroSpacing(
+  raw: string | undefined,
+): StandaloneTwoColumnHeroSpacing | undefined {
+  return STANDALONE_TWO_COLUMN_HERO_SPACINGS.find((option) => option.value === raw)?.value;
+}
+
+export function resolveStandaloneTwoColumnImageWidth(
+  raw: string | undefined,
+): StandaloneTwoColumnImageWidth {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_IMAGE_WIDTHS,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.imageWidth,
+  );
+}
+
+export function resolveStandaloneTwoColumnHeadingWrap(
+  raw: string | undefined,
+): StandaloneTwoColumnHeadingWrap {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_HEADING_WRAPS,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.headingWrap,
+  );
+}
+
+export function resolveStandaloneTwoColumnQuoteSize(
+  raw: string | undefined,
+): StandaloneTwoColumnQuoteSize {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_QUOTE_SIZES,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.quoteSize,
+  );
+}
+
+export function resolveStandaloneTwoColumnQuoteImageStyle(
+  raw: string | undefined,
+): StandaloneTwoColumnQuoteImageStyle {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_QUOTE_IMAGE_STYLES,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.quoteImageStyle,
+  );
+}
+
+export function resolveStandaloneTwoColumnQuotePlacement(
+  raw: string | undefined,
+): StandaloneTwoColumnQuotePlacement {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_QUOTE_PLACEMENTS,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.quotePlacement,
+  );
+}
+
+export function resolveStandaloneTwoColumnQuoteLineColor(
+  raw: string | undefined,
+): StandaloneTwoColumnQuoteLineColor {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_QUOTE_LINE_COLORS,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.quoteLineColor,
   );
 }
 
@@ -488,7 +650,7 @@ export function standaloneTwoColumnButtonAppearance(
 ): {
   kind: 'primary' | 'tertiary' | 'quaternary';
   tone: 'red' | 'blue' | 'navy' | 'white' | 'inherit';
-  icon: 'none' | 'trailing' | 'outsideTrailing';
+  icon: 'none' | 'trailing' | 'outsideLeading' | 'outsideTrailing';
   iconTone?: 'red' | 'blue';
   stretch: boolean;
 } {
@@ -499,6 +661,9 @@ export function standaloneTwoColumnButtonAppearance(
       return { kind: 'primary', tone: 'blue', icon: 'none', stretch: true };
     case 'blueArrow':
       return { kind: 'primary', tone: 'blue', icon: 'trailing', stretch: true };
+    case 'navy':
+      // Same rule as the CTA band button: navy would disappear on a dark section.
+      return { kind: 'primary', tone: theme === 'dark' ? 'white' : 'navy', icon: 'none', stretch: true };
     case 'white':
       return { kind: 'primary', tone: 'white', icon: 'none', stretch: true };
     case 'outlined':
@@ -514,6 +679,14 @@ export function standaloneTwoColumnButtonAppearance(
         tone: 'inherit',
         icon: 'outsideTrailing',
         iconTone: 'blue',
+        stretch: false,
+      };
+    case 'transparentRedArrowLeading':
+      return {
+        kind: 'quaternary',
+        tone: 'inherit',
+        icon: 'outsideLeading',
+        iconTone: 'red',
         stretch: false,
       };
     case 'transparentRedArrow':

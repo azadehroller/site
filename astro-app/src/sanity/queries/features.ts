@@ -1615,6 +1615,7 @@ export async function getFeature(slug: string, request?: Request) {
           }
         }
       },
+      headerTheme,
       announcementBar
     }`,
     params: { slug },

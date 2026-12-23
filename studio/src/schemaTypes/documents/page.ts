@@ -1,6 +1,7 @@
 import {defineField, defineType} from 'sanity'
 import {orderRankField, orderRankOrdering} from '@sanity/orderable-document-list'
 import {seoFields, seoGroup} from '../objects/seoFields'
+import {headerThemeField} from '../objects/headerThemeField'
 
 export default defineType({
   name: 'page',
@@ -120,22 +121,7 @@ export default defineType({
       initialValue: 'default',
     }),
 
-    defineField({
-      name: 'headerTheme',
-      title: 'Header Theme',
-      type: 'string',
-      group: 'settings',
-      description: 'Set the header theme for this page. This affects the header appearance.',
-      options: {
-        list: [
-          { title: 'Dark', value: 'dark' },
-          { title: 'Light', value: 'light' },
-          { title: 'Industry Report', value: 'industry_report' },
-        ],
-        layout: 'radio',
-      },
-      initialValue: 'light',
-    }),
+    headerThemeField(),
     // SEO
     ...seoFields,
   ],

@@ -168,3 +168,118 @@ export const listProps: StandaloneOneColumnProps = {
     },
   ],
 };
+
+/*
+ * E3 image and DQ-9 boxed card. The image is the shared placeholder; on the
+ * live bowling page it is the ROLLER x QubicaAMF logo lockup (SVG, 488 x 40).
+ */
+
+/**
+ * Live bowling QubicaAMF promo (static, no animated stream): a dark blue card
+ * on light blue, logo lockup above an H2, the live text with its two links,
+ * blue "Learn more" button. Copy is the live text.
+ */
+export const boxedPromoProps: StandaloneOneColumnProps = {
+  _key: 'boxedPromo',
+  theme: 'dark',
+  background: 'darkBlue',
+  textColor: 'white',
+  alignment: 'center',
+  boxed: 'lightBlue',
+  image: {
+    asset: { url: storyImage.asset.url, metadata: { dimensions: { width: 488, height: 40 } } },
+    alt: 'ROLLER and QubicaAMF logos',
+  },
+  imagePosition: 'above',
+  imageWidth: 'small',
+  heading: { text: 'Unify the guest experience', level: 'h2' },
+  body: [
+    {
+      _type: 'block',
+      _key: 'p1',
+      style: 'normal',
+      markDefs: [
+        { _key: 'partner', _type: 'link', href: '/partners/qubicaamf' },
+        { _key: 'qubica', _type: 'link', href: 'https://www.qubicaamfbowling.com/', openInNewTab: true },
+      ],
+      children: [
+        { _type: 'span', _key: 's1', text: 'ROLLER now ', marks: [] },
+        { _type: 'span', _key: 's2', text: 'integrates', marks: ['partner'] },
+        { _type: 'span', _key: 's3', text: ' with ', marks: [] },
+        { _type: 'span', _key: 's4', text: "QubicaAMF's", marks: ['qubica'] },
+        {
+          _type: 'span',
+          _key: 's5',
+          text: " Conqueror X. One check-in activates the lane, and lane status updates in real time so you always know what's free.",
+          marks: [],
+        },
+      ],
+    },
+  ],
+  bodySize: 'large',
+  buttons: [{ _key: 'b1', label: 'Learn more', style: 'blue', link: { href: '/partners/qubicaamf' } }],
+};
+
+/** Image below the text (a logo wall under an intro), full column width, before the button. */
+export const imageBelowProps: StandaloneOneColumnProps = {
+  ...userReviewsIntroProps,
+  _key: 'imageBelow',
+  background: 'softBlue',
+  image: {
+    asset: { url: storyImage.asset.url, metadata: { dimensions: { width: 1248, height: 400 } } },
+    alt: 'Logos of 24 ROLLER customers',
+  },
+  imagePosition: 'below',
+  imageWidth: 'full',
+  buttons: [{ _key: 'b1', label: 'Read the reviews', style: 'transparentRedArrow', link: { href: '#' } }],
+};
+
+/** Left aligned, small image above (a partner logo on the start edge), no card. */
+export const leftImageAboveProps: StandaloneOneColumnProps = {
+  ...leftIntroProps,
+  _key: 'leftImageAbove',
+  image: {
+    asset: { url: storyImage.asset.url, metadata: { dimensions: { width: 488, height: 40 } } },
+    alt: 'ROLLER and QubicaAMF logos',
+  },
+  imagePosition: 'above',
+  imageWidth: 'small',
+};
+
+/** Live /industries hero: H1 at the section size (48px, 28px on phones), text over the full column. */
+export const industriesIndexHeroProps: StandaloneOneColumnProps = {
+  _key: 'industriesIndexHero',
+  theme: 'dark',
+  background: 'darkBlue',
+  textColor: 'white',
+  alignment: 'center',
+  heading: { text: 'Our business is built for your business', level: 'h1', size: 'section' },
+  body: storyParagraph(
+    'With over a decade of experience in the attractions industry, we understand the opportunities and challenges unique to your venue. We help the world’s leading attractions businesses boost revenue, save time and deliver unforgettable guest experiences.',
+    'With ROLLER’s all-in-one platform, you can worry less about operations and spend more time connecting with guests.',
+  ),
+  bodySize: 'large',
+  textWidth: 'wide',
+  buttons: [{ _key: 'b1', label: 'Get started', style: 'blue', link: { href: '/get-started' } }],
+  paddingBottom: 'small',
+};
+
+/** Live /industries logo wall: image only, light blue, no space above or below (E3). */
+export const logoWallProps: StandaloneOneColumnProps = {
+  _key: 'logoWall',
+  theme: 'light',
+  background: 'lightBlue',
+  textColor: 'navy',
+  alignment: 'center',
+  image: {
+    asset: {
+      url: 'https://cdn.sanity.io/images/rh0t6x75/production/fb82edbc6aacc6ef70afc3f2661a8cf326766f83-2000x426.png',
+      metadata: { dimensions: { width: 2000, height: 426 } },
+    },
+    alt: 'Customer logos: DEFY, American Dream, Altitude, Sky Zone, Jump In by AirHop, Chipmunks, Flip Out and Oakvale Wildlife Park',
+  },
+  imagePosition: 'below',
+  imageWidth: 'full',
+  paddingTop: 'none',
+  paddingBottom: 'none',
+};

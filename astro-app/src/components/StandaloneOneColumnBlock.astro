@@ -1,15 +1,24 @@
 ---
 /**
  * Standalone One Column Block
- * One column of copy, no media: optional eyebrow, heading (H1 to H4), rich
- * text and up to two buttons, centred (default) or left aligned. The live
+ * One column of copy: optional eyebrow, heading (H1 to H4), rich text and up
+ * to two buttons, centred (default) or left aligned. The live
  * heading-composition section intro (BLK-02), e.g. features index
  * "USER REVIEWS / See what other operators have to say".
  *
  * Theme, backgrounds, colours, sizes, spacing and buttons share the
- * Standalone Two Column options, resolvers and link helper. Two additions of
- * its own serve text-only heroes (live roller.software/features): the navy
- * gradient background and the extra large paragraph size.
+ * Standalone Two Column options, resolvers and link helper. Additions of its
+ * own: the navy gradient background and the extra large paragraph size
+ * (text-only heroes, live roller.software/features); an optional image above
+ * or below the text with alt text (E3: logo lockup, logo wall); and a boxed
+ * card (DQ-9: live bowling QubicaAMF promo, a static version of the live
+ * card, no animated stream).
+ *
+ * Markup: <section> (padding, alignment) > .surface > .inner. Without a card
+ * the section carries the background and the surface is `display: contents`
+ * (no box, same layout as before the card option). With a card the section
+ * takes the surround colour and the surface becomes the card, carrying the
+ * background, background image, theme and text colour.
  */
 import { PortableText } from 'astro-portabletext';
 import type { PortableTextBlock } from '@portabletext/types';
@@ -28,12 +37,19 @@ import {
   resolveStandaloneOneColumnBackgroundPosition,
   resolveStandaloneOneColumnBackgroundSize,
   resolveStandaloneOneColumnBodySize,
+  resolveStandaloneOneColumnBoxed,
   resolveStandaloneOneColumnButtonAction,
+  resolveStandaloneOneColumnButtonPosition,
   resolveStandaloneOneColumnButtonStyle,
   resolveStandaloneOneColumnEyebrowColor,
   resolveStandaloneOneColumnHeadingLevel,
+  resolveStandaloneOneColumnHeadingSize,
+  resolveStandaloneOneColumnHeadingWrap,
+  resolveStandaloneOneColumnImagePosition,
+  resolveStandaloneOneColumnImageWidth,
   resolveStandaloneOneColumnPadding,
   resolveStandaloneOneColumnTextColor,
+  resolveStandaloneOneColumnTextWidth,
   resolveStandaloneOneColumnTheme,
   standaloneOneColumnButtonAppearance,
   STANDALONE_ONE_COLUMN_LIMITS,
@@ -56,7 +72,13 @@ const {
   heading,
   body,
   bodySize: rawBodySize,
+  textWidth: rawTextWidth,
   buttons,
+  buttonPosition: rawButtonPosition,
+  image,
+  imagePosition: rawImagePosition,
+  imageWidth: rawImageWidth,
+  boxed: rawBoxed,
   documentId,
   documentType,
 } = Astro.props;
@@ -71,7 +93,11 @@ const paddingTop = resolveStandaloneOneColumnPadding(cleanStega(rawPaddingTop));
 const paddingBottom = resolveStandaloneOneColumnPadding(cleanStega(rawPaddingBottom));
 // The level drives the look too: H1 gets the hero size, H2 to H4 the section size.
 const HeadingTag = resolveStandaloneOneColumnHeadingLevel(cleanStega(heading?.level));
+const headingSize = resolveStandaloneOneColumnHeadingSize(cleanStega(heading?.size));
+const headingWrap = resolveStandaloneOneColumnHeadingWrap(cleanStega(heading?.wrap));
 const bodySize = resolveStandaloneOneColumnBodySize(cleanStega(rawBodySize));
+const isWideText =
+  bodySize === 'xlarge' || resolveStandaloneOneColumnTextWidth(cleanStega(rawTextWidth)) === 'wide';
 const eyebrowColor = resolveStandaloneOneColumnEyebrowColor(cleanStega(eyebrow?.color), theme);
 const isDark = isStandaloneOneColumnDarkTheme(theme);
 
@@ -88,6 +114,39 @@ const visibleButtons = (buttons ?? [])
   .slice(0, STANDALONE_ONE_COLUMN_LIMITS.buttonsMax);
 const hasCopy = Boolean(eyebrowText || headingText || bodyBlocks.length > 0);
 
+// ─── Optional image (E3) ──────────────────────────────────────────────────
+// SVGs (logo lockups) are served as-is: vector, sharp at any size. Rasters
+// get candidates from half to twice the chosen max width; the helper drops
+// any wider than the original. An H1 block is the page hero, so its image
+// loads eagerly; elsewhere it loads lazily.
+const imagePosition = resolveStandaloneOneColumnImagePosition(cleanStega(rawImagePosition));
+const imageWidth = resolveStandaloneOneColumnImageWidth(cleanStega(rawImageWidth));
+const rawImageUrl = cleanStega(image?.asset?.url);
+const imageIsSvg = /\.svg($|\?)/i.test(rawImageUrl);
+const imageDims = image?.asset?.metadata?.dimensions;
+const contentImage = imageIsSvg
+  ? { src: rawImageUrl, srcset: undefined, width: imageDims?.width, height: imageDims?.height }
+  : buildResponsiveImage(image, [0.5, 1, 1.5, 2].map((factor) => Math.round(imageWidth.px * factor)));
+const hasImage = Boolean(contentImage?.src);
+const imageAttrs = hasImage
+  ? {
+      src: contentImage?.src,
+      srcset: contentImage?.srcset,
+      // Upper bound: the column is narrower inside a card or on phones.
+      sizes: contentImage?.srcset ? `(min-width: ${imageWidth.px + 128}px) ${imageWidth.px}px, calc(100vw - 64px)` : undefined,
+      width: contentImage?.width,
+      height: contentImage?.height,
+      alt: cleanStega(image?.alt).trim() || '',
+      loading: HeadingTag === 'h1' ? ('eager' as const) : ('lazy' as const),
+      decoding: 'async' as const,
+      class: `image image--${imageWidth.value} image--${imagePosition}`,
+    }
+  : null;
+
+// ─── Boxed card (DQ-9) ────────────────────────────────────────────────────
+const boxed = resolveStandaloneOneColumnBoxed(cleanStega(rawBoxed));
+const isBoxed = boxed !== 'none';
+
 const visualEditing = isVisualEditingEnabled();
 const hasVideoButton = visibleButtons.some(
   (btn) => resolveStandaloneOneColumnButtonAction(cleanStega(btn.action)) === 'wistia' && cleanStega(btn.wistiaId),
@@ -103,29 +162,53 @@ function fieldInfo(field: string): SanityEditInfo | null {
 
 // Decorative background image (CSS only, no alt text).
 const backgroundImageSrc = buildResponsiveImage(backgroundImage, [2000])?.src || '';
+const backgroundImageStyle = backgroundImageSrc ? `--s1c-bg-image: url("${backgroundImageSrc}")` : undefined;
 
-const sectionClass = [
+// Beside the text only makes sense with left aligned copy, no card and no
+// image between the text and the buttons.
+const buttonsBeside =
+  alignment === 'left' &&
+  !isBoxed &&
+  !(hasImage && imagePosition === 'below') &&
+  hasCopy &&
+  visibleButtons.length > 0 &&
+  resolveStandaloneOneColumnButtonPosition(cleanStega(rawButtonPosition)) === 'beside';
+
+// Background, background image, theme and text colour: on the section, or on
+// the card when boxed (the section then takes the surround colour).
+const surfaceClasses = [
   `bg-${background}`,
   backgroundImageSrc && 'has-bg-image',
   backgroundImageSrc && `bgpos-${backgroundPosition}`,
   backgroundImageSrc && `bgsize-${backgroundSize}`,
-  paddingTop !== 'default' && `pt-${paddingTop}`,
-  paddingBottom !== 'default' && `pb-${paddingBottom}`,
   isDark ? 'dark' : 'light',
   `text-${textColor}`,
+];
+
+const sectionClass = [
+  ...(isBoxed ? [`bg-${boxed}`] : surfaceClasses),
+  paddingTop !== 'default' && `pt-${paddingTop}`,
+  paddingBottom !== 'default' && `pb-${paddingBottom}`,
   `align-${alignment}`,
 ].filter(Boolean).join(' ');
+
+const surfaceClass = ['surface', ...(isBoxed ? ['card', ...surfaceClasses] : [])].filter(Boolean).join(' ');
 ---
 
-{(hasCopy || visibleButtons.length > 0) && (
+{(hasCopy || visibleButtons.length > 0 || hasImage) && (
   <section
     class={sectionClass}
-    style={backgroundImageSrc ? `--s1c-bg-image: url("${backgroundImageSrc}")` : undefined}
+    style={isBoxed ? undefined : backgroundImageStyle}
     {...createDataSanityAttrs(blockPath ? { id: documentId!, type: documentType!, path: blockPath } : null)}
   >
-    <div class="inner">
+    <div class={surfaceClass} style={isBoxed ? backgroundImageStyle : undefined}>
+    <div class:list={['inner', buttonsBeside && 'inner--beside']}>
+      {imageAttrs && imagePosition === 'above' && (
+        <img {...imageAttrs} {...createDataSanityAttrs(fieldInfo('image'))} />
+      )}
+
       {hasCopy && (
-        <div class:list={['copy', { 'copy--wide': bodySize === 'xlarge' }]}>
+        <div class:list={['copy', { 'copy--wide': isWideText }]}>
           {eyebrowText && (
             <strong class={`eyebrow eyebrow--${eyebrowColor}`} {...createDataSanityAttrs(fieldInfo('eyebrow'))}>
               {eyebrowColor === 'gradient' ? <span class="eyebrow__text">{eyebrowText}</span> : eyebrowText}
@@ -133,7 +216,9 @@ const sectionClass = [
           )}
 
           {headingText && (
-            <HeadingTag class="heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
+            <HeadingTag
+              class:list={['heading', headingSize === 'medium' && 'heading--medium', headingSize === 'section' && 'heading--section', headingWrap === 'fill' && 'heading--fill']}
+              {...createDataSanityAttrs(fieldInfo('heading'))}>
               {headingText}
             </HeadingTag>
           )}
@@ -144,6 +229,10 @@ const sectionClass = [
             </div>
           )}
         </div>
+      )}
+
+      {imageAttrs && imagePosition === 'below' && (
+        <img {...imageAttrs} {...createDataSanityAttrs(fieldInfo('image'))} />
       )}
 
       {visibleButtons.length > 0 && (
@@ -174,23 +263,36 @@ const sectionClass = [
         </div>
       )}
     </div>
+    </div>
   </section>
 )}
 
 {hasVideoButton && !visualEditing && <WistiaTrigger />}
 
 <style>
-  /* ─── Section root (same padding steps as the two-column block) ─────────── */
+  /* ─── Section root (same padding steps as the two-column block) ───────────
+     Live sets Proxima Nova on every module (the app's body font is Inter,
+     which is not loaded). Side gutter as live: 32px on phones, 48px from
+     721px, 64px from 768px. Default space above and below: 48px on phones,
+     80px from 768px (live about 48px at 390px). */
   section {
     container-type: inline-size;
     display: flex;
     justify-content: center;
-    padding-block: var(--spacing-20);
-    padding-inline: var(--spacing-12);
+    padding-block: var(--spacing-12);
+    padding-inline: var(--spacing-8);
+    font-family: var(--font-family-brand);
+  }
+
+  @media (min-width: 721px) {
+    section {
+      padding-inline: var(--spacing-12);
+    }
   }
 
   @media (min-width: 48rem) {
     section {
+      padding-block: var(--spacing-20);
       padding-inline: var(--spacing-16);
     }
   }
@@ -200,33 +302,127 @@ const sectionClass = [
   section.pb-small { padding-block-end: var(--spacing-10); }
   section.pb-none  { padding-block-end: 0; }
 
-  /* ─── Surfaces (same tokens as the two-column block) ────────────────────── */
-  section.bg-white     { background-color: var(--neutral-white); }
-  section.bg-lightBlue { background-color: var(--blue-99); }
-  section.bg-navy      { background-color: var(--primary-50); }
-  section.bg-darkBlue  { background-color: var(--blue-10); }
-  section.bg-softBlue  { background-color: var(--blue-95); }
+  /* ─── Surfaces (same tokens as the two-column block) ──────────────────────
+     On the section, or on the card when boxed (also the surround colours). */
+  .bg-white     { background-color: var(--neutral-white); }
+  .bg-lightBlue { background-color: var(--blue-99); }
+  .bg-navy      { background-color: var(--primary-50); }
+  .bg-darkBlue  { background-color: var(--blue-10); }
+  .bg-softBlue  { background-color: var(--blue-95); }
   /* Live hero gradient over solid navy. A background image, when set,
      replaces the gradient (rule below); the navy stays beneath it. */
-  section.bg-navyGradient {
+  .bg-navyGradient {
     background-color: var(--primary-50);
     background-image: var(--gradient-hero-navy);
   }
 
-  section.has-bg-image {
+  .has-bg-image {
     background-image: var(--s1c-bg-image);
     background-repeat: no-repeat;
   }
-  section.bgpos-center { background-position: center center; }
-  section.bgpos-top    { background-position: center top; }
-  section.bgpos-bottom { background-position: center bottom; }
-  section.bgsize-cover   { background-size: cover; }
-  section.bgsize-contain { background-size: contain; }
+  .bgpos-center { background-position: center center; }
+  .bgpos-top    { background-position: center top; }
+  .bgpos-bottom { background-position: center bottom; }
+  .bgsize-cover   { background-size: cover; }
+  .bgsize-contain { background-size: contain; }
 
-  section.text-navy      { color: var(--primary-50); }
-  section.text-dark      { color: var(--blue-10); }
-  section.text-white     { color: var(--neutral-white); }
-  section.text-lightBlue { color: var(--primary-20); }
+  .text-navy      { color: var(--primary-50); }
+  .text-dark      { color: var(--blue-10); }
+  .text-white     { color: var(--neutral-white); }
+  .text-lightBlue { color: var(--primary-20); }
+
+  /* Without a card the surface makes no box: the section lays out .inner
+     exactly as before the card option existed. */
+  .surface {
+    display: contents;
+  }
+
+  /* ─── Boxed card (DQ-9, live `.centred-hero--boxed`) ──────────────────────
+     Up to 1250px wide (live 1248), 32px corners, soft blue-tinted shadow.
+     Padding 56px top, 40px bottom and 32px sides on phones; 64px top and
+     bottom from 768px. Static: live's animated stream and its top fade are
+     not built. */
+  .card {
+    display: flex;
+    justify-content: center;
+    width: 100%;
+    max-inline-size: var(--container-xlg);
+    padding-block: var(--spacing-14) var(--spacing-10);
+    padding-inline: var(--spacing-8);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadown-onlight);
+    overflow: hidden;
+  }
+
+  @media (min-width: 48rem) {
+    .card {
+      padding-block: var(--spacing-16);
+    }
+  }
+
+  /* Live card rhythm: 24px between image, text and buttons on phones (40px
+     under the image), 48px from 768px; 16px between heading and text. */
+  .card .inner {
+    gap: var(--spacing-6);
+  }
+
+  .card .copy {
+    gap: var(--spacing-4);
+  }
+
+  .card .image--above {
+    margin-block-end: var(--spacing-4);
+  }
+
+  @media (min-width: 48rem) {
+    .card .inner {
+      gap: var(--spacing-12);
+    }
+
+    .card .image--above {
+      margin-block-end: 0;
+    }
+  }
+
+  /* Card heading: 24px on small phones, 40px from 480px (live 433px), 1.25
+     line height (live 30px and 50px). */
+  .card .heading {
+    font-size: var(--font-size-24);
+  }
+
+  @media (min-width: 480px) {
+    .card .heading {
+      font-size: var(--font-size-40);
+    }
+  }
+
+  /* Card text keeps the body line height (1.5: live 27px at 18px, 24px at
+     16px); the base p rule would set 1.4. */
+  .card .body :global(p) {
+    line-height: inherit;
+  }
+
+  /* Live keeps the card button at its own width on phones (other pill
+     buttons fill narrow columns). */
+  .card .actions :global(.btn--stretch) {
+    width: auto;
+  }
+
+  /* ─── Image (E3) ──────────────────────────────────────────────────────────
+     Its own size (the width attribute, so a lazy image has a box before it
+     loads), never upscaled, capped at the chosen width and the column; the
+     height follows the ratio. Left aligned sits at the start, centred in the
+     middle (.inner aligns). */
+  .image {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  .image--small  { max-inline-size: min(100%, var(--container-sm)); }
+  .image--medium { max-inline-size: min(100%, var(--container-md)); }
+  .image--large  { max-inline-size: min(100%, var(--container-lg)); }
+  .image--full   { max-inline-size: min(100%, var(--container-xl)); }
 
   /* ─── Column ────────────────────────────────────────────────────────────
      The heading may use the wider container (1012px; live centred intros
@@ -260,16 +456,64 @@ const sectionClass = [
     min-width: 0;
   }
 
-  /* Hero intro (extra large paragraph): heading and text may use the full
+  /* Wide text, or a hero intro (extra large paragraph): heading and text may use the full
      1312px column, as on the live /features hero (two lines at 1440px). */
   .copy--wide {
     max-inline-size: var(--container-xl);
+  }
+
+  .copy--wide .body {
+    max-inline-size: none;
   }
 
   @container (min-width: 512px) {
     .inner {
       gap: var(--spacing-10);
     }
+  }
+
+  /* Buttons beside the text from 768px: text on live's 9 of 12 columns (28px
+     gutters), buttons from column 10, centred on the text. An image keeps a
+     row of its own. As live: 16px under the text, 32px under the button on
+     phones. */
+  .inner--beside {
+    padding-block-end: var(--spacing-8);
+  }
+
+  .inner--beside .copy {
+    padding-block-end: var(--spacing-4);
+  }
+
+  @media (min-width: 48rem) {
+    .inner--beside {
+      flex-flow: row wrap;
+      align-items: center;
+      gap: var(--spacing-7);
+      padding-block-end: 0;
+    }
+
+    .inner--beside .copy {
+      /* The base rule inherits the row's centring. */
+      align-items: flex-start;
+      flex: 0 1 calc((100% - 11 * var(--spacing-7)) / 12 * 9 + 8 * var(--spacing-7));
+      max-inline-size: none;
+    }
+
+    .inner--beside .body {
+      max-inline-size: none;
+    }
+
+    .inner--beside .actions {
+      width: auto;
+    }
+
+    .inner--beside .image {
+      margin-inline-end: 100%;
+    }
+  }
+
+  .inner--beside .body :global(p) {
+    line-height: inherit;
   }
 
   /* ─── Eyebrow (never a heading) ─────────────────────────────────────────── */
@@ -328,16 +572,31 @@ const sectionClass = [
     color: inherit;
   }
 
+  .heading--fill {
+    text-wrap: wrap;
+  }
+
+  /* Medium: live closing text, 40px from 768px and about 25px on phones. */
+  .heading--medium {
+    font-size: calc(var(--font-size-28) * var(--phone-rem-scale));
+  }
+
+  @media (min-width: 48rem) {
+    .heading--medium {
+      font-size: var(--font-size-40);
+    }
+  }
+
   /* As the page h1 it follows the live heading-composition h1 (the
      /features hero): 40px on phones, 48px from 768px, 1.25 line height
      (live 40/50px and 48/60px). Live sets these in px, so unlike most
      tokens here they are not multiplied by --phone-rem-scale. */
-  h1.heading {
+  h1.heading:not(.heading--section) {
     font-size: var(--font-size-40);
   }
 
   @media (min-width: 48rem) {
-    h1.heading {
+    h1.heading:not(.heading--section) {
       font-size: var(--font-size-48);
     }
   }

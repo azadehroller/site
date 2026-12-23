@@ -28,7 +28,7 @@ import {
  * 2. Create a webhook for EACH platform you want to keep fresh:
  *    - URL: https://<host>/api/revalidate
  *    - Trigger on: Create, Update, Delete
- *    - Filter: _type in ["post", "page", "landingPage", "homepage", "industry", "industriesLandingPage", "feature", "featuresLandingPage", "featureIndustryList", "productPage", "productLandingPage", "header", "footer", "siteSettings"]
+ *    - Filter: _type in ["post", "page", "landingPage", "homepage", "industry", "industriesLandingPage", "feature", "featuresLandingPage", "featureIndustryList", "globalStats", "productPage", "productLandingPage", "header", "footer", "siteSettings"]
  *    - Secret: (generate a secure random string)
  *
  * Required env vars per platform:
@@ -121,6 +121,7 @@ function getUrlsForDocument(doc: any): string[] {
     case 'header':
     case 'footer':
     case 'siteSettings':
+    case 'globalStats': // holds the customer count, used in text on any page
       // Global components - invalidate everything
       urls.push(`${baseUrl}/*`);
       break;

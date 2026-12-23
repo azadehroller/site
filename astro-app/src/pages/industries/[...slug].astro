@@ -58,7 +58,7 @@ const documentId = industry?._id || '';
 const documentType = 'industry';
 ---
 
-<Layout title={industry?.title || "Industry"} seo={pageSeo(industry)} announcementBar={industry?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={industry?.title || "Industry"} seo={pageSeo(industry)} headerTheme={industry?.headerTheme} announcementBar={industry?.announcementBar} layoutSanity={layoutSanity}>
   {industry?.sections?.map((section) => {
     if (section._type === "columnsBlock") {
       const columnsBlock = section as ColumnsBlock;
@@ -145,7 +145,7 @@ const documentType = 'industry';
     } else if (section._type === "testimonialCarouselReference") {
       return <TestimonialCarouselBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "globalStatsBlock") {
-        return <GlobalStatsBlock language={section.language} design={section.design} />;
+        return <GlobalStatsBlock language={section.language} design={section.design} paddingTop={section.paddingTop} backgroundImage={section.backgroundImage} />;
     } else if (section._type === "twoColumnSection") {
       return <TwoColumnSection {...section} documentId={documentId} documentType={documentType} />;
     }

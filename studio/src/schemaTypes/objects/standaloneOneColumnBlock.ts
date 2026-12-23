@@ -6,12 +6,19 @@ import {
   STANDALONE_ONE_COLUMN_BACKGROUND_SIZES,
   STANDALONE_ONE_COLUMN_BACKGROUNDS,
   STANDALONE_ONE_COLUMN_BODY_SIZES,
+  STANDALONE_ONE_COLUMN_BOXED,
+  STANDALONE_ONE_COLUMN_BUTTON_POSITIONS,
   STANDALONE_ONE_COLUMN_DEFAULTS,
   STANDALONE_ONE_COLUMN_EYEBROW_COLORS,
   STANDALONE_ONE_COLUMN_HEADING_LEVELS,
+  STANDALONE_ONE_COLUMN_HEADING_SIZES,
+  STANDALONE_ONE_COLUMN_HEADING_WRAPS,
+  STANDALONE_ONE_COLUMN_IMAGE_POSITIONS,
+  STANDALONE_ONE_COLUMN_IMAGE_WIDTHS,
   STANDALONE_ONE_COLUMN_LIMITS,
   STANDALONE_ONE_COLUMN_PADDINGS,
   STANDALONE_ONE_COLUMN_TEXT_COLORS,
+  STANDALONE_ONE_COLUMN_TEXT_WIDTHS,
   STANDALONE_ONE_COLUMN_THEMES,
   toSanityList,
 } from '../../../../astro-app/src/components/standaloneOneColumn/options'
@@ -50,12 +57,20 @@ const alignmentTitles = titleMap(STANDALONE_ONE_COLUMN_ALIGNMENTS)
 const themeTitles = titleMap(STANDALONE_ONE_COLUMN_THEMES)
 const backgroundTitles = titleMap(STANDALONE_ONE_COLUMN_BACKGROUNDS)
 
+/** The image field holds an uploaded asset (an alt-only object does not count). */
+function hasImageAsset(parent: unknown): boolean {
+  if (!parent || typeof parent !== 'object') return false
+  const image = (parent as {image?: {asset?: unknown}}).image
+  return Boolean(image?.asset)
+}
+
 /**
- * One column of copy, no media: optional eyebrow, heading, rich text and up
- * to two buttons, centred or left aligned. Section intros such as
- * "USER REVIEWS / See what other operators have to say". Theme, backgrounds,
- * colours, paragraph sizes, spacing and the button object match the Standalone Two
- * Column Block.
+ * One column of copy: optional eyebrow, heading, rich text and up to two
+ * buttons, centred or left aligned, and an optional image above or below the
+ * text. Section intros such as "USER REVIEWS / See what other operators have
+ * to say", and the boxed promo card (bowling QubicaAMF). Theme, backgrounds,
+ * colours, paragraph sizes, spacing and the button object match the
+ * Standalone Two Column Block.
  */
 export default defineType({
   name: 'standaloneOneColumnBlock',
@@ -63,7 +78,7 @@ export default defineType({
   type: 'object',
   icon: TextIcon,
   description:
-    'Eyebrow, heading, text and buttons in one column, no image. Centred or left aligned.',
+    'Eyebrow, heading, text and buttons in one column, with an optional image above or below (a logo lockup or logo wall). Centred or left aligned, full width or as a boxed card.',
   groups: [
     {name: 'content', title: 'Content', default: true},
     {name: 'layout', title: 'Layout'},
@@ -124,6 +139,27 @@ export default defineType({
           },
           initialValue: STANDALONE_ONE_COLUMN_DEFAULTS.headingLevel,
         }),
+        // No initial value on size and line breaks: unset is the usual look.
+        defineField({
+          name: 'size',
+          title: 'Size',
+          type: 'string',
+          description: 'Leave empty for the usual size: the section heading, or the hero size for an H1. Section gives an H1 the smaller phone size of a section heading; Medium has no effect on an H1.',
+          options: {
+            list: toSanityList(STANDALONE_ONE_COLUMN_HEADING_SIZES),
+            layout: 'dropdown',
+          },
+        }),
+        defineField({
+          name: 'wrap',
+          title: 'Line breaks',
+          type: 'string',
+          description: 'Leave empty for balanced lines. Fill the width uses the whole column before it breaks.',
+          options: {
+            list: toSanityList(STANDALONE_ONE_COLUMN_HEADING_WRAPS),
+            layout: 'dropdown',
+          },
+        }),
       ],
     }),
     defineField({
@@ -147,6 +183,18 @@ export default defineType({
       initialValue: STANDALONE_ONE_COLUMN_DEFAULTS.bodySize,
     }),
     defineField({
+      name: 'textWidth',
+      title: 'Text width',
+      type: 'string',
+      group: 'content',
+      description:
+        'Leave empty for lines of a readable length. Wide uses the whole column: only for a short hero intro. Extra large paragraphs are always wide.',
+      options: {
+        list: toSanityList(STANDALONE_ONE_COLUMN_TEXT_WIDTHS),
+        layout: 'dropdown',
+      },
+    }),
+    defineField({
       name: 'buttons',
       title: 'Buttons',
       type: 'array',
@@ -155,6 +203,75 @@ export default defineType({
         'Optional. Up to two buttons. Each opens a link or plays a Wistia video in a popover. Centred alignment centres them too.',
       validation: (Rule) => Rule.max(STANDALONE_ONE_COLUMN_LIMITS.buttonsMax),
       of: [standaloneTwoColumnButtonMember()],
+    }),
+    defineField({
+      name: 'buttonPosition',
+      title: 'Button position',
+      type: 'string',
+      group: 'content',
+      description: 'Leave empty to keep the buttons under the text. Beside works with left aligned text, without a card or an image below the text; phones always stack.',
+      options: {
+        list: toSanityList(STANDALONE_ONE_COLUMN_BUTTON_POSITIONS),
+        layout: 'dropdown',
+      },
+      hidden: ({parent}) =>
+        !parent?.buttons?.length ||
+        parent?.alignment !== 'left' ||
+        (Boolean(parent?.boxed) && parent.boxed !== 'none') ||
+        (hasImageAsset(parent) && parent?.imagePosition === 'below'),
+    }),
+    defineField({
+      name: 'image',
+      title: 'Image',
+      type: 'image',
+      group: 'content',
+      description:
+        'Optional. A partner logo lockup above the heading, or a logo wall below the text. It is part of the content, so it needs alt text. For a decorative picture behind the section use "Background image" (Layout) instead.',
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alt text',
+          type: 'string',
+          description:
+            'What the image shows, e.g. "ROLLER and QubicaAMF logos". Do not repeat the heading.',
+          validation: (Rule) =>
+            Rule.custom((alt, context) => {
+              const parent = context.parent as {asset?: unknown} | undefined
+              if (!parent?.asset) return true
+              return typeof alt === 'string' && alt.trim()
+                ? true
+                : 'Add alt text: describe what the image shows.'
+            }),
+        }),
+      ],
+    }),
+    defineField({
+      name: 'imagePosition',
+      title: 'Image position',
+      type: 'string',
+      group: 'content',
+      description: 'Below puts the image between the text and the buttons.',
+      options: {
+        list: toSanityList(STANDALONE_ONE_COLUMN_IMAGE_POSITIONS),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: STANDALONE_ONE_COLUMN_DEFAULTS.imagePosition,
+      hidden: ({parent}) => !hasImageAsset(parent),
+    }),
+    defineField({
+      name: 'imageWidth',
+      title: 'Image max width',
+      type: 'string',
+      group: 'content',
+      description:
+        'The largest width the image may take. It never grows past its own size and shrinks on phones. Small suits logos.',
+      options: {
+        list: toSanityList(STANDALONE_ONE_COLUMN_IMAGE_WIDTHS),
+        layout: 'radio',
+      },
+      initialValue: STANDALONE_ONE_COLUMN_DEFAULTS.imageWidth,
+      hidden: ({parent}) => !hasImageAsset(parent),
     }),
 
     // ─── Layout ─────────────────────────────────────────────────────────────
@@ -200,6 +317,27 @@ export default defineType({
       initialValue: STANDALONE_ONE_COLUMN_DEFAULTS.background,
       validation: (Rule) => Rule.required(),
       components: {input: ThemeAwareOneColumnBackgroundInput},
+    }),
+    defineField({
+      name: 'boxed',
+      title: 'Boxed card',
+      type: 'string',
+      group: 'layout',
+      description:
+        'Puts the block in a rounded card (up to 1250px wide) filled with the Background above (and the background image, if any); the area around the card takes the colour chosen here. Use a card for a promo that should stand apart, e.g. a navy partner card on light blue.',
+      options: {
+        list: toSanityList(STANDALONE_ONE_COLUMN_BOXED),
+        layout: 'radio',
+      },
+      initialValue: STANDALONE_ONE_COLUMN_DEFAULTS.boxed,
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          const parent = context.parent as {background?: string} | undefined
+          if (!value || value === 'none' || !parent?.background) return true
+          return value === parent.background
+            ? 'The card and the area around it are the same colour, so the card will not show. Pick a different Background or surround.'
+            : true
+        }).warning(),
     }),
     defineField({
       name: 'backgroundImage',
@@ -284,17 +422,21 @@ export default defineType({
       alignment: 'alignment',
       theme: 'theme',
       background: 'background',
+      boxed: 'boxed',
+      media: 'image',
     },
-    prepare({heading, headingLevel, eyebrow, alignment, theme, background}) {
+    prepare({heading, headingLevel, eyebrow, alignment, theme, background, boxed, media}) {
       const level = typeof headingLevel === 'string' ? `${headingLevel.toUpperCase()} · ` : ''
       const align =
         alignmentTitles[alignment] ?? alignmentTitles[STANDALONE_ONE_COLUMN_DEFAULTS.alignment]
       const themeTitle = themeTitles[theme] ?? themeTitles[STANDALONE_ONE_COLUMN_DEFAULTS.theme]
       const backgroundTitle =
         backgroundTitles[background] ?? backgroundTitles[STANDALONE_ONE_COLUMN_DEFAULTS.background]
+      const card = typeof boxed === 'string' && boxed !== 'none' ? ' card' : ''
       return {
         title: heading || eyebrow || 'Standalone One Column Block',
-        subtitle: `${level}${themeTitle} · ${backgroundTitle} · ${align}`,
+        subtitle: `${level}${themeTitle} · ${backgroundTitle}${card} · ${align}`,
+        media,
       }
     },
   },

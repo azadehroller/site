@@ -5,6 +5,7 @@ import {
   homepageFeatureRows,
   homepageHeroProps,
   homepageLaunchRowProps,
+  portraitQuoteProps,
   storyImage,
   storyLogo,
   storyParagraph,
@@ -27,7 +28,7 @@ export const MediaLeft: Story = {
     ...baseStandaloneTwoColumnProps,
     mediaSide: 'left',
     mediaOnTopMobile: true,
-    heading: { text: 'Intelligence built for attractions', size: 'big' },
+    heading: { text: 'Intelligence built for attractions', size: 'normal' },
   },
 };
 
@@ -100,7 +101,7 @@ export const DarkThemeLightBlueText: Story = {
     background: 'darkBlue',
     textColor: 'lightBlue',
     eyebrow: { text: 'Always-on guest service', color: 'lightBlue' },
-    heading: { text: 'Dark theme with light colour options', size: 'big' },
+    heading: { text: 'Dark theme with light colour options', size: 'normal' },
     buttons: [{ label: 'Request a demo', style: 'outlined', link: { href: '#' } }],
   },
 };
@@ -112,7 +113,7 @@ export const BiggerLeft: Story = {
     rowMode: 'single',
     mediaSide: 'right',
     eyebrow: { text: 'Make the most of ROLLER', color: 'red' },
-    heading: { text: 'Accelerate your success', size: 'big' },
+    heading: { text: 'Accelerate your success', size: 'normal' },
     body: storyParagraph(
       'ROLLER’s professional services team is here to help you during every step of your journey with us.',
       'Whether you’re new to ROLLER or an existing customer looking to refresh your strategy, we’re here to partner with you.',
@@ -176,5 +177,113 @@ export const WithMobileImage: Story = {
     heading: { text: 'Different image below 768px', size: 'normal' },
     image: storyImage,
     mobileImage: { asset: { url: '/images/family-fun.png' } },
+  },
+};
+
+/**
+ * Live /industries/zoos-management-software hero: heading size "Title" on
+ * the H1 (48px on a 60px line from 768px, 40px on a 50px line on phones),
+ * text first on phones.
+ */
+export const IndustryHeroTitle: Story = {
+  args: {
+    ...baseStandaloneTwoColumnProps,
+    layout: 'biggerLeft',
+    mediaSide: 'right',
+    mediaOnTopMobile: false,
+    paddingBottom: 'small',
+    eyebrow: { text: 'Aquarium & zoo management software', color: 'red' },
+    heading: {
+      text: 'Make your park wildly successful with aquarium and zoo software',
+      size: 'title',
+      level: 'h1',
+    },
+    buttons: [{ label: 'Get a demo', style: 'red', link: { href: '#' } }],
+  },
+};
+
+/**
+ * Live zoos case study: "Hide media on phones" on. Below 768px only the
+ * text shows; from 768px the photo is back in its column.
+ */
+export const HideMediaOnPhones: Story = {
+  args: {
+    ...baseStandaloneTwoColumnProps,
+    background: 'lightBlue',
+    mediaSide: 'right',
+    mediaOnTopMobile: false,
+    hideMediaOnPhones: true,
+    eyebrow: { text: 'Case study', color: 'red' },
+    heading: { text: 'Photo hidden below 768px', size: 'normal' },
+    quote: {
+      quoteText: 'ROLLER has made it easier for us to manage our visitors and grow repeat visits.',
+      quoterName: 'Park manager',
+      bold: true,
+    },
+    buttons: [{ label: 'Read the full story', style: 'red', link: { href: '#' } }],
+  },
+};
+
+/**
+ * Live industry sub-page customer story: large quote, heading lines that fill
+ * the width, and badges set on this block instead of the global set.
+ */
+export const CustomerStoryPageBadges: Story = {
+  args: {
+    ...baseStandaloneTwoColumnProps,
+    background: 'lightBlue',
+    layout: 'biggerLeft',
+    mediaSide: 'right',
+    mediaOnTopMobile: true,
+    heading: { text: 'Booking birthday parties online with ROLLER is a seamless process', wrap: 'fill' },
+    quote: {
+      quoteText: 'This shift has made capacity management a breeze and freed up venue staff to spend more time on guests.',
+      quoterName: 'Brian Link',
+      quoterPosition: 'Co-Founder and Managing Partner',
+      bold: true,
+      size: 'large',
+    },
+    buttons: [{ label: 'Check out the customer story', style: 'red', link: { href: '#' } }],
+    reviewBadges: {
+      label: 'Check out our consistently high industry ratings:',
+      customBadges: [
+        { _key: 'one', alt: 'First review site rating', href: 'https://example.com/one', image: storyLogo },
+        { _key: 'two', alt: 'Second review site rating', image: storyLogo },
+      ],
+    },
+  },
+};
+
+/** Quote logo kept beside the name on phones; red arrow before the button text; image stops at 640px. */
+export const LogoBesideLeadingArrow: Story = {
+  args: {
+    ...baseStandaloneTwoColumnProps,
+    layout: 'widerMedia',
+    imageWidth: 'medium',
+    quote: {
+      quoteText: 'No one else in the market provides all the facilities that ROLLER does!',
+      quoterName: 'Anson Li',
+      quoterPosition: 'Founder and Owner, Jago Town',
+      quoterLogo: storyLogo,
+      logoBeside: true,
+    },
+    buttons: [{ label: 'Read the full story', style: 'transparentRedArrowLeading', link: { href: '#' } }],
+  },
+};
+
+/**
+ * Live /industries (E1): no media, 40px heading on the left and the quote in
+ * the other column, with a 72px round portrait and a blue line. One column
+ * below 768px.
+ */
+export const PortraitQuoteInOtherColumn: Story = {
+  args: portraitQuoteProps,
+};
+
+/** Portrait quote under the text of a normal row with an image (red line). */
+export const PortraitQuoteUnderText: Story = {
+  args: {
+    ...baseStandaloneTwoColumnProps,
+    quote: { ...portraitQuoteProps.quote, placement: 'content', lineColor: 'red', size: 'normal', bold: false },
   },
 };

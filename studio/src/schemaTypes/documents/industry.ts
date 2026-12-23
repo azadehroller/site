@@ -1,6 +1,7 @@
 import {defineField, defineType} from 'sanity'
 import {orderRankField, orderRankOrdering} from '@sanity/orderable-document-list'
-import {seoFields, seoGroup} from '../objects/seoFields'
+import {seoFieldsWithRequiredTitle, seoGroup} from '../objects/seoFields'
+import {headerThemeField} from '../objects/headerThemeField'
 
 /**
  * Industry document type - For industry-specific pages
@@ -134,14 +135,16 @@ export default defineType({
       ],
     }),
     // Settings
+    headerThemeField(),
     defineField({
       name: 'announcementBar',
       title: 'Announcement Bar',
       type: 'announcementBarSettings',
       group: 'settings',
     }),
-    // SEO
-    ...seoFields,
+    // SEO. The title is required before publishing (D3): the H1 is the sales
+    // headline, so the title tag carries the keyword.
+    ...seoFieldsWithRequiredTitle,
   ],
   preview: {
     select: {

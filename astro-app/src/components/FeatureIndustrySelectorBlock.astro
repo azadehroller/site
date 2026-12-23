@@ -22,12 +22,19 @@
  * closing link, when the list has one, shows under the links in every card
  * style.
  *
+ * Card style "Dark card" (the /industries index): white on dark blue. From
+ * 1024px the heading takes one of three columns and the links the other two,
+ * with an optional decorative illustration under the text (not rendered below
+ * 1024px; lazy, so phones never download it). The eyebrow is light blue
+ * (DQ-4) and the focus rings are white.
+ *
  * Icons are decorative (the label names the link) and have empty alt text.
  * SVGs are served as-is from the Sanity CDN in <img>, which never runs
  * scripts inside the file.
  */
 import { cleanStega } from '@utils/stega';
 import { safeHref, WEB_LINK_PROTOCOLS } from '@utils/safeHref';
+import { toSiteRelativeHref } from '@utils/host';
 import { urlFor } from '@utils/image';
 import { stableId } from '@utils/stableId';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
@@ -59,6 +66,7 @@ const {
   paddingBottom: rawPaddingBottom,
   cardStyle: rawCardStyle,
   background: rawBackground,
+  sideGraphic,
   documentId,
   documentType,
 } = Astro.props;
@@ -71,6 +79,7 @@ const paddingBottom = resolveFeatureIndustrySelectorPadding(
 );
 const cardStyle = resolveFeatureIndustrySelectorCardStyle(cleanStega(rawCardStyle));
 const isFeatureLinks = cardStyle === 'featureLinks';
+const isDarkCard = cardStyle === 'dark';
 const background = resolveFeatureIndustrySelectorBackground(cleanStega(rawBackground));
 
 /** Icons render in a 48px box (live feature pages) or 64px (live industry pages); raster files get a 2x source. */
@@ -92,17 +101,18 @@ function iconSrc(icon: StandaloneTwoColumnImage | null | undefined): string | un
 }
 
 // Industries need a label and a safe web link (http/https, or a site path).
+// Links to roller.software are served as site paths so they stay on previews.
 const industries = (Array.isArray(industryList?.industries) ? industryList.industries : [])
   .map((item) => ({
     ...item,
-    safeLink: safeHref(cleanStega(item?.href), WEB_LINK_PROTOCOLS),
+    safeLink: safeHref(toSiteRelativeHref(cleanStega(item?.href)), WEB_LINK_PROTOCOLS),
     icon: iconSrc(item?.icon),
   }))
   .filter((item) => Boolean(cleanStega(item.label)) && Boolean(item.safeLink));
 
 // Optional link under the list, from the list document (one edit updates
 // every page that shows the list).
-const closingHref = safeHref(cleanStega(industryList?.closingLink?.href), WEB_LINK_PROTOCOLS);
+const closingHref = safeHref(toSiteRelativeHref(cleanStega(industryList?.closingLink?.href)), WEB_LINK_PROTOCOLS);
 const closingLabel = industryList?.closingLink?.label;
 const hasClosingLink = Boolean(closingHref) && Boolean(cleanStega(closingLabel));
 // Feature links hide the links on phones and keep only the closing link;
@@ -131,6 +141,16 @@ const backgroundSrc = backgroundUrl
     ? backgroundUrl
     : buildResponsiveImage(backgroundImage ?? undefined, [2000])?.src || ''
   : '';
+
+// Dark card illustration: SVGs stay vector, rasters get 1x and 2x of the
+// 368px box. Other card styles have no room for it.
+const GRAPHIC_WIDTH = 368;
+const graphicUrl = isDarkCard ? cleanStega(sideGraphic?.asset?.url) : '';
+const graphic = graphicUrl
+  ? isSvg(graphicUrl)
+    ? { src: graphicUrl, srcset: undefined, ...sideGraphic?.asset?.metadata?.dimensions }
+    : buildResponsiveImage(sideGraphic ?? undefined, [GRAPHIC_WIDTH, GRAPHIC_WIDTH * 2])
+  : null;
 
 const sectionKey = cleanStega(blockKey);
 const idBase = stableId('feature-industries', sectionKey || cleanStega(heading));
@@ -182,6 +202,7 @@ const sectionClass = [
         'feature-industries__card',
         cardStyle === 'compact' && 'feature-industries__card--compact',
         isFeatureLinks && 'feature-industries__card--feature-links',
+        isDarkCard && 'feature-industries__card--dark',
       ]}
     >
       <div class="feature-industries__header">
@@ -193,6 +214,20 @@ const sectionClass = [
         </h2>
         {hasText && (
           <p class="feature-industries__text" {...createDataSanityAttrs(fieldInfo('text'))}>{text}</p>
+        )}
+        {graphic?.src && (
+          <img
+            class="feature-industries__graphic"
+            src={graphic.src}
+            srcset={graphic.srcset}
+            sizes={graphic.srcset ? `${GRAPHIC_WIDTH}px` : undefined}
+            alt=""
+            width={graphic.width ?? GRAPHIC_WIDTH}
+            height={graphic.height}
+            loading="lazy"
+            decoding="async"
+            {...createDataSanityAttrs(fieldInfo('sideGraphic'))}
+          />
         )}
       </div>
 
@@ -242,7 +277,7 @@ const sectionClass = [
             label={closingLabel}
             href={closingHref}
             kind="quaternary"
-            tone="navy"
+            tone={isDarkCard ? 'white' : 'navy'}
             icon="outsideTrailing"
             iconTone="red"
             editAttrs={createDataSanityAttrs(closingLinkInfo)}
@@ -306,6 +341,11 @@ const sectionClass = [
     background-color: var(--blue-99);
   }
 
+  /* Live amusement and water-park industry pages: a flat #EBF2FE band. */
+  .feature-industries.bg-softBlue {
+    background-color: var(--blue-95);
+  }
+
   .feature-industries.has-bg-image {
     background-image: var(--feature-industries-bg-image);
     background-position: center top;
@@ -359,7 +399,8 @@ const sectionClass = [
   }
 
   .feature-industries__card--compact .feature-industries__heading,
-  .feature-industries__card--feature-links .feature-industries__heading {
+  .feature-industries__card--feature-links .feature-industries__heading,
+  .feature-industries__card--dark .feature-industries__heading {
     font-size: calc(var(--font-size-29) * var(--phone-rem-scale));
   }
 
@@ -410,7 +451,8 @@ const sectionClass = [
 
     .feature-industries__heading,
     .feature-industries__card--compact .feature-industries__heading,
-    .feature-industries__card--feature-links .feature-industries__heading {
+    .feature-industries__card--feature-links .feature-industries__heading,
+    .feature-industries__card--dark .feature-industries__heading {
       font-size: var(--font-size-40);
     }
 
@@ -478,6 +520,54 @@ const sectionClass = [
      list, navy label with the red arrow circle. */
   .feature-industries__closing {
     margin: 0;
+  }
+
+  /* ─── Dark card (live /industries, `.brand-dark`) ─────────────────────────
+     #011840 card, white text and the "ondark" shadow. The eyebrow is light
+     blue (--primary-20, 9.4:1 on the card). Hovered tiles turn
+     white with dark blue text, as live. From 1024px: three equal columns
+     32px apart, the heading in the first, the links across the other two. */
+  .feature-industries__card--dark {
+    background-color: var(--blue-10);
+    background-image: none;
+    box-shadow: var(--shadown-ondark-blue-10);
+    color: var(--neutral-white);
+  }
+
+  .feature-industries__card--dark .feature-industries__eyebrow {
+    color: var(--primary-20);
+  }
+
+  .feature-industries__card--dark .feature-industries__link {
+    color: inherit;
+  }
+
+  .feature-industries__card--dark .feature-industries__link:hover {
+    color: var(--blue-10);
+  }
+
+  .feature-industries__graphic {
+    display: none;
+  }
+
+  @media (min-width: 1024px) {
+    .feature-industries__card--dark {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      align-items: start;
+    }
+
+    .feature-industries__card--dark .feature-industries__list,
+    .feature-industries__card--dark .feature-industries__closing {
+      grid-column: 2 / -1;
+    }
+
+    .feature-industries__graphic {
+      display: block;
+      inline-size: min(100%, 23rem); /* 368px, live */
+      block-size: auto;
+      margin-block-start: var(--spacing-6);
+    }
   }
 
   /* ─── Phone picker ────────────────────────────────────────────────────────
@@ -574,6 +664,13 @@ const sectionClass = [
   .feature-industries__button:focus-visible {
     outline: 2px solid var(--primary-50);
     outline-offset: 2px;
+  }
+
+  /* The navy ring disappears on the dark card. */
+  .feature-industries__card--dark
+    :is(.feature-industries__link, .feature-industries__select, .feature-industries__button):focus-visible,
+  .feature-industries__card--dark .feature-industries__closing :global(a:focus-visible) {
+    outline-color: var(--neutral-white);
   }
 
   @media (prefers-reduced-motion: reduce) {

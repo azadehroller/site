@@ -22,6 +22,7 @@ import type { ComparisonListColumn, ComparisonListProps } from './comparisonList
 import {
   COMPARISON_LIST_DEFAULTS,
   resolveComparisonListBackground,
+  resolveComparisonListHeaderWidth,
   resolveComparisonListPadding,
 } from './comparisonList/variants';
 
@@ -35,6 +36,7 @@ const {
   rollerColumn,
   othersColumn,
   background: rawBackground,
+  headerWidth: rawHeaderWidth,
   paddingTop: rawPaddingTop,
   paddingBottom: rawPaddingBottom,
   documentId,
@@ -42,6 +44,7 @@ const {
 } = Astro.props;
 
 const background = resolveComparisonListBackground(cleanStega(rawBackground));
+const headerWidth = resolveComparisonListHeaderWidth(cleanStega(rawHeaderWidth));
 const paddingTop = resolveComparisonListPadding(cleanStega(rawPaddingTop) || COMPARISON_LIST_DEFAULTS.paddingTop);
 const paddingBottom = resolveComparisonListPadding(
   cleanStega(rawPaddingBottom) || COMPARISON_LIST_DEFAULTS.paddingBottom,
@@ -89,7 +92,13 @@ function fieldInfo(field: string): SanityEditInfo | null {
   return blockInfo ? { ...blockInfo, path: `${blockInfo.path}.${field}` } : null;
 }
 
-const sectionClass = ['comparison-list', `bg-${background}`, `pt-${paddingTop}`, `pb-${paddingBottom}`].join(' ');
+const sectionClass = [
+  'comparison-list',
+  `bg-${background}`,
+  `pt-${paddingTop}`,
+  `pb-${paddingBottom}`,
+  headerWidth === 'narrow' && 'header-narrow',
+].filter(Boolean).join(' ');
 ---
 
 {hasHeading && columns.length > 0 && (
@@ -191,6 +200,15 @@ const sectionClass = ['comparison-list', `bg-${background}`, `pt-${paddingTop}`,
     text-align: center;
   }
 
+  /* Narrow: live heading composition `md:w-8/12` (two thirds of the 12
+     column grid, centred) from live's 720px md breakpoint. */
+  @media (min-width: 720px) {
+    .comparison-list.header-narrow .comparison-list__header {
+      justify-self: center;
+      inline-size: calc(100% * 8 / 12);
+    }
+  }
+
   .comparison-list__eyebrow,
   .comparison-list__heading,
   .comparison-list__text {
@@ -199,11 +217,12 @@ const sectionClass = ['comparison-list', `bg-${background}`, `pt-${paddingTop}`,
     overflow-wrap: break-word;
   }
 
+  /* Live eyebrow: 18px, leading-snug (24.75px line). */
   .comparison-list__eyebrow {
     color: var(--secondary-50);
     font-size: var(--font-size-18);
     font-weight: var(--font-weight-800);
-    line-height: var(--line-height-24);
+    line-height: var(--line-height-snug);
     text-transform: uppercase;
   }
 
@@ -227,8 +246,10 @@ const sectionClass = ['comparison-list', `bg-${background}`, `pt-${paddingTop}`,
     box-shadow: var(--shadown-ondark-blue-40);
   }
 
-  /* Live widget margin under the table, with the default space below only. */
-  .comparison-list:not(.pb-small, .pb-none) .comparison-list__table {
+  /* Live widget margin under the table (my-4). It belongs to the module, so
+     it stays when the section's space below is Small or None (live rows
+     with no bottom padding still end 24px under the table). */
+  .comparison-list__table {
     margin-block-end: calc(var(--spacing-6) * var(--phone-rem-scale));
   }
 
@@ -238,16 +259,17 @@ const sectionClass = ['comparison-list', `bg-${background}`, `pt-${paddingTop}`,
     list-style: none;
   }
 
-  /* Live: py-3 px-2, centred, text-2xl white; ROLLER bar bg-primary-40
-     (#074DC5), Other Platforms bar bg-primary-70 (#011332). rem-based, so
-     smaller on phones (measured 57px tall, 21.3px text at 390px). */
+  /* Live: py-3 px-2, centred, text-2xl white (24px on a 32px line, 64px
+     bar at 1440); ROLLER bar bg-primary-40 (#074DC5), Other Platforms bar
+     bg-primary-70 (#011332). rem-based, so smaller on phones (measured 57px
+     tall, 21.3px text on a 28.4px line at 390px). */
   .comparison-list__column-heading {
     margin: 0;
     padding: calc(var(--spacing-4) * var(--phone-rem-scale)) calc(var(--spacing-2) * var(--phone-rem-scale));
     color: var(--neutral-white);
     font-size: calc(var(--font-size-24) * var(--phone-rem-scale));
     font-weight: var(--font-weight-800);
-    line-height: var(--line-height-20);
+    line-height: calc(var(--line-height-text-2xl) * var(--phone-rem-scale));
     text-align: center;
     overflow-wrap: break-word;
   }

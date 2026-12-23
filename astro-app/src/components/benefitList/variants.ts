@@ -4,6 +4,7 @@ import type { StandaloneTwoColumnImage } from '../standaloneTwoColumn/variants';
 import type {
   BenefitListBackground,
   BenefitListHeadingLevel,
+  BenefitListImageHeight,
   BenefitListImageSide,
   BenefitListPadding,
 } from './options';
@@ -31,6 +32,8 @@ export interface BenefitListProps {
   /** One image beside the benefits from 768px; alt text required (hidden on phones, as live). */
   image?: StandaloneTwoColumnImage | null;
   imageSide?: BenefitListImageSide;
+  /** Follows the text (default) or at least 536px from 768px. */
+  imageHeight?: BenefitListImageHeight;
   background?: BenefitListBackground;
   paddingTop?: BenefitListPadding;
   paddingBottom?: BenefitListPadding;

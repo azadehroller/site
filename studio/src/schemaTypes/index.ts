@@ -115,9 +115,12 @@ import eventProgramme from './objects/eventProgramme'
 import speakerList from './objects/speakerList'
 import videoHero from './objects/videoHero'
 
+import { withCustomerCountCheck } from '../lib/customerCountCheck'
+
 // Export an array of all the schema types.  This is used in the Sanity Studio configuration. https://www.sanity.io/docs/schema-types
 
-export const schemaTypes = [
+// withCustomerCountCheck: warns about a mistyped {customerCount} in any text field.
+export const schemaTypes = withCustomerCountCheck([
   // Singles (singleton pages)
   homepage,
   getStartedPage,
@@ -290,4 +293,4 @@ export const schemaTypes = [
   speakerList,
   // Hero blocks (BLK-01)
   videoHero,
-]
+])

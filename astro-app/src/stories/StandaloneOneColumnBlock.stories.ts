@@ -2,13 +2,18 @@ import type { Meta, StoryObj } from 'astrobook';
 import StandaloneOneColumnBlock from '@components/StandaloneOneColumnBlock.astro';
 import {
   backgroundImageProps,
+  boxedPromoProps,
   customerStoryIntroProps,
   darkIntroProps,
   featuresHeroProps,
   headingOnlyProps,
   heroH1Props,
+  imageBelowProps,
+  industriesIndexHeroProps,
+  leftImageAboveProps,
   leftIntroProps,
   listProps,
+  logoWallProps,
   softBlueButtonsProps,
   userReviewsIntroProps,
   videoButtonProps,
@@ -79,4 +84,45 @@ export const HeadingOnly: Story = {
 /** H4 with a bulleted list and a link: the list stays left aligned inside the centred column. */
 export const WithList: Story = {
   args: listProps,
+};
+
+/**
+ * Boxed card with an image above (E3, DQ-9): live bowling QubicaAMF promo,
+ * static. Dark blue card on light blue, logo lockup, H2 (40px, 24px below
+ * 480px), live text with links, blue button.
+ */
+export const BoxedPromoImageAbove: Story = {
+  args: boxedPromoProps,
+};
+
+/** Image below the text, full column width, between the text and the button. */
+export const ImageBelow: Story = {
+  args: imageBelowProps,
+};
+
+/** Left aligned with a small image above: the image sits on the start edge. */
+export const LeftAlignedImageAbove: Story = {
+  args: leftImageAboveProps,
+};
+
+/** Live industry sub-page closing text: 40px heading, navy button beside the text from 768px. */
+export const ButtonBeside: Story = {
+  args: {
+    ...leftIntroProps,
+    _key: 'buttonBeside',
+    background: 'softBlue',
+    heading: { text: 'Online ticketing in modern playcenters', level: 'h2', size: 'medium', wrap: 'fill' },
+    buttons: [{ _key: 'demo', label: 'Get a demo', style: 'navy', link: { href: '#' } }],
+    buttonPosition: 'beside',
+  },
+};
+
+/** Live /industries hero: "Section" heading size on an H1 and "Wide" text (up to 1312px). */
+export const IndustriesIndexHero: Story = {
+  args: industriesIndexHeroProps,
+};
+
+/** Live /industries logo wall: image only, joins the quote section above it. */
+export const ImageOnlyLogoWall: Story = {
+  args: logoWallProps,
 };

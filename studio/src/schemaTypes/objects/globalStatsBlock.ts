@@ -3,6 +3,9 @@ import {BarChartIcon} from '@sanity/icons/BarChart'
 import {
   GLOBAL_STATS_DEFAULT_DESIGN,
   GLOBAL_STATS_DESIGNS,
+  GLOBAL_STATS_PADDINGS,
+  isGlobalStatsCardDesign,
+  resolveGlobalStatsDesign,
 } from '../../../../astro-app/src/components/globalStats/options'
 
 /**
@@ -48,6 +51,27 @@ export default defineType({
         layout: 'radio',
       },
       initialValue: GLOBAL_STATS_DEFAULT_DESIGN,
+    }),
+    // No initial value: unset keeps the design's own space. A dropdown, so editors can clear it.
+    defineField({
+      name: 'paddingTop',
+      title: 'Space above',
+      type: 'string',
+      description:
+        'Card designs only. Leave empty to keep the usual space of the design (small on the homepage card, none on the feature-page card, 80px on the industry sub-page card). Default: 80px, 48px on phones. Small: 40px.',
+      options: {
+        list: GLOBAL_STATS_PADDINGS.map(({title, value}) => ({title, value})),
+        layout: 'dropdown',
+      },
+      hidden: ({parent}) => !isGlobalStatsCardDesign(resolveGlobalStatsDesign(parent?.design)),
+    }),
+    defineField({
+      name: 'backgroundImage',
+      title: 'Background image',
+      type: 'image',
+      description: 'Optional, industry sub-page card only. Decorative pattern behind the card: it has no alt text.',
+      options: {hotspot: true},
+      hidden: ({parent}) => resolveGlobalStatsDesign(parent?.design) !== 'cardIndustry',
     }),
   ],
   preview: {

@@ -5,6 +5,7 @@ import type {
   StandaloneTwoColumnBackgroundPosition,
   StandaloneTwoColumnBackgroundSize,
   StandaloneTwoColumnEyebrowColor,
+  StandaloneTwoColumnHeadingWrap,
   StandaloneTwoColumnPadding,
   StandaloneTwoColumnTextColor,
   StandaloneTwoColumnTheme,
@@ -17,7 +18,13 @@ import type {
   StandaloneOneColumnAlignment,
   StandaloneOneColumnBackground,
   StandaloneOneColumnBodySize,
+  StandaloneOneColumnBoxed,
+  StandaloneOneColumnButtonPosition,
   StandaloneOneColumnHeadingLevel,
+  StandaloneOneColumnHeadingSize,
+  StandaloneOneColumnTextWidth,
+  StandaloneOneColumnImagePosition,
+  StandaloneOneColumnImageWidth,
 } from './options';
 
 /** Same button object as the two-column block (link or Wistia popover). */
@@ -46,11 +53,27 @@ export interface StandaloneOneColumnProps {
   heading?: {
     text?: string;
     level?: StandaloneOneColumnHeadingLevel;
+    /** H2 to H4 only: normal (up to 48px) or medium (40px). */
+    size?: StandaloneOneColumnHeadingSize;
+    /** Balanced lines (default) or lines that fill the width. */
+    wrap?: StandaloneTwoColumnHeadingWrap;
   };
   body?: PortableTextBlock[];
   /** Two-column sizes plus extra large (hero intro). */
   bodySize?: StandaloneOneColumnBodySize;
+  /** Readable measure (default) or the full column. */
+  textWidth?: StandaloneOneColumnTextWidth;
   buttons?: StandaloneOneColumnButton[];
+  /** Under the text (default) or beside it from 768px (left aligned only). */
+  buttonPosition?: StandaloneOneColumnButtonPosition;
+  /** Optional image (logo lockup, logo wall) with required alt text. */
+  image?: StandaloneTwoColumnImage;
+  /** Above the text (default) or below it, before the buttons. */
+  imagePosition?: StandaloneOneColumnImagePosition;
+  /** Largest width the image may take (small, for logos, by default). */
+  imageWidth?: StandaloneOneColumnImageWidth;
+  /** Rounded card filled with the background, on this light surround; none by default. */
+  boxed?: StandaloneOneColumnBoxed;
   documentId?: string;
   documentType?: string;
 }

@@ -68,7 +68,7 @@ const seoProps = pageSeo(post, {
 });
 ---
 
-<Layout title={cleanTitle || "Blog Post"} seo={seoProps} lcpImage={post.featuredImage?.asset?.url} layoutSanity={layoutSanity}>
+<Layout title={cleanTitle || "Blog Post"} seo={seoProps} headerTheme={post.headerTheme} lcpImage={post.featuredImage?.asset?.url} layoutSanity={layoutSanity}>
   <article class="body-container-wrapper">
     <div class="blog-post__wrapper">
 

@@ -28,7 +28,7 @@ const documentId = productPage?._id || '';
 const documentType = 'productPage';
 ---
 
-<Layout title={productPage?.title || "Product"} seo={pageSeo(productPage)} announcementBar={productPage?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={productPage?.title || "Product"} seo={pageSeo(productPage)} headerTheme={productPage?.headerTheme} announcementBar={productPage?.announcementBar} layoutSanity={layoutSanity}>
   {productPage?.sections?.map((section) => {
     if (section._type === "columnsBlock") {
       const columnsBlock = section as ColumnsBlock;
@@ -101,7 +101,7 @@ const documentType = 'productPage';
     } else if (section._type === "standaloneTwoColumnBlock") {
       return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "globalStatsBlock") {
-        return <GlobalStatsBlock language={section.language} design={section.design} />;
+        return <GlobalStatsBlock language={section.language} design={section.design} paddingTop={section.paddingTop} backgroundImage={section.backgroundImage} />;
     } else if (section._type === "twoColumnSection") {
       return <TwoColumnSection {...section} documentId={documentId} documentType={documentType} />;
     }

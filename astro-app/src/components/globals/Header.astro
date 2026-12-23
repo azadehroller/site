@@ -19,7 +19,7 @@
  */
 import { stegaClean } from "@sanity/client/stega";
 import MegaMenuDropdown from "./MegaMenuDropdown.astro";
-import type { HeaderButton, HeaderMegaMenu, HeaderNavItem } from "@utils/sanity";
+import type { HeaderButton, HeaderMegaMenu, HeaderNavItem, HeaderTheme } from "@utils/sanity";
 
 interface Props {
   logo?: { asset?: { url: string } };
@@ -29,7 +29,7 @@ interface Props {
   navItems?: HeaderNavItem[];
   megaMenus?: HeaderMegaMenu[];
   buttons?: HeaderButton[];
-  headerTheme?: "default" | "dark" | "light" | "industry_report";
+  headerTheme?: HeaderTheme;
   /** Link at the foot of the mobile menu. Hardcoded on live, so not in Sanity. */
   contactLabel?: string;
   contactHref?: string;

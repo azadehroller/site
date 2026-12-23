@@ -7,6 +7,7 @@ import {
   STANDALONE_TWO_COLUMN_EYEBROW_COLORS,
   STANDALONE_TWO_COLUMN_HEADING_LEVELS,
   STANDALONE_TWO_COLUMN_HEADING_SIZES,
+  STANDALONE_TWO_COLUMN_HERO_SPACINGS,
   STANDALONE_TWO_COLUMN_LAYOUTS,
   STANDALONE_TWO_COLUMN_MEDIA_SIDES,
   STANDALONE_TWO_COLUMN_PADDINGS,
@@ -135,7 +136,8 @@ export const HeadingSizes: Story = {
   args: {
     items: itemsFrom(STANDALONE_TWO_COLUMN_HEADING_SIZES, (size) => ({
       ...baseStandaloneTwoColumnProps,
-      heading: { text: `${size.title} heading size`, size: size.value },
+      // As H1 (the hero case): Normal follows the level, Section, Large and Title do not.
+      heading: { text: `${size.title} heading size`, size: size.value, level: 'h1' },
     })),
   },
 };
@@ -175,7 +177,7 @@ export const Layouts: Story = {
       layout: option.value,
       rowMode: 'single',
       mediaSide: 'right',
-      heading: { text: option.title, size: 'big' },
+      heading: { text: option.title, size: 'normal' },
     })),
   },
 };
@@ -209,6 +211,20 @@ export const Paddings: Story = {
       paddingTop: padding.value,
       paddingBottom: padding.value,
       heading: { text: `Space above and below: ${padding.title}`, size: 'normal' },
+    })),
+  },
+};
+
+/** Live industry sub-page heroes: each spacing on the split live uses it with. */
+export const HeroSpacings: Story = {
+  args: {
+    items: itemsFrom(STANDALONE_TWO_COLUMN_HERO_SPACINGS, (spacing) => ({
+      ...baseStandaloneTwoColumnProps,
+      layout: spacing.value === 'roomy' ? 'widerMedia' : 'widerText',
+      heroSpacing: spacing.value,
+      mediaSide: 'right',
+      mediaOnTopMobile: true,
+      heading: { text: `Hero spacing: ${spacing.title}`, size: 'title', level: 'h1' },
     })),
   },
 };

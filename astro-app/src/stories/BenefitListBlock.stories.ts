@@ -84,3 +84,13 @@ export const LongCopy: Story = {
     })),
   },
 };
+
+/** At least 536px tall from 768px (live industry sub-pages); short texts spread over it. */
+export const TallImage: Story = {
+  args: {
+    ...adventureParksBenefitListProps,
+    _key: 'tallImage',
+    imageHeight: 'tall',
+    items: adventureParksBenefits.map((item) => ({ ...item, text: 'One short sentence.' })),
+  },
+};

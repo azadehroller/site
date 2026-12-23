@@ -7,15 +7,23 @@ import {
   STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_BODY_SIZES,
   STANDALONE_TWO_COLUMN_BUTTON_STYLES,
+  STANDALONE_TWO_COLUMN_CUSTOM_BADGES_MAX,
   STANDALONE_TWO_COLUMN_DEFAULTS,
   STANDALONE_TWO_COLUMN_EYEBROW_COLORS,
   STANDALONE_TWO_COLUMN_HEADING_LEVELS,
   STANDALONE_TWO_COLUMN_HEADING_SIZES,
+  STANDALONE_TWO_COLUMN_HEADING_WRAPS,
+  STANDALONE_TWO_COLUMN_HERO_SPACINGS,
   STANDALONE_TWO_COLUMN_IMAGE_LOADING,
+  STANDALONE_TWO_COLUMN_IMAGE_WIDTHS,
   STANDALONE_TWO_COLUMN_LAYOUTS,
   STANDALONE_TWO_COLUMN_MEDIA_SIDES,
   STANDALONE_TWO_COLUMN_MEDIA_TYPES,
   STANDALONE_TWO_COLUMN_PADDINGS,
+  STANDALONE_TWO_COLUMN_QUOTE_IMAGE_STYLES,
+  STANDALONE_TWO_COLUMN_QUOTE_LINE_COLORS,
+  STANDALONE_TWO_COLUMN_QUOTE_PLACEMENTS,
+  STANDALONE_TWO_COLUMN_QUOTE_SIZES,
   STANDALONE_TWO_COLUMN_ROW_MODES,
   STANDALONE_TWO_COLUMN_STAT_PLACEMENTS,
   STANDALONE_TWO_COLUMN_TEXT_COLORS,
@@ -27,6 +35,15 @@ import {
   ThemeAwareEyebrowColorInput,
   ThemeAwareTextColorInput,
 } from '../../components/ThemeAwareOptionsInput'
+import {reviewBadgeMember} from '../documents/reviewBadgesGlobal'
+
+/** Short layout names for the block preview. */
+const LAYOUT_LABELS: Record<string, string> = {
+  equal: 'equal',
+  biggerLeft: 'bigger left',
+  widerText: 'bigger text',
+  widerMedia: 'bigger media',
+}
 
 function isColumnLoop(parent: {layout?: string; rowMode?: string} | undefined) {
   return parent?.layout === 'biggerLeft' && parent?.rowMode === 'loop'
@@ -299,6 +316,34 @@ function rowFields() {
       hidden: ({parent}) => isColumnLoop(parent),
     }),
     defineField({
+      name: 'hideMediaOnPhones',
+      title: 'Hide media on phones',
+      type: 'boolean',
+      group: 'layout',
+      description:
+        'Turn on to show only the text below 768px (live case-study rows hide the photo on phones). The media still shows on tablets and desktops. Use it only when the media adds nothing the text does not already say.',
+      initialValue: false,
+      hidden: ({parent}) => isColumnLoop(parent),
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          if (value !== true) return true
+          const row = context.parent as
+            | {
+                imageButton?: {label?: string}
+                stat?: {number?: string}
+                mediaType?: string
+              }
+            | undefined
+          const hidden: string[] = []
+          if (row?.imageButton?.label) hidden.push('the image button')
+          if (row?.stat?.number) hidden.push('the stat')
+          if (row?.mediaType === 'wistia') hidden.push('the video')
+          return hidden.length
+            ? `Below 768px this also hides ${hidden.join(', ')}. Phone visitors will not see ${hidden.length > 1 ? 'them' : 'it'}.`
+            : true
+        }).warning(),
+    }),
+    defineField({
       name: 'mediaType',
       title: 'Media type',
       type: 'string',
@@ -344,6 +389,19 @@ function rowFields() {
       description:
         'Soft shadow behind the image. Turn off for transparent product shots that already have their own depth.',
       initialValue: true,
+      hidden: ({parent}) => isColumnLoop(parent) || parent?.mediaType !== 'image',
+    }),
+    // No initial value on the optional looks below: unset is the usual look.
+    defineField({
+      name: 'imageWidth',
+      title: 'Image width',
+      type: 'string',
+      group: 'media',
+      description: 'Leave empty to fill the column. Up to 640px suits an image that looks too big in the bigger media column.',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_IMAGE_WIDTHS),
+        layout: 'dropdown',
+      },
       hidden: ({parent}) => isColumnLoop(parent) || parent?.mediaType !== 'image',
     }),
     defineField({
@@ -477,6 +535,8 @@ function rowFields() {
           name: 'size',
           title: 'Size',
           type: 'string',
+          description:
+            'Normal follows the heading level (an H1 gets the hero size of the homepage and feature pages). Section, Large and Title keep their size at any level: use them to match a page whose hero headline is smaller (Section) or larger (Large) than the H1 default, or the industry-page hero H1 (Title: same 48px on desktop with more space between lines, 40px on phones).',
           options: {
             list: toSanityList(STANDALONE_TWO_COLUMN_HEADING_SIZES),
             layout: 'radio',
@@ -495,6 +555,16 @@ function rowFields() {
             direction: 'horizontal',
           },
           initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.headingLevel,
+        }),
+        defineField({
+          name: 'wrap',
+          title: 'Line breaks',
+          type: 'string',
+          description: 'Leave empty for balanced lines. Fill the width uses the whole column before it breaks, as on the live industry sub-pages.',
+          options: {
+            list: toSanityList(STANDALONE_TWO_COLUMN_HEADING_WRAPS),
+            layout: 'dropdown',
+          },
         }),
       ],
       hidden: ({parent}) => isColumnLoop(parent),
@@ -553,8 +623,58 @@ function rowFields() {
           initialValue: false,
         }),
         defineField({
+          name: 'size',
+          title: 'Quote size',
+          type: 'string',
+          description: 'Leave empty for normal. Large is the customer-story quote.',
+          options: {
+            list: toSanityList(STANDALONE_TWO_COLUMN_QUOTE_SIZES),
+            layout: 'dropdown',
+          },
+        }),
+        defineField({
+          name: 'logoBeside',
+          title: 'Keep the logo beside the name on phones',
+          type: 'boolean',
+          description: 'Off: a long name moves under the logo on narrow screens.',
+          hidden: ({parent}) => !parent?.quoterLogo?.asset || parent?.imageStyle === 'portrait',
+        }),
+        defineField({
+          name: 'placement',
+          title: 'Quote position',
+          type: 'string',
+          description:
+            'Leave empty to keep the quote under the text. In the other column puts the heading on the left and the quote on the right from tablet; it needs a block without an image or video.',
+          options: {
+            list: toSanityList(STANDALONE_TWO_COLUMN_QUOTE_PLACEMENTS),
+            layout: 'dropdown',
+          },
+        }),
+        defineField({
+          name: 'lineColor',
+          title: 'Line colour',
+          type: 'string',
+          description: 'Leave empty for red. Blue is the line on the industries index.',
+          options: {
+            list: toSanityList(STANDALONE_TWO_COLUMN_QUOTE_LINE_COLORS),
+            layout: 'dropdown',
+          },
+        }),
+        defineField({
+          name: 'imageStyle',
+          title: 'Image style',
+          type: 'string',
+          description:
+            'Leave empty for a customer logo. Round portrait is a photo of the person, shown above the quote and cropped to a circle around the hotspot.',
+          options: {
+            list: toSanityList(STANDALONE_TWO_COLUMN_QUOTE_IMAGE_STYLES),
+            layout: 'dropdown',
+          },
+          hidden: ({parent}) => !parent?.quoterLogo?.asset,
+        }),
+        defineField({
           name: 'quoterLogo',
-          title: 'Logo',
+          title: 'Logo or portrait',
           type: 'image',
           options: {hotspot: true},
           fields: [
@@ -574,14 +694,22 @@ function rowFields() {
       type: 'object',
       group: 'content',
       description:
-        'Optional strip of review awards (G2, Capterra...) under the buttons. Badges come from the global Review Badges document. Leave empty to hide.',
+        'Optional strip of review awards (G2, Capterra...) under the buttons. Pick the global Review Badges set, or add badges for this page only. Leave both empty to hide.',
       options: {collapsible: true, collapsed: true},
       fields: [
         defineField({
           name: 'badgeSet',
-          title: 'Badges',
+          title: 'Badges (global set)',
           type: 'reference',
           to: [{type: 'reviewBadgesGlobal'}],
+        }),
+        defineField({
+          name: 'customBadges',
+          title: 'Badges for this page only',
+          type: 'array',
+          description: 'Optional. When filled in, these replace the global set here. They are not updated when the global badges change.',
+          validation: (Rule) => Rule.max(STANDALONE_TWO_COLUMN_CUSTOM_BADGES_MAX),
+          of: [reviewBadgeMember()],
         }),
         defineField({
           name: 'label',
@@ -603,6 +731,13 @@ function rowFields() {
       hidden: ({parent}) => isColumnLoop(parent),
     }),
   ]
+}
+
+/** Hero spacing only makes sense on the page hero (H1); hidden elsewhere unless already set. */
+function hidesHeroSpacing(
+  parent: {layout?: string; rowMode?: string; heading?: {level?: string}; heroSpacing?: string} | undefined,
+) {
+  return isColumnLoop(parent) || (parent?.heading?.level !== 'h1' && !parent?.heroSpacing)
 }
 
 export default defineType({
@@ -701,6 +836,19 @@ export default defineType({
         layout: 'radio',
       },
       initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.layout,
+    }),
+    defineField({
+      name: 'heroSpacing',
+      title: 'Hero spacing',
+      type: 'string',
+      group: 'layout',
+      description:
+        'For the page hero (H1). Leave empty for the usual spacing. Roomy and Compact match the live industry sub-page heroes.',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_HERO_SPACINGS),
+        layout: 'dropdown',
+      },
+      hidden: ({parent}) => hidesHeroSpacing(parent),
     }),
     defineField({
       name: 'rowMode',
@@ -816,7 +964,7 @@ export default defineType({
     },
     prepare({heading, headingLevel, eyebrow, firstLoop, layout, rowMode, theme, background}) {
       const isLoop = layout === 'biggerLeft' && rowMode === 'loop'
-      const split = layout === 'biggerLeft' ? 'bigger left' : 'equal'
+      const split = LAYOUT_LABELS[layout] ?? LAYOUT_LABELS.equal
       const mode = isLoop ? 'column loop' : split
       const level = !isLoop && headingLevel === 'h1' ? 'H1 · ' : ''
       return {

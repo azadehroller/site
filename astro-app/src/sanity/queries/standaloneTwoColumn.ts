@@ -4,6 +4,7 @@ import groq from 'groq'
 export const standaloneTwoColumnRowFields = groq`
   mediaSide,
   mediaOnTopMobile,
+  hideMediaOnPhones,
   mediaType,
   image {
     asset->{ _id, url, metadata { dimensions { width, height } } },
@@ -18,6 +19,7 @@ export const standaloneTwoColumnRowFields = groq`
   },
   imageLoading,
   imageShadow,
+  imageWidth,
   imageButton {
     label,
     link {
@@ -50,7 +52,8 @@ export const standaloneTwoColumnRowFields = groq`
   heading {
     text,
     size,
-    level
+    level,
+    wrap
   },
   body[] {
     ...,
@@ -69,6 +72,11 @@ export const standaloneTwoColumnRowFields = groq`
     quoterName,
     quoterPosition,
     bold,
+    size,
+    logoBeside,
+    imageStyle,
+    placement,
+    lineColor,
     quoterLogo {
       asset->{ _id, url, metadata { dimensions { width, height } } },
       alt,
@@ -110,6 +118,17 @@ export const standaloneTwoColumnRowFields = groq`
           hotspot
         }
       }
+    },
+    "customBadges": customBadges[defined(image.asset)] {
+      _key,
+      alt,
+      href,
+      openInNewTab,
+      image {
+        asset->{ _id, url, metadata { dimensions { width, height } } },
+        crop,
+        hotspot
+      }
     }
   }
 `
@@ -128,6 +147,7 @@ export const standaloneTwoColumnFields = groq`
   backgroundPosition,
   backgroundSize,
   layout,
+  heroSpacing,
   rowMode,
   paddingTop,
   paddingBottom,

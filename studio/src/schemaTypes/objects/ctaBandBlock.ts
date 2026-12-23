@@ -2,7 +2,9 @@ import {defineType, defineField} from 'sanity'
 import {LaunchIcon} from '@sanity/icons/Launch'
 import {
   CTA_BAND_BUTTON_COLOURS,
+  CTA_BAND_COPY_WIDTHS,
   CTA_BAND_DEFAULTS,
+  CTA_BAND_HEADING_WRAPS,
   CTA_BAND_LIMITS,
   CTA_BAND_THEMES,
   toSanityList,
@@ -121,6 +123,27 @@ export default defineType({
       },
       initialValue: CTA_BAND_DEFAULTS.theme,
       validation: (Rule) => Rule.required(),
+    }),
+    // No initial value on the optional looks below: unset is the usual look.
+    defineField({
+      name: 'headingWrap',
+      title: 'Heading line breaks',
+      type: 'string',
+      description: 'Leave empty for balanced lines. Fill the width uses the whole column before it breaks.',
+      options: {list: toSanityList(CTA_BAND_HEADING_WRAPS), layout: 'dropdown'},
+    }),
+    defineField({
+      name: 'copyWidth',
+      title: 'Text width',
+      type: 'string',
+      description: 'Leave empty for the usual width. Wide leaves less room for the button: a long label moves under the text.',
+      options: {list: toSanityList(CTA_BAND_COPY_WIDTHS), layout: 'dropdown'},
+    }),
+    defineField({
+      name: 'extraSpaceBelow',
+      title: 'Extra space under the text',
+      type: 'boolean',
+      description: 'Adds 48px under the text on tablets and desktops, as on some live industry sub-pages.',
     }),
   ],
   preview: {

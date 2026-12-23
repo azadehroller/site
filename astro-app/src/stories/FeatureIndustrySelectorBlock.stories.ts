@@ -5,6 +5,7 @@ import {
   cashlessIndustrySelectorProps,
   featureLinksSelectorProps,
   fullIndustries,
+  industriesIndexSelectorProps,
 } from './featureIndustrySelector/fixtures';
 
 const meta: Meta<typeof FeatureIndustrySelectorBlock> = {
@@ -93,6 +94,14 @@ export const FeatureLinks: Story = {
 };
 
 /**
+ * Live /industries/amusement-and-theme-parks-software and water-parks: the
+ * same Feature links picker on the soft blue (#EBF2FE) band.
+ */
+export const FeatureLinksSoftBlue: Story = {
+  args: { ...featureLinksSelectorProps, _key: 'featureLinksSoftBlue', background: 'softBlue' },
+};
+
+/**
  * Feature links style with a list that has no closing link: phones fall
  * back to the select and "Discover" button, so they always have a way on.
  */
@@ -132,4 +141,20 @@ export const DefaultWithClosingLink: Story = {
       closingLink: { label: 'See all industries', href: '/industries' },
     },
   },
+};
+
+/**
+ * Live /industries (E7): dark card (`--blue-10`) with the index list. From
+ * 1024px the text and the decorative graphic sit beside the links; from 768px
+ * to 1023px the graphic is hidden and the links go under the text; below
+ * 768px the select and "Discover" button replace the links. Hover: white tile
+ * with dark text. Focus rings are white.
+ */
+export const DarkCardIndustriesIndex: Story = {
+  args: industriesIndexSelectorProps,
+};
+
+/** Dark card without a side graphic: the text column stands alone. */
+export const DarkCardWithoutGraphic: Story = {
+  args: { ...industriesIndexSelectorProps, _key: 'darkNoGraphic', sideGraphic: null },
 };

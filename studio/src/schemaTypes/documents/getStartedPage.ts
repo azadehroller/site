@@ -3,6 +3,7 @@ import {seoFields, seoGroup} from '../objects/seoFields'
 import {rendersBookingFormH1} from '../objects/bookingFormBlock'
 import {rendersStandaloneTwoColumnH1} from '../objects/standaloneTwoColumnBlock'
 import {rendersStandaloneOneColumnH1} from '../objects/standaloneOneColumnBlock'
+import {headerThemeField} from '../objects/headerThemeField'
 
 const LEGACY_COLUMNS = ['column1', 'column2', 'column3', 'column4'] as const
 
@@ -138,22 +139,7 @@ export default defineType({
       ],
     }),
     // Settings
-    defineField({
-      name: 'headerTheme',
-      title: 'Header Theme',
-      type: 'string',
-      group: 'settings',
-      description: 'Set the header theme for this page. This affects the header appearance.',
-      options: {
-        list: [
-          {title: 'Dark', value: 'dark'},
-          {title: 'Light', value: 'light'},
-          {title: 'Industry Report', value: 'industry_report'},
-        ],
-        layout: 'radio',
-      },
-      initialValue: 'light',
-    }),
+    headerThemeField(),
     defineField({
       name: 'announcementBar',
       title: 'Announcement Bar',

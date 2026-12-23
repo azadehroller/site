@@ -228,7 +228,7 @@ Result on capacity-management at 1440 (ours / live): logo strip 262 / 262, indus
 Still does not match live (not changed, by decision or for a reason):
 - Two-column hero: live is a 7/5 split on most pages (packages 8/4, some 6/6) with a 57.6px headline (64px max, 1.25) and 24px between items; ours is "bigger left" or "equal" with the 48px H1. capacity-management hero 576 / 722px at 1440 (live image cell also has 32px top padding).
 - Two-column rows: live images 644px with a 24px gap and 64px between rows; ours 640px, 32px gap, 80px between rows (capacity-management rows 3682 / 3636px at 1440). Row body copy: live 18px with a 28px line box where it has no paragraph tag; ours 18/25.2 (no line-height option on the block).
-- Two-column on phones: live 32px side padding and 48.65px top/bottom; ours 48px sides and 80px (the block's phone padding is shared with the homepage; left as is). Eyebrow line height 24.75 on live, 27 on ours.
+- Two-column on phones: live 32px side padding and 48.65px top/bottom; ours 32px sides and 48px top/bottom since 2026-12-22 (the default space is 48px below 768px and 80px from 768px, shared with the homepage; Small and None keep their size on phones). The figures in this section were measured before that change. Eyebrow line height 24.75 on live, 27 on ours.
 - Row images fade up on scroll on live; ours are static. Phone row buttons are full width on live.
 - Phone body copy stays 16px (live 14.2px at its 14.224px root), so some phone sections run a line longer.
 - Phone industry picker: select and button 40px tall (live 34 and 36) for the touch target; 10px taller card.
@@ -299,7 +299,7 @@ Measured (ours / live): at 1440 hero 569 / 571, logo strip 262 / 262, rows 1520 
 F6 differs from live:
 - Hero on phones: text first, image after, as live (guest-tabs has the image first; this page differs on live).
 - Live hero is an 8/4 split; "bigger left" is the closest (no new option, by decision). Hero image 416px wide (live 419).
-- Same two-column gaps as the like-for-like list: rows 640px images, 32px gap, 80px between rows (live 644, 24, 64); phone padding 48px sides and 80px top/bottom (live 32 and 48.65); 16px phone body copy (live 14.2px). These make most of the phone height difference (hero +35, rows +123).
+- Same two-column gaps as the like-for-like list: rows 640px images, 32px gap, 80px between rows (live 644, 24, 64); phone padding was 48px sides and 80px top/bottom when measured (live 32 and 48.65; now 32px and 48px, see above); 16px phone body copy (live 14.2px). These make most of the phone height difference (hero +35, rows +123).
 - Industry heading is an H3 on live; the block renders an H2.
 - Row images fade up on scroll on live; static here.
 

@@ -1583,6 +1583,7 @@ export async function getProductPage(slug: string, request?: Request) {
           }
         }
       },
+      headerTheme,
       announcementBar
     }`,
     params: { slug },

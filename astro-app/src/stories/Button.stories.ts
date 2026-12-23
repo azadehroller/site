@@ -47,3 +47,15 @@ export const Ghost: Story = {
 export const Disabled: Story = {
   args: { label: 'Button', kind: 'primary', tone: 'red', disabled: true },
 };
+
+/** Below 768px a label longer than the row wraps and the arrow stays beside it. */
+export const LongLabel: Story = {
+  args: {
+    label: 'Learn more about the online ticketing system for trampoline parks',
+    href: '#',
+    kind: 'quaternary',
+    tone: 'navy',
+    icon: 'outsideTrailing',
+    iconTone: 'red',
+  },
+};

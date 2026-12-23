@@ -247,6 +247,7 @@ export async function getPartner(slug: string, request?: Request) {
             }
           }
         },
+      headerTheme,
       announcementBar
     }`,
     params: { slug },

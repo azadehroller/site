@@ -30,7 +30,7 @@ const documentId = competitor?._id || '';
 const documentType = 'competitor';
 ---
 
-<Layout title={competitor?.title || "Competitor"} seo={pageSeo(competitor)} announcementBar={competitor?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={competitor?.title || "Competitor"} seo={pageSeo(competitor)} headerTheme={competitor?.headerTheme} announcementBar={competitor?.announcementBar} layoutSanity={layoutSanity}>
   {competitor?.sections?.map((section) => {
     if (section._type === "columnsBlock") {
       const columnsBlock = section as ColumnsBlock;
@@ -103,7 +103,7 @@ const documentType = 'competitor';
     } else if (section._type === "standaloneTwoColumnBlock") {
       return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "globalStatsBlock") {
-        return <GlobalStatsBlock language={section.language} design={section.design} />;
+        return <GlobalStatsBlock language={section.language} design={section.design} paddingTop={section.paddingTop} backgroundImage={section.backgroundImage} />;
     } else if (section._type === "twoColumnSection") {
       return <TwoColumnSection {...section} documentId={documentId} documentType={documentType} />;
     }

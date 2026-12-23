@@ -44,7 +44,7 @@ const documentId = feature?._id || '';
 const documentType = 'feature';
 ---
 
-<Layout title={feature?.title || "Feature"} seo={pageSeo(feature)} announcementBar={feature?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={feature?.title || "Feature"} seo={pageSeo(feature)} headerTheme={feature?.headerTheme} announcementBar={feature?.announcementBar} layoutSanity={layoutSanity}>
   {feature?.sections?.map((section) => {
     if (section._type === "columnsBlock") {
       const columnsBlock = section as ColumnsBlock;
@@ -127,7 +127,7 @@ const documentType = 'feature';
     } else if (section._type === "featureSliderBlock") {
       return <FeatureSliderBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "globalStatsBlock") {
-        return <GlobalStatsBlock language={section.language} design={section.design} />;
+        return <GlobalStatsBlock language={section.language} design={section.design} paddingTop={section.paddingTop} backgroundImage={section.backgroundImage} />;
     } else if (section._type === "twoColumnSection") {
       return <TwoColumnSection {...section} documentId={documentId} documentType={documentType} />;
     }

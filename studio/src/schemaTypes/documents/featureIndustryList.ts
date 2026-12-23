@@ -13,7 +13,8 @@ const LINK_PATTERN = /^(\/(?![/\\])\S*|https?:\/\/\S+)$/
  * The icon links shown by the Feature Industry Selector block. Live has two
  * industry lists on feature pages: the full list (19 industries, most pages)
  * and a short list (13, with slightly different labels and links), plus the
- * feature links on the industry pages (16 features and "See all features").
+ * feature links on the industry pages (16 features and "See all features")
+ * and the index list (19, icons for the dark card on /industries).
  * Each list is one document; the block picks a list. Edit a list once and
  * every page that uses it updates. The old Industry Selector global is
  * separate and unchanged.

@@ -17,6 +17,11 @@
  * "Feature links" card style plus the light blue background; the closing
  * link belongs to the list document, so one edit updates every page.
  *
+ * On the industries index (/industries) the module is a dark blue card with
+ * the heading beside the links from 1024px and an illustration under the
+ * text: the "Dark card" style, its side graphic and the Index list (icons
+ * drawn for dark backgrounds).
+ *
  * Section spacing: the Standalone Two Column steps (default, small, none)
  * plus Medium (48px), so the block lines up with the other new blocks.
  * Live on most feature pages: 80px above, Medium below, plus the card's own
@@ -41,12 +46,15 @@ export const FEATURE_INDUSTRY_SELECTOR_PADDINGS = [
  * the default spacing, 64px icons in 96px tiles (16px padding) and, below
  * 768px, only the list's closing link (the links are hidden). A list
  * without a closing link keeps the select on phones, so phones always have
- * a way on.
+ * a way on. Dark card: the module on the live industries index, white on
+ * dark blue (`--blue-10`), the heading on 4 of 12 columns beside the links from
+ * 1024px, with an optional side graphic under the text.
  */
 export const FEATURE_INDUSTRY_SELECTOR_CARD_STYLES = [
   { title: 'Default', value: 'default' },
   { title: 'Compact', value: 'compact' },
   { title: 'Feature links (industry pages)', value: 'featureLinks' },
+  { title: 'Dark card (industries index)', value: 'dark' },
 ] as const;
 
 export type FeatureIndustrySelectorCardStyle =
@@ -55,19 +63,26 @@ export type FeatureIndustrySelectorCardStyle =
 /**
  * Section colour behind the card. White on the feature pages (often with a
  * decorative background image, which sits on top of the colour); light blue
- * (`--blue-99`, #F5F8FF) on the industry pages.
+ * (`--blue-99`, #F5F8FF) on most industry pages; soft blue (`--blue-95`,
+ * #EBF2FE) on the industry pages that run the band in that tint (live
+ * amusement-and-theme-parks and water-parks), the same soft blue as the FAQ
+ * and two-column blocks.
  */
 export const FEATURE_INDUSTRY_SELECTOR_BACKGROUNDS = [
   { title: 'White', value: 'white' },
   { title: 'Light blue (#F5F8FF)', value: 'lightBlue' },
+  { title: 'Soft blue (#EBF2FE)', value: 'softBlue' },
 ] as const;
 
 export type FeatureIndustrySelectorBackground = (typeof FEATURE_INDUSTRY_SELECTOR_BACKGROUNDS)[number]['value'];
 
+/** Unset or unknown values fall back to the schema default (white). */
 export function resolveFeatureIndustrySelectorBackground(
   value: string | undefined | null,
 ): FeatureIndustrySelectorBackground {
-  return value === 'lightBlue' ? 'lightBlue' : 'white';
+  return FEATURE_INDUSTRY_SELECTOR_BACKGROUNDS.some((option) => option.value === value)
+    ? (value as FeatureIndustrySelectorBackground)
+    : FEATURE_INDUSTRY_SELECTOR_DEFAULTS.background;
 }
 
 export function resolveFeatureIndustrySelectorCardStyle(
@@ -108,7 +123,7 @@ export const FEATURE_INDUSTRY_SELECTOR_DEFAULTS = {
 } as const;
 
 /**
- * The two global lists, created with fixed document ids so pages and the
+ * The global lists, created with fixed document ids so pages and the
  * Studio structure can point at them. More lists can be added in Studio.
  */
 export const FEATURE_INDUSTRY_LIST_IDS = {
@@ -116,6 +131,8 @@ export const FEATURE_INDUSTRY_LIST_IDS = {
   short: 'featureIndustryListShort',
   /** The 16 feature links on the industry pages (with "See all features"). */
   featureLinks: 'featureIndustryListFeatureLinks',
+  /** The 19 industries of the /industries index, with icons for dark backgrounds. */
+  index: 'featureIndustryListIndex',
 } as const;
 
 /**
@@ -131,8 +148,20 @@ export const FEATURE_LINKS_PICKER_LABEL = 'Select a feature';
  * published, draft (`drafts.`) or release version (`versions.<id>.`).
  */
 export function isFeatureLinksList(id: string | undefined | null): boolean {
+  return isFeatureIndustryList(id, 'featureLinks');
+}
+
+/** True for the Index list, whose icons are drawn for the dark card. */
+export function isIndexIndustryList(id: string | undefined | null): boolean {
+  return isFeatureIndustryList(id, 'index');
+}
+
+function isFeatureIndustryList(
+  id: string | undefined | null,
+  list: keyof typeof FEATURE_INDUSTRY_LIST_IDS,
+): boolean {
   if (!id) return false;
-  return id.replace(/^(drafts\.|versions\.[^.]+\.)/, '') === FEATURE_INDUSTRY_LIST_IDS.featureLinks;
+  return id.replace(/^(drafts\.|versions\.[^.]+\.)/, '') === FEATURE_INDUSTRY_LIST_IDS[list];
 }
 
 export type FeatureIndustrySelectorPadding = (typeof FEATURE_INDUSTRY_SELECTOR_PADDINGS)[number]['value'];

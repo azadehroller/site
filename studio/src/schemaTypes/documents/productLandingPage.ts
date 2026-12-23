@@ -1,5 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {seoFields, seoGroup} from '../objects/seoFields'
+import {headerThemeField} from '../objects/headerThemeField'
 
 /**
  * Product Landing Page — singleton for the Product landing index (/product).
@@ -39,22 +40,7 @@ export default defineType({
       group: 'content',
       of: [{type: 'columnsBlock'}, {type: 'standaloneTwoColumnBlock'}, {type: 'standaloneOneColumnBlock'}, {type: 'faqBlock'}, {type: 'ctaBandBlock'}, {type: 'cardGridBlock'}, {type: 'globalStatsBlock'}, {type: 'divider'}],
     }),
-    defineField({
-      name: 'headerTheme',
-      title: 'Header Theme',
-      type: 'string',
-      group: 'settings',
-      description: 'Header appearance on this page.',
-      options: {
-        list: [
-          {title: 'Dark', value: 'dark'},
-          {title: 'Light', value: 'light'},
-          {title: 'Industry Report', value: 'industry_report'},
-        ],
-        layout: 'radio',
-      },
-      initialValue: 'dark',
-    }),
+    headerThemeField({initialValue: 'dark'}),
     defineField({
       name: 'announcementBar',
       title: 'Announcement Bar',

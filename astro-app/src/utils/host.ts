@@ -18,6 +18,29 @@ export function isProductionHost(hostname: string | null | undefined): boolean {
   return (PRODUCTION_HOSTNAMES as readonly string[]).includes(hostname.toLowerCase());
 }
 
+/**
+ * A CMS link to the production site (`https://www.roller.software/x?y#z`,
+ * `http://roller.software/x`, `//www.roller.software/x`) becomes the site path
+ * (`/x?y#z`), so it stays on the deploy that serves the page (preview,
+ * staging, localhost) and on production behaves the same. Every other href
+ * (other hosts, paths, mailto:, tel:, #hash) is returned unchanged. Render
+ * only: stored data is not rewritten.
+ */
+export function toSiteRelativeHref(href: string): string {
+  if (!/^(https?:)?\/\//i.test(href.trim())) return href;
+  let url: URL;
+  try {
+    url = new URL(href.trim(), PRODUCTION_BASE);
+  } catch {
+    return href;
+  }
+  if (!isProductionHost(url.hostname)) return href;
+  // Collapse leading slashes so `//x` (typo or backslash) never becomes a
+  // protocol-relative link to another host.
+  const path = '/' + url.pathname.replace(/^\/+/, '');
+  return `${path}${url.search}${url.hash}`;
+}
+
 const LOOPBACK_HOSTNAMES = ['localhost', '127.0.0.1', '[::1]', '::1'] as const;
 
 /**

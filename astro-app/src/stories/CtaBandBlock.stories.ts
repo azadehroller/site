@@ -40,6 +40,11 @@ export const RedButton: Story = {
   args: { ...getStartedCtaBandProps, _key: 'redButton', buttonColour: 'red' },
 };
 
+/** Blue button option (the /industries index). */
+export const BlueButton: Story = {
+  args: { ...getStartedCtaBandProps, _key: 'blueButton', buttonColour: 'blue' },
+};
+
 /** Heading and button only. */
 export const NoText: Story = {
   args: { ...getStartedCtaBandProps, _key: 'noText', text: undefined },
@@ -62,5 +67,16 @@ export const LongButtonLabel: Story = {
     ...getStartedCtaBandProps,
     _key: 'longButtonLabel',
     button: { label: 'Kostenlose Produktdemo buchen!', href: '#book-a-demo' },
+  },
+};
+
+/** Live industry sub-pages: wider text, lines that fill the width, 48px more under the text. */
+export const WideExtraSpace: Story = {
+  args: {
+    ...getStartedCtaBandProps,
+    _key: 'wideExtraSpace',
+    copyWidth: 'wide',
+    headingWrap: 'fill',
+    extraSpaceBelow: true,
   },
 };

@@ -1,6 +1,6 @@
 export * from './options';
 
-import type { CtaBandButtonColour, CtaBandTheme } from './options';
+import type { CtaBandButtonColour, CtaBandCopyWidth, CtaBandHeadingWrap, CtaBandTheme } from './options';
 
 export interface CtaBandButton {
   label?: string;
@@ -21,6 +21,12 @@ export interface CtaBandProps {
   button?: CtaBandButton;
   /** Navy by default (white on the dark themes), or red. */
   buttonColour?: CtaBandButtonColour;
+  /** Balanced lines (default) or lines that fill the width. */
+  headingWrap?: CtaBandHeadingWrap;
+  /** 9 (default) or 10 of 12 columns from 768px. */
+  copyWidth?: CtaBandCopyWidth;
+  /** 48px more under the text from 768px (live industry sub-pages). */
+  extraSpaceBelow?: boolean;
   documentId?: string;
   documentType?: string;
 }

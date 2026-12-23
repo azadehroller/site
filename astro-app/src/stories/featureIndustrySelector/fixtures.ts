@@ -136,3 +136,46 @@ export const featureLinksSelectorProps: FeatureIndustrySelectorProps = {
   paddingTop: 'none',
   paddingBottom: 'default',
 };
+
+/**
+ * Index list (19), live roller.software/industries, as in the draft list
+ * drafts.featureIndustryListIndex. Labels differ from the full list ("FECs",
+ * "Mini golf", "Zoos and Aquariums"); icons are the versions for the dark card.
+ */
+export const indexIndustries = toItems('index', [
+  ['Adventure parks', 'adventure-parks-software', 'e68a094ab6f655e577bee773e0310115b9b929d3-48x48.svg'],
+  ['Amusement parks', 'amusement-and-theme-parks-software', 'c66306cf603b0497a3b1b7f96b97dad04ef34d48-48x48.svg'],
+  ['Axe Throwing', 'axe-throwing-software', 'a5ac8201ad53b916e9f62b84684ddd271de83bf2-48x48.svg'],
+  ['Bowling', 'bowling-alley-management-software', '01ab3d9e7493e63501f70522f63e5cc3b964328d-48x48.svg'],
+  ['Climbing', 'climbing-gyms-software', '5f4c585ea844b6eec15d726e39f897bf08274095-48x48.svg'],
+  ['Escape rooms', 'escape-room-software', '309fdedcab3c8843127ef448ab433d8c361685e8-48x48.svg'],
+  ['FECs', 'family-entertainment-center-software', '06b2480c6a21b0c095ffd2f77f9cdec3d486c5fd-48x48.svg'],
+  ['Go-karting', 'go-karting', 'bd68270359caecc6f6c2ac55634744c44d3a4ce4-48x48.svg'],
+  ['Ice skating', 'ice-skating', 'f28e9ea3ecbac3f73e155e616621712c6fd5bb34-48x48.svg'],
+  ['Laser tag', 'laser-tag-software', 'c9bef557743af77dee6af882ec4c6557a0187a31-48x48.svg'],
+  ['Mini golf', 'mini-golf', 'd6fdb983f135bd6b1224f1cac5dad08536417ac7-48x48.svg'],
+  ['Museums', 'museums-software', '4768d17874fbae9d43b340a52e19187151029222-48x48.svg'],
+  ['Playcenters', 'playground-software', '64a9f9a6221923c3c3213f9f0fde1ab132862ab3-48x48.svg'],
+  ['Roller skating', 'skating-rink-software', 'b743af151fa4974581f4e0c5f27646b2a714eb3f-48x48.svg'],
+  ['Trampoline parks', 'trampoline-parks-software', '6ae79388ffdd91922667f34249f8e297f52c2f15-48x48.svg'],
+  ['Visitor attractions', 'visitor-attractions-software', '24da3dcc66bbe1bd58e858704bf0c7516b80a620-48x48.svg'],
+  ['Wake and Aqua parks', 'wake-and-aqua-parks-management-software', 'aace11b3c923ac6b048a63e3545c2a87e7aa9e5d-48x48.svg'],
+  ['Water parks', 'water-parks-management-software', '4ee4e204bc94782a7796837800c97851438bfd60-48x48.svg'],
+  ['Zoos and Aquariums', 'zoos-management-software', '1728693ec71c63964c9eacb4c381a44c99496167-48x48.svg'],
+]);
+
+/**
+ * Live /industries picker (E7): dark card, side graphic from 1024px, eyebrow
+ * in light blue (DQ-4 b), index list.
+ */
+export const industriesIndexSelectorProps: FeatureIndustrySelectorProps = {
+  ...aiAssistantIndustrySelectorProps,
+  _key: 'industriesIndex',
+  industryList: { _id: 'featureIndustryListIndex', title: 'Index list (19 industries, dark card)', industries: indexIndustries },
+  cardStyle: 'dark',
+  sideGraphic: { asset: { url: `${CDN}/50a23660b033e7eb40d8278fedffa76210ca461a-368x368.svg` } },
+  background: 'white',
+  backgroundImage: { asset: { url: `${CDN}/b4dda52ddf86555c3356f0c4c8fb2da3cd7d40f3-2000x910.png` } },
+  paddingTop: 'none',
+  paddingBottom: 'medium',
+};
