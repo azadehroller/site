@@ -157,6 +157,7 @@ export const globalStats = defineType({
     {name: 'en', title: 'English', default: true},
     {name: 'de', title: 'German'},
     {name: 'fr', title: 'French'},
+    {name: 'count', title: 'Customer count'},
   ],
   fields: [
     defineField({
@@ -170,6 +171,18 @@ export const globalStats = defineType({
     localeField('english', 'English', 'en', englishSeed),
     localeField('german', 'German', 'de', germanSeed),
     localeField('french', 'French', 'fr', frenchSeed),
+    defineField({
+      name: 'customerCount',
+      title: 'Customer count',
+      type: 'string',
+      group: 'count',
+      description:
+        'The number of venues and customers, for example 3,800+. Type {customerCount} in any text field on the site, including the figures in the language tabs, and visitors see this number. Publishing a new number here updates every page.',
+      validation: (Rule) =>
+        Rule.custom((value) =>
+          /^\d{1,3}(?:[,.\s]?\d{3})*\+?$/.test(value ?? '') ? true : 'Enter the number only, for example 3,800+.',
+        ),
+    }),
   ],
   preview: {
     prepare() {

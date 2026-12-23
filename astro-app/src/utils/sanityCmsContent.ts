@@ -9,6 +9,7 @@
 
 import { sanityClient } from 'sanity:client';
 import groq from 'groq';
+import { withCustomerCount } from '@utils/loadQuery';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -233,7 +234,8 @@ export async function findRelevantContent(
   question: string,
   limit: number = 5
 ): Promise<ContentChunk[]> {
-  const chunks = await fetchAllSanityContent();
+  // Swapped on every read, not before caching: this cache lasts a week.
+  const chunks = await withCustomerCount(await fetchAllSanityContent());
   const queryTokens = tokenize(question);
 
   // If no meaningful keywords, return the first `limit` chunks as fallback

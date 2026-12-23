@@ -233,7 +233,7 @@ Open questions that need a human designer are in section 10b. Questions that nee
 | I3 | Template pages, group B (7): playground, visitor-attractions, wake-and-aqua, water-parks, zoos, amusement-and-theme-parks, museums | design-engineer, then code-reviewer |
 | I4 | Template pages, group C (5): bowling (needs E3), climbing-gyms, ice-skating, skating-rink, trampoline-parks (legacy document replaced in a draft) | design-engineer, then code-reviewer |
 | I5 | The 7 sub-pages (T-B and T-C): needs I0 route, E2 if approved | design-engineer, then code-reviewer |
-| I5b | **Do before I6.** Global customer count: one number in Sanity, reused in any text on the site (brief in section 10a). Requested by the user 2026-12-23, not started | design-engineer, then code-reviewer, then site-editor (replace the typed numbers in drafts) |
+| I5b | **Do before I6.** Global customer count: one number in Sanity, reused in any text on the site (brief in section 10a). Requested by the user 2026-12-23; code built and reviewed, uncommitted; draft replacements not started | design-engineer, then code-reviewer, then site-editor (replace the typed numbers in drafts) |
 | I6 | Index: E1, E3, E7, third list document, dark logo strip | design-engineer, then code-reviewer, then designer review (DQ-3, DQ-4, DQ-10) |
 | I7 | FEC guides page: N2, second testimonial carousel, form. D4 decided 2026-12-23: goes ahead, after I6 | design-engineer, then code-reviewer, then designer review (DQ-11) |
 
@@ -309,7 +309,7 @@ Paste each package as its own message, in order. Each says what to build and how
 - **Review changes applied:** Roomy hero spacing no longer doubles when the text comes first on phones; buttons "Beside" is ignored with an image below the text; hero line height no longer reaches "More rows"; stats use two columns on phones under about 387px ("3,800+" broke at 375px); phones load a 1200px stats background instead of 2000px.
 - **Still different, not touched:** logos in the strip; header chat button; footer (Contact Sales link added, Hardware, Modern Slavery Statements and Instagram missing, "Tech Partner Directory" for "Integration Partner Directory", collapsed columns on phones).
 
-**I5b (global customer count, before I6).** Requested by the user on 2026-12-23; not started. Goal: the customer count ("3,800+") is stored once and reused in any block, so a new number is one edit.
+**I5b (global customer count, before I6).** Requested by the user on 2026-12-23. Code built 2026-12-23, uncommitted; reviewed (approve with changes, changes applied); no Sanity content written. Goal: the customer count ("3,800+") is stored once and reused in any block, so a new number is one edit.
 
 - Scope: the customer count only, no other figures. The same value serves "venues" and "customers"; the words around it stay in each block.
 - Proposed approach: a global field holds the number, and editors type `{customerCount}` in any text field, plain (headings) or rich text. The site swaps in the number when it loads the content, in one shared place, not per block. First confirm in the code that one such place exists, and that visual editing in Presentation still works.
@@ -317,6 +317,17 @@ Paste each package as its own message, in order. Each says what to build and how
 - Later, only if editors ask: an "Insert customer count" button in the rich text toolbar.
 - Then replace the typed numbers, drafts only, checking each live page first. Found 2026-12-23: 29 published feature pages ("3,500+"), `drafts.homepage` ("3,500+", twice), Get Started ("3,500" in the draft, "3,000" published), the logo set globals ("3,000"), Global Stats ("3,800+" in `drafts.globalStats`, "3,500+" published), and the I2 to I5 industry drafts ("3,800+").
 - Leave blog posts and customer quotes as written. Numbers inside images do not update. French and German may need their own number format.
+
+**I5b as built (code only):**
+
+- **Where the number lives:** one new field, `customerCount`, in the existing Global Stats document (Globals > Global Stats > "Customer count" tab). Number only, for example "3,800+"; Global Stats cannot be published while it is empty or not a number. The stats in the same document can use `{customerCount}` too.
+- **Where it is swapped:** `loadQuery` (all page, header, footer, blog and search queries go through it), with the rules in `astro-app/src/utils/customerCount.ts`. The chatbot's page index is the only other Sanity read; it uses the same function. Slugs, URLs and system fields are never changed.
+- **Fallback:** until a count is published, or if it cannot be read, visitors see "3,800+" (`CUSTOMER_COUNT_FALLBACK`). Near misspellings such as `{customer_count}` are swapped too. Other names, such as `{customerNumber}`, are not: the Studio warns, but they show as typed.
+- **Studio warning:** one check on every document type covers all plain and rich text fields, new ones included. It also warns when the placeholder is in a link or slug. Not covered: raw HTML and code fields.
+- **Character limits:** unchanged. The Studio counts the placeholder as 15 characters, 9 more than "3,800+". The longest heading that has the number today would be 58 of 90.
+- **French and German:** deferred, one number for all languages. Later: add a French and a German field beside this one and pick by page language in `loadQuery`. Until then, type the number by hand in the German and French Global Stats tabs.
+- **Checked:** real pages in normal and preview mode through a local read-only proxy that turned the typed numbers into placeholders: number shown, no raw placeholder, click-to-edit data still points to the right field, fallback works. Not checked inside Studio Presentation.
+- **Order for the content step:** (1) deploy the site and the Studio; (2) add `globalStats` to the filter of the Sanity webhook for `/api/revalidate`, otherwise a new number waits for the page caches; (3) fill in the count and publish Global Stats (this also publishes its other draft changes, check them first); (4) only then publish a page that uses `{customerCount}`. Drafts can use it earlier, but the deployed preview needs step 1.
 
 **I6 (index).** "Build E1, E3, E7 and the index list document (19 industries, labels as on the live index; icons per DQ-3), then the index draft per section 7. The hero H2 becomes an H1. Same acceptance."
 

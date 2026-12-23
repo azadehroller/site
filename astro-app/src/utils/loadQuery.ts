@@ -3,6 +3,7 @@ import { sanityClient } from 'sanity:client' // provided by @sanity/astro
 import { SANITY_API_READ_TOKEN } from 'astro:env/server'
 import type { QueryParams } from 'sanity'
 import type { ClientPerspective } from '@sanity/client'
+import { CUSTOMER_COUNT_FALLBACK, cleanCount, replaceCustomerCount } from '@utils/customerCount'
 import { isPreviewRequest, PERSPECTIVE_COOKIE, readCookie } from '@utils/previewSession'
 
 // A perspective name: "drafts", "published", "raw" or a release id.
@@ -107,12 +108,49 @@ type LoadQueryArgs = {
   queryType?: 'global' | 'page' | 'default' // Query type for tiered caching
 }
 
-export async function loadQuery<T>({
+type LoadQueryResult<T> = { data: T; perspective: ClientPerspective }
+
+/**
+ * Load content for a page. Everything visitors read comes through here (the
+ * chatbot is the one exception, see sanityCmsContent.ts), so this is the one
+ * place that swaps `{customerCount}`.
+ */
+export async function loadQuery<T>(args: LoadQueryArgs): Promise<LoadQueryResult<T>> {
+  const { data, perspective } = await fetchQuery<T>(args)
+  return { data: await withCustomerCount(data, args.request), perspective }
+}
+
+const CUSTOMER_COUNT_QUERY = `*[_type == "globalStats"][0].customerCount`
+
+/**
+ * Swap `{customerCount}` for the number in Global Stats, read in the same
+ * perspective as the request. The number is only fetched when the data uses it,
+ * and the query cache keeps the original text, so a new number does not wait for
+ * each page's own cache to expire.
+ */
+export async function withCustomerCount<T>(data: T, request?: Request): Promise<T> {
+  const usesCount = replaceCustomerCount(data, '') !== data
+  return usesCount ? replaceCustomerCount(data, await getCustomerCount(request)) : data
+}
+
+async function getCustomerCount(request?: Request): Promise<string> {
+  try {
+    const { data } = await fetchQuery<string | null>({ query: CUSTOMER_COUNT_QUERY, request })
+    const count = cleanCount(data)
+    if (count) return count
+    console.warn('[loadQuery] No customer count in Global Stats, using the fallback')
+  } catch (err) {
+    console.error('[loadQuery] Could not load the customer count, using the fallback:', err)
+  }
+  return CUSTOMER_COUNT_FALLBACK
+}
+
+async function fetchQuery<T>({
   query,
   params,
   request,
   queryType
-}: LoadQueryArgs): Promise<{ data: T; perspective: ClientPerspective }> {
+}: LoadQueryArgs): Promise<LoadQueryResult<T>> {
   // Detect preview from the signed cookie set by /api/draft-mode/enable.
   // A missing, forged or expired cookie means a normal (published) request.
   const cookieHeader = request?.headers.get('cookie') || ''
