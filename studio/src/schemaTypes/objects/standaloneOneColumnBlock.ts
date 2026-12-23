@@ -282,13 +282,9 @@ export default defineType({
           const parent = context.parent as {background?: string} | undefined
           if (!value || value === 'none' || !parent?.background) return true
           return value === parent.background
-            ? {
-                message:
-                  'The card and the area around it are the same colour, so the card will not show. Pick a different Background or surround.',
-                level: 'warning',
-              }
+            ? 'The card and the area around it are the same colour, so the card will not show. Pick a different Background or surround.'
             : true
-        }),
+        }).warning(),
     }),
     defineField({
       name: 'backgroundImage',

@@ -47,23 +47,20 @@ export default defineType({
       group: 'content',
       description:
         'One customer quote on the right. Type the quotation marks into the quote text if you want them shown. The logo shows at 148 x 80.',
-      validation: (Rule) =>
+      validation: (Rule) => [
         Rule.custom((value) => {
-          const quote = value as
-            | {quoteText?: string; quoterLogo?: {asset?: unknown; alt?: string}}
-            | undefined
-          if (!quote) return true
-          if (quote.quoterLogo?.asset && !quote.quoterLogo.alt?.trim()) {
-            return 'Add alt text to the logo, e.g. "Urban Planet Jump logo".'
-          }
-          if ((quote.quoteText?.length ?? 0) > TRUSTED_BY_LIMITS.quoteRecommendedMax) {
-            return {
-              message: `Keep the quote under ${TRUSTED_BY_LIMITS.quoteRecommendedMax} characters so it stays readable next to the heading.`,
-              level: 'warning',
-            }
-          }
-          return true
+          const quote = value as {quoterLogo?: {asset?: unknown; alt?: string}} | undefined
+          return quote?.quoterLogo?.asset && !quote.quoterLogo.alt?.trim()
+            ? 'Add alt text to the logo, e.g. "Urban Planet Jump logo".'
+            : true
         }),
+        Rule.custom((value) => {
+          const quote = value as {quoteText?: string} | undefined
+          return (quote?.quoteText?.length ?? 0) > TRUSTED_BY_LIMITS.quoteRecommendedMax
+            ? `Keep the quote under ${TRUSTED_BY_LIMITS.quoteRecommendedMax} characters so it stays readable next to the heading.`
+            : true
+        }).warning(),
+      ],
     }),
     defineField({
       name: 'image',
