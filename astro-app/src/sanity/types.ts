@@ -889,13 +889,25 @@ export interface SEOFields {
   canonicalUrl?: string;
 }
 
+/**
+ * The page's "Header Theme" dropdown (studio: objects/headerThemeField.ts).
+ * "default" is no longer offered in Studio; it renders like "light".
+ */
+export type HeaderTheme = "default" | "dark" | "light" | "industry_report";
+
+/** The 404 page document: only its header theme is used so far. */
+export interface NotFoundPage {
+  _id: string;
+  headerTheme?: HeaderTheme;
+}
+
 export interface Homepage extends SEOFields {
   _type: "homepage";
   _id: string;
   _updatedAt?: string;
   title?: string;
   sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | CardsCarouselBlock | LogoCarouselBlock | CtaBannerBlock | ReviewBadgesBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
-  headerTheme?: "default" | "dark" | "light" | "industry_report";
+  headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -905,7 +917,7 @@ export interface GetStartedPage extends SEOFields {
   _updatedAt?: string;
   title?: string;
   sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | BookingFormBlock | TrustedByBlock | StatsRowBlock | TestimonialCarouselReference | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
-  headerTheme?: "default" | "dark" | "light" | "industry_report";
+  headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -915,6 +927,7 @@ export interface IndustriesLandingPage extends SEOFields {
   _updatedAt?: string;
   title?: string;
   sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | FeatureIndustrySelectorBlock)[];
+  headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -923,7 +936,7 @@ export interface Page extends SEOFields {
   _id: string;
   title?: string;
   slug: Slug;
-  headerTheme?: "default" | "dark" | "light" | "industry_report";
+  headerTheme?: HeaderTheme;
   sections?: (ColumnsBlock | Divider | Post | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
 }
 
@@ -934,6 +947,7 @@ export interface Feature extends SEOFields {
   slug: Slug;
   description?: string;
   sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | FeatureIndustrySelectorBlock | FeatureSliderBlock | ComparisonListBlock | LegalNoticeBlock)[];
+  headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -944,6 +958,7 @@ export interface ProductPage extends SEOFields {
   slug: Slug;
   description?: string;
   sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
+  headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -955,6 +970,7 @@ export interface Industry extends SEOFields {
   slug: Slug;
   description?: string;
   sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | ReviewBadgesBlock | ComparisonListBlock | BenefitListBlock | FeatureIndustrySelectorBlock | FeatureSliderBlock | TestimonialCarouselReference)[];
+  headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -968,7 +984,7 @@ export interface FeaturesLandingPage extends SEOFields {
   title?: string;
   description?: string;
   sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | FeatureCategoriesBlock | TestimonialCarouselReference | ReviewBadgesBlock)[];
-  headerTheme?: "default" | "dark" | "light" | "industry_report";
+  headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -980,7 +996,7 @@ export interface ProductLandingPage extends SEOFields {
   title?: string;
   description?: string;
   sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
-  headerTheme?: "default" | "dark" | "light" | "industry_report";
+  headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -991,6 +1007,7 @@ export interface Partner extends SEOFields {
   slug: Slug;
   description?: string;
   sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
+  headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -1000,7 +1017,7 @@ export interface PartnersLandingPage extends SEOFields {
   title?: string;
   description?: string;
   sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
-  headerTheme?: "default" | "dark" | "light" | "industry_report";
+  headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -1011,6 +1028,7 @@ export interface Competitor extends SEOFields {
   slug: Slug;
   description?: string;
   sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
+  headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -1020,7 +1038,7 @@ export interface CompetitorsLandingPage extends SEOFields {
   title?: string;
   description?: string;
   sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
-  headerTheme?: "default" | "dark" | "light" | "industry_report";
+  headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -1032,6 +1050,7 @@ export interface BlogTopic {
   slug: Slug;
   description?: string;
   hubspotId?: string;
+  headerTheme?: HeaderTheme;
 }
 
 // Blog Author interface
@@ -1048,6 +1067,7 @@ export interface BlogAuthor {
   linkedin?: string;
   facebook?: string;
   hubspotId?: string;
+  headerTheme?: HeaderTheme;
 }
 
 export interface Post {
@@ -1086,6 +1106,7 @@ export interface Post {
   };
   noIndex?: boolean;
   canonicalUrl?: string;
+  headerTheme?: HeaderTheme;
 }
 
 // Footer Global Types
@@ -1255,7 +1276,7 @@ export interface LandingPage extends SEOFields {
   slug: { current: string };
   description?: string;
   sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
-  headerTheme?: "default" | "dark" | "light" | "industry_report";
+  headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -1266,6 +1287,7 @@ export interface Solution extends SEOFields {
   slug: { current: string };
   description?: string;
   sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
+  headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
 

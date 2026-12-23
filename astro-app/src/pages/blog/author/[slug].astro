@@ -29,7 +29,7 @@ const { data: posts } = await getPostsByAuthor(author._id, Astro.request);
 const title = `${author.name} - Blog Author`;
 ---
 
-<Layout title={title} layoutSanity={layoutSanity}>
+<Layout title={title} headerTheme={author.headerTheme} layoutSanity={layoutSanity}>
   <div class="body-container-wrapper">
     <div class="body-container body-container--blog">
       

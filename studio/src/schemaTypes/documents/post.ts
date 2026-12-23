@@ -1,5 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {seoGroup} from '../objects/seoFields'
+import {headerThemeField} from '../objects/headerThemeField'
 
 // Custom SEO fields for blog posts - seoImage inherits from featuredImage if not set
 const blogSeoFields = [
@@ -72,6 +73,7 @@ export default defineType({
   groups: [
     {name: 'content', title: 'Content', default: true},
     {name: 'metadata', title: 'Metadata'},
+    {name: 'settings', title: 'Settings'},
     {name: 'hubspot', title: 'HubSpot Data'},
     seoGroup,
   ],
@@ -220,6 +222,8 @@ export default defineType({
         {type: 'blogRawHtmlBlock'},
       ],
     }),
+
+    headerThemeField(),
   ],
 
   preview: {

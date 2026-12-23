@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import {headerThemeField} from '../objects/headerThemeField'
 
 /**
  * Blog Topic / Category schema
@@ -10,11 +11,16 @@ export default defineType({
   title: 'Blog Topic',
   type: 'document',
   icon: () => '🏷️',
+  groups: [
+    {name: 'content', title: 'Content', default: true},
+    {name: 'settings', title: 'Settings'},
+  ],
   fields: [
     defineField({
       name: 'name',
       title: 'Name',
       type: 'string',
+      group: 'content',
       validation: (Rule) => Rule.required(),
     }),
     
@@ -22,6 +28,7 @@ export default defineType({
       name: 'slug',
       title: 'Slug',
       type: 'slug',
+      group: 'content',
       validation: (Rule) => Rule.required(),
       options: {
         source: 'name',
@@ -33,14 +40,18 @@ export default defineType({
       name: 'description',
       title: 'Description',
       type: 'text',
+      group: 'content',
       rows: 3,
     }),
     
+    headerThemeField(),
+
     // HubSpot reference ID for matching
     defineField({
       name: 'hubspotId',
       title: 'HubSpot ID',
       type: 'string',
+      group: 'content',
       readOnly: true,
       description: 'Original HubSpot topic ID (used for data matching)',
     }),

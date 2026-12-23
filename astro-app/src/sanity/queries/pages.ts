@@ -1,6 +1,6 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
-import type { Page, LandingPage, ColumnsBlock, Post } from "../types";
+import type { Page, LandingPage, NotFoundPage, ColumnsBlock, Post } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
@@ -1908,6 +1908,20 @@ export async function getLandingPage(slug: string, request?: Request) {
       announcementBar
     }`,
     params: { slug },
+    request,
+    queryType: 'page',
+  });
+}
+
+/**
+ * Fetch the 404 page singleton (header theme only: the copy is still in 404.astro)
+ */
+export async function getNotFoundPage(request?: Request) {
+  return await loadQuery<NotFoundPage | null>({
+    query: groq`*[_type == "notFoundPage" && _id == "notFoundPage"][0]{
+      _id,
+      headerTheme
+    }`,
     request,
     queryType: 'page',
   });

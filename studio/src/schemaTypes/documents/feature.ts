@@ -3,6 +3,7 @@ import {orderRankField, orderRankOrdering} from '@sanity/orderable-document-list
 import {seoFields, seoGroup} from '../objects/seoFields'
 import {rendersStandaloneTwoColumnH1} from '../objects/standaloneTwoColumnBlock'
 import {rendersStandaloneOneColumnH1} from '../objects/standaloneOneColumnBlock'
+import {headerThemeField} from '../objects/headerThemeField'
 
 /**
  * Feature document type - For product features pages
@@ -135,6 +136,7 @@ export default defineType({
       ],
     }),
     // Settings
+    headerThemeField(),
     defineField({
       name: 'announcementBar',
       title: 'Announcement Bar',

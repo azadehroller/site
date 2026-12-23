@@ -1,5 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {seoFields, seoGroup} from '../objects/seoFields'
+import {headerThemeField} from '../objects/headerThemeField'
 
 /**
  * ROLLER document type - For ROLLER-specific content
@@ -62,6 +63,7 @@ export default defineType({
       ],
     }),
     // Settings
+    headerThemeField(),
     defineField({
       name: 'announcementBar',
       title: 'Announcement Bar',

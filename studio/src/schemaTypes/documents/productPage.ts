@@ -1,6 +1,7 @@
 import {defineField, defineType} from 'sanity'
 import {orderRankField, orderRankOrdering} from '@sanity/orderable-document-list'
 import {seoFields, seoGroup} from '../objects/seoFields'
+import {headerThemeField} from '../objects/headerThemeField'
 
 /**
  * Product page — campaign / launch landing pages under /product/:slug.
@@ -52,6 +53,7 @@ export default defineType({
       group: 'content',
       of: [{type: 'columnsBlock'}, {type: 'standaloneTwoColumnBlock'}, {type: 'standaloneOneColumnBlock'}, {type: 'faqBlock'}, {type: 'ctaBandBlock'}, {type: 'cardGridBlock'}, {type: 'globalStatsBlock'}, {type: 'divider'}],
     }),
+    headerThemeField(),
     defineField({
       name: 'announcementBar',
       title: 'Announcement Bar',

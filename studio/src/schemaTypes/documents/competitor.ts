@@ -1,5 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {seoFields, seoGroup} from '../objects/seoFields'
+import {headerThemeField} from '../objects/headerThemeField'
 
 /**
  * Competitor document type - For competitor comparison pages
@@ -75,6 +76,7 @@ export default defineType({
       ],
     }),
     // Settings
+    headerThemeField(),
     defineField({
       name: 'announcementBar',
       title: 'Announcement Bar',

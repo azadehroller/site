@@ -1,6 +1,7 @@
 import {defineField, defineType} from 'sanity'
 import {orderRankField, orderRankOrdering} from '@sanity/orderable-document-list'
 import {seoFieldsWithRequiredTitle, seoGroup} from '../objects/seoFields'
+import {headerThemeField} from '../objects/headerThemeField'
 
 /**
  * Industry document type - For industry-specific pages
@@ -134,6 +135,7 @@ export default defineType({
       ],
     }),
     // Settings
+    headerThemeField(),
     defineField({
       name: 'announcementBar',
       title: 'Announcement Bar',

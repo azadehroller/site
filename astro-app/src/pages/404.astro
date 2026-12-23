@@ -1,6 +1,6 @@
 ---
 import Layout from "@layouts/Layout.astro";
-import { getLayoutData } from "@utils/sanity";
+import { getLayoutData, getNotFoundPage } from "@utils/sanity";
 
 // Astro automatically serves this file for any unmatched route AND for any
 // `Astro.redirect('/404')` call. Without this file, redirects to /404 fall
@@ -10,14 +10,18 @@ import { getLayoutData } from "@utils/sanity";
 // SSR enabled so we can pull header/footer from Sanity like every other page.
 export const prerender = false;
 
-const layoutSanity = await getLayoutData(Astro.request);
+const [{ data: notFoundPage }, layoutSanity] = await Promise.all([
+  // The theme is optional: a failed lookup must not break the 404 page.
+  getNotFoundPage(Astro.request).catch(() => ({ data: null })),
+  getLayoutData(Astro.request),
+]);
 
 // Tell crawlers (and the browser) this is a 404, not a soft-redirect or 200.
 Astro.response.status = 404;
 Astro.response.statusText = 'Not Found';
 ---
 
-<Layout title="Page not found" layoutSanity={layoutSanity}>
+<Layout title="Page not found" headerTheme={notFoundPage?.headerTheme} layoutSanity={layoutSanity}>
   <section class="not-found flex-center">
     <div class="not-found__inner">
       <p class="not-found__eyebrow">404</p>

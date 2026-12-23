@@ -1,5 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {seoFields, seoGroup} from '../objects/seoFields'
+import {headerThemeField} from '../objects/headerThemeField'
 
 /**
  * Solution document type - For solution pages
@@ -74,6 +75,7 @@ export default defineType({
       ],
     }),
     // Settings
+    headerThemeField(),
     defineField({
       name: 'announcementBar',
       title: 'Announcement Bar',

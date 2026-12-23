@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import {headerThemeField} from '../objects/headerThemeField'
 
 /**
  * Blog Author schema
@@ -10,11 +11,16 @@ export default defineType({
   title: 'Blog Author',
   type: 'document',
   icon: () => '✍️',
+  groups: [
+    {name: 'content', title: 'Content', default: true},
+    {name: 'settings', title: 'Settings'},
+  ],
   fields: [
     defineField({
       name: 'name',
       title: 'Display Name',
       type: 'string',
+      group: 'content',
       validation: (Rule) => Rule.required(),
     }),
     
@@ -22,6 +28,7 @@ export default defineType({
       name: 'slug',
       title: 'Slug',
       type: 'slug',
+      group: 'content',
       validation: (Rule) => Rule.required(),
       options: {
         source: 'name',
@@ -33,12 +40,14 @@ export default defineType({
       name: 'email',
       title: 'Email',
       type: 'string',
+      group: 'content',
     }),
     
     defineField({
       name: 'bio',
       title: 'Bio',
       type: 'text',
+      group: 'content',
       rows: 4,
     }),
     
@@ -46,6 +55,7 @@ export default defineType({
       name: 'avatar',
       title: 'Avatar',
       type: 'object',
+      group: 'content',
       fields: [
         defineField({
           name: 'url',
@@ -65,12 +75,14 @@ export default defineType({
       name: 'website',
       title: 'Website',
       type: 'url',
+      group: 'content',
     }),
     
     defineField({
       name: 'twitter',
       title: 'Twitter/X',
       type: 'string',
+      group: 'content',
       description: 'Twitter/X username (without @)',
     }),
     
@@ -78,19 +90,24 @@ export default defineType({
       name: 'linkedin',
       title: 'LinkedIn',
       type: 'url',
+      group: 'content',
     }),
     
     defineField({
       name: 'facebook',
       title: 'Facebook',
       type: 'url',
+      group: 'content',
     }),
     
+    headerThemeField(),
+
     // HubSpot reference ID for matching
     defineField({
       name: 'hubspotId',
       title: 'HubSpot ID',
       type: 'string',
+      group: 'content',
       readOnly: true,
       description: 'Original HubSpot author ID (used for data matching)',
     }),

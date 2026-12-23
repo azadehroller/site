@@ -6,7 +6,7 @@ import Footer from '@components/globals/Footer.astro';
 import Header from '@components/globals/Header.astro';
 import AnnouncementBar from '@components/globals/AnnouncementBar.astro';
 import ChatWidget from '@components/chat/ChatWidget.astro';
-import { getLayoutData, type AnnouncementBarSettings, type LayoutSanityResult } from '@utils/sanity';
+import { getLayoutData, type AnnouncementBarSettings, type HeaderTheme, type LayoutSanityResult } from '@utils/sanity';
 import { isProductionHost, PRODUCTION_BASE } from '@utils/host';
 import { isPreviewRequest } from '@utils/previewSession';
 
@@ -47,7 +47,8 @@ interface SEOProps {
 interface Props {
   title: string;
   headDocument?: string;
-  headerTheme?: 'default' | 'dark' | 'light' | 'industry_report';
+  /** The page document's "Header Theme" field, passed as is (null when empty). */
+  headerTheme?: HeaderTheme | null;
   announcementBar?: AnnouncementBarSettings;
   seo?: SEOProps;
   /** URL of the LCP image to preload for faster rendering */
@@ -58,7 +59,7 @@ interface Props {
   layoutSanity?: LayoutSanityResult;
 }
 
-const { title, headDocument, headerTheme = 'light', announcementBar, seo, lcpImage, layoutSanity } = Astro.props;
+const { title, headDocument, headerTheme, announcementBar, seo, lcpImage, layoutSanity } = Astro.props;
 
 // SEO values with fallbacks
 const pageTitle = seo?.seoTitle || title;
@@ -414,7 +415,7 @@ const organizationJsonLd = {
         navItems={headerData?.navItems}
         megaMenus={headerData?.megaMenus}
         buttons={headerData?.buttons}
-        headerTheme={headerTheme}
+        headerTheme={headerTheme ?? 'light'}
       />
       <main id="main-content">
         <slot />

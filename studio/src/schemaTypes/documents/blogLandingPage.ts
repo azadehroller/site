@@ -1,5 +1,6 @@
 import {defineField, defineType} from 'sanity'
 import {seoFields, seoGroup} from '../objects/seoFields'
+import {headerThemeField} from '../objects/headerThemeField'
 
 /**
  * Blog Landing Page schema - Singleton document for the blog index
@@ -32,22 +33,7 @@ export default defineType({
       group: 'content',
     }),
     // Settings
-    defineField({
-      name: 'headerTheme',
-      title: 'Header Theme',
-      type: 'string',
-      group: 'settings',
-      description: 'Set the header theme for this page. This affects the header appearance.',
-      options: {
-        list: [
-          {title: 'Dark', value: 'dark'},
-          {title: 'Light', value: 'light'},
-          {title: 'Industry Report', value: 'industry_report'},
-        ],
-        layout: 'radio',
-      },
-      initialValue: 'light',
-    }),
+    headerThemeField(),
     defineField({
       name: 'postsPerPage',
       title: 'Posts Per Page',

@@ -1,6 +1,6 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
-import type { Post, BlogTopic, BlogAuthor } from "../types";
+import type { Post, BlogTopic, BlogAuthor, HeaderTheme } from "../types";
 
 export async function getPosts(request?: Request) {
   return await loadQuery<Post[]>({
@@ -41,7 +41,7 @@ export async function getBlogLandingData(page: number = 1, perPage: number = 9, 
     total: number,
     topics: BlogTopic[],
     editorPicks: Post[],
-    settings: { headerTheme?: string } | null
+    settings: { headerTheme?: HeaderTheme } | null
   }>({
     query: groq`{
       "settings": *[_type == "blogLandingPage"][0]{ headerTheme },
@@ -131,6 +131,7 @@ export async function getPost(slug: string, request?: Request) {
       },
       noIndex,
       canonicalUrl,
+      headerTheme,
       "topics": topics[]->{ _id, name, slug, hubspotId },
       "author": author->{ _id, name, slug, bio, avatar, email, website, twitter, linkedin, facebook, hubspotId }
     }`,
@@ -217,12 +218,13 @@ export async function getPostsByTopic(topicSlug: string, request?: Request) {
 
 // Get a single topic by slug
 export async function getTopic(slug: string, request?: Request) {
-  return await loadQuery<{ _id: string; name: string; slug: { current: string }; description?: string }>({
+  return await loadQuery<{ _id: string; name: string; slug: { current: string }; description?: string; headerTheme?: HeaderTheme }>({
     query: groq`*[_type == "blogTopic" && slug.current == $slug][0]{
       _id,
       name,
       slug,
-      description
+      description,
+      headerTheme
     }`,
     params: { slug },
     request,
@@ -269,6 +271,7 @@ export async function getAuthor(slug: string, request?: Request) {
     website?: string;
     twitter?: string;
     linkedin?: string;
+    headerTheme?: HeaderTheme;
   }>({
     query: groq`*[_type == "blogAuthor" && slug.current == $slug][0]{
       _id,
@@ -278,7 +281,8 @@ export async function getAuthor(slug: string, request?: Request) {
       avatar,
       website,
       twitter,
-      linkedin
+      linkedin,
+      headerTheme
     }`,
     params: { slug },
     request,

@@ -30,7 +30,7 @@ const documentId = competitor?._id || '';
 const documentType = 'competitor';
 ---
 
-<Layout title={competitor?.title || "Competitor"} seo={pageSeo(competitor)} announcementBar={competitor?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={competitor?.title || "Competitor"} seo={pageSeo(competitor)} headerTheme={competitor?.headerTheme} announcementBar={competitor?.announcementBar} layoutSanity={layoutSanity}>
   {competitor?.sections?.map((section) => {
     if (section._type === "columnsBlock") {
       const columnsBlock = section as ColumnsBlock;

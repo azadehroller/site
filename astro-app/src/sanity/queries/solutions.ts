@@ -953,6 +953,7 @@ export async function getSolution(slug: string, request?: Request) {
           marginBottom
         }
       },
+      headerTheme,
       announcementBar
     }`,
     params: { slug },

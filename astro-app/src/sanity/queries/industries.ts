@@ -1681,6 +1681,7 @@ export async function getIndustriesLandingPage(request?: Request) {
           darkBackgroundColor
         }
       },
+      headerTheme,
       announcementBar
     }`,
     request,
@@ -2587,6 +2588,7 @@ export async function getIndustry(slug: string, request?: Request) {
           sizeMobile
         }
       },
+      headerTheme,
       announcementBar
     }`,
     params: { slug },

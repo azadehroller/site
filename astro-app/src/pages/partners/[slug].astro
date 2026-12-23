@@ -30,7 +30,7 @@ const documentId = partner?._id || '';
 const documentType = 'partner';
 ---
 
-<Layout title={partner?.title || "Partner"} seo={pageSeo(partner)} announcementBar={partner?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={partner?.title || "Partner"} seo={pageSeo(partner)} headerTheme={partner?.headerTheme} announcementBar={partner?.announcementBar} layoutSanity={layoutSanity}>
   {partner?.sections?.map((section) => {
     if (section._type === "columnsBlock") {
       const columnsBlock = section as ColumnsBlock;

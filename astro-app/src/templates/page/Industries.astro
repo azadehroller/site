@@ -42,7 +42,8 @@ if (import.meta.env.DEV && !page) {
 const title = page?.title || "Industries";
 const seoTitle = page?.seoTitle || title;
 const sections = page?.sections || [];
-const headerTheme = page?.headerTheme || 'dark'; // Default to 'dark' as requested
+// Only while the document's Header Theme is empty: this page has always been dark.
+const headerTheme = page?.headerTheme || 'dark';
 
 // Document info for visual editing - enables click-to-edit on nested elements
 const documentId = page?._id || '';

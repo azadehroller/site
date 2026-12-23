@@ -2,6 +2,7 @@ import {defineField, defineType} from 'sanity'
 import {seoFields, seoGroup} from '../objects/seoFields'
 import {rendersStandaloneTwoColumnH1} from '../objects/standaloneTwoColumnBlock'
 import {rendersStandaloneOneColumnH1} from '../objects/standaloneOneColumnBlock'
+import {headerThemeField} from '../objects/headerThemeField'
 
 /**
  * Features Landing Page schema - Singleton document for the features index
@@ -91,22 +92,7 @@ export default defineType({
       ],
     }),
     // Settings
-    defineField({
-      name: 'headerTheme',
-      title: 'Header Theme',
-      type: 'string',
-      group: 'settings',
-      description: 'Set the header theme for this page. This affects the header appearance.',
-      options: {
-        list: [
-          {title: 'Dark', value: 'dark'},
-          {title: 'Light', value: 'light'},
-          {title: 'Industry Report', value: 'industry_report'},
-        ],
-        layout: 'radio',
-      },
-      initialValue: 'light',
-    }),
+    headerThemeField(),
     defineField({
       name: 'announcementBar',
       title: 'Announcement Bar',
