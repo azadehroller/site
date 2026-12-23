@@ -286,7 +286,7 @@ Open questions that need a human designer are in section 10b. Questions that nee
 - **Not verified:** not checked inside Studio Presentation; slider autoplay, hover and keyboard behaviour not tested; FAQ answers not opened; 390 screenshots reviewed at reduced scale.
 - Scripts: `~/Documents/Frontend/sanity-backups/2026-12-23-i5/` (`extract-i5.py`, `apply-i5.cjs` with `--dry-run` and `--update`, `verify-i5.cjs`, `rollback-i5.cjs`, `render.mjs`, `compare.py`, `i5-settings.json`, state and written JSON).
 
-**I6 build record (2026-12-24, drafts only, nothing published, code uncommitted):**
+**I6 build record (2026-12-24, drafts only, nothing published, code committed):**
 
 - **Matched to live after review (2026-12-24):** header bar #011840 (header theme "Industry Report" on this page); closing button bright blue (new CTA band button colour "Blue"). Both review minors fixed (dark-card closing-link focus ring; Presentation opens the index by id).
 - **Drafts:** `drafts.industriesLandingPage` (existing draft, 7 legacy `columnsBlock` sections replaced; backup in `before.json`) and `drafts.featureIndustryListIndex` (new, 19 industries). Published `industriesLandingPage` unchanged. 25 assets uploaded, 6 reused. Publish order: the list, then the page.

@@ -40,6 +40,11 @@ export const RedButton: Story = {
   args: { ...getStartedCtaBandProps, _key: 'redButton', buttonColour: 'red' },
 };
 
+/** Blue button option (the /industries index). */
+export const BlueButton: Story = {
+  args: { ...getStartedCtaBandProps, _key: 'blueButton', buttonColour: 'blue' },
+};
+
 /** Heading and button only. */
 export const NoText: Story = {
   args: { ...getStartedCtaBandProps, _key: 'noText', text: undefined },
