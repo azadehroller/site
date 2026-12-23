@@ -182,3 +182,35 @@ export const homepageFeatureRows: StandaloneTwoColumnProps[] = [
     ],
   },
 ];
+
+/** Live /industries (E1): heading on the left, quote with a round portrait in the other column. */
+export const portraitQuoteProps: StandaloneTwoColumnProps = {
+  theme: 'light',
+  background: 'lightBlue',
+  textColor: 'navy',
+  layout: 'equal',
+  rowMode: 'single',
+  mediaSide: 'right',
+  mediaType: 'image',
+  heading: { text: 'Trusted by over 3,800 venues worldwide', level: 'h2', size: 'medium', wrap: 'fill' },
+  quote: {
+    quoteText:
+      '"Switching to ROLLER is 100% the best thing we\'ve done for our business. It\'s a no-brainer - there\'s nothing else on the market like ROLLER."',
+    quoterName: 'Ross Anderson',
+    quoterPosition: 'Managing Director, Innoflate & Pinz Bowling Group',
+    quoterLogo: {
+      asset: {
+        url: 'https://cdn.sanity.io/images/rh0t6x75/production/14e7c72c92bf542e249d7f26e8a09c831e5d084e-288x288.png',
+        metadata: { dimensions: { width: 288, height: 288 } },
+      },
+      alt: 'Portrait of Ross Anderson',
+    },
+    imageStyle: 'portrait',
+    placement: 'column',
+    lineColor: 'blue',
+    bold: true,
+    size: 'large',
+  },
+  paddingTop: 'default',
+  paddingBottom: 'small',
+};

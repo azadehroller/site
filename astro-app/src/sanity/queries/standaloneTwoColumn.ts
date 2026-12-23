@@ -74,6 +74,9 @@ export const standaloneTwoColumnRowFields = groq`
     bold,
     size,
     logoBeside,
+    imageStyle,
+    placement,
+    lineColor,
     quoterLogo {
       asset->{ _id, url, metadata { dimensions { width, height } } },
       alt,

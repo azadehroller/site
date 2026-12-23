@@ -43,6 +43,7 @@ export const standaloneOneColumnFields = groq`
     }
   },
   bodySize,
+  textWidth,
   image {
     asset->{ _id, url, metadata { dimensions { width, height } } },
     alt,

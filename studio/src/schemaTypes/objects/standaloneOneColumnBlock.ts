@@ -18,6 +18,7 @@ import {
   STANDALONE_ONE_COLUMN_LIMITS,
   STANDALONE_ONE_COLUMN_PADDINGS,
   STANDALONE_ONE_COLUMN_TEXT_COLORS,
+  STANDALONE_ONE_COLUMN_TEXT_WIDTHS,
   STANDALONE_ONE_COLUMN_THEMES,
   toSanityList,
 } from '../../../../astro-app/src/components/standaloneOneColumn/options'
@@ -143,12 +144,11 @@ export default defineType({
           name: 'size',
           title: 'Size',
           type: 'string',
-          description: 'Leave empty for the usual section heading size. An H1 always keeps the hero size.',
+          description: 'Leave empty for the usual size: the section heading, or the hero size for an H1. Section gives an H1 the smaller phone size of a section heading; Medium has no effect on an H1.',
           options: {
             list: toSanityList(STANDALONE_ONE_COLUMN_HEADING_SIZES),
             layout: 'dropdown',
           },
-          hidden: ({parent}) => parent?.level === 'h1',
         }),
         defineField({
           name: 'wrap',
@@ -181,6 +181,18 @@ export default defineType({
         layout: 'radio',
       },
       initialValue: STANDALONE_ONE_COLUMN_DEFAULTS.bodySize,
+    }),
+    defineField({
+      name: 'textWidth',
+      title: 'Text width',
+      type: 'string',
+      group: 'content',
+      description:
+        'Leave empty for lines of a readable length. Wide uses the whole column: only for a short hero intro. Extra large paragraphs are always wide.',
+      options: {
+        list: toSanityList(STANDALONE_ONE_COLUMN_TEXT_WIDTHS),
+        layout: 'dropdown',
+      },
     }),
     defineField({
       name: 'buttons',

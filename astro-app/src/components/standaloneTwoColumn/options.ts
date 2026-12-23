@@ -100,7 +100,8 @@ export const STANDALONE_TWO_COLUMN_EYEBROW_COLORS = [
  * a hero H1 can take the look live gives that page: live's h2-heading (28px
  * on phones, 48px desktop), h1-heading (36px on phones, up to 58px desktop)
  * or the h1 element of the industry-page heroes (Title: 40px on phones, 48px
- * from 768px, 1.25 lines throughout; the One Column block's H1 look).
+ * from 768px, 1.25 lines throughout; the One Column block's H1 look). Medium
+ * is live's h3-heading (26px on phones, 40px desktop) on the industries index.
  * Retired values ("big", "bigger") were identical to Normal and still render
  * as Normal.
  */
@@ -109,6 +110,7 @@ export const STANDALONE_TWO_COLUMN_HEADING_SIZES = [
   { title: 'Section (smaller hero, same as section headings)', value: 'section' },
   { title: 'Large (bigger hero)', value: 'large' },
   { title: 'Title (industry-page hero: 48px, 40px on phones)', value: 'title' },
+  { title: 'Medium (40px, 26px on phones)', value: 'medium' },
 ] as const;
 
 /**
@@ -180,6 +182,32 @@ export const STANDALONE_TWO_COLUMN_QUOTE_SIZES = [
   { title: 'Large (18px, customer stories)', value: 'large' },
 ] as const;
 
+/**
+ * Quote image: a customer logo beside the name (contained, up to 130px wide)
+ * or a round 72px portrait of the person above the quote (live industries
+ * index). Unset is the logo.
+ */
+export const STANDALONE_TWO_COLUMN_QUOTE_IMAGE_STYLES = [
+  { title: 'Logo, beside the name', value: 'logo' },
+  { title: 'Round portrait, above the quote', value: 'portrait' },
+] as const;
+
+/**
+ * Where the quote sits. Other column needs a block without media: heading on
+ * one side, quote on the other (live industries index). With media the quote
+ * stays under the text.
+ */
+export const STANDALONE_TWO_COLUMN_QUOTE_PLACEMENTS = [
+  { title: 'Under the text', value: 'content' },
+  { title: 'In the other column (blocks without media)', value: 'column' },
+] as const;
+
+/** Line beside the quote: red, or the blue of the live industries index. */
+export const STANDALONE_TWO_COLUMN_QUOTE_LINE_COLORS = [
+  { title: 'Red', value: 'red' },
+  { title: 'Blue', value: 'blue' },
+] as const;
+
 /** Page-specific review badges (used instead of the global set). */
 export const STANDALONE_TWO_COLUMN_CUSTOM_BADGES_MAX = 4;
 
@@ -226,6 +254,9 @@ export const STANDALONE_TWO_COLUMN_DEFAULTS = {
   imageWidth: 'full',
   headingWrap: 'balance',
   quoteSize: 'normal',
+  quoteImageStyle: 'logo',
+  quotePlacement: 'content',
+  quoteLineColor: 'red',
 } as const;
 
 type OptionValue<T extends readonly { value: string }[]> = T[number]['value'];
@@ -253,6 +284,9 @@ export type StandaloneTwoColumnHeroSpacing = OptionValue<typeof STANDALONE_TWO_C
 export type StandaloneTwoColumnImageWidth = OptionValue<typeof STANDALONE_TWO_COLUMN_IMAGE_WIDTHS>;
 export type StandaloneTwoColumnHeadingWrap = OptionValue<typeof STANDALONE_TWO_COLUMN_HEADING_WRAPS>;
 export type StandaloneTwoColumnQuoteSize = OptionValue<typeof STANDALONE_TWO_COLUMN_QUOTE_SIZES>;
+export type StandaloneTwoColumnQuoteImageStyle = OptionValue<typeof STANDALONE_TWO_COLUMN_QUOTE_IMAGE_STYLES>;
+export type StandaloneTwoColumnQuotePlacement = OptionValue<typeof STANDALONE_TWO_COLUMN_QUOTE_PLACEMENTS>;
+export type StandaloneTwoColumnQuoteLineColor = OptionValue<typeof STANDALONE_TWO_COLUMN_QUOTE_LINE_COLORS>;
 export type StandaloneTwoColumnButtonKind = (typeof STANDALONE_TWO_COLUMN_BUTTON_STYLES)[number]['kind'];
 
 export type StandaloneTwoColumnThemedOption = {
@@ -408,6 +442,36 @@ export function resolveStandaloneTwoColumnQuoteSize(
     STANDALONE_TWO_COLUMN_QUOTE_SIZES,
     raw,
     STANDALONE_TWO_COLUMN_DEFAULTS.quoteSize,
+  );
+}
+
+export function resolveStandaloneTwoColumnQuoteImageStyle(
+  raw: string | undefined,
+): StandaloneTwoColumnQuoteImageStyle {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_QUOTE_IMAGE_STYLES,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.quoteImageStyle,
+  );
+}
+
+export function resolveStandaloneTwoColumnQuotePlacement(
+  raw: string | undefined,
+): StandaloneTwoColumnQuotePlacement {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_QUOTE_PLACEMENTS,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.quotePlacement,
+  );
+}
+
+export function resolveStandaloneTwoColumnQuoteLineColor(
+  raw: string | undefined,
+): StandaloneTwoColumnQuoteLineColor {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_QUOTE_LINE_COLORS,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.quoteLineColor,
   );
 }
 

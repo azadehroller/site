@@ -22,6 +22,7 @@ import type {
   StandaloneOneColumnButtonPosition,
   StandaloneOneColumnHeadingLevel,
   StandaloneOneColumnHeadingSize,
+  StandaloneOneColumnTextWidth,
   StandaloneOneColumnImagePosition,
   StandaloneOneColumnImageWidth,
 } from './options';
@@ -60,6 +61,8 @@ export interface StandaloneOneColumnProps {
   body?: PortableTextBlock[];
   /** Two-column sizes plus extra large (hero intro). */
   bodySize?: StandaloneOneColumnBodySize;
+  /** Readable measure (default) or the full column. */
+  textWidth?: StandaloneOneColumnTextWidth;
   buttons?: StandaloneOneColumnButton[];
   /** Under the text (default) or beside it from 768px (left aligned only). */
   buttonPosition?: StandaloneOneColumnButtonPosition;

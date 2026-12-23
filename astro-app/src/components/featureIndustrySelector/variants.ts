@@ -50,8 +50,10 @@ export interface FeatureIndustrySelectorProps {
   backgroundImage?: StandaloneTwoColumnImage | null;
   paddingTop?: FeatureIndustrySelectorPadding;
   paddingBottom?: FeatureIndustrySelectorPadding;
-  /** Default, compact or feature links (see FEATURE_INDUSTRY_SELECTOR_CARD_STYLES). */
+  /** Default, compact, feature links or dark (see FEATURE_INDUSTRY_SELECTOR_CARD_STYLES). */
   cardStyle?: FeatureIndustrySelectorCardStyle;
+  /** Dark card only: decorative illustration under the text from 1024px; no alt text. */
+  sideGraphic?: StandaloneTwoColumnImage | null;
   /** Section colour behind the card (a background image sits on top). */
   background?: FeatureIndustrySelectorBackground;
   documentId?: string;

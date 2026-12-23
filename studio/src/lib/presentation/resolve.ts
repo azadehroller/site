@@ -243,7 +243,8 @@ export const resolve: DocumentResolver = {
     },
     {
       route: '/industries',
-      filter: `_type == "industriesLandingPage"`,
+      // By id too: a stray "drafts.drafts.industriesLandingPage" also has this type.
+      filter: `_type == "industriesLandingPage" && _id in ["industriesLandingPage", "drafts.industriesLandingPage"]`,
     },
     {
       route: '/features',

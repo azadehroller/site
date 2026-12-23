@@ -245,3 +245,41 @@ export const leftImageAboveProps: StandaloneOneColumnProps = {
   imagePosition: 'above',
   imageWidth: 'small',
 };
+
+/** Live /industries hero: H1 at the section size (48px, 28px on phones), text over the full column. */
+export const industriesIndexHeroProps: StandaloneOneColumnProps = {
+  _key: 'industriesIndexHero',
+  theme: 'dark',
+  background: 'darkBlue',
+  textColor: 'white',
+  alignment: 'center',
+  heading: { text: 'Our business is built for your business', level: 'h1', size: 'section' },
+  body: storyParagraph(
+    'With over a decade of experience in the attractions industry, we understand the opportunities and challenges unique to your venue. We help the world’s leading attractions businesses boost revenue, save time and deliver unforgettable guest experiences.',
+    'With ROLLER’s all-in-one platform, you can worry less about operations and spend more time connecting with guests.',
+  ),
+  bodySize: 'large',
+  textWidth: 'wide',
+  buttons: [{ _key: 'b1', label: 'Get started', style: 'blue', link: { href: '/get-started' } }],
+  paddingBottom: 'small',
+};
+
+/** Live /industries logo wall: image only, light blue, no space above or below (E3). */
+export const logoWallProps: StandaloneOneColumnProps = {
+  _key: 'logoWall',
+  theme: 'light',
+  background: 'lightBlue',
+  textColor: 'navy',
+  alignment: 'center',
+  image: {
+    asset: {
+      url: 'https://cdn.sanity.io/images/rh0t6x75/production/fb82edbc6aacc6ef70afc3f2661a8cf326766f83-2000x426.png',
+      metadata: { dimensions: { width: 2000, height: 426 } },
+    },
+    alt: 'Customer logos: DEFY, American Dream, Altitude, Sky Zone, Jump In by AirHop, Chipmunks, Flip Out and Oakvale Wildlife Park',
+  },
+  imagePosition: 'below',
+  imageWidth: 'full',
+  paddingTop: 'none',
+  paddingBottom: 'none',
+};

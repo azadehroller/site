@@ -9,9 +9,11 @@ import {
   headingOnlyProps,
   heroH1Props,
   imageBelowProps,
+  industriesIndexHeroProps,
   leftImageAboveProps,
   leftIntroProps,
   listProps,
+  logoWallProps,
   softBlueButtonsProps,
   userReviewsIntroProps,
   videoButtonProps,
@@ -113,4 +115,14 @@ export const ButtonBeside: Story = {
     buttons: [{ _key: 'demo', label: 'Get a demo', style: 'navy', link: { href: '#' } }],
     buttonPosition: 'beside',
   },
+};
+
+/** Live /industries hero: "Section" heading size on an H1 and "Wide" text (up to 1312px). */
+export const IndustriesIndexHero: Story = {
+  args: industriesIndexHeroProps,
+};
+
+/** Live /industries logo wall: image only, joins the quote section above it. */
+export const ImageOnlyLogoWall: Story = {
+  args: logoWallProps,
 };

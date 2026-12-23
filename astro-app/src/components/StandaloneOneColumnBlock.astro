@@ -49,6 +49,7 @@ import {
   resolveStandaloneOneColumnImageWidth,
   resolveStandaloneOneColumnPadding,
   resolveStandaloneOneColumnTextColor,
+  resolveStandaloneOneColumnTextWidth,
   resolveStandaloneOneColumnTheme,
   standaloneOneColumnButtonAppearance,
   STANDALONE_ONE_COLUMN_LIMITS,
@@ -71,6 +72,7 @@ const {
   heading,
   body,
   bodySize: rawBodySize,
+  textWidth: rawTextWidth,
   buttons,
   buttonPosition: rawButtonPosition,
   image,
@@ -94,6 +96,8 @@ const HeadingTag = resolveStandaloneOneColumnHeadingLevel(cleanStega(heading?.le
 const headingSize = resolveStandaloneOneColumnHeadingSize(cleanStega(heading?.size));
 const headingWrap = resolveStandaloneOneColumnHeadingWrap(cleanStega(heading?.wrap));
 const bodySize = resolveStandaloneOneColumnBodySize(cleanStega(rawBodySize));
+const isWideText =
+  bodySize === 'xlarge' || resolveStandaloneOneColumnTextWidth(cleanStega(rawTextWidth)) === 'wide';
 const eyebrowColor = resolveStandaloneOneColumnEyebrowColor(cleanStega(eyebrow?.color), theme);
 const isDark = isStandaloneOneColumnDarkTheme(theme);
 
@@ -204,7 +208,7 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', ...surfaceClasses] : [])
       )}
 
       {hasCopy && (
-        <div class:list={['copy', { 'copy--wide': bodySize === 'xlarge' }]}>
+        <div class:list={['copy', { 'copy--wide': isWideText }]}>
           {eyebrowText && (
             <strong class={`eyebrow eyebrow--${eyebrowColor}`} {...createDataSanityAttrs(fieldInfo('eyebrow'))}>
               {eyebrowColor === 'gradient' ? <span class="eyebrow__text">{eyebrowText}</span> : eyebrowText}
@@ -213,7 +217,7 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', ...surfaceClasses] : [])
 
           {headingText && (
             <HeadingTag
-              class:list={['heading', headingSize === 'medium' && 'heading--medium', headingWrap === 'fill' && 'heading--fill']}
+              class:list={['heading', headingSize === 'medium' && 'heading--medium', headingSize === 'section' && 'heading--section', headingWrap === 'fill' && 'heading--fill']}
               {...createDataSanityAttrs(fieldInfo('heading'))}>
               {headingText}
             </HeadingTag>
@@ -452,10 +456,14 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', ...surfaceClasses] : [])
     min-width: 0;
   }
 
-  /* Hero intro (extra large paragraph): heading and text may use the full
+  /* Wide text, or a hero intro (extra large paragraph): heading and text may use the full
      1312px column, as on the live /features hero (two lines at 1440px). */
   .copy--wide {
     max-inline-size: var(--container-xl);
+  }
+
+  .copy--wide .body {
+    max-inline-size: none;
   }
 
   @container (min-width: 512px) {
@@ -583,12 +591,12 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', ...surfaceClasses] : [])
      /features hero): 40px on phones, 48px from 768px, 1.25 line height
      (live 40/50px and 48/60px). Live sets these in px, so unlike most
      tokens here they are not multiplied by --phone-rem-scale. */
-  h1.heading {
+  h1.heading:not(.heading--section) {
     font-size: var(--font-size-40);
   }
 
   @media (min-width: 48rem) {
-    h1.heading {
+    h1.heading:not(.heading--section) {
       font-size: var(--font-size-48);
     }
   }

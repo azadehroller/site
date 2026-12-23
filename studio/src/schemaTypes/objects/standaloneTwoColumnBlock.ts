@@ -20,6 +20,9 @@ import {
   STANDALONE_TWO_COLUMN_MEDIA_SIDES,
   STANDALONE_TWO_COLUMN_MEDIA_TYPES,
   STANDALONE_TWO_COLUMN_PADDINGS,
+  STANDALONE_TWO_COLUMN_QUOTE_IMAGE_STYLES,
+  STANDALONE_TWO_COLUMN_QUOTE_LINE_COLORS,
+  STANDALONE_TWO_COLUMN_QUOTE_PLACEMENTS,
   STANDALONE_TWO_COLUMN_QUOTE_SIZES,
   STANDALONE_TWO_COLUMN_ROW_MODES,
   STANDALONE_TWO_COLUMN_STAT_PLACEMENTS,
@@ -634,11 +637,44 @@ function rowFields() {
           title: 'Keep the logo beside the name on phones',
           type: 'boolean',
           description: 'Off: a long name moves under the logo on narrow screens.',
+          hidden: ({parent}) => !parent?.quoterLogo?.asset || parent?.imageStyle === 'portrait',
+        }),
+        defineField({
+          name: 'placement',
+          title: 'Quote position',
+          type: 'string',
+          description:
+            'Leave empty to keep the quote under the text. In the other column puts the heading on the left and the quote on the right from tablet; it needs a block without an image or video.',
+          options: {
+            list: toSanityList(STANDALONE_TWO_COLUMN_QUOTE_PLACEMENTS),
+            layout: 'dropdown',
+          },
+        }),
+        defineField({
+          name: 'lineColor',
+          title: 'Line colour',
+          type: 'string',
+          description: 'Leave empty for red. Blue is the line on the industries index.',
+          options: {
+            list: toSanityList(STANDALONE_TWO_COLUMN_QUOTE_LINE_COLORS),
+            layout: 'dropdown',
+          },
+        }),
+        defineField({
+          name: 'imageStyle',
+          title: 'Image style',
+          type: 'string',
+          description:
+            'Leave empty for a customer logo. Round portrait is a photo of the person, shown above the quote and cropped to a circle around the hotspot.',
+          options: {
+            list: toSanityList(STANDALONE_TWO_COLUMN_QUOTE_IMAGE_STYLES),
+            layout: 'dropdown',
+          },
           hidden: ({parent}) => !parent?.quoterLogo?.asset,
         }),
         defineField({
           name: 'quoterLogo',
-          title: 'Logo',
+          title: 'Logo or portrait',
           type: 'image',
           options: {hotspot: true},
           fields: [

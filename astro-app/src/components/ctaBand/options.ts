@@ -34,11 +34,12 @@ export const CTA_BAND_THEMES = [
  * Button colour. Navy (#033180, token --primary-50) is the default on every
  * page (live feature pages' closing band; requested for all bands). On the
  * dark themes a navy button would disappear into the band, so it renders
- * white there; red stays red on every theme.
+ * white there; red and blue keep their colour on every theme.
  */
 export const CTA_BAND_BUTTON_COLOURS = [
   { title: 'Navy (#033180)', value: 'navy' },
   { title: 'Red (#FF290C)', value: 'red' },
+  { title: 'Blue (#0960F6)', value: 'blue' },
 ] as const;
 
 /** Width of the text from 768px, on a 12-column grid; the button takes the rest. */
@@ -101,8 +102,8 @@ export function resolveCtaBandCopyWidth(raw: string | undefined): CtaBandCopyWid
 export const resolveCtaBandHeadingWrap = resolveStandaloneTwoColumnHeadingWrap;
 
 /** Foundation Button tone for a colour on a theme: navy turns white on dark bands. */
-export function ctaBandButtonTone(colour: CtaBandButtonColour, isDarkTheme: boolean): 'navy' | 'red' | 'white' {
-  if (colour === 'red') return 'red';
+export function ctaBandButtonTone(colour: CtaBandButtonColour, isDarkTheme: boolean): 'navy' | 'red' | 'blue' | 'white' {
+  if (colour === 'red' || colour === 'blue') return colour;
   return isDarkTheme ? 'white' : 'navy';
 }
 

@@ -7,6 +7,7 @@ import {
   FEATURE_INDUSTRY_SELECTOR_CARD_STYLES,
   FEATURE_INDUSTRY_SELECTOR_PADDINGS,
   isFeatureLinksList,
+  isIndexIndustryList,
   toSanityList,
 } from '../../../../astro-app/src/components/featureIndustrySelector/options'
 
@@ -17,7 +18,8 @@ import {
  * Copy defaults are live's. Separate from the old Industry Selector block.
  * The industry pages use the same block for their feature links ("Explore
  * all of ROLLER's features"): card style "Feature links" with the Feature
- * links list.
+ * links list. The industries index uses card style "Dark card" with the
+ * Index list and a side graphic.
  */
 export default defineType({
   name: 'featureIndustrySelectorBlock',
@@ -36,7 +38,7 @@ export default defineType({
       group: 'content',
       to: [{type: 'featureIndustryList'}],
       description:
-        'Which global list to show: the full list (19 industries) or the short list (13) on feature pages, the feature links (16) on industry pages. Edit the lists under Globals.',
+        'Which global list to show: the full list (19 industries) or the short list (13) on feature pages, the feature links (16) on industry pages, the index list (19, icons for dark backgrounds) on the industries index. Edit the lists under Globals.',
       validation: (Rule) => [
         Rule.required(),
         Rule.custom((value: {_ref?: string} | undefined, context) => {
@@ -44,6 +46,16 @@ export default defineType({
           return isFeatureLinksList(value?._ref) && parent?.cardStyle !== 'featureLinks'
             ? 'This is the Feature links list: set Card style (Layout tab) to "Feature links", as on the live industry pages. Other styles turn its 16 features into a select on phones.'
             : true
+        }).warning(),
+        // The Index list icons are drawn for dark backgrounds, the others for white cards.
+        Rule.custom((value: {_ref?: string} | undefined, context) => {
+          const parent = context.parent as {cardStyle?: string} | undefined
+          if (!value?._ref) return true
+          const isDark = parent?.cardStyle === 'dark'
+          if (isDark === isIndexIndustryList(value._ref)) return true
+          return isDark
+            ? 'The dark card (Layout tab) needs the Index list: the icons of the other lists are drawn for a white card and are hard to see on dark blue.'
+            : 'The Index list has icons for dark backgrounds: set Card style (Layout tab) to "Dark card", or pick another list.'
         }).warning(),
       ],
     }),
@@ -154,12 +166,22 @@ export default defineType({
       type: 'string',
       group: 'layout',
       description:
-        "Compact matches the live packages, pricing-strategy and guest-tabs pages: a smaller heading on phones and the industries straight under the text. Feature links matches the live industry pages: larger icons, and on phones only the list's closing link (e.g. \"See all features\"); the links are hidden there. Lists without a closing link keep the select on phones.",
+        "Compact matches the live packages, pricing-strategy and guest-tabs pages: a smaller heading on phones and the industries straight under the text. Feature links matches the live industry pages: larger icons, and on phones only the list's closing link (e.g. \"See all features\"); the links are hidden there. Lists without a closing link keep the select on phones. Dark card matches the live industries index: white on dark blue, the heading beside the links on desktop; use it with the Index list.",
       options: {
         list: toSanityList(FEATURE_INDUSTRY_SELECTOR_CARD_STYLES),
         layout: 'radio',
       },
       initialValue: FEATURE_INDUSTRY_SELECTOR_DEFAULTS.cardStyle,
+    }),
+    defineField({
+      name: 'sideGraphic',
+      title: 'Side graphic',
+      type: 'image',
+      group: 'layout',
+      description:
+        'Optional illustration under the text of the dark card, up to 368px wide, on screens from 1024px only (SVG preferred). Decorative: no alt text.',
+      options: {accept: 'image/svg+xml,image/png,image/webp'},
+      hidden: ({parent, value}) => parent?.cardStyle !== 'dark' && !value,
     }),
   ],
   preview: {

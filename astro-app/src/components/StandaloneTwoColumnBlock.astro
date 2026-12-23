@@ -40,6 +40,9 @@ import {
   resolveStandaloneTwoColumnMediaSide,
   resolveStandaloneTwoColumnMediaType,
   resolveStandaloneTwoColumnPadding,
+  resolveStandaloneTwoColumnQuoteImageStyle,
+  resolveStandaloneTwoColumnQuoteLineColor,
+  resolveStandaloneTwoColumnQuotePlacement,
   resolveStandaloneTwoColumnQuoteSize,
   resolveStandaloneTwoColumnRowMode,
   resolveStandaloneTwoColumnStatPlacement,
@@ -105,6 +108,7 @@ const mediaType = resolveStandaloneTwoColumnMediaType(cleanStega(rawMediaType));
 const headingSize = resolveStandaloneTwoColumnHeadingSize(cleanStega(heading?.size));
 const headingWrap = resolveStandaloneTwoColumnHeadingWrap(cleanStega(heading?.wrap));
 const quoteSize = resolveStandaloneTwoColumnQuoteSize(cleanStega(quote?.size));
+const quoteLineColor = resolveStandaloneTwoColumnQuoteLineColor(cleanStega(quote?.lineColor));
 const imageWidth = resolveStandaloneTwoColumnImageWidth(cleanStega(rawImageWidth));
 const heroSpacing = resolveStandaloneTwoColumnHeroSpacing(cleanStega(rawHeroSpacing));
 // Outline level is independent of visual size (hero can be an H1 styled like an H2).
@@ -171,6 +175,7 @@ const imageSizes = `${DESKTOP_IMAGE_SIZES[layout]}, ${phoneImageSizes}`;
 // SVGs are served as-is (vector, no upscaled raster); rasters get 1x–3x
 // candidates for the width they actually render at, so a small logo is
 // never stretched to the 130px cap.
+// Portrait style: a 72px round photo, cropped square around the hotspot.
 const LOGO_MAX_WIDTH = 130;
 const rawLogoUrl = cleanStega(quote?.quoterLogo?.asset?.url);
 const logoIsSvg = /\.svg($|\?)/i.test(rawLogoUrl);
@@ -182,6 +187,29 @@ const logoSrc = logo?.src || '';
 const logoRenderWidth = Math.min(LOGO_MAX_WIDTH, logo?.width ?? LOGO_MAX_WIDTH);
 const logoAlt = cleanStega(quote?.quoterLogo?.alt) || '';
 const rawLogoAlt = quote?.quoterLogo?.alt;
+const PORTRAIT_SIZE = 72;
+const isPortrait =
+  Boolean(logoSrc) && resolveStandaloneTwoColumnQuoteImageStyle(cleanStega(quote?.imageStyle)) === 'portrait';
+const portraitId = quote?.quoterLogo?.asset?._id ?? quote?.quoterLogo?.asset?._ref;
+const portraitSrcset =
+  isPortrait && !logoIsSvg && portraitId
+    ? [1, 2, 3].map((scale) => {
+        const size = PORTRAIT_SIZE * scale;
+        const src = urlFor({
+          _type: 'image',
+          asset: { _type: 'reference', _ref: portraitId },
+          crop: quote?.quoterLogo?.crop,
+          hotspot: quote?.quoterLogo?.hotspot,
+        } as Parameters<typeof urlFor>[0])
+          .width(size)
+          .height(size)
+          .fit('crop')
+          .auto('format')
+          .url();
+        return { src, scale };
+      })
+    : [];
+const portraitSrc = portraitSrcset[0]?.src ?? logoSrc;
 
 const hasStat = Boolean(stat?.number || stat?.label);
 const statSuffix = stat?.suffix?.trim() ? stat.suffix : '';
@@ -228,6 +256,12 @@ const hasMedia = (mediaType === 'image' && imageSrc) || (mediaType === 'wistia' 
 const extraRows = embedded || isColumnLoop
   ? []
   : (moreRows || []).filter((row) => row && (row.heading?.text || row.eyebrow?.text || row.body?.length || row.image?.asset || row.wistiaId));
+// Quote in the other column: only when that column is free and there is copy beside it.
+const quoteBeside =
+  hasQuote &&
+  !hasMedia &&
+  Boolean(eyebrow?.text || heading?.text || body?.length) &&
+  resolveStandaloneTwoColumnQuotePlacement(cleanStega(quote?.placement)) === 'column';
 const loopItems = (columnLoop || []).filter((item) => item?.heading || item?.body || item?.image?.asset);
 
 function loopImageSrc(item: StandaloneTwoColumnLoopItem): string {
@@ -295,8 +329,8 @@ const sectionClass = [
     </div>
   ) : (
   <div class:list={['stack', extraRows.length > 0 && 'stack--rows']}>
-  <div class="layout">
-    <div class="content">
+  <div class:list={['layout', quoteBeside && 'layout--single']}>
+    <div class:list={['content', quoteBeside && 'content--quote-beside']}>
       {(eyebrow?.text || heading?.text || (body && body.length > 0)) && (
         <div class="copy">
           {eyebrow?.text && (
@@ -339,11 +373,34 @@ const sectionClass = [
       )}
 
       {hasQuote && (
-        <blockquote class:list={['quote', quoteSize === 'large' && 'quote--large']} {...createDataSanityAttrs(fieldInfo('quote'))}>
+        <blockquote
+          class:list={[
+            'quote',
+            quoteSize === 'large' && 'quote--large',
+            isPortrait && 'quote--portrait',
+            quoteLineColor === 'blue' && 'quote--blue-line',
+          ]}
+          {...createDataSanityAttrs(fieldInfo('quote'))}
+        >
+          {isPortrait && (
+            <figure class="portrait-wrap" {...createDataSanityAttrs(fieldInfo('quote.quoterLogo'))}>
+              <img
+                class="portrait"
+                src={portraitSrc}
+                srcset={portraitSrcset.length > 0 ? portraitSrcset.map(({ src, scale }) => `${src} ${scale}x`).join(', ') : undefined}
+                alt={logoAlt}
+                width={PORTRAIT_SIZE}
+                height={PORTRAIT_SIZE}
+                loading="lazy"
+                decoding="async"
+              />
+              {rawLogoAlt && <span class="sr-only" aria-hidden="true">{rawLogoAlt}</span>}
+            </figure>
+          )}
           <p class:list={['quote-text', quote?.bold === true && 'quote-text--bold']}>{quote?.quoteText}</p>
-          {(quote?.quoterName || quote?.quoterPosition || logoSrc) && (
+          {(quote?.quoterName || quote?.quoterPosition || (logoSrc && !isPortrait)) && (
             <footer class:list={['quote-footer', quote?.logoBeside === true && 'quote-footer--beside']}>
-              {logoSrc && (
+              {logoSrc && !isPortrait && (
                 <figure class="logo-wrap" {...createDataSanityAttrs(fieldInfo('quote.quoterLogo'))}>
                   <img
                     class="logo"
@@ -707,6 +764,33 @@ const sectionClass = [
          padding: 32px left and right on desktop). */
       section.text-inset > .stack > .layout > .content {
         padding-inline: var(--spacing-8);
+      }
+    }
+  }
+
+  /* Quote in the other column (no media): the content spans the block and
+     lays the copy and the quote side by side from the same 768px switch.
+     Anything else (stat, buttons, badges) follows under the copy. */
+  @media (min-width: 48rem) {
+    @container (min-width: 512px) {
+      section > .stack > .layout.layout--single.layout--single {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .content--quote-beside {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: center;
+        gap: var(--spacing-8);
+      }
+
+      .content--quote-beside > * {
+        grid-column: 1;
+      }
+
+      .content--quote-beside > .quote {
+        grid-column: 2;
+        grid-row: 1;
       }
     }
   }
@@ -1075,6 +1159,18 @@ const sectionClass = [
     }
   }
 
+  /* Medium: live h3-heading (1.8rem on phones, 40px from 768px), 1.25. */
+  .heading--medium {
+    font-size: calc(var(--font-size-29) * var(--phone-rem-scale));
+    line-height: var(--line-height-20);
+  }
+
+  @media (min-width: 48rem) {
+    .heading--medium {
+      font-size: var(--font-size-40);
+    }
+  }
+
   /* ─── Body ──────────────────────────────────────────────────────────────── */
   .body {
     width: 100%;
@@ -1218,6 +1314,30 @@ const sectionClass = [
     .quote--large {
       margin-block-end: var(--spacing-3);
     }
+  }
+
+  /* Round portrait above the quote (live industries index). The line runs
+     along the content only, without the large quote's outer space. */
+  .quote--portrait {
+    margin-block-end: 0;
+    padding-block: 0;
+  }
+
+  .portrait-wrap {
+    position: relative;
+    margin: 0;
+  }
+
+  .portrait {
+    display: block;
+    inline-size: 4.5rem; /* 72px, live quote avatar */
+    block-size: 4.5rem;
+    border-radius: var(--radius-pill);
+    object-fit: cover;
+  }
+
+  .quote--blue-line {
+    border-inline-start-color: var(--blue-52);
   }
 
   .quote-footer {

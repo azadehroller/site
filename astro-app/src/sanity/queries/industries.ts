@@ -19,7 +19,9 @@ export async function getIndustriesLandingPage(request?: Request) {
   return await loadQuery<IndustriesLandingPage | null>({
     // No draft filter: loadQuery reads the published perspective for normal
     // requests and the Studio's perspective (drafts) in preview, as on /features.
-    query: groq`*[_type == "industriesLandingPage"][0]{
+    // By id, not only by type: the dataset also holds a stray copy
+    // (drafts.drafts.industriesLandingPage) that [0] would pick in preview.
+    query: groq`*[_type == "industriesLandingPage" && _id == "industriesLandingPage"][0]{
       _id,
       ${seoFields}
       _updatedAt,

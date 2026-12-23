@@ -19,6 +19,9 @@ import type {
   StandaloneTwoColumnMediaSide,
   StandaloneTwoColumnMediaType,
   StandaloneTwoColumnPadding,
+  StandaloneTwoColumnQuoteImageStyle,
+  StandaloneTwoColumnQuoteLineColor,
+  StandaloneTwoColumnQuotePlacement,
   StandaloneTwoColumnQuoteSize,
   StandaloneTwoColumnRowMode,
   StandaloneTwoColumnStatPlacement,
@@ -157,7 +160,14 @@ export interface StandaloneTwoColumnProps {
     quoteText?: string;
     quoterName?: string;
     quoterPosition?: string;
+    /** Customer logo, or the person's portrait (see imageStyle). */
     quoterLogo?: StandaloneTwoColumnImage;
+    /** Logo beside the name (default) or a round portrait above the quote. */
+    imageStyle?: StandaloneTwoColumnQuoteImageStyle;
+    /** Under the text (default) or, without media, in the other column. */
+    placement?: StandaloneTwoColumnQuotePlacement;
+    /** Line beside the quote: red (default) or blue. */
+    lineColor?: StandaloneTwoColumnQuoteLineColor;
     /** Quote text in 800 (live quote module "Bold" option). */
     bold?: boolean;
     /** Large: 18px with more space around it (live customer stories). */

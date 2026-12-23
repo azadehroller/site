@@ -5,6 +5,7 @@ import {
   homepageFeatureRows,
   homepageHeroProps,
   homepageLaunchRowProps,
+  portraitQuoteProps,
   storyImage,
   storyLogo,
   storyParagraph,
@@ -267,5 +268,22 @@ export const LogoBesideLeadingArrow: Story = {
       logoBeside: true,
     },
     buttons: [{ label: 'Read the full story', style: 'transparentRedArrowLeading', link: { href: '#' } }],
+  },
+};
+
+/**
+ * Live /industries (E1): no media, 40px heading on the left and the quote in
+ * the other column, with a 72px round portrait and a blue line. One column
+ * below 768px.
+ */
+export const PortraitQuoteInOtherColumn: Story = {
+  args: portraitQuoteProps,
+};
+
+/** Portrait quote under the text of a normal row with an image (red line). */
+export const PortraitQuoteUnderText: Story = {
+  args: {
+    ...baseStandaloneTwoColumnProps,
+    quote: { ...portraitQuoteProps.quote, placement: 'content', lineColor: 'red', size: 'normal', bold: false },
   },
 };

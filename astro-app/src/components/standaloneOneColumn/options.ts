@@ -91,11 +91,24 @@ export const STANDALONE_ONE_COLUMN_HEADING_WRAPS = STANDALONE_TWO_COLUMN_HEADING
 /**
  * Size of an H2 to H4. Normal is the section heading (up to 48px); Medium is
  * 40px (25px on phones), the closing text of the live industry sub-pages. An
- * H1 keeps the hero size.
+ * H1 keeps the hero size (48px, 40px on phones) unless it is set to Section:
+ * the section heading look (48px, 28px on phones), the live industries index
+ * hero.
  */
 export const STANDALONE_ONE_COLUMN_HEADING_SIZES = [
   { title: 'Normal (48px)', value: 'normal' },
   { title: 'Medium (40px)', value: 'medium' },
+  { title: 'Section (48px, 28px on phones; also on an H1)', value: 'section' },
+] as const;
+
+/**
+ * Width of the heading and paragraphs. Normal keeps a readable measure
+ * (768px); Wide lets them use the full 1312px column (live industries index
+ * hero). Extra large paragraphs are always wide.
+ */
+export const STANDALONE_ONE_COLUMN_TEXT_WIDTHS = [
+  { title: 'Normal (up to 768px)', value: 'normal' },
+  { title: 'Wide (up to 1312px, short hero intros)', value: 'wide' },
 ] as const;
 
 /**
@@ -161,6 +174,7 @@ export const STANDALONE_ONE_COLUMN_DEFAULTS = {
   imageWidth: 'small',
   boxed: 'none',
   headingSize: 'normal',
+  textWidth: 'normal',
   buttonPosition: 'below',
 } as const;
 
@@ -182,6 +196,7 @@ export type StandaloneOneColumnImageWidth = OptionValue<typeof STANDALONE_ONE_CO
 export type StandaloneOneColumnBoxed = OptionValue<typeof STANDALONE_ONE_COLUMN_BOXED>;
 
 export type StandaloneOneColumnHeadingSize = OptionValue<typeof STANDALONE_ONE_COLUMN_HEADING_SIZES>;
+export type StandaloneOneColumnTextWidth = OptionValue<typeof STANDALONE_ONE_COLUMN_TEXT_WIDTHS>;
 export type StandaloneOneColumnButtonPosition = OptionValue<typeof STANDALONE_ONE_COLUMN_BUTTON_POSITIONS>;
 
 export function resolveStandaloneOneColumnHeadingSize(
@@ -190,6 +205,14 @@ export function resolveStandaloneOneColumnHeadingSize(
   return STANDALONE_ONE_COLUMN_HEADING_SIZES.some((option) => option.value === raw)
     ? (raw as StandaloneOneColumnHeadingSize)
     : STANDALONE_ONE_COLUMN_DEFAULTS.headingSize;
+}
+
+export function resolveStandaloneOneColumnTextWidth(
+  raw: string | undefined,
+): StandaloneOneColumnTextWidth {
+  return STANDALONE_ONE_COLUMN_TEXT_WIDTHS.some((option) => option.value === raw)
+    ? (raw as StandaloneOneColumnTextWidth)
+    : STANDALONE_ONE_COLUMN_DEFAULTS.textWidth;
 }
 
 export function resolveStandaloneOneColumnButtonPosition(
