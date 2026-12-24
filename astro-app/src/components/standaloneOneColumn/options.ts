@@ -158,6 +158,7 @@ export const STANDALONE_ONE_COLUMN_IMAGE_WIDTHS = [
   { title: 'Medium (up to 768px)', value: 'medium', px: 768 },
   { title: 'Large (up to 1012px)', value: 'large', px: 1012 },
   { title: 'Full column (up to 1312px)', value: 'full', px: 1312 },
+  { title: 'Edge to edge of the screen (logo wall)', value: 'bleed', px: 1920 },
 ] as const;
 
 /**

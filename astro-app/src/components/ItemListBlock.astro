@@ -1,0 +1,371 @@
+---
+/**
+ * Item List
+ * Optional eyebrow, H2 and text with a short list of items, in four layouts
+ * (itemList/options.ts), all from the live partner pages. Live shows the
+ * "icons" and "media" lists as pictures of text; here they are real text
+ * with separate icons. No client JS.
+ */
+import { cleanStega } from '@utils/stega';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import Button from '@components/foundation/Button.astro';
+import { resolveBlockLink } from '@components/foundation/blockLink';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import type { ItemListProps } from './itemList/variants';
+import { resolveItemListLayout, resolveItemListPadding } from './itemList/variants';
+
+export type Props = ItemListProps;
+
+const props = Astro.props;
+const { eyebrow, heading, text } = props;
+const layout = resolveItemListLayout(cleanStega(props.layout));
+const paddingTop = resolveItemListPadding(cleanStega(props.paddingTop));
+const paddingBottom = resolveItemListPadding(cleanStega(props.paddingBottom));
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const idBase = stableId('item-list', cleanStega(props._key) || cleanStega(heading));
+const headingId = `${idBase}-heading`;
+const has = (value: string | undefined) => Boolean(cleanStega(value).trim());
+
+// Icon labels are plain list text; the other layouts have titled items.
+const ItemTitle = layout === 'icons' || layout === 'media' ? 'p' : 'h3';
+const showIcons = layout === 'icons' || layout === 'media';
+
+const items = (props.items ?? [])
+  .filter((item) => has(item?.title))
+  .map((item, index) => ({
+    ...item,
+    titleId: `${idBase}-item-${index}`,
+    iconSrc: showIcons ? cleanStega(item.icon?.asset?.url) : '',
+    button: layout === 'split' ? resolveBlockLink(item.link) : null,
+  }));
+
+const picture = layout === 'media' ? buildResponsiveImage(props.image ?? undefined, [480, 640, 960, 1280]) : null;
+const button = layout === 'media' ? resolveBlockLink(props.link) : null;
+const background = layout === 'tiers' ? buildResponsiveImage(props.backgroundImage ?? undefined, [1920, 1920])?.src : undefined;
+---
+
+{has(heading) && items.length > 0 && (
+  <section
+    class={`item-list item-list--${layout} pt-${paddingTop} pb-${paddingBottom}`}
+    style={background ? `--item-list-image: url("${background}")` : undefined}
+    aria-labelledby={headingId}
+    {...createDataSanityAttrs(edit.block)}
+  >
+    <div class="item-list__main">
+      <div class="item-list__header">
+        {has(eyebrow) && <p class="item-list__eyebrow" {...createDataSanityAttrs(edit.field('eyebrow'))}>{eyebrow}</p>}
+        <h2 id={headingId} class="item-list__heading" {...createDataSanityAttrs(edit.field('heading'))}>{heading}</h2>
+        {has(text) && <p class="item-list__text" {...createDataSanityAttrs(edit.field('text'))}>{text}</p>}
+      </div>
+      <ul class="item-list__items" role="list" {...createDataSanityAttrs(edit.field('items'))}>
+        {items.map((item) => (
+          <li class="item-list__item" {...createDataSanityAttrs(edit.item('items', item._key))}>
+            {item.iconSrc && (
+              <img class="item-list__icon" src={item.iconSrc} alt="" width="48" height="48" loading="lazy" decoding="async" />
+            )}
+            <div class="item-list__item-copy">
+              <ItemTitle id={item.titleId} class="item-list__title" {...createDataSanityAttrs(edit.item('items', item._key, 'title'))}>
+                {item.title}
+              </ItemTitle>
+              {has(item.text) && (
+                <p class="item-list__item-text" {...createDataSanityAttrs(edit.item('items', item._key, 'text'))}>{item.text}</p>
+              )}
+            </div>
+            {item.button && (
+              <Button
+                {...item.button}
+                kind="quaternary"
+                tone="navy"
+                icon="outsideTrailing"
+                iconTone="red"
+                editAttrs={createDataSanityAttrs(edit.item('items', item._key, 'link'))}
+              />
+            )}
+          </li>
+        ))}
+      </ul>
+      {button && (
+        <Button
+          {...button}
+          kind="quaternary"
+          tone="navy"
+          icon="outsideTrailing"
+          iconTone="red"
+          describedBy={headingId}
+          editAttrs={createDataSanityAttrs(edit.field('link'))}
+        />
+      )}
+    </div>
+    {picture && (
+      <img
+        class="item-list__image"
+        src={picture.src}
+        srcset={picture.srcset}
+        sizes="(min-width: 1440px) 640px, (min-width: 768px) 45vw, calc(100vw - 64px)"
+        width={picture.width}
+        height={picture.height}
+        alt={cleanStega(props.image?.alt)}
+        loading="lazy"
+        decoding="async"
+        {...createDataSanityAttrs(edit.field('image'))}
+      />
+    )}
+  </section>
+)}
+
+<style>
+  /* Values are live's /partners/integration, /partners/service and
+     /partner-program, at 1440px and 390px. */
+  .item-list {
+    --item-list-gutter: var(--spacing-8);
+
+    padding-block: var(--spacing-12);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--item-list-gutter));
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+  }
+
+  @media (min-width: 721px) {
+    .item-list { --item-list-gutter: var(--spacing-12); }
+  }
+
+  @media (min-width: 768px) {
+    .item-list { padding-block: var(--spacing-20); }
+  }
+
+  @media (min-width: 1440px) {
+    .item-list { --item-list-gutter: 0px; }
+  }
+
+  .item-list.pt-small { padding-block-start: var(--spacing-10); }
+  .item-list.pt-none  { padding-block-start: 0; }
+  .item-list.pb-small { padding-block-end: var(--spacing-10); }
+  .item-list.pb-none  { padding-block-end: 0; }
+
+  .item-list__main {
+    display: grid;
+    gap: var(--spacing-10);
+    min-inline-size: 0;
+  }
+
+  .item-list__header {
+    display: grid;
+    align-content: start;
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+  }
+
+  .item-list__eyebrow,
+  .item-list__heading,
+  .item-list__text,
+  .item-list__title,
+  .item-list__item-text {
+    margin: 0;
+    color: inherit;
+    letter-spacing: normal;
+    overflow-wrap: break-word;
+  }
+
+  .item-list__eyebrow {
+    /* Darker than brand red so small text reaches 4.5:1 on white. */
+    color: var(--red-65);
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-snug);
+    text-transform: uppercase;
+  }
+
+  .item-list__heading {
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .item-list__text,
+  .item-list__item-text {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .item-list__items {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .item-list__icon {
+    display: block;
+    flex: none;
+  }
+
+  /* ─── Icons ─────────────────────────────────────────────────────────────
+     Two columns from 768px, filled top to bottom; 64px rows, 32px icons. */
+  .item-list--icons .item-list__items {
+    gap: 0 var(--spacing-8);
+  }
+
+  .item-list--icons .item-list__item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+    min-block-size: var(--spacing-12);
+  }
+
+  .item-list--icons .item-list__icon {
+    inline-size: var(--spacing-8);
+    block-size: var(--spacing-8);
+  }
+
+  .item-list--icons .item-list__title {
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-20);
+  }
+
+  @media (min-width: 768px) {
+    .item-list--icons .item-list__items {
+      display: block;
+      columns: 2;
+      column-gap: var(--spacing-8);
+    }
+
+    .item-list--icons .item-list__item {
+      min-block-size: var(--spacing-16);
+      break-inside: avoid;
+    }
+
+    .item-list--icons .item-list__title { font-size: var(--font-size-24); }
+  }
+
+  /* ─── Tiers ─────────────────────────────────────────────────────────────
+     White on the dark globe, 7 of 12 columns, white rules between rows. */
+  .item-list--tiers {
+    background-color: var(--blue-10);
+    background-image: var(--item-list-image, none);
+    background-position: center top;
+    background-repeat: no-repeat;
+    background-size: cover;
+    color: var(--neutral-white);
+  }
+
+  .item-list--tiers .item-list__eyebrow { color: var(--secondary-50); }
+
+  .item-list--tiers .item-list__main { gap: var(--spacing-6); }
+
+  .item-list--tiers .item-list__item {
+    padding-block: calc(var(--spacing-8) * var(--phone-rem-scale));
+    border-block-end: 1px solid currentColor;
+  }
+
+  .item-list--tiers .item-list__item:first-child { padding-block-start: 0; }
+
+  .item-list--tiers .item-list__item:last-child {
+    padding-block-end: 0;
+    border-block-end: 0;
+  }
+
+  .item-list--tiers .item-list__title {
+    margin-block-end: var(--spacing-2);
+    font-size: calc(var(--font-size-32) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  @media (min-width: 1032px) {
+    .item-list--tiers .item-list__main {
+      max-inline-size: calc((100% - 11 * var(--spacing-7)) / 12 * 7 + 6 * var(--spacing-7));
+    }
+  }
+
+  /* ─── Split ─────────────────────────────────────────────────────────────
+     Heading on the left half, items side by side on the right half. */
+  .item-list--split {
+    background-image: linear-gradient(180deg, var(--neutral-white), var(--blue-99));
+  }
+
+  .item-list--split .item-list__items { gap: var(--spacing-8); }
+
+  .item-list--split .item-list__item {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: calc(var(--spacing-4) * var(--phone-rem-scale));
+  }
+
+  .item-list--split .item-list__item-copy {
+    display: grid;
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+  }
+
+  .item-list--split .item-list__title {
+    font-size: calc(var(--font-size-28) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  @media (min-width: 768px) {
+    .item-list--split .item-list__items {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 1032px) {
+    .item-list--split .item-list__main {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      gap: var(--spacing-12);
+    }
+  }
+
+  /* ─── Media ─────────────────────────────────────────────────────────────
+     Text and 48px icon rows beside the picture; stacked on phones. */
+  .item-list--media { display: grid; gap: var(--spacing-10); }
+
+  .item-list--media .item-list__main { justify-items: start; }
+
+  /* Live shows the picture first on phones. */
+  @media (max-width: 767.98px) {
+    .item-list--media .item-list__image { order: -1; }
+  }
+
+  .item-list--media .item-list__items { gap: var(--spacing-6); }
+
+  .item-list--media .item-list__item {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
+  }
+
+  .item-list--media .item-list__title {
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+  }
+
+  .item-list__image {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  @media (min-width: 768px) {
+    .item-list--media {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: center;
+      gap: var(--spacing-8);
+    }
+
+    .item-list--media .item-list__text { font-size: var(--font-size-18); }
+  }
+
+  .item-list :global(a:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+</style>

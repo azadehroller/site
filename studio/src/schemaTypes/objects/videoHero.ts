@@ -48,6 +48,38 @@ export default defineType({
         }),
     }),
     defineField({
+      name: 'headingBreakAfter',
+      title: 'New Line After',
+      type: 'string',
+      group: 'content',
+      description:
+        'Optional. The first words of the heading, exactly as written; the rest starts on a new line. For example "Introducing the".',
+      validation: (Rule) =>
+        Rule.custom((value: string | undefined, context) => {
+          const title = (context.parent as {heading?: {title?: string}} | undefined)?.heading?.title
+          return !value || title?.startsWith(value) ? true : 'The heading does not start with these words'
+        }),
+    }),
+    defineField({
+      name: 'logo',
+      title: 'Logo',
+      type: 'image',
+      group: 'content',
+      description: 'Optional logo or logo lockup above the heading. White, on a transparent background.',
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alt Text',
+          type: 'string',
+          description: 'What the logo shows, for example "QubicaAMF and ROLLER".',
+          validation: (Rule) =>
+            Rule.custom((alt, context) =>
+              (context.parent as {asset?: unknown} | undefined)?.asset && !alt ? 'Add alt text for the logo' : true,
+            ),
+        }),
+      ],
+    }),
+    defineField({
       name: 'showWatchButton',
       title: 'Show Watch Button',
       type: 'boolean',
@@ -94,7 +126,8 @@ export default defineType({
       title: 'Buttons',
       type: 'array',
       group: 'content',
-      description: 'Optional extra actions beside the watch button, for example "Get started".',
+      description:
+        'Optional extra actions before the watch button, for example "Get started". The first is white, the second outlined; button styles set here have no effect.',
       of: [{type: 'btn'}],
       validation: (Rule) => Rule.max(2),
     }),
@@ -200,7 +233,8 @@ export default defineType({
       title: 'Theme',
       type: 'string',
       group: 'styles',
-      description: 'Text and button colours over the video. The live heroes use On Dark.',
+      // The site always shows light text on the dark overlay.
+      hidden: true,
       options: {
         list: [
           {title: 'On Light (dark text)', value: 'dark'},
@@ -209,7 +243,6 @@ export default defineType({
         layout: 'radio',
       },
       initialValue: 'light',
-      validation: (Rule) => Rule.required(),
     }),
   ],
   preview: {

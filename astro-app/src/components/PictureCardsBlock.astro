@@ -1,0 +1,298 @@
+---
+/**
+ * Picture Cards
+ * Large white cards, two per row, with a wide picture on top. Two styles
+ * (pictureCards/options.ts): "offer" with a red button and a text link (live
+ * /partner-program) and "feature" with product pictures (live
+ * /partners/qubicaamf "How the solution works"). No client JS.
+ *
+ * Card titles are H3 under the section heading, or H2 without one, so the
+ * page outline never skips a level.
+ */
+import { cleanStega } from '@utils/stega';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import Button from '@components/foundation/Button.astro';
+import ChevronRightIcon from '@components/foundation/ChevronRightIcon.astro';
+import { resolveAnchorId, resolveBlockLink } from '@components/foundation/blockLink';
+import { buildResponsiveImage, hotspotObjectPosition } from './standaloneTwoColumn/image';
+import type { PictureCardsProps } from './pictureCards/variants';
+import { resolvePictureCardsPadding, resolvePictureCardsStyle } from './pictureCards/variants';
+
+export type Props = PictureCardsProps;
+
+const props = Astro.props;
+const { heading, text } = props;
+const style = resolvePictureCardsStyle(cleanStega(props.style));
+const paddingTop = resolvePictureCardsPadding(cleanStega(props.paddingTop));
+const paddingBottom = resolvePictureCardsPadding(cleanStega(props.paddingBottom));
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+
+const hasHeading = Boolean(cleanStega(heading).trim());
+const hasText = Boolean(cleanStega(text).trim());
+const idBase = stableId('picture-cards', cleanStega(props._key) || cleanStega(heading));
+const headingId = `${idBase}-heading`;
+const TitleTag = hasHeading ? 'h3' : 'h2';
+
+const cards = (props.cards ?? [])
+  .filter((card) => cleanStega(card?.title).trim())
+  .map((card, index) => ({
+    ...card,
+    titleId: `${idBase}-card-${index}`,
+    picture: buildResponsiveImage(card.image ?? undefined, [416, 640, 960, 1280]),
+    position: hotspotObjectPosition(card.image ?? undefined),
+    alt: cleanStega(card.image?.alt),
+    hasText: Boolean(cleanStega(card.text).trim()),
+    primary: style === 'offer' ? resolveBlockLink(card.button) : null,
+    secondary: style === 'offer' ? resolveBlockLink(card.link) : null,
+  }));
+---
+
+{cards.length > 0 && (
+  <section
+    id={resolveAnchorId(props.anchorId)}
+    class={`picture-cards picture-cards--${style} pt-${paddingTop} pb-${paddingBottom}`}
+    aria-labelledby={hasHeading ? headingId : undefined}
+    {...createDataSanityAttrs(edit.block)}
+  >
+    {hasHeading && (
+      <div class="picture-cards__header">
+        <h2 id={headingId} class="picture-cards__heading" {...createDataSanityAttrs(edit.field('heading'))}>{heading}</h2>
+        {hasText && <p class="picture-cards__text" {...createDataSanityAttrs(edit.field('text'))}>{text}</p>}
+      </div>
+    )}
+    <ul class="picture-cards__list" role="list">
+      {cards.map((card) => (
+        <li class="picture-cards__card" {...createDataSanityAttrs(edit.item('cards', card._key))}>
+          {card.picture && (
+            <img
+              class="picture-cards__image"
+              src={card.picture.src}
+              srcset={card.picture.srcset}
+              sizes="(min-width: 1440px) 640px, (min-width: 768px) 45vw, calc(100vw - 64px)"
+              width={card.picture.width}
+              height={card.picture.height}
+              style={card.position ? `object-position: ${card.position}` : undefined}
+              alt={card.alt || ''}
+              loading="lazy"
+              decoding="async"
+              {...createDataSanityAttrs(edit.item('cards', card._key, 'image'))}
+            />
+          )}
+          <div class="picture-cards__content">
+            <TitleTag id={card.titleId} class="picture-cards__title" {...createDataSanityAttrs(edit.item('cards', card._key, 'title'))}>
+              {card.title}
+            </TitleTag>
+            {card.hasText && (
+              <p class="picture-cards__card-text" {...createDataSanityAttrs(edit.item('cards', card._key, 'text'))}>{card.text}</p>
+            )}
+            {(card.primary || card.secondary) && (
+              <div class="picture-cards__actions">
+                {card.primary && (
+                  <Button
+                    {...card.primary}
+                    kind="primary"
+                    tone="red"
+                    describedBy={card.titleId}
+                    editAttrs={createDataSanityAttrs(edit.item('cards', card._key, 'button'))}
+                  />
+                )}
+                {card.secondary && (
+                  <Button
+                    {...card.secondary}
+                    kind="ghost"
+                    tone="navy"
+                    icon="trailing"
+                    describedBy={card.titleId}
+                    editAttrs={createDataSanityAttrs(edit.item('cards', card._key, 'link'))}
+                  >
+                    <ChevronRightIcon slot="icon" />
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  /* Values are live's /partner-program (offer) and /partners/qubicaamf
+     (feature, stacked-cards module), at 1440px and 390px. */
+  .picture-cards {
+    scroll-margin-block-start: var(--content-offset-sm);
+    --picture-cards-gutter: var(--spacing-8);
+    --picture-cards-space: var(--spacing-12);
+
+    display: grid;
+    gap: var(--spacing-10);
+    padding-block: var(--picture-cards-space);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--picture-cards-gutter));
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+  }
+
+  .picture-cards--feature {
+    --picture-cards-space: var(--spacing-16);
+
+    gap: var(--spacing-16);
+  }
+
+  @media (min-width: 721px) {
+    .picture-cards { --picture-cards-gutter: var(--spacing-12); }
+  }
+
+  @media (min-width: 768px) {
+    .picture-cards { --picture-cards-space: var(--spacing-20); }
+
+    .picture-cards--feature {
+      --picture-cards-space: 100px;
+
+      gap: var(--spacing-20);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .picture-cards { --picture-cards-gutter: 0px; }
+  }
+
+  .picture-cards.pt-small { padding-block-start: var(--spacing-10); }
+  .picture-cards.pt-none  { padding-block-start: 0; }
+  .picture-cards.pb-small { padding-block-end: var(--spacing-10); }
+  .picture-cards.pb-none  { padding-block-end: 0; }
+
+  .picture-cards__header {
+    display: grid;
+    gap: var(--spacing-4);
+  }
+
+  .picture-cards--feature .picture-cards__header {
+    text-align: center;
+  }
+
+  .picture-cards__heading,
+  .picture-cards__text,
+  .picture-cards__title,
+  .picture-cards__card-text {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  .picture-cards__heading {
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .picture-cards__text,
+  .picture-cards__card-text {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .picture-cards__list {
+    display: grid;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .picture-cards__card {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    overflow: clip;
+    border-radius: var(--radius-xl);
+    background-color: var(--neutral-white);
+    box-shadow: var(--shadown-onlight);
+  }
+
+  .picture-cards__image {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+    object-fit: cover;
+  }
+
+  .picture-cards--offer .picture-cards__image {
+    aspect-ratio: 16 / 9;
+  }
+
+  .picture-cards__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+    padding: calc(var(--spacing-6) * var(--phone-rem-scale)) var(--spacing-8) var(--spacing-8);
+  }
+
+  .picture-cards__title {
+    font-size: calc(var(--font-size-32) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .picture-cards__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-2) var(--spacing-4);
+    margin-block-start: auto;
+  }
+
+  /* Feature: 24px corners, 16px between picture, title and text. */
+  .picture-cards--feature .picture-cards__card {
+    border-radius: var(--radius-band);
+  }
+
+  .picture-cards--feature .picture-cards__content {
+    gap: var(--spacing-4);
+    padding-block-start: var(--spacing-4);
+  }
+
+  .picture-cards--feature .picture-cards__title {
+    font-size: var(--font-size-20);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-21);
+    letter-spacing: normal;
+  }
+
+  @media (min-width: 768px) {
+    .picture-cards__heading { font-size: var(--font-size-48); }
+    .picture-cards__text { font-size: var(--font-size-18); }
+
+    .picture-cards__list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .picture-cards--offer .picture-cards__content {
+      padding-inline: var(--spacing-12);
+    }
+
+    .picture-cards--feature .picture-cards__list {
+      gap: var(--spacing-12);
+    }
+
+    .picture-cards--feature .picture-cards__title {
+      font-size: var(--font-size-24);
+      line-height: var(--line-height-20);
+    }
+  }
+
+  .picture-cards :global(a:focus-visible) {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .picture-cards__card { border: 1px solid CanvasText; }
+  }
+</style>

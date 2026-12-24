@@ -34,6 +34,7 @@ import WistiaTrigger from '@components/ui/WistiaTrigger.astro';
 import PortableTextLink from '@components/ui/PortableTextLink.astro';
 import Button from '@components/foundation/Button.astro';
 import HubspotForm from '@components/blocks/HubspotForm.astro';
+import { resolveAnchorId } from '@components/foundation/blockLink';
 import { buildResponsiveImage } from './standaloneTwoColumn/image';
 import { standaloneButtonHref } from './standaloneTwoColumn/links';
 import type { StandaloneOneColumnProps } from './standaloneOneColumn/variants';
@@ -68,6 +69,7 @@ export type Props = StandaloneOneColumnProps;
 
 const {
   _key: blockKey,
+  anchorId,
   theme: rawTheme,
   background: rawBackground,
   textColor: rawTextColor,
@@ -145,6 +147,8 @@ const hasForm = Boolean(formPortalId && formId);
 // any wider than the original. An H1 block is the page hero, so its image
 // loads eagerly; elsewhere it loads lazily.
 const imageWidth = resolveStandaloneOneColumnImageWidth(cleanStega(rawImageWidth));
+// Edge to edge needs the plain section; in a card it is the full column.
+const isBleed = imageWidth.value === 'bleed' && !isBoxed;
 const BESIDE_STACKED = STANDALONE_ONE_COLUMN_BESIDE_IMAGE_STACKED;
 const rawImageUrl = cleanStega(image?.asset?.url);
 const imageIsSvg = /\.svg($|\?)/i.test(rawImageUrl);
@@ -165,13 +169,15 @@ const imageAttrs = hasImage
         ? undefined
         : isBeside
         ? `${BESIDE_STACKED}px`
+        : isBleed
+        ? '100vw'
         : `(min-width: ${imageWidth.px + 128}px) ${imageWidth.px}px, calc(100vw - 64px)`,
       width: contentImage?.width,
       height: contentImage?.height,
       alt: cleanStega(image?.alt).trim() || '',
       loading: HeadingTag === 'h1' ? ('eager' as const) : ('lazy' as const),
       decoding: 'async' as const,
-      class: isBeside ? 'image image--beside' : `image image--${imageWidth.value} image--${imagePosition}`,
+      class: isBeside ? 'image image--beside' : `image image--${imageWidth.value === 'bleed' && isBoxed ? 'full' : imageWidth.value} image--${imagePosition}`,
     }
   : null;
 
@@ -229,6 +235,7 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--besid
 
 {(hasCopy || visibleButtons.length > 0 || hasImage || hasForm) && (
   <section
+    id={resolveAnchorId(anchorId)}
     class={sectionClass}
     style={isBoxed ? surroundImageStyle : backgroundImageStyle}
     {...createDataSanityAttrs(blockPath ? { id: documentId!, type: documentType!, path: blockPath } : null)}
@@ -296,7 +303,7 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--besid
       )}
 
       {hasForm && (
-        <div class={`form form--${formLayout}`} {...createDataSanityAttrs(fieldInfo('form'))}>
+        <div class:list={['form', `form--${formLayout}`, isWideText && 'form--wide']} {...createDataSanityAttrs(fieldInfo('form'))}>
           <HubspotForm
             portalId={formPortalId}
             formId={formId}
@@ -321,6 +328,7 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--besid
      721px, 64px from 768px. Default space above and below: 48px on phones,
      80px from 768px (live about 48px at 390px). */
   section {
+    scroll-margin-block-start: var(--content-offset-sm);
     container-type: inline-size;
     display: flex;
     justify-content: center;
@@ -547,6 +555,24 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--besid
   .image--medium { max-inline-size: min(100%, var(--container-md)); }
   .image--large  { max-inline-size: min(100%, var(--container-lg)); }
   .image--full   { max-inline-size: min(100%, var(--container-xl)); }
+
+  /* The section is the query container: its content width (100cqi) plus both
+     side paddings is the screen width. */
+  .image--bleed {
+    --s1c-bleed-gutter: var(--spacing-8);
+
+    align-self: center;
+    inline-size: calc(100cqi + 2 * var(--s1c-bleed-gutter));
+    max-inline-size: none;
+  }
+
+  @media (min-width: 721px) {
+    .image--bleed { --s1c-bleed-gutter: var(--spacing-12); }
+  }
+
+  @media (min-width: 48rem) {
+    .image--bleed { --s1c-bleed-gutter: var(--spacing-16); }
+  }
 
   /* ─── Column ────────────────────────────────────────────────────────────
      The heading may use the wider container (1012px; live centred intros
@@ -835,7 +861,9 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--besid
     text-align: start;
   }
 
-  .form--twoColumns {
+  /* Wide text: the form fills the same column (live /partners/integration). */
+  .form--twoColumns,
+  .form--wide {
     max-inline-size: none;
   }
 

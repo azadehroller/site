@@ -516,7 +516,7 @@ const sectionClass = [
                 />
               )}
               <img
-                class:list={['image', imageWidth === 'medium' && 'image--medium']}
+                class:list={['image', imageWidth !== 'full' && `image--${imageWidth}`]}
                 src={imageSrc}
                 srcset={(phoneImage ?? desktopImage)?.srcset}
                 sizes={(phoneImage ?? desktopImage)?.srcset ? imageSizes : undefined}
@@ -1429,6 +1429,12 @@ const sectionClass = [
 
   .image--medium {
     max-width: min(100%, var(--small-container));
+    margin-inline: auto;
+  }
+
+  /* Live /partners/campaign-monitor, "Automated email journeys". */
+  .image--small {
+    max-width: min(100%, 18.75rem);
     margin-inline: auto;
   }
 

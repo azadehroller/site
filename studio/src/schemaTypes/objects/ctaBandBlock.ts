@@ -9,6 +9,7 @@ import {
   CTA_BAND_THEMES,
   toSanityList,
 } from '../../../../astro-app/src/components/ctaBand/options'
+import {blockLinkField} from './blockFields'
 
 const THEME_LABELS: Record<string, string> = Object.fromEntries(
   CTA_BAND_THEMES.map(({title, value}) => [value, title]),
@@ -100,11 +101,16 @@ export default defineType({
         }),
       ],
     }),
+    blockLinkField({
+      name: 'secondButton',
+      title: 'Second button',
+      description: 'Optional. Outlined, beside the first button.',
+    }),
     defineField({
       name: 'buttonColour',
       title: 'Button colour',
       type: 'string',
-      description: 'Navy is the default. On the navy and dark blue themes a navy button shows as white so it stays visible.',
+      description: 'Navy is the default. On the navy, dark blue and bright blue themes a navy button shows as white so it stays visible.',
       options: {
         list: toSanityList(CTA_BAND_BUTTON_COLOURS),
         layout: 'radio',

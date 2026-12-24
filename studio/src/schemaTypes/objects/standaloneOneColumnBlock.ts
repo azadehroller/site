@@ -32,6 +32,7 @@ import {
   standaloneTwoColumnBodyMember,
   standaloneTwoColumnButtonMember,
 } from './standaloneTwoColumnBlock'
+import {anchorIdField} from './blockFields'
 
 /**
  * True when this array item is a Standalone One Column Block whose heading the
@@ -313,6 +314,7 @@ export default defineType({
     }),
 
     // ─── Layout ─────────────────────────────────────────────────────────────
+    anchorIdField('layout'),
     defineField({
       name: 'alignment',
       title: 'Alignment',

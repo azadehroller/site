@@ -1,0 +1,297 @@
+---
+/**
+ * Metric Cards
+ * A centred H2 and text, then two or three tall photo cards: customer logo on
+ * a dark fade at the top; figure, result, detail and an outlined button on a
+ * white fade at the bottom. Live /partners/qubicaamf (metric-cards module).
+ * No client JS. The figure and its result are one H3, so a headings list
+ * reads "5.5x Increase in online revenue share."
+ */
+import { cleanStega } from '@utils/stega';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import Button from '@components/foundation/Button.astro';
+import { resolveAnchorId, resolveBlockLink } from '@components/foundation/blockLink';
+import { buildResponsiveImage, hotspotObjectPosition } from './standaloneTwoColumn/image';
+import type { MetricCardsProps } from './metricCards/variants';
+import { METRIC_CARDS_LIMITS, resolveMetricCardsPadding } from './metricCards/variants';
+
+export type Props = MetricCardsProps;
+
+const props = Astro.props;
+const { heading, text } = props;
+const paddingTop = resolveMetricCardsPadding(cleanStega(props.paddingTop));
+const paddingBottom = resolveMetricCardsPadding(cleanStega(props.paddingBottom));
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const idBase = stableId('metric-cards', cleanStega(props._key) || cleanStega(heading));
+const headingId = `${idBase}-heading`;
+const has = (value: string | undefined) => Boolean(cleanStega(value).trim());
+
+const cards = (props.cards ?? [])
+  .filter((card) => has(card?.figure))
+  .slice(0, METRIC_CARDS_LIMITS.cardsMax)
+  .map((card, index) => ({
+    ...card,
+    titleId: `${idBase}-card-${index}`,
+    photo: buildResponsiveImage(card.image ?? undefined, [416, 640, 832]),
+    position: hotspotObjectPosition(card.image ?? undefined),
+    logoSrc: buildResponsiveImage(card.logo ?? undefined, [140, 280]),
+    button: resolveBlockLink(card.link),
+  }));
+---
+
+{has(heading) && cards.length > 0 && (
+  <section
+    id={resolveAnchorId(props.anchorId)}
+    class={`metric-cards pt-${paddingTop} pb-${paddingBottom}`}
+    aria-labelledby={headingId}
+    {...createDataSanityAttrs(edit.block)}
+  >
+    <div class="metric-cards__header">
+      <h2 id={headingId} class="metric-cards__heading" {...createDataSanityAttrs(edit.field('heading'))}>{heading}</h2>
+      {has(text) && <p class="metric-cards__text" {...createDataSanityAttrs(edit.field('text'))}>{text}</p>}
+    </div>
+    <ul class="metric-cards__list" role="list" style={`--metric-cards-columns: ${cards.length}`}>
+      {cards.map((card) => (
+        <li class="metric-cards__card" {...createDataSanityAttrs(edit.item('cards', card._key))}>
+          {card.photo && (
+            <img
+              class="metric-cards__photo"
+              src={card.photo.src}
+              srcset={card.photo.srcset}
+              sizes="(min-width: 1440px) 416px, (min-width: 992px) 30vw, calc(100vw - 64px)"
+              width={card.photo.width}
+              height={card.photo.height}
+              style={card.position ? `object-position: ${card.position}` : undefined}
+              alt=""
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+          <div class="metric-cards__logo">
+            {card.logoSrc && (
+              <img
+                class="metric-cards__logo-image"
+                src={card.logoSrc.src}
+                width={card.logoSrc.width}
+                height={card.logoSrc.height}
+                alt={cleanStega(card.logo?.alt)}
+                loading="lazy"
+                decoding="async"
+                {...createDataSanityAttrs(edit.item('cards', card._key, 'logo'))}
+              />
+            )}
+          </div>
+          <div class="metric-cards__caption">
+            <div class="metric-cards__copy">
+              <h3 id={card.titleId} class="metric-cards__title">
+                <span class="metric-cards__figure" {...createDataSanityAttrs(edit.item('cards', card._key, 'figure'))}>{card.figure}</span>{' '}
+                {has(card.result) && (
+                  <span class="metric-cards__result" {...createDataSanityAttrs(edit.item('cards', card._key, 'result'))}>{card.result}</span>
+                )}
+              </h3>
+              {has(card.detail) && (
+                <p class="metric-cards__detail" {...createDataSanityAttrs(edit.item('cards', card._key, 'detail'))}>{card.detail}</p>
+              )}
+            </div>
+            {card.button && (
+              <Button
+                {...card.button}
+                kind="tertiary"
+                tone="navy"
+                icon="trailing"
+                describedBy={card.titleId}
+                editAttrs={createDataSanityAttrs(edit.item('cards', card._key, 'link'))}
+              />
+            )}
+          </div>
+        </li>
+      ))}
+    </ul>
+  </section>
+)}
+
+<style>
+  /* Values are live's metric-cards module. */
+  .metric-cards {
+    scroll-margin-block-start: var(--content-offset-sm);
+    --metric-cards-gutter: var(--spacing-8);
+    --metric-cards-space: var(--spacing-16);
+
+    display: grid;
+    gap: var(--spacing-8);
+    padding-block: var(--metric-cards-space);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--metric-cards-gutter));
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+  }
+
+  @media (min-width: 721px) {
+    .metric-cards { --metric-cards-gutter: var(--spacing-12); }
+  }
+
+  @media (min-width: 768px) {
+    .metric-cards {
+      --metric-cards-space: 100px;
+
+      gap: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .metric-cards { --metric-cards-gutter: 0px; }
+  }
+
+  .metric-cards.pt-small { padding-block-start: var(--spacing-10); }
+  .metric-cards.pt-none  { padding-block-start: 0; }
+  .metric-cards.pb-small { padding-block-end: var(--spacing-10); }
+  .metric-cards.pb-none  { padding-block-end: 0; }
+
+  .metric-cards__header {
+    display: grid;
+    gap: var(--spacing-4);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .metric-cards__heading,
+  .metric-cards__text,
+  .metric-cards__title,
+  .metric-cards__detail {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  .metric-cards__heading {
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .metric-cards__text {
+    max-inline-size: 54rem;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .metric-cards__list {
+    display: grid;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .metric-cards__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-block-size: 26.25rem;
+    min-inline-size: 0;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background-color: var(--neutral-white);
+    box-shadow: var(--shadown-onlight);
+  }
+
+  .metric-cards__photo {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .metric-cards__logo {
+    position: relative;
+    display: flex;
+    align-items: center;
+    min-block-size: 6rem;
+    padding: var(--spacing-8);
+    /* #011840 (--blue-10) fading out. */
+    background-image: linear-gradient(to bottom, var(--blue-10) 20%, rgb(1 24 64 / 85%) 65%, rgb(1 24 64 / 0%) 100%);
+  }
+
+  .metric-cards__logo-image {
+    display: block;
+    inline-size: auto;
+    block-size: var(--spacing-8);
+    max-inline-size: 140px;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  .metric-cards__caption {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-6);
+    padding: var(--spacing-12) var(--spacing-8) var(--spacing-8);
+    background-image: linear-gradient(180deg, rgb(255 255 255 / 0%) 0, rgb(255 255 255 / 85%) 15%, var(--neutral-white) 80%);
+  }
+
+  .metric-cards__copy {
+    display: grid;
+    gap: var(--spacing-1);
+  }
+
+  .metric-cards__title {
+    display: grid;
+    gap: var(--spacing-1);
+    letter-spacing: normal;
+  }
+
+  .metric-cards__figure {
+    color: var(--blue-50);
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .metric-cards__result,
+  .metric-cards__detail {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .metric-cards__result {
+    font-weight: var(--font-weight-800);
+  }
+
+  @media (min-width: 768px) {
+    .metric-cards__heading { font-size: var(--font-size-48); }
+
+    .metric-cards__text,
+    .metric-cards__result,
+    .metric-cards__detail { font-size: var(--font-size-18); }
+
+    .metric-cards__figure {
+      font-size: var(--font-size-48);
+      line-height: 1.1;
+    }
+
+    .metric-cards__card { min-block-size: 30rem; }
+  }
+
+  @media (min-width: 992px) {
+    .metric-cards__list {
+      grid-template-columns: repeat(var(--metric-cards-columns, 3), minmax(0, 1fr));
+    }
+  }
+
+  .metric-cards :global(a:focus-visible) {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .metric-cards__card { border: 1px solid CanvasText; }
+  }
+</style>

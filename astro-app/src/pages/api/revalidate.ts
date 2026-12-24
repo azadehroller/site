@@ -28,7 +28,7 @@ import {
  * 2. Create a webhook for EACH platform you want to keep fresh:
  *    - URL: https://<host>/api/revalidate
  *    - Trigger on: Create, Update, Delete
- *    - Filter: _type in ["post", "page", "landingPage", "homepage", "industry", "industriesLandingPage", "feature", "featuresLandingPage", "featureIndustryList", "solution", "globalStats", "productPage", "productLandingPage", "header", "footer", "siteSettings"]
+ *    - Filter: _type in ["post", "page", "landingPage", "homepage", "industry", "industriesLandingPage", "feature", "featuresLandingPage", "featureIndustryList", "solution", "partner", "globalStats", "productPage", "productLandingPage", "header", "footer", "siteSettings"]
  *    - Secret: (generate a secure random string)
  *
  * Required env vars per platform:
@@ -96,12 +96,25 @@ function getUrlsForDocument(doc: any): string[] {
 
     case 'featureIndustryList':
       // Shared list shown by the Feature Industry Selector block, which
-      // industry, feature, solution and the industries landing pages can all use.
+      // industry, feature, solution, partner and the industries landing pages can all use.
       urls.push(`${baseUrl}/industries`);
       urls.push(`${baseUrl}/industries/*`);
       urls.push(`${baseUrl}/features`);
       urls.push(`${baseUrl}/features/*`);
       urls.push(`${baseUrl}/solutions/*`);
+      urls.push(`${baseUrl}/partners/*`);
+      urls.push(`${baseUrl}/partner-program`);
+      break;
+
+    case 'partner':
+      if (doc.slug?.current) {
+        // The program page lives at the site root.
+        urls.push(
+          doc.slug.current === 'partner-program'
+            ? `${baseUrl}/partner-program`
+            : `${baseUrl}/partners/${doc.slug.current}`,
+        );
+      }
       break;
 
     case 'feature':
