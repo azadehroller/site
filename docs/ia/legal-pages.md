@@ -50,5 +50,4 @@ Every page was compared with the live page on 2026-12-25: the words, bold and un
 
 ## Still to do
 
-- **Before cache clearing works:** add `legalPage` to the webhook filter in the Sanity project settings. Until then, an edit to a legal page can take a while to show.
 - **`/security`:** `/master-terms` links to it, but that page is not built yet.
