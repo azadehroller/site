@@ -1,0 +1,358 @@
+---
+/**
+ * HubSpot form in a popup, opened by any `[data-form-dialog="<id>"]` button.
+ * After the form is sent it goes to `redirectTo`, or plays `videoId` in a
+ * second popup (live /from-airport-bowl-to-mega-city-webinar); the button then
+ * opens the video directly until the page is left.
+ *
+ * Native <dialog>: Escape, focus containment and focus return come with it.
+ * The form is created on the first open. Same rule as HubspotForm: production
+ * hosts only, a placeholder elsewhere, so tests never reach the CRM.
+ */
+import { isProductionHost } from '@utils/host';
+import '../blocks/hubspot-form.css';
+
+interface Props {
+  id: string;
+  label: string;
+  portalId: string;
+  formId: string;
+  region?: string;
+  formName?: string;
+  redirectTo?: string;
+  videoId?: string;
+  floatingOnPhones?: boolean;
+}
+
+const { id, label, portalId, formId, region = 'na1', formName, redirectTo, videoId, floatingOnPhones } = Astro.props;
+const isProdHost = isProductionHost(Astro.url.hostname);
+---
+
+<dialog
+  id={id}
+  class:list={['form-dialog', { 'form-dialog--floating': floatingOnPhones }]}
+  aria-label={label}
+  data-portal-id={isProdHost ? portalId : undefined}
+  data-form-id={isProdHost ? formId : undefined}
+  data-region={region}
+  data-redirect-to={redirectTo}
+  data-video-id={videoId}
+>
+  {/* Takes the first focus, so no field or button lights up on open. */}
+  <div class="panel" tabindex="-1" autofocus>
+    <button type="button" class="close" aria-label="Close form" data-dialog-close>
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2"></path>
+      </svg>
+    </button>
+    <div class="content">
+      {isProdHost ? (
+        <div data-form-target></div>
+      ) : (
+        <p class="placeholder">HubSpot form{formName ? ` "${formName}"` : ''} disabled on non-production hosts.</p>
+      )}
+    </div>
+  </div>
+</dialog>
+
+{videoId && (
+  <dialog id={`${id}-video`} class="video-dialog" aria-label={label}>
+    <div class="video-panel">
+      <button type="button" class="video-close" aria-label="Close video" data-dialog-close>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2"></path>
+        </svg>
+      </button>
+      <div class="video-frame" data-video-frame></div>
+    </div>
+  </dialog>
+)}
+
+<script>
+  import { initHubSpotForm } from '@utils/hubspot-loader';
+
+  /** The parts of Wistia's player handle used here. */
+  interface WistiaPlayer {
+    play: () => void;
+    pause: () => void;
+  }
+  type WistiaWindow = Window & { _wq?: unknown[] };
+
+  const players = new WeakMap<HTMLDialogElement, WistiaPlayer>();
+  /** Forms already sent on this page view: their button plays the video. */
+  const unlocked = new WeakSet<HTMLDialogElement>();
+
+  function loadWistia(): void {
+    if (document.querySelector('script[src*="fast.wistia.com/assets/external/E-v1.js"]')) return;
+    const script = document.createElement('script');
+    script.src = 'https://fast.wistia.com/assets/external/E-v1.js';
+    script.async = true;
+    document.head.appendChild(script);
+  }
+
+  function openVideo(formDialog: HTMLDialogElement): void {
+    const videoId = formDialog.dataset.videoId;
+    const dialog = document.getElementById(`${formDialog.id}-video`);
+    if (!videoId || !(dialog instanceof HTMLDialogElement) || dialog.open) return;
+    dialog.showModal();
+
+    const player = players.get(dialog);
+    if (player) {
+      player.play();
+      return;
+    }
+    const frame = dialog.querySelector('[data-video-frame]');
+    if (!frame || frame.childElementCount > 0) return;
+    const embed = document.createElement('div');
+    embed.className = `wistia_embed wistia_async_${videoId}`;
+    frame.appendChild(embed);
+    const wistiaWindow = window as WistiaWindow;
+    wistiaWindow._wq = wistiaWindow._wq || [];
+    wistiaWindow._wq.push({
+      id: videoId,
+      options: { playerColor: '011840', plugin: { 'captions-v1': { onByDefault: true } } },
+      onReady: (video: WistiaPlayer) => {
+        players.set(dialog, video);
+        if (dialog.open) video.play();
+      },
+    });
+    loadWistia();
+    // Closing (button, backdrop or Escape) pauses, so a long webinar resumes.
+    dialog.addEventListener('close', () => players.get(dialog)?.pause());
+  }
+
+  function onSubmitted(dialog: HTMLDialogElement): void {
+    if (!dialog.dataset.videoId || unlocked.has(dialog)) return;
+    unlocked.add(dialog);
+    dialog.close();
+    openVideo(dialog);
+  }
+
+  function openForm(dialog: HTMLDialogElement): void {
+    if (dialog.open) return;
+    if (unlocked.has(dialog)) {
+      openVideo(dialog);
+      return;
+    }
+    dialog.showModal();
+
+    const target = dialog.querySelector('[data-form-target]');
+    const { portalId, formId, region, redirectTo, videoId } = dialog.dataset;
+    if (!target || !portalId || !formId) return;
+    void initHubSpotForm({
+      portalId,
+      formId,
+      region,
+      target,
+      rawHtml: true,
+      redirectUrl: !videoId && redirectTo ? new URL(redirectTo, window.location.origin).href : undefined,
+      inlineMessage: videoId ? 'Thanks for submitting the form.' : undefined,
+      onFormReady: () => target.querySelector('form')?.classList.remove('hs-custom-style'),
+      onFormSubmitted: () => onSubmitted(dialog),
+    });
+  }
+
+  // Delegated once per full page load, so it survives view transitions.
+  document.addEventListener('click', (event) => {
+    const element = event.target instanceof Element ? event.target : null;
+    const trigger = element?.closest<HTMLElement>('[data-form-dialog]');
+    if (trigger) {
+      const dialog = document.getElementById(trigger.dataset.formDialog ?? '');
+      if (dialog instanceof HTMLDialogElement) {
+        event.preventDefault();
+        openForm(dialog);
+      }
+      return;
+    }
+    if (element?.closest('[data-dialog-close]')) {
+      element.closest('dialog')?.close();
+      return;
+    }
+    // A click on the dialog element itself is a click on its backdrop.
+    if (element instanceof HTMLDialogElement && element.matches('.form-dialog, .video-dialog')) element.close();
+  });
+</script>
+
+<style>
+  /* Live `.modal--small`: 880px wide, 110px from the top, 5px corners; its
+     left edge sits at (100vw - 810px) / 2, so it is 35px right of centre. */
+  .form-dialog,
+  .video-dialog {
+    padding: 0;
+    border: 0;
+    font-family: var(--font-family-brand);
+    text-align: start;
+  }
+
+  .form-dialog {
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    margin: 0;
+    background-color: var(--neutral-white);
+    color: var(--blue-10);
+  }
+
+  .form-dialog::backdrop {
+    background-color: rgb(0 0 0 / 0.7);
+  }
+
+  .panel {
+    position: relative;
+    padding: 30px;
+    outline: 0;
+  }
+
+  .close,
+  .video-close {
+    display: grid;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .close {
+    position: absolute;
+    inset-block-start: 5px;
+    inset-inline-end: 5px;
+    z-index: 1;
+    width: 44px;
+    height: 44px;
+    color: #000;
+  }
+
+  .close:focus-visible {
+    outline: 2px solid var(--primary-50);
+  }
+
+  .placeholder {
+    margin: var(--spacing-8) 0 0;
+    padding: var(--spacing-4);
+    border: 1px dashed currentColor;
+    border-radius: var(--radius-sm, 0.375rem);
+  }
+
+  @media (min-width: 48rem) {
+    .form-dialog {
+      width: min(880px, calc(100vw - 64px));
+      height: fit-content;
+      max-height: calc(100dvh - 110px);
+      margin-block: 110px 0;
+      margin-inline: auto;
+      border-radius: 5px;
+      overflow-y: auto;
+    }
+  }
+
+  @media (min-width: 992px) {
+    .form-dialog {
+      margin-inline: calc((100vw - 810px) / 2) 0;
+    }
+  }
+
+  /* Live airport page: a floating card on phones. */
+  @media (max-width: 767.98px) {
+    .form-dialog--floating {
+      width: calc(100vw - 32px);
+      height: fit-content;
+      max-height: calc(100dvh - 80px);
+      margin: auto;
+      border-radius: 16px;
+      overflow-y: auto;
+    }
+
+    .form-dialog--floating .panel {
+      padding: 56px 24px 24px;
+    }
+
+    .form-dialog--floating .content :global(form) {
+      margin-block-start: 0;
+    }
+  }
+
+  /* ─── Form (HubSpot writes the markup at runtime) ───────────────────────── */
+  .content :global(form :is(input:not([type='checkbox'], [type='radio'], [type='submit']), select)) {
+    border-block-start: 0;
+    border-inline: 0;
+  }
+
+  .content :global(form label) {
+    font-size: calc(var(--font-size-14) * var(--phone-rem-scale));
+    line-height: calc(1.125rem * var(--phone-rem-scale));
+  }
+
+  .content :global(.hs-form-field) {
+    margin-block-end: calc(var(--spacing-6) * var(--phone-rem-scale));
+  }
+
+  .content :global(form .hs_recaptcha) {
+    margin-block: var(--spacing-6) var(--spacing-12);
+  }
+
+  .content :global(form input[type='submit']) {
+    border: 0;
+  }
+
+  @media (max-width: 767.98px) {
+    .content :global(form fieldset .hs-form-field) {
+      float: none;
+      width: 100% !important; /* the shared rule sets its width with !important */
+    }
+
+    .content :global(form) { margin-block-start: 28px; }
+
+    .content :global(form :is(input:not([type='checkbox'], [type='radio'], [type='submit']), select)) {
+      padding-block: 7px;
+    }
+
+    .content :global(form .hs_submit .actions),
+    .content :global(form input[type='submit']) {
+      width: 100%;
+    }
+  }
+
+  .content :global(form :is(input, select, textarea, a):focus-visible) {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  /* ─── Video ─────────────────────────────────────────────────────────────── */
+  .video-dialog {
+    width: min(95vw, 900px, (100dvh - 96px) * 16 / 9);
+    max-width: none;
+    margin: auto;
+    overflow: visible;
+    background-color: #000;
+  }
+
+  .video-dialog::backdrop {
+    background-color: rgb(0 0 0 / 0.85);
+  }
+
+  .video-panel {
+    position: relative;
+  }
+
+  .video-close {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-end: 0;
+    padding: var(--spacing-2);
+    color: var(--neutral-white);
+  }
+
+  .video-close:focus-visible {
+    outline: 2px solid currentColor;
+  }
+
+  .video-frame {
+    aspect-ratio: 16 / 9;
+  }
+
+  .video-frame :global(.wistia_embed) {
+    width: 100%;
+    height: 100%;
+  }
+</style>

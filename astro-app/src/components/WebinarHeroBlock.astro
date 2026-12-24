@@ -1,0 +1,480 @@
+---
+/**
+ * Webinar Hero
+ * Centred intro of the live webinar pages: logo, eyebrow, heading, text, a
+ * button (opens a HubSpot form in a popup, or links), an image or a Wistia
+ * video. Three designs, see webinar/options.ts.
+ *
+ * Which line is the H1 is a field: live uses the eyebrow on
+ * /self-service-experiences-webinar and has none on
+ * /from-airport-bowl-to-mega-city-webinar.
+ */
+import { PortableText } from 'astro-portabletext';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import { stableId } from '@utils/stableId';
+import { cleanStega } from '@utils/stega';
+import { createBlockEditInfo, createDataSanityAttrs, isVisualEditingEnabled } from '@utils/visualEditing';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import type { StandaloneTwoColumnImage } from './standaloneTwoColumn/variants';
+import FormButton from './webinar/FormButton.astro';
+import {
+  WEBINAR_DEFAULTS,
+  WEBINAR_HERO_BACKGROUNDS,
+  WEBINAR_HERO_DESIGNS,
+  WEBINAR_HERO_H1,
+  WEBINAR_HERO_SPACE_BELOW,
+  WEBINAR_VIDEO_MODES,
+  resolveOption,
+  type WebinarHeroProps,
+} from './webinar/variants';
+
+export type Props = WebinarHeroProps;
+
+const {
+  _key,
+  design: rawDesign,
+  background: rawBackground,
+  logo,
+  eyebrow,
+  heading,
+  h1: rawH1,
+  body,
+  button,
+  image,
+  imageWidth,
+  video,
+  spaceBelow: rawSpaceBelow,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const design = resolveOption(WEBINAR_HERO_DESIGNS, cleanStega(rawDesign), WEBINAR_DEFAULTS.heroDesign);
+const isStream = design === 'lightStream';
+const background = isStream
+  ? 'darkBlue'
+  : resolveOption(WEBINAR_HERO_BACKGROUNDS, cleanStega(rawBackground), WEBINAR_DEFAULTS.heroBackground);
+const isDark = WEBINAR_HERO_BACKGROUNDS.some((option) => option.value === background && option.dark);
+const h1 = resolveOption(WEBINAR_HERO_H1, cleanStega(rawH1), WEBINAR_DEFAULTS.heroH1);
+const spaceBelow = resolveOption(
+  WEBINAR_HERO_SPACE_BELOW,
+  cleanStega(rawSpaceBelow),
+  WEBINAR_DEFAULTS.heroSpaceBelow,
+);
+
+const EyebrowTag = h1 === 'eyebrow' ? 'h1' : 'p';
+const HeadingTag = h1 === 'heading' ? 'h1' : 'h2';
+const hasEyebrow = Boolean(cleanStega(eyebrow).trim());
+const hasHeading = Boolean(cleanStega(heading).trim());
+const bodyBlocks = Array.isArray(body) ? body : [];
+
+const wistiaId = cleanStega(video?.wistiaId).trim();
+const videoMode = resolveOption(WEBINAR_VIDEO_MODES, cleanStega(video?.mode), WEBINAR_DEFAULTS.videoMode);
+
+const sectionKey = cleanStega(_key);
+const idBase = stableId('webinar-hero', sectionKey || cleanStega(heading));
+const canEdit = Boolean(documentId && documentType && sectionKey);
+const editInfo = (field?: string) =>
+  canEdit ? createBlockEditInfo(documentId!, documentType!, sectionKey, field) : null;
+const edit = (field?: string) => createDataSanityAttrs(editInfo(field));
+
+/** SVGs are served as they are: resizing them would only rasterise the logo. */
+function imageSource(source: StandaloneTwoColumnImage | undefined, widths: number[]) {
+  const built = buildResponsiveImage(source, widths);
+  const url = source?.asset?.url;
+  return built && url?.endsWith('.svg') ? { ...built, src: url, srcset: undefined } : built;
+}
+const logoSource = isStream ? imageSource(logo, [488, 976]) : null;
+const imageInfo = imageSource(image, [480, 800, 1312, 2000]);
+const maxImageWidth = typeof imageWidth === 'number' && imageWidth > 0 ? imageWidth : 1312;
+---
+
+<section
+  class:list={['webinar-hero', `webinar-hero--${design}`, `bg-${background}`, { 'is-dark': isDark, 'pb-none': spaceBelow === 'none' }]}
+  aria-labelledby={hasHeading ? `${idBase}-heading` : undefined}
+  {...edit()}
+>
+  {isStream && (
+    <div class="stream" aria-hidden="true">
+      <div class="stream-scene" data-us-project="p7Ff6pfTrb5Gs59C7nLC" data-us-disablemouse="true"></div>
+    </div>
+  )}
+
+  <div class="inner">
+    {logoSource && (
+      <img
+        class="logo"
+        src={logoSource.src}
+        srcset={logoSource.srcset}
+        sizes={logoSource.srcset ? '488px' : undefined}
+        width={logoSource.width}
+        height={logoSource.height}
+        alt={cleanStega(logo?.alt)}
+        {...edit('logo')}
+      />
+    )}
+
+    <div class="copy">
+      {hasEyebrow && <EyebrowTag class="eyebrow" {...edit('eyebrow')}>{eyebrow}</EyebrowTag>}
+      {hasHeading && (
+        <HeadingTag id={`${idBase}-heading`} class="heading" {...edit('heading')}>{heading}</HeadingTag>
+      )}
+      {bodyBlocks.length > 0 && (
+        <div class="body" {...edit('body')}>
+          <PortableText value={bodyBlocks} components={{ mark: { link: PortableTextLink } }} onMissingComponent={false} />
+        </div>
+      )}
+    </div>
+
+    {cleanStega(button?.label).trim() && (
+      <div class:list={['action', { 'action--link': cleanStega(button?.action) === 'link' }]}>
+        <FormButton
+          button={button}
+          dialogId={`${idBase}-form`}
+          editInfo={editInfo('button')}
+          floatingOnPhones={isStream}
+        />
+      </div>
+    )}
+
+    {imageInfo && (
+      <img
+        class="image"
+        src={imageInfo.src}
+        srcset={imageInfo.srcset}
+        sizes={imageInfo.srcset ? `(min-width: ${maxImageWidth}px) ${maxImageWidth}px, 100vw` : undefined}
+        width={imageInfo.width}
+        height={imageInfo.height}
+        alt={cleanStega(image?.alt)}
+        style={`max-width: min(100%, ${maxImageWidth}px)`}
+        {...edit('image')}
+      />
+    )}
+
+    {wistiaId && (
+      <div class="video" {...edit('video')}>
+        <div
+          class:list={[
+            `wistia_embed wistia_async_${wistiaId}`,
+            videoMode === 'popover' && !isVisualEditingEnabled() && 'popover=true',
+            'seo=true videoFoam=true',
+          ]}
+        >
+        </div>
+      </div>
+    )}
+  </div>
+</section>
+
+{wistiaId && <script is:inline async src="https://fast.wistia.com/assets/external/E-v1.js"></script>}
+
+<script>
+  /**
+   * Light trails (Unicorn Studio scene of the live page). Decorative: skipped
+   * for reduced motion, and the navy background stays if it cannot load.
+   */
+  interface StreamScene {
+    mouse?: { pos?: { x: number; y: number } };
+  }
+  interface UnicornStudioApi {
+    isInitialized?: boolean;
+    scenes?: StreamScene[];
+    init: () => Promise<StreamScene[]> | void;
+  }
+  type StreamWindow = Window & { UnicornStudio?: UnicornStudioApi };
+
+  const SCRIPT_URL =
+    'https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v1.4.29/dist/unicornStudio.umd.js';
+  const SCRIPT_HASH = 'sha384-Xg8DtdOWbiPrB2CcbZPF1rDwqrUpJcomkAg9OblxsedMf+s4gGou6PjcM9FKTfCs';
+
+  /** Live holds the pointer at the centre, so the trails never follow the mouse. */
+  function centrePointer(scenes: StreamScene[] | void): void {
+    for (const scene of scenes ?? []) {
+      if (scene.mouse?.pos) Object.assign(scene.mouse.pos, { x: 0.5, y: 0.5 });
+      if (scene.mouse) {
+        Object.defineProperty(scene.mouse, 'movedInView', { get: () => false, set: () => {}, configurable: true });
+      }
+    }
+  }
+
+  async function startStream(): Promise<void> {
+    const studio = (window as StreamWindow).UnicornStudio;
+    if (!studio || studio.isInitialized) return;
+    studio.isInitialized = true;
+    centrePointer(await studio.init());
+  }
+
+  const hasStream = document.querySelector('.webinar-hero [data-us-project]');
+  if (hasStream && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    const script = document.createElement('script');
+    script.src = SCRIPT_URL;
+    script.integrity = SCRIPT_HASH;
+    script.crossOrigin = 'anonymous';
+    script.addEventListener('load', () => void startStream().catch(() => {}));
+    document.head.appendChild(script);
+  }
+</script>
+
+<style>
+  /* Values are live's, measured at 390, 768 and 1440. */
+  .webinar-hero {
+    --hero-gutter: var(--spacing-8);
+    --hero-gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+    --hero-action-gap: 42px;
+
+    position: relative;
+    padding-block: clamp(48px, 31.7px + 4.34vw, 80px) var(--spacing-20);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--hero-gutter));
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+    text-align: center;
+  }
+
+  @media (min-width: 768px) {
+    .webinar-hero {
+      --hero-gutter: var(--spacing-12);
+      --hero-action-gap: 56px;
+    }
+  }
+
+  @media (min-width: 1408px) {
+    .webinar-hero {
+      --hero-gutter: 0px;
+    }
+  }
+
+  .is-dark { color: var(--neutral-white); }
+  .bg-darkBlue { background-color: var(--blue-10); }
+  .bg-navyFade { background: linear-gradient(180deg, var(--primary-50), #000b1e); }
+
+  .inner {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .copy {
+    display: grid;
+    gap: var(--hero-gap);
+    width: 100%;
+  }
+
+  .eyebrow,
+  .heading,
+  .body :global(p) {
+    margin: 0;
+    color: inherit;
+    letter-spacing: var(--letter-spacing-snug);
+    overflow-wrap: break-word;
+  }
+
+  .eyebrow {
+    color: var(--secondary-50);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-snug);
+    letter-spacing: normal;
+    text-transform: uppercase;
+  }
+
+  .heading {
+    font-size: 40px;
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    text-wrap: balance;
+  }
+
+  @media (min-width: 768px) {
+    .heading { font-size: var(--font-size-48); }
+  }
+
+  .body {
+    display: grid;
+    gap: calc(var(--spacing-4) * var(--phone-rem-scale));
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  /* The site-wide paragraph rule sets its own size. */
+  .body :global(p) {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  @media (min-width: 768px) {
+    .body { font-size: var(--font-size-18); }
+  }
+
+  .action {
+    width: 100%;
+    margin-block-start: var(--hero-action-gap);
+  }
+
+  /* Live sets link buttons closer to the text than form popups. */
+  .action--link { margin-block-start: calc(var(--spacing-10) * var(--phone-rem-scale)); }
+
+  @media (max-width: 639.98px) {
+    .action :global(.btn) { width: 100%; }
+
+    .webinar-hero--standard .action { padding-inline: var(--spacing-8); }
+  }
+
+  .image {
+    display: block;
+    height: auto;
+    margin-block-start: 28px;
+  }
+
+  @media (min-width: 768px) {
+    .image { margin-block-start: var(--spacing-10); }
+  }
+
+  .video {
+    width: 100%;
+    position: relative;
+    margin-block: 60px 6px;
+    aspect-ratio: 16 / 9;
+  }
+
+  @media (min-width: 768px) {
+    .video { margin-block-start: 65px; }
+  }
+
+  /* videoFoam gives the player the video's own ratio, at the top of the box. */
+  .video :global(.wistia_embed) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .pb-none { padding-block-end: 0; }
+
+  /* ─── Title design ──────────────────────────────────────────────────────── */
+  .webinar-hero--title {
+    padding-block-end: var(--spacing-12);
+  }
+
+  .webinar-hero--title .eyebrow {
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .webinar-hero--title .heading {
+    font-size: calc(var(--font-size-40) * var(--phone-rem-scale));
+    text-wrap: wrap;
+  }
+
+  @media (min-width: 768px) {
+    .webinar-hero--title { padding-block-end: var(--spacing-20); }
+    .webinar-hero--title .eyebrow { line-height: var(--line-height-18); }
+    .webinar-hero--title .heading { font-size: var(--font-size-fluid-64); }
+  }
+
+  /* ─── Light stream design ───────────────────────────────────────────────── */
+  .webinar-hero--lightStream {
+    --hero-gap: var(--spacing-4);
+    --stream-height: 275px;
+    --stream-bias: -105px;
+    --stream-fade: 160px;
+
+    padding-block: var(--spacing-12);
+    overflow: hidden;
+  }
+
+  .webinar-hero--lightStream .inner {
+    z-index: 2;
+    gap: var(--spacing-8);
+  }
+  .webinar-hero--lightStream .action { margin: 0; }
+
+  .logo {
+    display: block;
+    width: auto;
+    max-width: 100%;
+    height: auto;
+    max-height: 20px;
+  }
+
+  .webinar-hero--lightStream .heading {
+    font-size: 28px;
+    line-height: calc(36 / 28);
+    text-wrap: wrap;
+  }
+
+  .webinar-hero--lightStream .body {
+    gap: 1.5em;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-19);
+  }
+
+  @media (max-width: 767.98px) {
+    .webinar-hero--lightStream .action :global(.btn) { width: 100%; }
+  }
+
+  @media (min-width: 433px) {
+    .logo { max-height: 40px; }
+
+    .webinar-hero--lightStream .heading {
+      font-size: 40px;
+      line-height: var(--line-height-20);
+    }
+
+    .webinar-hero--lightStream .body { font-size: var(--font-size-18); }
+  }
+
+  @media (min-width: 768px) {
+    .webinar-hero--lightStream {
+      --hero-gap: var(--spacing-6);
+      --stream-height: 350px;
+      --stream-bias: -135px;
+      --stream-fade: 200px;
+
+      padding-block-start: 120px;
+    }
+
+    .webinar-hero--lightStream .inner { gap: var(--spacing-12); }
+
+    .webinar-hero--lightStream .heading {
+      font-size: var(--font-size-64);
+      line-height: 1.125;
+    }
+  }
+
+  .stream {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: var(--stream-height);
+    overflow: hidden;
+    mix-blend-mode: screen;
+    pointer-events: none;
+    mask-image: linear-gradient(to bottom, #000 0%, #000 40%, rgb(0 0 0 / 0.35) 68%, transparent 100%);
+  }
+
+  /* Navy fade over the top of the trails. Outside .stream: inside its screen
+     blend a dark colour would not show. */
+  .webinar-hero--lightStream::before {
+    content: '';
+    position: absolute;
+    z-index: 1;
+    inset-block-start: 0;
+    inset-inline: 0;
+    height: var(--stream-fade);
+    background: linear-gradient(to bottom, var(--blue-10), transparent);
+    pointer-events: none;
+  }
+
+  .stream-scene {
+    --scene-width: 3840px;
+    --scene-height: 2075.68px;
+
+    position: absolute;
+    inset-block-start: calc((var(--stream-height) - var(--scene-height)) / 2 + var(--stream-bias));
+    inset-inline-start: calc(50% - var(--scene-width) / 2);
+    width: var(--scene-width);
+    height: var(--scene-height);
+  }
+</style>

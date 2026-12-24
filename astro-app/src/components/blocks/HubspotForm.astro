@@ -25,6 +25,8 @@ interface Props {
    * raw HTML in HubSpot loads in an iframe with HubSpot's own look.
    */
   siteStyles?: boolean;
+  /** Page to open after the form is sent. Unset: as set in HubSpot. */
+  redirectTo?: string;
 }
 
 const {
@@ -34,6 +36,7 @@ const {
   formName,
   theme = 'light',
   siteStyles = false,
+  redirectTo,
 } = Astro.props;
 
 // Clean stega values
@@ -62,6 +65,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
       data-form-id={cleanFormId}
       data-region={cleanRegion}
       data-site-styles={siteStyles ? '' : undefined}
+      data-redirect-to={cleanStega(redirectTo) || undefined}
     ></div>
   ) : (
     <div class="hs-form-target" data-staging-placeholder>

@@ -103,6 +103,9 @@ import featureSliderBlock from './objects/featureSliderBlock'
 import cardGridBlock from './objects/cardGridBlock'
 import standaloneOneColumnBlock from './objects/standaloneOneColumnBlock'
 import comparisonListBlock from './objects/comparisonListBlock'
+import webinarHeroBlock from './objects/webinarHeroBlock'
+import peopleBlock from './objects/peopleBlock'
+import formSectionBlock from './objects/formSectionBlock'
 import legalNoticeBlock from './objects/legalNoticeBlock'
 import featureCategoriesBlock from './objects/featureCategoriesBlock'
 import benefitListBlock from './objects/benefitListBlock'
@@ -281,6 +284,10 @@ export const schemaTypes = withCustomerCountCheck([
   comparisonListBlock,
   // Feature pages: regional legal notice card (capital)
   legalNoticeBlock,
+  // Webinar pages: hero, speakers, form across the page
+  webinarHeroBlock,
+  peopleBlock,
+  formSectionBlock,
   // Features index: grouped feature cards with a phone "Show more"
   featureCategoriesBlock,
   // Industry pages (and others): 2 to 4 benefits beside one image (live results-list)

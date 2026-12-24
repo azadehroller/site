@@ -8,24 +8,29 @@ import CtaBandBlock from "@components/CtaBandBlock.astro";
 import CardGridBlock from "@components/CardGridBlock.astro";
 import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
+import WebinarHeroBlock from "@components/WebinarHeroBlock.astro";
+import PeopleBlock from "@components/PeopleBlock.astro";
+import FormSectionBlock from "@components/FormSectionBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
 import { pageSeo } from "@utils/seo";
-import { getPage, getLandingPage, getLayoutData, type ColumnsBlock, type Post } from "@utils/sanity";
+import { getPage, getLandingPage, getWebinarPage, getLayoutData, type ColumnsBlock, type Post } from "@utils/sanity";
 
 // SSR enabled for preview/draft mode
 export const prerender = false;
 
 const { slug } = Astro.params;
 
-// Landing + layout in parallel; regular page only if no landing match
-const [{ data: landingPage }, layoutSanity] = await Promise.all([
+// Webinar, landing and layout in parallel; regular page only if neither matches.
+// A webinar page wins over a landing page left over at the same slug.
+const [{ data: webinarPage }, { data: landingPage }, layoutSanity] = await Promise.all([
+  getWebinarPage(slug as string, Astro.request),
   getLandingPage(slug as string, Astro.request),
   getLayoutData(Astro.request),
 ]);
-const { data: regularPage } = landingPage ? { data: null } : await getPage(slug as string, Astro.request);
+const { data: regularPage } = webinarPage || landingPage ? { data: null } : await getPage(slug as string, Astro.request);
 
-const page = landingPage || regularPage;
+const page = webinarPage || landingPage || regularPage;
 
 if (!page) {
   // Return a real 404 status instead of redirecting to /404. A redirect would
@@ -36,13 +41,26 @@ if (!page) {
 
 // Document info for visual editing
 const documentId = page?._id || '';
-const documentType = landingPage ? 'landingPage' : 'page';
-// Get header theme from page data (available on both regular pages and landing pages)
-const headerTheme = landingPage?.headerTheme || regularPage?.headerTheme || 'default';
+const documentType = webinarPage ? 'webinarPage' : landingPage ? 'landingPage' : 'page';
+// Get header theme from page data (available on every page type of this route)
+const headerTheme = page.headerTheme || 'default';
 ---
 
-<Layout title={page?.title || "Page"} seo={pageSeo(page)} headerTheme={headerTheme} announcementBar={landingPage?.announcementBar} layoutSanity={layoutSanity}>
-  {page?.sections?.map((section) => {
+<Layout title={page?.title || "Page"} seo={pageSeo(page)} headerTheme={headerTheme} announcementBar={(webinarPage || landingPage)?.announcementBar} layoutSanity={layoutSanity}>
+  {webinarPage?.sections?.map((section) => {
+    if (section._type === "webinarHeroBlock") {
+      return <WebinarHeroBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "peopleBlock") {
+      return <PeopleBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "formSectionBlock") {
+      return <FormSectionBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "standaloneOneColumnBlock") {
+      return <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "standaloneTwoColumnBlock") {
+      return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+    }
+  })}
+  {!webinarPage && (landingPage || regularPage)?.sections?.map((section) => {
     if (section._type === "columnsBlock") {
       const columnsBlock = section as ColumnsBlock;
       const sectionKey = columnsBlock._key;

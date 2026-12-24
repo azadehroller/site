@@ -13,6 +13,7 @@ import type { CardGridProps } from "../components/cardGrid/variants";
 import type { StandaloneOneColumnProps } from "../components/standaloneOneColumn/variants";
 import type { ComparisonListProps } from "../components/comparisonList/variants";
 import type { LegalNoticeProps } from "../components/legalNotice/variants";
+import type { FormSectionProps, PeopleBlockProps, WebinarHeroProps } from "../components/webinar/variants";
 import type { FeatureCategoriesProps } from "../components/featureCategories/variants";
 import type { BenefitListProps } from "../components/benefitList/variants";
 import type { PlanSummaryProps } from "../components/planSummary/variants";
@@ -957,6 +958,17 @@ export interface Page extends SEOFields {
   sections?: (ColumnsBlock | Divider | Post | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
 }
 
+/** Webinar sign-up or watch page, at the root ("/party-parent-webinar"). */
+export interface WebinarPage extends SEOFields {
+  _type: "webinarPage";
+  _id: string;
+  title?: string;
+  slug: Slug;
+  sections?: (WebinarHeroBlock | PeopleBlock | FormSectionBlock | Divider | StandaloneTwoColumnBlock | StandaloneOneColumnBlock)[];
+  headerTheme?: HeaderTheme;
+  announcementBar?: AnnouncementBarSettings;
+}
+
 export interface Feature extends SEOFields {
   _type: "feature";
   _id: string;
@@ -1526,6 +1538,24 @@ export interface CardGridBlock
 export interface ComparisonListBlock
   extends Omit<ComparisonListProps, 'documentId' | 'documentType'> {
   _type: 'comparisonListBlock';
+}
+
+/** Webinar pages: centred intro with a button, an image or a video. */
+export interface WebinarHeroBlock
+  extends Omit<WebinarHeroProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'webinarHeroBlock';
+}
+
+/** Webinar pages: speakers, hosts or a moderator. */
+export interface PeopleBlock
+  extends Omit<PeopleBlockProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'peopleBlock';
+}
+
+/** Webinar pages: a HubSpot form across the page width on dark blue. */
+export interface FormSectionBlock
+  extends Omit<FormSectionProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'formSectionBlock';
 }
 
 /** Feature pages legal notice card: eyebrow, H2, intro, one paragraph per region. */

@@ -150,6 +150,9 @@
                 onFormReady();
               };
             }
+            // Page to open after the submission; unset, HubSpot's own setting applies.
+            var redirectTo = target.getAttribute('data-redirect-to');
+            if (redirectTo) options.redirectUrl = new URL(redirectTo, window.location.origin).href;
             window.hbspt.forms.create(options);
           } catch (error) {
             console.log('[HubSpot] Form creation error:', error);

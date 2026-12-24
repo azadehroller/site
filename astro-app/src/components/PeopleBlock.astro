@@ -1,0 +1,406 @@
+---
+/**
+ * People
+ * Speakers, hosts or a moderator of a webinar: round photo, name, role and
+ * company. Three designs of the live webinar pages, see webinar/options.ts.
+ */
+import { stableId } from '@utils/stableId';
+import { cleanStega } from '@utils/stega';
+import { createBlockEditInfo, createDataSanityAttrs } from '@utils/visualEditing';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import FormButton from './webinar/FormButton.astro';
+import {
+  PEOPLE_DESIGNS,
+  WEBINAR_DEFAULTS,
+  resolveOption,
+  type PeopleBlockProps,
+} from './webinar/variants';
+
+export type Props = PeopleBlockProps;
+
+const { _key, design: rawDesign, groups: rawGroups, button, shiftRight, documentId, documentType } = Astro.props;
+
+const design = resolveOption(PEOPLE_DESIGNS, cleanStega(rawDesign), WEBINAR_DEFAULTS.peopleDesign);
+const isGlow = design === 'glow';
+
+const sectionKey = cleanStega(_key);
+const idBase = stableId('people', sectionKey || design);
+const editPath = (path?: string) => {
+  if (!documentId || !documentType || !sectionKey) return null;
+  const info = createBlockEditInfo(documentId, documentType, sectionKey);
+  return path ? { ...info, path: `${info.path}.${path}` } : info;
+};
+
+const groups = (Array.isArray(rawGroups) ? rawGroups : [])
+  .map((group, index) => {
+    const path = `groups[_key=="${cleanStega(group._key)}"]`;
+    return {
+      title: group.title,
+      hasTitle: Boolean(cleanStega(group.title).trim()),
+      titleId: `${idBase}-${index}`,
+      titleAttrs: createDataSanityAttrs(editPath(`${path}.title`)),
+      people: (Array.isArray(group.people) ? group.people : [])
+        .filter((person) => cleanStega(person?.name).trim())
+        .map((person) => ({
+          name: person.name,
+          role: person.role,
+          hasRole: Boolean(cleanStega(person.role).trim()),
+          company: person.company,
+          hasCompany: Boolean(cleanStega(person.company).trim()),
+          photo: buildResponsiveImage(person.photo, [88, 176, 264]),
+          alt: cleanStega(person.photo?.alt),
+          attrs: createDataSanityAttrs(editPath(`${path}.people[_key=="${cleanStega(person._key)}"]`)),
+        })),
+    };
+  })
+  .filter((group) => group.people.length > 0);
+
+const hasButton = Boolean(cleanStega(button?.label).trim());
+const photoSize = { glow: 80, softCards: 88, outlineCards: 72 }[design];
+---
+
+{groups.length > 0 && (
+  <section
+    class:list={['people', `people--${design}`, { 'is-shifted': isGlow && shiftRight, 'has-button': hasButton }]}
+    aria-labelledby={groups[0].hasTitle ? groups[0].titleId : undefined}
+    {...createDataSanityAttrs(editPath())}
+  >
+    {groups.map((group) => (
+      <div class="group">
+        {group.hasTitle && (
+          <h2 id={group.titleId} class="title" {...group.titleAttrs}>{group.title}</h2>
+        )}
+        <ul class="list" role="list">
+          {group.people.map((person) => (
+            <li class="person" {...person.attrs}>
+              {person.photo && (
+                <div class="photo">
+                  <img
+                    src={person.photo.src}
+                    srcset={person.photo.srcset}
+                    sizes={person.photo.srcset ? `${photoSize}px` : undefined}
+                    width={photoSize}
+                    height={photoSize}
+                    alt={person.alt}
+                    loading="lazy"
+                  />
+                </div>
+              )}
+              <div class="details">
+                <h3 class="name">{person.name}</h3>
+                {person.hasRole && <p class="role">{person.role}</p>}
+                {person.hasCompany && <p class="company">{person.company}</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+
+    {hasButton && (
+      <div class="action">
+        <FormButton button={button} dialogId={`${idBase}-form`} editInfo={editPath('button')} />
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  /* Values are live's, measured at 390, 768 and 1440. */
+  .people {
+    --people-gutter: var(--spacing-8);
+
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--people-gutter));
+    background-color: var(--blue-10);
+    color: var(--neutral-white);
+    font-family: var(--font-family-brand);
+    text-align: center;
+  }
+
+  @media (min-width: 768px) {
+    .people { --people-gutter: var(--spacing-12); }
+  }
+
+  @media (min-width: 1408px) {
+    .people { --people-gutter: 0px; }
+  }
+
+  .title,
+  .name,
+  .role,
+  .company {
+    margin: 0;
+    color: inherit;
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .company { white-space: pre-line; }
+
+  .list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .photo img {
+    display: block;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .action :global(.btn) { vertical-align: top; }
+
+  @media (max-width: 639.98px) {
+    .action :global(.btn) { width: 100%; }
+  }
+
+  /* ─── Glow (/party-parent, /2025-pulse-report-webinar-registration) ─────── */
+  .people--glow { padding-block: var(--spacing-20); }
+
+  @media (min-width: 768px) {
+    .people--glow.is-shifted { padding-inline-start: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--spacing-8)); }
+  }
+
+  .people--glow .group:not(:last-child) {
+    margin-block-end: calc(var(--spacing-12) * var(--phone-rem-scale));
+  }
+
+  .people--glow .title {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-800);
+    line-height: 27px;
+  }
+
+  .people--glow .title::before,
+  .people--glow .title::after {
+    content: '';
+    width: 48%;
+    height: 2px;
+    border-radius: 15px;
+    background: linear-gradient(45deg, var(--blue-50), var(--purple-90));
+  }
+
+  .people--glow .title::after {
+    background: linear-gradient(45deg, var(--purple-90), var(--blue-50));
+  }
+
+  /* Live does not wrap: on phones three people run past the screen edge. */
+  .people--glow .list {
+    display: flex;
+    justify-content: center;
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale));
+  }
+
+  .people--glow .person { flex: 0 1 250px; }
+
+  .people--glow .photo {
+    display: grid;
+    place-items: center;
+    width: 132px;
+    height: 132px;
+    margin-inline: auto;
+    background: url('/images/people-photo-ring.png') center / contain no-repeat;
+  }
+
+  .people--glow .photo img {
+    width: 65px;
+    height: 65px;
+  }
+
+  .people--glow .name {
+    margin-block: calc(-1rem * var(--phone-rem-scale)) calc(0.2rem * var(--phone-rem-scale));
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-600);
+    line-height: 24px;
+  }
+
+  .people--glow :is(.role, .company) {
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    line-height: var(--line-height-22);
+  }
+
+  .people--glow .role { margin-block-end: calc(0.25rem * var(--phone-rem-scale)); }
+  .people--glow .company { margin-block-end: calc(var(--spacing-4) * var(--phone-rem-scale)); }
+
+  @media (min-width: 769px) {
+    .people--glow .title { font-size: var(--font-size-32); }
+
+    .people--glow .photo {
+      width: 168px;
+      height: 168px;
+    }
+
+    .people--glow .photo img {
+      width: 80px;
+      height: 80px;
+    }
+  }
+
+  /* ─── Soft cards (/business-growth-webinar) ─────────────────────────────── */
+  .people--softCards {
+    --people-space: clamp(48px, 31.7px + 4.34vw, 80px);
+
+    padding-block: var(--people-space);
+    background: linear-gradient(180deg, var(--blue-99), var(--blue-95));
+    color: var(--primary-50);
+  }
+
+  .people--softCards.has-button { padding-block-end: 55px; }
+
+  .people--softCards .title {
+    margin-block-end: 65px;
+    color: var(--secondary-50);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    letter-spacing: normal;
+    line-height: var(--line-height-snug);
+    text-transform: uppercase;
+  }
+
+  .people--softCards .list {
+    display: grid;
+    gap: 29px;
+    padding-inline: var(--spacing-8);
+  }
+
+  .people--softCards .person {
+    display: grid;
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+    padding: clamp(32px, 22px + 2.4vw, 48px);
+    border-radius: var(--radius-xl);
+    background-color: rgb(229 239 255 / 0.35);
+    box-shadow: var(--shadown-onlight);
+  }
+
+  .people--softCards .photo img {
+    width: 88px;
+    height: 88px;
+  }
+
+  .people--softCards .photo {
+    display: grid;
+    place-content: center;
+  }
+
+  .people--softCards .name {
+    font-size: 25.6px;
+    font-weight: var(--font-weight-700);
+    line-height: var(--line-height-20);
+  }
+
+  /* Photo, name and role share a card's spare height, as on live. */
+  .people--softCards .details { display: contents; }
+
+  .people--softCards :is(.role, .company) {
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    line-height: var(--line-height-24);
+  }
+
+  .people--softCards .action { margin-block-start: 28px; }
+
+  @media (min-width: 768px) {
+    .people--softCards.has-button { padding-block-end: 96px; }
+    .people--softCards .title { margin-block-end: 73px; }
+
+    .people--softCards .list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--spacing-8);
+      padding-inline: var(--spacing-12);
+    }
+
+    .people--softCards .name { font-size: var(--font-size-40); }
+    .people--softCards .action { margin-block-start: var(--spacing-10); }
+  }
+
+  @media (min-width: 1408px) {
+    .people--softCards .list { padding-inline: 0; }
+  }
+
+  /* ─── Outlined cards (/from-airport-bowl-to-mega-city-webinar) ──────────── */
+  .people--outlineCards { padding-block-end: var(--spacing-16); }
+
+  .people--outlineCards .group {
+    display: grid;
+    gap: var(--spacing-8);
+  }
+
+  .people--outlineCards .title {
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-19);
+  }
+
+  .people--outlineCards .title::before {
+    content: '';
+    display: block;
+    width: 9.5em;
+    height: 1px;
+    margin: 0 auto 44px;
+    background-color: currentColor;
+  }
+
+  /* Live's cards start 8px to the right of the text column. */
+  .people--outlineCards .list {
+    display: grid;
+    gap: var(--spacing-4);
+    padding-inline-start: calc(var(--spacing-2) * var(--phone-rem-scale));
+  }
+
+  .people--outlineCards .person {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-4);
+    min-height: 220px;
+    padding: var(--spacing-8);
+    border: 1px solid currentColor;
+    border-radius: 18px;
+  }
+
+  .people--outlineCards .photo img {
+    width: 72px;
+    height: 72px;
+    box-shadow: 0 0 0 8px rgb(1 24 64 / 0.2), 0 0 15px var(--blue-50);
+  }
+
+  .people--outlineCards .details {
+    display: grid;
+    gap: var(--spacing-4);
+  }
+
+  .people--outlineCards .name {
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-800);
+    line-height: calc(32 / 24);
+  }
+
+  .people--outlineCards :is(.role, .company) {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  @media (min-width: 768px) {
+    .people--outlineCards { padding-block-end: var(--spacing-20); }
+    .people--outlineCards .group { gap: var(--spacing-12); }
+    .people--outlineCards .title { font-size: 34px; }
+
+    .people--outlineCards .list {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--spacing-8) var(--spacing-10);
+    }
+
+    .people--outlineCards .person {
+      min-height: 280px;
+      padding: var(--spacing-12);
+    }
+
+    .people--outlineCards .name {
+      font-size: var(--font-size-32);
+      line-height: var(--line-height-20);
+    }
+  }
+</style>
