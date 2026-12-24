@@ -73,6 +73,8 @@ Source: `studio/deskStructure.ts`, wired by `studio/sanity.config.ts` (`structur
 | 11 | **Resources** | **Resources Landing** only (singleton, documentId `resourcesLandingPage`); an otherwise empty placeholder | **NEW, built** |
 | 12 | **Reports** | Plain list of `reportPage` (no landing item) | **NEW, built** |
 | 13 | **Events** | Plain list of `eventPage` (no landing item) | **NEW, built** |
+| 13a | **Webinars** | Plain list of `webinarPage` (no landing item) | **NEW, built 2026-12-25** |
+| 13b | **Legals** | Plain list of `legalPage` (no landing item) | **NEW, built 2026-12-25** |
 | | divider | | unchanged |
 | 14 | Blog Posts | `post` list | unchanged |
 | | divider | | unchanged |
@@ -234,6 +236,28 @@ Fields as built (verified): identical to `reportPage` apart from its names and d
 
 **Possible later additions (not built, not decided; field design deferred):** `eventKind`, `startDate`, `endDate`, `dateText`, `location`, `isOnline`, `registrationForm` (needed if Event structured data is wanted, since no live page has it). Blocks: existing ones, plus `eventProgramme` (ADD-11) and `speakerList` (ADD-12) when built.
 
+### DOC-10 `legalPage`  (PT-19)  [BUILT 2026-12-25]
+
+| | |
+|---|---|
+| File | `studio/src/schemaTypes/documents/legalPage.ts` |
+| Serves | Terms and legal pages at root-level slugs; list in `company-pages.md` section 0. |
+| Desk | A top-level **Legals** item, directly after **Webinars**: an `S.documentTypeList('legalPage')` (`DocumentTextIcon`), no landing item. |
+| Slug | The full live path, no prefix added. Same validation as `reportPage`. |
+
+Same fields as `reportPage`. Sections allow only `standaloneOneColumnBlock` and `divider` until `legalTextBlock` (CN-01) is built. No Astro route reads this type yet.
+
+### DOC-11 `webinarPage`  (PT-18, webinars only)  [BUILT 2026-12-25]
+
+| | |
+|---|---|
+| File | `studio/src/schemaTypes/documents/webinarPage.ts` |
+| Serves | The five root-level webinar pages in `webinar-pages.md`. Trade shows stay in `eventPage`. |
+| Desk | A top-level **Webinars** item, directly after **Events**: an `S.documentTypeList('webinarPage')` (`DocumentVideoIcon`), no landing item. |
+| Slug | The full live path, no prefix added. Same validation as `reportPage`. |
+
+Same fields as `reportPage`. Sections allow `standaloneOneColumnBlock`, `standaloneTwoColumnBlock` and `divider` until `peopleBlock` (CN-10) is built. No Astro route reads this type yet.
+
 ## 5. Hard-coded pages (new category, name proposed)
 
 **Name: "Hard-coded pages".** Pages whose content a developer maintains in the Astro code. They are not editor-facing, have no Sanity document, and do not appear anywhere on the desk. The name says who edits them and why they are absent. Rejected names: "System pages" (vague, and could include things editors do edit) and "Utility pages" (the crawl already used that label for one page type, PT-25, which is a subset).
@@ -276,6 +300,8 @@ Desk positions (insertions only):
 | Resources (Resources Landing only) | top level, after Customer Stories | built |
 | Reports (plain list) | top level, after Resources | built |
 | Events (plain list) | top level, after Reports, before the divider above Blog Posts | built |
+| Webinars (plain list) | top level, after Events | built 2026-12-25 |
+| Legals (plain list) | top level, after Webinars | built 2026-12-25 |
 | Demo | inside Singles, directly after Get Started | built (uncommitted) |
 | Solutions Landing | none by decision; if added later, the fixed `documentId` is `solutionsLandingPage` | not built (decision pending) |
 

@@ -217,6 +217,24 @@ export const locations = {
       }
     },
   }),
+  webinarPage: defineLocations({
+    select: {title: 'title', slug: 'slug.current'},
+    resolve: (doc) => {
+      const slug = presentationSlug(doc)
+      return {
+        locations: slug ? [{title: doc?.title || 'Webinar Page', href: `/${slug}`}] : [],
+      }
+    },
+  }),
+  legalPage: defineLocations({
+    select: {title: 'title', slug: 'slug.current'},
+    resolve: (doc) => {
+      const slug = presentationSlug(doc)
+      return {
+        locations: slug ? [{title: doc?.title || 'Legal Page', href: `/${slug}`}] : [],
+      }
+    },
+  }),
 }
 
 /**

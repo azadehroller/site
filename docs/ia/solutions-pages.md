@@ -340,7 +340,9 @@ So the rebuilt site would serve both forms as two self-canonical URLs, where liv
 | SOL-R2 | `/solutions/multi-venue/` | `/solutions/multi-venue` | 308 | Same | Site-wide rule |
 | SOL-R3 | `/solutions/grow-your-business/` | `/solutions/grow-your-business` | 308 | Same | Site-wide rule |
 
-**Proposed rule (for engineering, not changed here):** set `trailingSlash: 'never'` in `astro.config.mjs` (sitemap RP-08); the installed Vercel adapter passes a non-default value into the Vercel routing config. Set it in one place only, since the adapter warns if `vercel.json` disagrees. It applies to every route, so check it once across the site. Rejected: three rows in `vercel.json`, which would leave every other page with the same fault.
+**Done 2026-12-25:** `trailingSlash: 'never'` is set in `astro.config.mjs`. The table above describes the state before that. Tested on a local production build: all 815 slash URLs of published pages redirect to the no-slash URL.
+
+**Rule as proposed:** set `trailingSlash: 'never'` in `astro.config.mjs` (sitemap RP-08); the installed Vercel adapter passes a non-default value into the Vercel routing config. Set it in one place only, since the adapter warns if `vercel.json` disagrees. It applies to every route, so check it once across the site. Rejected: three rows in `vercel.json`, which would leave every other page with the same fault.
 
 ## 15. SEO trim proposals (not applied)
 

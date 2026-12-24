@@ -25,6 +25,8 @@ import {BookIcon} from '@sanity/icons/Book'
 import {BarChartIcon} from '@sanity/icons/BarChart'
 import {CalendarIcon} from '@sanity/icons/Calendar'
 import {PlayIcon} from '@sanity/icons/Play'
+import {DocumentTextIcon} from '@sanity/icons/DocumentText'
+import {DocumentVideoIcon} from '@sanity/icons/DocumentVideo'
 
 export const deskStructure: StructureResolver = (S) =>
   S.list()
@@ -301,6 +303,28 @@ export const deskStructure: StructureResolver = (S) =>
         .child(
           S.documentTypeList('eventPage')
             .title('Events')
+        ),
+
+      // ==========================================
+      // WEBINARS - Webinar sign-up and on-demand pages
+      // ==========================================
+      S.listItem()
+        .title('Webinars')
+        .icon(DocumentVideoIcon)
+        .child(
+          S.documentTypeList('webinarPage')
+            .title('Webinars')
+        ),
+
+      // ==========================================
+      // LEGALS - Terms, policies and other legal pages
+      // ==========================================
+      S.listItem()
+        .title('Legals')
+        .icon(DocumentTextIcon)
+        .child(
+          S.documentTypeList('legalPage')
+            .title('Legals')
         ),
 
       S.divider(),
