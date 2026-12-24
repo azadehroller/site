@@ -1,0 +1,339 @@
+---
+/**
+ * Video Hero
+ * Page hero: poster image under a silent background loop, a dark fade, then
+ * an optional logo lockup, the H1, text and buttons, with a "Watch" button
+ * that opens the full Wistia video. Live video-hero module, e.g.
+ * /partners/qubicaamf.
+ *
+ * The poster is the LCP image. The loop has no src in the HTML: the script
+ * adds it after load, and only when motion and data use allow. A pause button
+ * stops it (WCAG 2.2.2; not on live).
+ */
+import { PortableText } from 'astro-portabletext';
+import { cleanStega } from '@utils/stega';
+import { safeHref, WEB_LINK_PROTOCOLS } from '@utils/safeHref';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs, isVisualEditingEnabled } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import Button from '@components/foundation/Button.astro';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import WistiaTrigger from '@components/ui/WistiaTrigger.astro';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import { standaloneButtonHref } from './standaloneTwoColumn/links';
+import type { VideoHeroProps } from './videoHero/variants';
+
+export type Props = VideoHeroProps;
+
+const props = Astro.props;
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const headingId = `${stableId('video-hero', cleanStega(props._key))}-heading`;
+
+const title = cleanStega(props.heading?.title);
+const breakAfter = cleanStega(props.headingBreakAfter);
+const hasBreak = Boolean(breakAfter) && title.startsWith(breakAfter) && title.length > breakAfter.length;
+const text = (props.heading?.text ?? []).filter((block) =>
+  (Array.isArray(block?.children) ? block.children : []).some((child) => cleanStega((child as { text?: string }).text).trim()),
+);
+
+const poster = buildResponsiveImage(props.posterImage ?? undefined, [768, 1280, 1920, 2560]);
+const videoSrc = safeHref(cleanStega(props.backgroundVideoUrl), WEB_LINK_PROTOCOLS);
+const webmSrc = safeHref(cleanStega(props.backgroundVideoWebmUrl), WEB_LINK_PROTOCOLS);
+const hasLoop = Boolean(videoSrc || webmSrc);
+
+const percent = (value: string | undefined) => {
+  const clean = cleanStega(value);
+  return /^(100|\d{1,2})(\.\d+)?$/.test(clean) ? `${clean}%` : '50%';
+};
+const focus = `--video-hero-focus: ${percent(props.focalPoint?.x)} ${percent(props.focalPoint?.y)}`;
+
+const logoUrl = cleanStega(props.logo?.asset?.url);
+const logoSize = props.logo?.asset?.metadata?.dimensions;
+
+const buttons = (props.buttons ?? []).filter((button) => cleanStega(button?.label).trim()).slice(0, 2);
+const watchId = props.showWatchButton === false ? '' : cleanStega(props.videoId);
+const showWatch = /^[a-z0-9]+$/i.test(watchId) && Boolean(cleanStega(props.watchLabel).trim());
+const visualEditing = isVisualEditingEnabled();
+---
+
+{title && (
+  <section class="video-hero" style={focus} aria-labelledby={headingId} {...createDataSanityAttrs(edit.block)}>
+    {poster && (
+      <img
+        class="video-hero__media"
+        src={poster.src}
+        srcset={poster.srcset}
+        sizes="100vw"
+        width={poster.width}
+        height={poster.height}
+        alt={props.decorative ? '' : cleanStega(props.posterAlt)}
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+      />
+    )}
+    {hasLoop && (
+      <video class="video-hero__media" muted loop playsinline preload="none" aria-hidden="true" tabindex="-1" data-hero-loop hidden>
+        {webmSrc && <source data-src={webmSrc} type="video/webm" />}
+        {videoSrc && <source data-src={videoSrc} type="video/mp4" />}
+      </video>
+    )}
+    <div class="video-hero__overlay"></div>
+
+    <div class="video-hero__content">
+      {logoUrl && (
+        <img
+          class="video-hero__logo"
+          src={logoUrl}
+          width={logoSize?.width}
+          height={logoSize?.height}
+          alt={cleanStega(props.logo?.alt)}
+          {...createDataSanityAttrs(edit.field('logo'))}
+        />
+      )}
+      <div class="video-hero__copy">
+        <h1 id={headingId} class="video-hero__heading" {...createDataSanityAttrs(edit.field('heading'))}>
+          {hasBreak ? <>{breakAfter}<br />{title.slice(breakAfter.length).trim()}</> : title}
+        </h1>
+        {text.length > 0 && (
+          <div class="video-hero__text" {...createDataSanityAttrs(edit.field('heading'))}>
+            <PortableText value={text} components={{ mark: { link: PortableTextLink } }} onMissingComponent={false} />
+          </div>
+        )}
+      </div>
+      {(buttons.length > 0 || showWatch) && (
+        <div class="video-hero__actions">
+          {buttons.map((button, index) => (
+            <Button
+              label={button.label}
+              href={standaloneButtonHref(button)}
+              kind={index === 0 ? 'primary' : 'tertiary'}
+              tone="white"
+              openInNewTab={button.link?.openInNewTab ?? false}
+              noFollow={button.link?.noFollow ?? false}
+              editAttrs={createDataSanityAttrs(edit.item('buttons', button._key))}
+            />
+          ))}
+          {showWatch && (
+            <Button
+              label={props.watchLabel}
+              kind="tertiary"
+              tone="white"
+              icon="trailing"
+              editAttrs={createDataSanityAttrs(edit.field('watchLabel'))}
+              extraAttrs={visualEditing ? undefined : { 'data-video': watchId, 'aria-haspopup': 'dialog' }}
+            >
+              <svg slot="icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-2 14.5v-9l6 4.5-6 4.5Z" />
+              </svg>
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+
+    {hasLoop && (
+      <button type="button" class="video-hero__toggle" data-hero-toggle aria-label="Pause background video" hidden>
+        <svg class="video-hero__pause" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" /></svg>
+        <svg class="video-hero__play" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" /></svg>
+      </button>
+    )}
+  </section>
+)}
+
+{showWatch && !visualEditing && <WistiaTrigger />}
+
+<script>
+  const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+  const allowLoop = !saveData && window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+  const start = () => {
+    document.querySelectorAll<HTMLVideoElement>('video[data-hero-loop]').forEach((video) => {
+      if (video.dataset.ready) return;
+      video.dataset.ready = 'true';
+      const toggle = video.parentElement?.querySelector<HTMLButtonElement>('[data-hero-toggle]');
+      video.querySelectorAll('source').forEach((source) => {
+        if (source.dataset.src) source.src = source.dataset.src;
+      });
+      video.muted = true;
+      // The poster stays until the loop really plays (autoplay can be blocked).
+      video.addEventListener('playing', () => {
+        video.hidden = false;
+        if (toggle) toggle.hidden = false;
+      }, { once: true });
+      video.load();
+      video.play().catch(() => {});
+
+      toggle?.addEventListener('click', () => {
+        const paused = video.paused;
+        if (paused) video.play().catch(() => {});
+        else video.pause();
+        toggle.setAttribute('aria-label', paused ? 'Pause background video' : 'Play background video');
+        toggle.classList.toggle('is-paused', !paused);
+      });
+    });
+  };
+
+  // Fires after the first load and after every client-side navigation.
+  if (allowLoop) document.addEventListener('astro:page-load', start);
+</script>
+
+<style>
+  /* Values are live's video-hero module. */
+  .video-hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-block-size: 640px;
+    padding: var(--spacing-10) var(--spacing-8) 0;
+    background-color: var(--blue-10);
+    color: var(--neutral-white);
+    font-family: var(--font-family-brand);
+  }
+
+  .video-hero__media {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: var(--video-hero-focus, 50% 50%);
+  }
+
+  .video-hero__media[hidden],
+  .video-hero__toggle[hidden] {
+    display: none;
+  }
+
+  /* #011840 (--blue-10) at the top and bottom, 40% over the rest. */
+  .video-hero__overlay {
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(180deg, rgb(1 24 64 / 0%) 65%, var(--blue-10) 90%),
+      linear-gradient(180deg, var(--blue-10), rgb(1 24 64 / 40%) 15%);
+  }
+
+  .video-hero__content {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--spacing-8);
+    inline-size: 100%;
+    max-inline-size: var(--container-xl);
+    margin-inline: auto;
+  }
+
+  .video-hero__logo {
+    display: block;
+    align-self: flex-start;
+    block-size: auto;
+    max-inline-size: 100%;
+  }
+
+  .video-hero__copy {
+    display: grid;
+    gap: var(--spacing-6);
+  }
+
+  .video-hero__heading {
+    margin: 0;
+    color: inherit;
+    font-size: var(--font-size-40);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+    overflow-wrap: break-word;
+  }
+
+  .video-hero__text :global(p) {
+    margin: 0;
+    color: inherit;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .video-hero__text :global(a) { color: inherit; }
+
+  .video-hero__actions {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+  }
+
+  /* Live: blue label on the white button. */
+  .video-hero__actions :global(.btn--primary) { --btn-label: var(--blue-50); }
+
+  .video-hero__toggle {
+    position: absolute;
+    inset-block-end: var(--spacing-4);
+    inset-inline-end: var(--spacing-4);
+    display: grid;
+    place-items: center;
+    inline-size: var(--spacing-10);
+    block-size: var(--spacing-10);
+    padding: 0;
+    border: 1px solid currentColor;
+    border-radius: var(--radius-pill);
+    background-color: rgb(1 24 64 / 60%);
+    color: var(--neutral-white);
+    cursor: pointer;
+  }
+
+  .video-hero__play,
+  .video-hero__toggle.is-paused .video-hero__pause { display: none; }
+
+  .video-hero__toggle.is-paused .video-hero__play { display: block; }
+
+  .video-hero :global(a:focus-visible),
+  .video-hero :global(button:focus-visible) {
+    outline: 2px solid var(--neutral-white);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 767.98px) {
+    /* Clear the stacked full-width buttons. */
+    .video-hero__toggle { inset-block: var(--spacing-4) auto; }
+  }
+
+  @media (min-width: 768px) {
+    .video-hero {
+      min-block-size: 720px;
+      padding-inline: var(--spacing-12);
+    }
+
+    .video-hero__content { gap: var(--spacing-12); }
+
+    .video-hero__heading {
+      font-size: var(--font-size-64);
+      line-height: 1.125;
+    }
+
+    .video-hero__text :global(p) { font-size: var(--font-size-18); }
+
+    .video-hero__actions {
+      flex-flow: row wrap;
+      align-items: center;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .video-hero__logo,
+    .video-hero__text,
+    .video-hero__actions {
+      animation: video-hero-in 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .video-hero__text { animation-delay: 0.3s; }
+    .video-hero__actions { animation-delay: 0.45s; }
+  }
+
+  @keyframes video-hero-in {
+    from {
+      opacity: 0;
+      transform: translateY(20px);
+    }
+  }
+</style>

@@ -14,6 +14,7 @@
  */
 import { safeHref } from '@utils/safeHref';
 import ArrowIcon from './ArrowIcon.astro';
+import ChevronRightIcon from './ChevronRightIcon.astro';
 import {
   resolveButtonIcon,
   resolveButtonKind,
@@ -31,6 +32,8 @@ interface Props {
   icon?: ButtonIcon;
   /** Colour of the circular badge when the icon sits outside the label. */
   iconTone?: ButtonTone;
+  /** Shape of the default icon. The `icon` slot replaces it. */
+  iconShape?: 'arrow' | 'chevron';
   disabled?: boolean;
   /** Renders the hover colours without a pointer, for the Storybook matrix. */
   forceHover?: boolean;
@@ -53,6 +56,7 @@ const {
   tone: rawTone,
   icon: rawIcon,
   iconTone: rawIconTone,
+  iconShape = 'arrow',
   disabled = false,
   forceHover = false,
   stretch = false,
@@ -108,12 +112,12 @@ const classes = [
     {showIcon && (isOutside ? (
       <span class="btn-badge" aria-hidden="true">
         <span class="btn-icon">
-          <slot name="icon"><ArrowIcon /></slot>
+          <slot name="icon">{iconShape === 'chevron' ? <ChevronRightIcon /> : <ArrowIcon />}</slot>
         </span>
       </span>
     ) : (
       <span class="btn-icon" aria-hidden="true">
-        <slot name="icon"><ArrowIcon /></slot>
+        <slot name="icon">{iconShape === 'chevron' ? <ChevronRightIcon /> : <ArrowIcon />}</slot>
       </span>
     ))}
   </a>
@@ -133,12 +137,12 @@ const classes = [
     {showIcon && (isOutside ? (
       <span class="btn-badge" aria-hidden="true">
         <span class="btn-icon">
-          <slot name="icon"><ArrowIcon /></slot>
+          <slot name="icon">{iconShape === 'chevron' ? <ChevronRightIcon /> : <ArrowIcon />}</slot>
         </span>
       </span>
     ) : (
       <span class="btn-icon" aria-hidden="true">
-        <slot name="icon"><ArrowIcon /></slot>
+        <slot name="icon">{iconShape === 'chevron' ? <ChevronRightIcon /> : <ArrowIcon />}</slot>
       </span>
     ))}
   </button>

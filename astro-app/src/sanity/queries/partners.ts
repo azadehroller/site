@@ -6,6 +6,14 @@ import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
 import { cardGridFields } from "./cardGrid";
 import { standaloneOneColumnFields } from "./standaloneOneColumn";
+import { logoCarouselFields } from "./logoCarousel";
+import { featureIndustrySelectorFields } from "./featureIndustrySelector";
+import { videoHeroFields } from "./videoHero";
+import { storySummaryFields } from "./storySummary";
+import { pictureCardsFields } from "./pictureCards";
+import { metricCardsFields } from "./metricCards";
+import { eventsListFields } from "./eventsList";
+import { itemListFields } from "./itemList";
 import { seoFields } from "./seo";
 
 export async function getPartner(slug: string, request?: Request) {
@@ -32,6 +40,30 @@ export async function getPartner(slug: string, request?: Request) {
         },
         _type == 'standaloneOneColumnBlock' => {
           ${standaloneOneColumnFields}
+        },
+        _type == 'logoCarousel' => {
+          ${logoCarouselFields}
+        },
+        _type == 'featureIndustrySelectorBlock' => {
+          ${featureIndustrySelectorFields}
+        },
+        _type == 'videoHero' => {
+          ${videoHeroFields}
+        },
+        _type == 'storySummary' => {
+          ${storySummaryFields}
+        },
+        _type == 'pictureCardsBlock' => {
+          ${pictureCardsFields}
+        },
+        _type == 'metricCardsBlock' => {
+          ${metricCardsFields}
+        },
+        _type == 'eventsListBlock' => {
+          ${eventsListFields}
+        },
+        _type == 'itemListBlock' => {
+          ${itemListFields}
         },
         _type == 'columnsBlock' => {
           _type,

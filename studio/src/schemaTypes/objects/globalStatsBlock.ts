@@ -1,6 +1,7 @@
 import {defineField, defineType} from 'sanity'
 import {BarChartIcon} from '@sanity/icons/BarChart'
 import {
+  GLOBAL_STATS_BACKGROUNDS,
   GLOBAL_STATS_DEFAULT_DESIGN,
   GLOBAL_STATS_DESIGNS,
   GLOBAL_STATS_PADDINGS,
@@ -64,6 +65,18 @@ export default defineType({
         layout: 'dropdown',
       },
       hidden: ({parent}) => !isGlobalStatsCardDesign(resolveGlobalStatsDesign(parent?.design)),
+    }),
+    // No initial value: unset is white.
+    defineField({
+      name: 'background',
+      title: 'Background colour',
+      type: 'string',
+      description: 'Industry sub-page card only. Leave empty for white.',
+      options: {
+        list: GLOBAL_STATS_BACKGROUNDS.map(({title, value}) => ({title, value})),
+        layout: 'dropdown',
+      },
+      hidden: ({parent}) => resolveGlobalStatsDesign(parent?.design) !== 'cardIndustry',
     }),
     defineField({
       name: 'backgroundImage',

@@ -48,6 +48,19 @@ export function resolveGlobalStatsDesign(value: string | undefined | null): Glob
   return isGlobalStatsDesign(value) ? value : GLOBAL_STATS_DEFAULT_DESIGN;
 }
 
+/** Colour behind the industry sub-page card (live partner pages use all three). Unset is white. */
+export const GLOBAL_STATS_BACKGROUNDS = [
+  { title: 'White', value: 'white' },
+  { title: 'Light blue (#F5F8FF)', value: 'lightBlue' },
+  { title: 'Soft blue (#EBF2FE)', value: 'softBlue' },
+] as const;
+
+export type GlobalStatsBackground = (typeof GLOBAL_STATS_BACKGROUNDS)[number]['value'];
+
+export function resolveGlobalStatsBackground(value: string | undefined | null): GlobalStatsBackground {
+  return GLOBAL_STATS_BACKGROUNDS.find((option) => option.value === value)?.value ?? 'white';
+}
+
 /**
  * Optional space above, card designs only: the shared padding steps
  * (Default 80px, 48px on phones; Small 40px; None). Unset keeps the design's

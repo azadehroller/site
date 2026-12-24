@@ -19,11 +19,17 @@ export function isProductionHost(hostname: string | null | undefined): boolean {
 }
 
 /**
+ * The partner directories are served by PartnerPage, not by this site: a full
+ * URL to them stays a full URL, so it also works on staging and previews.
+ */
+const PARTNERPAGE_PATHS = /^\/(?:partners|partners\/partner\/.*|integrations(?:\/.*)?)\/?$/;
+
+/**
  * A CMS link to the production site (`https://www.roller.software/x?y#z`,
  * `http://roller.software/x`, `//www.roller.software/x`) becomes the site path
  * (`/x?y#z`), so it stays on the deploy that serves the page (preview,
  * staging, localhost) and on production behaves the same. Every other href
- * (other hosts, paths, mailto:, tel:, #hash) is returned unchanged. Render
+ * (other hosts, the PartnerPage directories, paths, mailto:, tel:, #hash) is returned unchanged. Render
  * only: stored data is not rewritten.
  */
 export function toSiteRelativeHref(href: string): string {
@@ -35,6 +41,7 @@ export function toSiteRelativeHref(href: string): string {
     return href;
   }
   if (!isProductionHost(url.hostname)) return href;
+  if (PARTNERPAGE_PATHS.test(url.pathname)) return href;
   // Collapse leading slashes so `//x` (typo or backslash) never becomes a
   // protocol-relative link to another host.
   const path = '/' + url.pathname.replace(/^\/+/, '');

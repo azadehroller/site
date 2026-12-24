@@ -1,8 +1,9 @@
 import {defineType, defineField} from 'sanity'
+import {STORY_SUMMARY_FACT_ICONS} from '../../../../astro-app/src/components/storySummary/variants'
 
 /**
  * Story Summary - the at-a-glance summary of a customer story (ADD-07, BLK-23)
- * Live module: interactive-summary
+ * Live module: interactive-summary (customer stories; also /partners/qubicaamf)
  *
  * Fields:
  * - Small label, summary paragraph
@@ -63,6 +64,17 @@ const factItem = {
       type: 'string',
       description: 'For example "3". Text, not a number.',
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'icon',
+      title: 'Icon',
+      type: 'string',
+      description: 'Optional. With an icon the fact reads "120+ countries"; without one, "Venues: 3".',
+      options: {
+        list: STORY_SUMMARY_FACT_ICONS.map(({title, value}) => ({title, value})),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
     }),
   ],
   preview: {
@@ -147,6 +159,12 @@ export default defineType({
         }),
     }),
     defineField({
+      name: 'customerHeading',
+      title: 'Customer Heading',
+      type: 'string',
+      description: 'Optional small heading above the description, for example "About QubicaAMF".',
+    }),
+    defineField({
       name: 'customerDescription',
       title: 'About the Customer',
       type: 'text',
@@ -154,11 +172,31 @@ export default defineType({
       description: 'Short description of the customer, shown beside the logo.',
     }),
     defineField({
+      name: 'customerLinkText',
+      title: 'Linked Words',
+      type: 'string',
+      description: 'Optional. Words in the description that link to the customer website, exactly as written there.',
+      hidden: ({parent}) => !parent?.customerDescription,
+      validation: (Rule) =>
+        Rule.custom((value: string | undefined, context) => {
+          const parent = context.parent as {customerDescription?: string; customerUrl?: string}
+          if (!value) return true
+          if (!parent?.customerDescription?.includes(value)) return 'These words are not in the description'
+          return parent?.customerUrl ? true : 'Add the customer website too'
+        }),
+    }),
+    defineField({
+      name: 'customerUrl',
+      title: 'Customer Website',
+      type: 'url',
+      hidden: ({parent}) => !parent?.customerLinkText,
+    }),
+    defineField({
       name: 'jumpLinks',
       title: 'Jump Links',
       type: 'array',
       description:
-        'Links to the Story Sections on this page. Each anchor must match the Anchor ID of a Story Section.',
+        'Links to sections on this page. Each anchor must match the Anchor ID of a section.',
       of: [
         {
           type: 'object',

@@ -28,6 +28,7 @@ export const CTA_BAND_THEMES = [
   { title: 'Light blue (#F5F8FF), navy text', value: 'lightBlue', dark: false },
   { title: 'Navy (#033180), white text', value: 'navy', dark: true },
   { title: 'Dark blue (#011840), white text', value: 'darkBlue', dark: true },
+  { title: 'Bright blue (#0960F6), white text', value: 'brightBlue', dark: true },
 ] as const;
 
 /**
