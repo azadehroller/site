@@ -606,6 +606,8 @@ const sectionClass = [
     border: 0;
     border-radius: var(--radius-pill);
     background-color: var(--neutral-white);
+    /* Drops the arrow that `form select` (integrations.css) adds; ours is ::after. */
+    background-image: none;
     box-shadow: var(--shadown-onlight-navy-40);
     color: var(--primary-50);
     font: inherit;
