@@ -1302,7 +1302,7 @@ export interface Solution extends SEOFields {
   title: string;
   slug: { current: string };
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | StatsRowBlock | LogoCarouselBlock | ReviewBadgesBlock | FeatureSliderBlock | BenefitListBlock | BookingFormBlock | FeatureIndustrySelectorBlock)[];
   headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }

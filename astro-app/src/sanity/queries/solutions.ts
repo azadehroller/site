@@ -6,6 +6,13 @@ import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
 import { cardGridFields } from "./cardGrid";
 import { standaloneOneColumnFields } from "./standaloneOneColumn";
+import { statsRowFields } from "./statsRow";
+import { logoCarouselFields } from "./logoCarousel";
+import { reviewBadgesFields } from "./reviewBadges";
+import { featureSliderFields } from "./featureSlider";
+import { benefitListFields } from "./benefitList";
+import { bookingFormFields } from "./bookingForm";
+import { featureIndustrySelectorFields } from "./featureIndustrySelector";
 import { seoFields } from "./seo";
 
 export async function getSolution(slug: string, request?: Request) {
@@ -32,6 +39,27 @@ export async function getSolution(slug: string, request?: Request) {
         },
         _type == 'standaloneOneColumnBlock' => {
           ${standaloneOneColumnFields}
+        },
+        _type == 'statsRowBlock' => {
+          ${statsRowFields}
+        },
+        _type == 'logoCarousel' => {
+          ${logoCarouselFields}
+        },
+        _type == 'reviewBadges' => {
+          ${reviewBadgesFields}
+        },
+        _type == 'featureSliderBlock' => {
+          ${featureSliderFields}
+        },
+        _type == 'benefitListBlock' => {
+          ${benefitListFields}
+        },
+        _type == 'bookingFormBlock' => {
+          ${bookingFormFields}
+        },
+        _type == 'featureIndustrySelectorBlock' => {
+          ${featureIndustrySelectorFields}
         },
         _type == 'columnsBlock' => {
           _type,

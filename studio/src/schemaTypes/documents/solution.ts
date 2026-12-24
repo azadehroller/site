@@ -70,6 +70,27 @@ export default defineType({
           type: 'globalStatsBlock',
         },
         {
+          type: 'statsRowBlock',
+        },
+        {
+          type: 'logoCarousel',
+        },
+        {
+          type: 'reviewBadges',
+        },
+        {
+          type: 'featureSliderBlock',
+        },
+        {
+          type: 'benefitListBlock',
+        },
+        {
+          type: 'bookingFormBlock',
+        },
+        {
+          type: 'featureIndustrySelectorBlock',
+        },
+        {
           type: 'divider',
         },
       ],
