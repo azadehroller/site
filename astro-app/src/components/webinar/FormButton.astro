@@ -4,7 +4,7 @@
  * in a popup (FormDialog). Renders nothing without a label.
  */
 import Button from '@components/foundation/Button.astro';
-import { toSiteRelativeHref } from '@utils/host';
+import { sitePath, toSiteRelativeHref } from '@utils/host';
 import { cleanStega } from '@utils/stega';
 import { createDataSanityAttrs, isVisualEditingEnabled, type SanityEditInfo } from '@utils/visualEditing';
 import FormDialog from './FormDialog.astro';
@@ -57,7 +57,7 @@ const isInteractive = opensForm && !isVisualEditingEnabled();
     formId={formId}
     region={cleanStega(button?.form?.region) || undefined}
     formName={cleanStega(button?.form?.name) || undefined}
-    redirectTo={cleanStega(button?.redirectTo) || undefined}
+    redirectTo={sitePath(cleanStega(button?.redirectTo))}
     videoId={cleanStega(button?.videoId) || undefined}
     floatingOnPhones={floatingOnPhones}
   />

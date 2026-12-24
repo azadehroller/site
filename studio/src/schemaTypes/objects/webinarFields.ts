@@ -45,7 +45,7 @@ export function redirectToField(description: string) {
     description,
     validation: (Rule) =>
       Rule.custom((value) =>
-        !value || /^\/(?!\/)/.test(value) ? true : 'Start with "/", e.g. "/party-parent"',
+        !value || /^\/(?![/\\])/.test(value) ? true : 'Start with "/", e.g. "/party-parent"',
       ),
   })
 }

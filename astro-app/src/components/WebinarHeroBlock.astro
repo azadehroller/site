@@ -176,15 +176,17 @@ const maxImageWidth = typeof imageWidth === 'number' && imageWidth > 0 ? imageWi
     mouse?: { pos?: { x: number; y: number } };
   }
   interface UnicornStudioApi {
-    isInitialized?: boolean;
-    scenes?: StreamScene[];
     init: () => Promise<StreamScene[]> | void;
+    destroy: () => void;
   }
   type StreamWindow = Window & { UnicornStudio?: UnicornStudioApi };
 
   const SCRIPT_URL =
     'https://cdn.jsdelivr.net/gh/hiunicornstudio/unicornstudio.js@v1.4.29/dist/unicornStudio.umd.js';
   const SCRIPT_HASH = 'sha384-Xg8DtdOWbiPrB2CcbZPF1rDwqrUpJcomkAg9OblxsedMf+s4gGou6PjcM9FKTfCs';
+
+  const started = new WeakSet<Element>();
+  let studioLoad: Promise<UnicornStudioApi | undefined> | undefined;
 
   /** Live holds the pointer at the centre, so the trails never follow the mouse. */
   function centrePointer(scenes: StreamScene[] | void): void {
@@ -196,22 +198,36 @@ const maxImageWidth = typeof imageWidth === 'number' && imageWidth > 0 ? imageWi
     }
   }
 
+  function loadStudio(): Promise<UnicornStudioApi | undefined> {
+    studioLoad ??= new Promise((resolve) => {
+      const script = document.createElement('script');
+      script.src = SCRIPT_URL;
+      script.integrity = SCRIPT_HASH;
+      script.crossOrigin = 'anonymous';
+      script.addEventListener('load', () => resolve((window as StreamWindow).UnicornStudio));
+      script.addEventListener('error', () => resolve(undefined));
+      document.head.appendChild(script);
+    });
+    return studioLoad;
+  }
+
   async function startStream(): Promise<void> {
-    const studio = (window as StreamWindow).UnicornStudio;
-    if (!studio || studio.isInitialized) return;
-    studio.isInitialized = true;
+    const scene = document.querySelector('.webinar-hero [data-us-project]');
+    if (!scene || started.has(scene) || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    started.add(scene);
+    const studio = await loadStudio();
+    if (!studio || !scene.isConnected) return;
     centrePointer(await studio.init());
   }
 
-  const hasStream = document.querySelector('.webinar-hero [data-us-project]');
-  if (hasStream && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    const script = document.createElement('script');
-    script.src = SCRIPT_URL;
-    script.integrity = SCRIPT_HASH;
-    script.crossOrigin = 'anonymous';
-    script.addEventListener('load', () => void startStream().catch(() => {}));
-    document.head.appendChild(script);
-  }
+  const start = () => void startStream().catch(() => {});
+
+  // This module runs once per full page load; the router swaps pages after that.
+  start();
+  document.addEventListener('astro:page-load', start);
+  document.addEventListener('astro:before-swap', () => {
+    if (document.querySelector('.webinar-hero [data-us-project]')) (window as StreamWindow).UnicornStudio?.destroy();
+  });
 </script>
 
 <style>
@@ -349,7 +365,7 @@ const maxImageWidth = typeof imageWidth === 'number' && imageWidth > 0 ? imageWi
     height: 100%;
   }
 
-  .pb-none { padding-block-end: 0; }
+  .webinar-hero.pb-none { padding-block-end: 0; }
 
   /* ─── Title design ──────────────────────────────────────────────────────── */
   .webinar-hero--title {

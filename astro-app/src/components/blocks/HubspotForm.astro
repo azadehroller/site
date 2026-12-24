@@ -8,7 +8,7 @@
  */
 
 import { cleanStega } from "@utils/stega";
-import { isProductionHost } from "@utils/host";
+import { isProductionHost, sitePath } from "@utils/host";
 // Global HubSpot form rules, shared with BookingFormBlock (Vite bundles one copy per page).
 import './hubspot-form.css';
 
@@ -65,7 +65,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
       data-form-id={cleanFormId}
       data-region={cleanRegion}
       data-site-styles={siteStyles ? '' : undefined}
-      data-redirect-to={cleanStega(redirectTo) || undefined}
+      data-redirect-to={sitePath(cleanStega(redirectTo))}
     ></div>
   ) : (
     <div class="hs-form-target" data-staging-placeholder>

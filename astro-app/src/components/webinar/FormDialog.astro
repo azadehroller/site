@@ -47,7 +47,10 @@ const isProdHost = isProductionHost(Astro.url.hostname);
     </button>
     <div class="content">
       {isProdHost ? (
-        <div data-form-target></div>
+        <>
+          <div data-form-target></div>
+          <p class="form-error" role="alert" data-form-error></p>
+        </>
       ) : (
         <p class="placeholder">HubSpot form{formName ? ` "${formName}"` : ''} disabled on non-production hosts.</p>
       )}
@@ -78,6 +81,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
   }
   type WistiaWindow = Window & { _wq?: unknown[] };
 
+  const FORM_TIMEOUT_MS = 10_000;
   const players = new WeakMap<HTMLDialogElement, WistiaPlayer>();
   /** Forms already sent on this page view: their button plays the video. */
   const unlocked = new WeakSet<HTMLDialogElement>();
@@ -139,6 +143,13 @@ const isProdHost = isProductionHost(Astro.url.hostname);
     const target = dialog.querySelector('[data-form-target]');
     const { portalId, formId, region, redirectTo, videoId } = dialog.dataset;
     if (!target || !portalId || !formId) return;
+    // An ad blocker can stop HubSpot's script: say so instead of staying empty.
+    const error = dialog.querySelector('[data-form-error]');
+    window.setTimeout(() => {
+      if (error && target.childElementCount === 0) {
+        error.textContent = 'The form could not load. Turn off any ad blocker, then reload the page.';
+      }
+    }, FORM_TIMEOUT_MS);
     void initHubSpotForm({
       portalId,
       formId,
@@ -147,10 +158,29 @@ const isProdHost = isProductionHost(Astro.url.hostname);
       rawHtml: true,
       redirectUrl: !videoId && redirectTo ? new URL(redirectTo, window.location.origin).href : undefined,
       inlineMessage: videoId ? 'Thanks for submitting the form.' : undefined,
-      onFormReady: () => target.querySelector('form')?.classList.remove('hs-custom-style'),
+      onFormReady: () => {
+        if (error) error.textContent = '';
+        target.querySelector('form')?.classList.remove('hs-custom-style');
+      },
       onFormSubmitted: () => onSubmitted(dialog),
     });
   }
+
+  /** True when the pointer is outside the dialog's box, so on its backdrop. */
+  function isOnBackdrop(event: MouseEvent): boolean {
+    const { target } = event;
+    if (!(target instanceof HTMLDialogElement) || !target.matches('.form-dialog, .video-dialog')) return false;
+    const box = target.getBoundingClientRect();
+    return (
+      event.clientX < box.left || event.clientX > box.right || event.clientY < box.top || event.clientY > box.bottom
+    );
+  }
+
+  // Selecting text in a field and letting go outside must not close the popup.
+  let pressedOnBackdrop = false;
+  document.addEventListener('pointerdown', (event) => {
+    pressedOnBackdrop = isOnBackdrop(event);
+  });
 
   // Delegated once per full page load, so it survives view transitions.
   document.addEventListener('click', (event) => {
@@ -168,8 +198,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
       element.closest('dialog')?.close();
       return;
     }
-    // A click on the dialog element itself is a click on its backdrop.
-    if (element instanceof HTMLDialogElement && element.matches('.form-dialog, .video-dialog')) element.close();
+    if (pressedOnBackdrop && isOnBackdrop(event)) element?.closest('dialog')?.close();
   });
 </script>
 
@@ -225,6 +254,10 @@ const isProdHost = isProductionHost(Astro.url.hostname);
 
   .close:focus-visible {
     outline: 2px solid var(--primary-50);
+  }
+
+  .form-error {
+    margin: 0;
   }
 
   .placeholder {

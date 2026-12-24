@@ -964,7 +964,7 @@ export interface WebinarPage extends SEOFields {
   _id: string;
   title?: string;
   slug: Slug;
-  sections?: (WebinarHeroBlock | PeopleBlock | FormSectionBlock | Divider | StandaloneTwoColumnBlock | StandaloneOneColumnBlock)[];
+  sections?: (WebinarHeroBlock | PeopleBlock | FormSectionBlock | StandaloneTwoColumnBlock | StandaloneOneColumnBlock)[];
   headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }

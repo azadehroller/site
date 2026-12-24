@@ -63,7 +63,6 @@ export default defineType({
         {type: 'formSectionBlock'},
         {type: 'standaloneOneColumnBlock'},
         {type: 'standaloneTwoColumnBlock'},
-        {type: 'divider'},
       ],
     }),
     // Settings
