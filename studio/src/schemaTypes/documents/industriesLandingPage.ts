@@ -72,7 +72,7 @@ export default defineType({
       ],
     }),
     // Settings
-    headerThemeField({initialValue: 'dark', emptyTheme: 'Dark'}),
+    headerThemeField({initialValue: 'dark'}),
     defineField({
       name: 'announcementBar',
       title: 'Announcement Bar',

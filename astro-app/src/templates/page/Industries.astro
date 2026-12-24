@@ -42,8 +42,6 @@ if (import.meta.env.DEV && !page) {
 const title = page?.title || "Industries";
 const seoTitle = page?.seoTitle || title;
 const sections = page?.sections || [];
-// Only while the document's Header Theme is empty: this page has always been dark.
-const headerTheme = page?.headerTheme || 'dark';
 
 // Document info for visual editing - enables click-to-edit on nested elements
 const documentId = page?._id || '';
@@ -60,7 +58,7 @@ const getDividerBgClass = (divider: DividerType): string => {
 };
 ---
 
-<Layout title={seoTitle} seo={pageSeo(page)} headerTheme={headerTheme} announcementBar={page?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={seoTitle} seo={pageSeo(page)} headerTheme={page?.headerTheme} announcementBar={page?.announcementBar} layoutSanity={layoutSanity}>
   <div class="industries-landing-page">
     {sections.length > 0 ? (
       sections.map((section) => {
