@@ -54,6 +54,10 @@ function selectAdapter() {
 export default defineConfig({
   // Server output is required for SSR and visual editing
   output: 'server',
+  // One URL per page, no trailing slash: "/about/" redirects to "/about", as on
+  // the live site. The Vercel adapter turns this into the redirect rule, so do
+  // not also set trailingSlash in vercel.json.
+  trailingSlash: 'never',
   adapter: selectAdapter(),
   // Passthrough image service: don't bundle `sharp`. Avoids the Vercel adapter's
   // esbuild step choking on Sharp's `node:` prefix imports, and matches our
