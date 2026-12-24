@@ -26,6 +26,8 @@ const ICON_PRICING = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height=
 
 const ICON_GET_STARTED = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill="currentColor" fill-rule="evenodd" d="M14.667 10.666c0 .734-.6 1.334-1.334 1.334H16v1.333H0V12h2.667c-.734 0-1.334-.6-1.334-1.334V4c0-.733.6-1.333 1.334-1.333h10.666c.734 0 1.334.6 1.334 1.333v6.666ZM13.333 4H2.667v6.666h10.666V4Z" clip-rule="evenodd"/></svg>`;
 
+const ICON_DEMO = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill="currentColor" fill-rule="evenodd" d="M8 1.333A6.667 6.667 0 1 0 8 14.667 6.667 6.667 0 0 0 8 1.333ZM6.4 5.2v5.6L11.2 8 6.4 5.2Z" clip-rule="evenodd"/></svg>`;
+
 /** Phone icon: Contact Support, and the region "Contact Sales" link (live clones Contact Support). */
 export const FOOTER_PHONE_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill="currentColor" d="M4.413 7.193a10.1 10.1 0 0 0 4.394 4.394l1.466-1.467c.18-.18.447-.24.68-.16.747.247 1.554.38 2.38.38.367 0 .667.3.667.667v2.326c0 .367-.3.667-.667.667C7.073 14 2 8.927 2 2.667 2 2.3 2.3 2 2.667 2H5c.367 0 .667.3.667.667 0 .833.133 1.633.38 2.38a.669.669 0 0 1-.167.68L4.413 7.193Z"/></svg>`;
 
@@ -40,6 +42,8 @@ export const FOOTER_FALLBACK: FooterGlobal = {
   quickLinks: [
     { label: 'Pricing', url: '/pricing', icon: ICON_PRICING },
     { label: 'Get started', url: '/get-started', icon: ICON_GET_STARTED },
+    // Live opens the Consensus demo in a pop-up; /demo has the same demo on the page.
+    { label: 'See a demo', url: '/demo', icon: ICON_DEMO },
     {
       label: 'Contact Support',
       url: 'https://mysupport.roller.software/docs/contact-roller-support',

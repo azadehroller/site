@@ -379,9 +379,10 @@ const sectionClass = [
   .card-grid.bg-white     { background-color: var(--neutral-white); }
   .card-grid.bg-darkBlue  { background-color: var(--blue-10); }
 
-  /* Live solutions pages: white text on #011840. The red eyebrow stays
-     (4.6:1); text links turn light blue. */
+  /* Live solutions pages: white text on #011840. Live's eyebrow is red; ours
+     is light blue, the same as the other dark blocks. Text links too. */
   .card-grid--dark {
+    --card-grid-eyebrow: var(--primary-20);
     --card-grid-ink: var(--neutral-white);
     --card-grid-label: var(--primary-20);
     --card-grid-link: var(--primary-20);
@@ -442,9 +443,9 @@ const sectionClass = [
     overflow-wrap: break-word;
   }
 
-  /* Live .eyebrow: 18px, 800, uppercase, red (same as the other new blocks). */
+  /* Live .eyebrow: 18px, 800, uppercase, red; light blue on dark (above). */
   .card-grid__eyebrow {
-    color: var(--secondary-50);
+    color: var(--card-grid-eyebrow, var(--secondary-50));
     font-size: var(--font-size-18);
     font-weight: var(--font-weight-800);
     line-height: var(--line-height-24);
