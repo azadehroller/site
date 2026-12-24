@@ -41,6 +41,6 @@ The Webinars section accepts only the one-column block, the two-column block and
 
 ## Related, not listed above
 
-- Two empty Landing Pages documents, `2025-benchmark-report-webinar` and `2025-pulse-report-webinar`, have no live page. Keep or delete is in [others.md](others.md).
-- Trade shows such as `/2026-wwa` are not webinars and stay in [others.md](others.md).
+- Two empty Landing Pages documents, `2025-benchmark-report-webinar` and `2025-pulse-report-webinar`, had no live page and were deleted on 2026-12-25; see [others.md](others.md).
+- Trade shows such as `/2026-wwa` are not webinars; they go to Events, listed in [company-pages.md](company-pages.md).
 - Blog posts about webinars stay in Blog Posts, and `/fr` webinars are not being worked on.
