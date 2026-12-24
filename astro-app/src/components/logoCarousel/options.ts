@@ -11,17 +11,17 @@
  * country (see utils/geo.ts); a fixed region shows that list to everyone.
  */
 import {
-  STANDALONE_TWO_COLUMN_BACKGROUNDS,
+  STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_PADDINGS,
   STANDALONE_TWO_COLUMN_TEXT_COLORS,
   STANDALONE_TWO_COLUMN_THEMES,
   isStandaloneTwoColumnDarkTheme,
-  resolveStandaloneTwoColumnBackground,
+  resolveStandaloneTwoColumnSectionBackground,
   resolveStandaloneTwoColumnPadding,
   resolveStandaloneTwoColumnTextColor,
   resolveStandaloneTwoColumnTheme,
   toSanityList,
-  type StandaloneTwoColumnBackground,
+  type StandaloneTwoColumnSectionBackground,
   type StandaloneTwoColumnPadding,
   type StandaloneTwoColumnTextColor,
   type StandaloneTwoColumnTheme,
@@ -30,7 +30,7 @@ import {
 export { toSanityList };
 
 export const LOGO_CAROUSEL_THEMES = STANDALONE_TWO_COLUMN_THEMES;
-export const LOGO_CAROUSEL_BACKGROUNDS = STANDALONE_TWO_COLUMN_BACKGROUNDS;
+export const LOGO_CAROUSEL_BACKGROUNDS = STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS;
 export const LOGO_CAROUSEL_TEXT_COLORS = STANDALONE_TWO_COLUMN_TEXT_COLORS;
 export const LOGO_CAROUSEL_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
 
@@ -111,7 +111,7 @@ export const LOGO_CAROUSEL_DEFAULTS = {
 type OptionValue<T extends readonly { value: string }[]> = T[number]['value'];
 
 export type LogoCarouselTheme = StandaloneTwoColumnTheme;
-export type LogoCarouselBackground = StandaloneTwoColumnBackground;
+export type LogoCarouselBackground = StandaloneTwoColumnSectionBackground;
 export type LogoCarouselTextColor = StandaloneTwoColumnTextColor;
 export type LogoCarouselPadding = StandaloneTwoColumnPadding;
 export type LogoCarouselLogoRegion = OptionValue<typeof LOGO_CAROUSEL_LOGO_REGIONS>;
@@ -130,7 +130,7 @@ function resolveOption<T extends readonly { value: string }[]>(
 }
 
 export const resolveLogoCarouselTheme = resolveStandaloneTwoColumnTheme;
-export const resolveLogoCarouselBackground = resolveStandaloneTwoColumnBackground;
+export const resolveLogoCarouselBackground = resolveStandaloneTwoColumnSectionBackground;
 export const resolveLogoCarouselTextColor = resolveStandaloneTwoColumnTextColor;
 export const resolveLogoCarouselPadding = resolveStandaloneTwoColumnPadding;
 export const isLogoCarouselDarkTheme = isStandaloneTwoColumnDarkTheme;

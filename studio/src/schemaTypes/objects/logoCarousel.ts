@@ -15,7 +15,7 @@ import {
   toSanityList,
 } from '../../../../astro-app/src/components/logoCarousel/options'
 import {
-  ThemeAwareBackgroundInput,
+  ThemeAwareTwoColumnBackgroundInput,
   ThemeAwareTextColorInput,
 } from '../../components/ThemeAwareOptionsInput'
 
@@ -152,7 +152,7 @@ export default defineType({
       },
       initialValue: LOGO_CAROUSEL_DEFAULTS.background,
       validation: (Rule) => Rule.required(),
-      components: {input: ThemeAwareBackgroundInput},
+      components: {input: ThemeAwareTwoColumnBackgroundInput},
     }),
     defineField({
       name: 'textColor',
