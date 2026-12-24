@@ -1,5 +1,6 @@
 export * from './options';
 
+import type { BlockLink } from '../foundation/blockLink';
 import type { CtaBandButtonColour, CtaBandCopyWidth, CtaBandHeadingWrap, CtaBandTheme } from './options';
 
 export interface CtaBandButton {
@@ -19,6 +20,8 @@ export interface CtaBandProps {
   /** Optional plain paragraph under the heading. */
   text?: string;
   button?: CtaBandButton;
+  /** Optional outlined button beside the first (live /partners/qubicaamf). */
+  secondButton?: BlockLink | null;
   /** Navy by default (white on the dark themes), or red. */
   buttonColour?: CtaBandButtonColour;
   /** Balanced lines (default) or lines that fill the width. */

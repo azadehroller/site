@@ -15,6 +15,7 @@ import type { StandaloneTwoColumnImage } from './standaloneTwoColumn/variants';
 import type { GlobalStatsLanguage, GlobalStatsLocale } from '../sanity/types';
 import GlobalStatsCard from './globalStats/GlobalStatsCard.astro';
 import {
+  resolveGlobalStatsBackground,
   resolveGlobalStatsDesign,
   resolveGlobalStatsPadding,
 } from './globalStats/options';
@@ -25,15 +26,18 @@ interface Props {
   design?: string;
   /** Card designs only: 'default', 'small' or 'none'. Unset keeps the design's own space above. */
   paddingTop?: string;
+  /** Industry sub-page card only: 'white' (default), 'lightBlue' or 'softBlue'. */
+  background?: string;
   /** Decorative image behind the industry sub-page card. Ignored by the other designs. */
   backgroundImage?: StandaloneTwoColumnImage | null;
   /** Fixture override used by the local preview page. Skips the Sanity fetch. */
   content?: GlobalStatsLocale;
 }
 
-const { language: rawLanguage, design: rawDesign, paddingTop: rawPaddingTop, backgroundImage, content } = Astro.props;
+const { language: rawLanguage, design: rawDesign, paddingTop: rawPaddingTop, background: rawBackground, backgroundImage, content } = Astro.props;
 const design = resolveGlobalStatsDesign(cleanStega(rawDesign));
 const paddingTop = resolveGlobalStatsPadding(cleanStega(rawPaddingTop));
+const background = resolveGlobalStatsBackground(cleanStega(rawBackground));
 
 // Desktop and phone (below 768px) sources; CSS picks one, so only one downloads.
 const cardBackground = design === 'cardIndustry' ? (backgroundImage ?? undefined) : undefined;
@@ -116,6 +120,7 @@ const show = Boolean(eyebrow || heading || text || stats.length);
       backgroundImageSrc={backgroundImageSrc}
       backgroundImagePhoneSrc={backgroundImagePhoneSrc}
       paddingTop={paddingTop}
+      background={background}
     />
   )
 }

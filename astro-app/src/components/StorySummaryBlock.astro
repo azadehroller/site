@@ -1,0 +1,393 @@
+---
+/**
+ * Story Summary
+ * Dark blue overview: a label and a large summary paragraph that brightens as
+ * it scrolls into view, optional headline results, links to sections further
+ * down, and the customer on the right (logo, description, facts). Live
+ * interactive-summary module, e.g. /partners/qubicaamf "Why we partnered".
+ *
+ * The summary is plain white text in the HTML. The script swaps in one span
+ * per character only when motion is allowed; screen readers keep the original
+ * sentence.
+ */
+import { cleanStega } from '@utils/stega';
+import { safeHref } from '@utils/safeHref';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs, isVisualEditingEnabled } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import { resolveAnchorId } from '@components/foundation/blockLink';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import type { StorySummaryProps } from './storySummary/variants';
+
+export type Props = StorySummaryProps;
+
+const props = Astro.props;
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const idBase = stableId('story-summary', cleanStega(props._key) || cleanStega(props.label));
+const labelId = `${idBase}-label`;
+const has = (value: string | undefined) => Boolean(cleanStega(value).trim());
+
+const highlights = (props.highlights ?? []).filter((item) => has(item?.figure) && has(item?.text));
+const facts = (props.facts ?? []).filter((fact) => has(fact?.label) && has(fact?.value));
+const jumpLinks = (props.jumpLinks ?? [])
+  .map((link) => ({ ...link, anchor: resolveAnchorId(link?.anchorId) }))
+  .filter((link) => link.anchor && has(link.label));
+const logo = buildResponsiveImage(props.logo ?? undefined, [200, 400]);
+
+// Link the customer's name where it first appears in the description.
+const description = cleanStega(props.customerDescription);
+const linkText = cleanStega(props.customerLinkText);
+const customerUrl = safeHref(cleanStega(props.customerUrl));
+const linkAt = customerUrl && linkText ? description.indexOf(linkText) : -1;
+const hasSide = Boolean(logo) || has(props.customerHeading) || has(props.customerDescription) || facts.length > 0;
+---
+
+{has(props.summary) && (
+  <section
+    class:list={['story-summary', !hasSide && 'story-summary--single']}
+    aria-labelledby={has(props.label) ? labelId : undefined}
+    {...createDataSanityAttrs(edit.block)}
+  >
+    <div class="story-summary__main">
+      {has(props.label) && (
+        <h2 id={labelId} class="story-summary__label" {...createDataSanityAttrs(edit.field('label'))}>{props.label}</h2>
+      )}
+      <p
+        class="story-summary__summary"
+        data-reveal-text={isVisualEditingEnabled() ? undefined : ''}
+        {...createDataSanityAttrs(edit.field('summary'))}
+      >{props.summary}</p>
+      {highlights.length > 0 && (
+        <ul class="story-summary__highlights" role="list">
+          {highlights.map((item) => (
+            <li {...createDataSanityAttrs(edit.item('highlights', item._key))}>
+              <strong class="story-summary__figure">{item.figure}</strong> {item.text}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+
+    {hasSide && (
+      <div class="story-summary__side">
+        {logo && (
+          <img
+            class="story-summary__logo"
+            src={logo.src}
+            width={logo.width}
+            height={logo.height}
+            alt={props.decorative ? '' : cleanStega(props.logoAlt)}
+            loading="lazy"
+            decoding="async"
+            {...createDataSanityAttrs(edit.field('logo'))}
+          />
+        )}
+        {has(props.customerHeading) && (
+          <h2 class="story-summary__label" {...createDataSanityAttrs(edit.field('customerHeading'))}>{props.customerHeading}</h2>
+        )}
+        {has(props.customerDescription) && (
+          <p class="story-summary__description" {...createDataSanityAttrs(edit.field('customerDescription'))}>
+            {linkAt >= 0 ? (
+              <>{description.slice(0, linkAt)}<a href={customerUrl}>{linkText}</a>{description.slice(linkAt + linkText.length)}</>
+            ) : props.customerDescription}
+          </p>
+        )}
+        {facts.length > 0 && (
+          <ul class="story-summary__facts" role="list">
+            {facts.map((fact) => {
+              const icon = cleanStega(fact.icon);
+              return (
+                <li class="story-summary__fact" {...createDataSanityAttrs(edit.item('facts', fact._key))}>
+                  {icon === 'globe' && (
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path d="M9.26 11h5.48c-.08-3.04-.53-5.71-1.18-7.58A8 8 0 0 0 12.96 2h-1.92a8 8 0 0 0-.6 1.42C9.79 5.29 9.34 7.96 9.26 11Zm-2 0c.08-3.2.55-6.1 1.28-8.22l.29-.28A10 10 0 0 0 2.05 11h5.21Zm0 2H2.05a10 10 0 0 0 6.78 8.5l-.29-.27C7.81 19.11 7.34 16.2 7.26 13Zm3.78 9h1.92c.24-.45.45-.93.6-1.42.65-1.87 1.1-4.54 1.18-7.58H9.26c.08 3.04.53 5.71 1.18 7.58.15.5.36.97.6 1.42Zm4.13-.5A10 10 0 0 0 21.95 13h-5.21c-.08 3.2-.55 6.1-1.28 8.22l-.29.28ZM21.95 11a10 10 0 0 0-6.78-8.5l.29.27c.73 2.12 1.2 5.02 1.28 8.23h5.21Z" />
+                    </svg>
+                  )}
+                  {icon === 'venue' && (
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M5 19v-7m14.08-1H4.92a1.92 1.92 0 0 1-1.85-2.33L4.09 5H19.9l1.03 3.67A1.84 1.84 0 0 1 19.08 11Z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M19 11.25V19h-8v-7.75" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  )}
+                  {/* With an icon: "120+ countries". Without: "Venues: 3". */}
+                  {icon ? <span>{`${fact.value} ${fact.label}`}</span> : <span><strong>{fact.label}:</strong> {fact.value}</span>}
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </div>
+    )}
+
+    {jumpLinks.length > 0 && (
+      <nav class="story-summary__nav" aria-label="On this page">
+        <ul class="story-summary__links" role="list">
+          {jumpLinks.map((link) => (
+            <li {...createDataSanityAttrs(edit.item('jumpLinks', link._key))}>
+              <a class="story-summary__link" href={`#${link.anchor}`}>
+                {link.label}
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M12 5v14m0 0 6-6m-6 6-6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+  </section>
+)}
+
+<script>
+  // Characters turn from dim blue to white as the paragraph moves up the
+  // screen: none lit when its top is at 85% of the viewport, all by 35%.
+  const allowMotion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+  // Window listeners are dropped before each client-side navigation.
+  let teardown = new AbortController();
+
+  const init = () => {
+    document.querySelectorAll<HTMLElement>('[data-reveal-text]').forEach((element) => {
+      if (element.dataset.ready) return;
+      element.dataset.ready = 'true';
+      const text = element.textContent?.trim() ?? '';
+      if (!text) return;
+
+      const readable = document.createElement('span');
+      readable.className = 'sr-only';
+      readable.textContent = text;
+
+      const visual = document.createElement('span');
+      visual.setAttribute('aria-hidden', 'true');
+      const chars: HTMLElement[] = [];
+      text.split(/(\s+)/).forEach((part) => {
+        if (/^\s*$/.test(part)) {
+          visual.append(' ');
+          return;
+        }
+        // Keep each word on one line.
+        const word = document.createElement('span');
+        word.className = 'story-summary__word';
+        for (const letter of part) {
+          const char = document.createElement('span');
+          char.className = 'story-summary__char';
+          char.textContent = letter;
+          word.append(char);
+          chars.push(char);
+        }
+        visual.append(word);
+      });
+      element.replaceChildren(readable, visual);
+
+      let lit = -1;
+      let queued = false;
+      const update = () => {
+        queued = false;
+        const rect = element.getBoundingClientRect();
+        const start = window.innerHeight * 0.85;
+        const distance = window.innerHeight * 0.5 + rect.height * 0.5;
+        const progress = Math.min(1, Math.max(0, (start - rect.top) / distance));
+        const next = Math.round(progress * chars.length);
+        if (next === lit) return;
+        lit = next;
+        chars.forEach((char, index) => char.classList.toggle('is-lit', index < next));
+      };
+      const queue = () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(update);
+      };
+
+      update();
+      window.addEventListener('scroll', queue, { passive: true, signal: teardown.signal });
+      window.addEventListener('resize', queue, { passive: true, signal: teardown.signal });
+    });
+  };
+
+  if (allowMotion) {
+    document.addEventListener('astro:page-load', init);
+    document.addEventListener('astro:before-swap', () => {
+      teardown.abort();
+      teardown = new AbortController();
+    });
+  }
+</script>
+
+<style>
+  /* Values are live's interactive-summary module. */
+  .story-summary {
+    --story-summary-gutter: var(--spacing-8);
+    --story-summary-rule: 1px solid var(--neutral-white);
+
+    display: grid;
+    gap: var(--spacing-12);
+    padding-block: var(--spacing-16);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--story-summary-gutter));
+    background-color: var(--blue-10);
+    color: var(--neutral-white);
+    font-family: var(--font-family-brand);
+  }
+
+  /* Phones: summary, links, customer (as live). */
+  .story-summary__side { order: 3; }
+
+  @media (min-width: 721px) {
+    .story-summary { --story-summary-gutter: var(--spacing-12); }
+  }
+
+  @media (min-width: 768px) {
+    .story-summary {
+      grid-template-columns: minmax(0, 752px) minmax(0, 416px);
+      gap: var(--spacing-12) var(--spacing-8);
+      padding-block: 100px;
+    }
+
+    .story-summary--single { grid-template-columns: minmax(0, 976px); }
+
+    .story-summary__side {
+      grid-area: 1 / 2 / span 2;
+      order: 0;
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .story-summary { --story-summary-gutter: 0px; }
+  }
+
+  .story-summary__label,
+  .story-summary__summary,
+  .story-summary__description {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  .story-summary__label {
+    color: var(--blue-52);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    letter-spacing: normal;
+    text-transform: uppercase;
+  }
+
+  .story-summary__main {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-6);
+  }
+
+  .story-summary__summary {
+    font-size: var(--font-size-20);
+    line-height: var(--line-height-22);
+    letter-spacing: -0.02em;
+  }
+
+  /* Added by the script, so out of reach of the scoped selectors. */
+  .story-summary__summary :global(.story-summary__word) { white-space: nowrap; }
+
+  /* Lighter than live's dim navy, which is too faint to read (WCAG 1.4.3). */
+  .story-summary__summary :global(.story-summary__char) {
+    color: var(--blue-52);
+    transition: color 0.15s ease;
+  }
+
+  .story-summary__summary :global(.story-summary__char.is-lit) { color: var(--neutral-white); }
+
+  .story-summary__highlights,
+  .story-summary__facts,
+  .story-summary__links {
+    display: grid;
+    gap: var(--spacing-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .story-summary__figure {
+    display: block;
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+  }
+
+  .story-summary__side {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-6);
+  }
+
+  .story-summary__logo {
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: min(100%, 200px);
+  }
+
+  .story-summary__description {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  /* Underlined: colour alone does not mark the link (WCAG 1.4.1). */
+  .story-summary__description a {
+    color: var(--primary-20);
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+  }
+
+  .story-summary__fact {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+  }
+
+  .story-summary__fact svg { flex: none; }
+
+  .story-summary__links {
+    gap: 0;
+    border-block-start: var(--story-summary-rule);
+  }
+
+  .story-summary__link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    padding-block: var(--spacing-8);
+    border-block-end: var(--story-summary-rule);
+    color: inherit;
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-20);
+    text-decoration: none;
+  }
+
+  .story-summary__link svg { flex: none; }
+
+  .story-summary__link:hover { color: var(--primary-20); }
+
+  .story-summary a:focus-visible {
+    outline: 2px solid var(--neutral-white);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 768px) {
+    .story-summary__summary {
+      padding-block-end: var(--spacing-4);
+      font-size: var(--font-size-32);
+    }
+
+    .story-summary__description {
+      font-size: var(--font-size-18);
+      line-height: 1.3333;
+    }
+
+    .story-summary__link { font-size: var(--font-size-24); }
+  }
+
+  @media (min-width: 1441px) {
+    .story-summary__side { padding-inline-start: 112px; }
+  }
+</style>

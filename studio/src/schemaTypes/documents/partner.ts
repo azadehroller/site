@@ -71,6 +71,30 @@ export default defineType({
           type: 'globalStatsBlock',
         },
         {
+          type: 'logoCarousel',
+        },
+        {
+          type: 'featureIndustrySelectorBlock',
+        },
+        {
+          type: 'videoHero',
+        },
+        {
+          type: 'storySummary',
+        },
+        {
+          type: 'pictureCardsBlock',
+        },
+        {
+          type: 'metricCardsBlock',
+        },
+        {
+          type: 'eventsListBlock',
+        },
+        {
+          type: 'itemListBlock',
+        },
+        {
           type: 'divider',
         },
       ],
@@ -94,7 +118,8 @@ export default defineType({
     prepare({title, slug}) {
       return {
         title: title || 'Untitled Partner',
-        subtitle: `/partners/${slug}`,
+        // The program page lives at the site root, as on the old site.
+        subtitle: slug === 'partner-program' ? '/partner-program' : `/partners/${slug}`,
       }
     },
   },

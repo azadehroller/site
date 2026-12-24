@@ -43,6 +43,8 @@ export type StandaloneOneColumnButton = StandaloneTwoColumnButton;
 export interface StandaloneOneColumnProps {
   _type?: 'standaloneOneColumnBlock';
   _key?: string;
+  /** Section id for in-page links, e.g. a hero button to the form. */
+  anchorId?: string;
   theme?: StandaloneTwoColumnTheme;
   /** Two-column backgrounds plus the navy gradient (dark theme, hero). */
   background?: StandaloneOneColumnBackground;

@@ -36,6 +36,8 @@ export function resolveStandaloneContentRef(ref: StandaloneTwoColumnContentRefer
     landingPage: '',
     rawHtmlPage: '',
   };
+  // The partner program page lives at the site root.
+  if (ref._type === 'partner' && slug === 'partner-program') return '/partner-program';
   const base = typeMap[ref._type] ?? '';
   return base ? `${base}/${slug}` : `/${slug}`;
 }

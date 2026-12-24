@@ -16,7 +16,7 @@ import { cleanStega } from '@utils/stega';
 import { urlFor } from '@utils/image';
 import { stableId } from '@utils/stableId';
 import type { GlobalStatsIcon, GlobalStatsItem } from '../../sanity/types';
-import type { GlobalStatsPadding } from './options';
+import type { GlobalStatsBackground, GlobalStatsPadding } from './options';
 
 interface Props {
   eyebrow?: string;
@@ -29,6 +29,8 @@ interface Props {
   backgroundImageSrc?: string;
   /** Smaller file for the same image below 768px. */
   backgroundImagePhoneSrc?: string;
+  /** Colour behind the card, industry variant only. */
+  background?: GlobalStatsBackground;
   /** Unset keeps the variant's own space above. */
   paddingTop?: GlobalStatsPadding;
 }
@@ -40,6 +42,7 @@ const {
   stats,
   variant = 'default',
   paddingTop,
+  background = 'white',
   backgroundImageSrc,
   backgroundImagePhoneSrc,
 } = Astro.props;
@@ -99,6 +102,7 @@ const hasCopy = Boolean(eyebrow || heading || text);
     // The industry card is the feature card with its own band.
     variant !== 'default' && 'global-stats-card--feature',
     variant === 'industry' && 'global-stats-card--industry',
+    variant === 'industry' && background !== 'white' && `bg-${background}`,
     paddingTop && `pt-${paddingTop}`,
   ]}
   style={backgroundStyle}
@@ -408,6 +412,9 @@ const hasCopy = Boolean(eyebrow || heading || text);
     padding-inline: var(--spacing-8);
     background: var(--neutral-white) var(--gs-bg-image-phone, none) center top / cover no-repeat;
   }
+
+  .global-stats-card--industry.bg-lightBlue { background-color: var(--blue-99); }
+  .global-stats-card--industry.bg-softBlue { background-color: var(--blue-95); }
 
   .global-stats-card--industry .heading {
     text-wrap: wrap;

@@ -1,0 +1,27 @@
+---
+import PartnerDetail from "@templates/partners/PartnerDetail.astro";
+import { getPartner, getLayoutData } from "@utils/sanity";
+import { cleanStega } from "@utils/stega";
+import { markResponseVariesByGeo } from "@utils/geo";
+import { logoCarouselUsesVisitorRegion } from "@components/logoCarousel/options";
+
+// SSR enabled for preview/draft mode
+export const prerender = false;
+
+const [{ data: partner }, layoutSanity] = await Promise.all([
+  getPartner('partner-program', Astro.request),
+  getLayoutData(Astro.request),
+]);
+
+if (!partner) {
+  return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+
+// A Logo Carousel set to the visitor's region makes this page's HTML differ by
+// country: key the CDN cache on it (see utils/geo.ts).
+if ((partner.sections ?? []).some((section) => logoCarouselUsesVisitorRegion(section, cleanStega))) {
+  markResponseVariesByGeo(Astro.locals);
+}
+---
+
+<PartnerDetail partner={partner} layoutSanity={layoutSanity} />

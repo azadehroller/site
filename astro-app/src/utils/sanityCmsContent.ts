@@ -112,7 +112,7 @@ const ALL_CONTENT_QUERY = groq`{
   "partners": *[_type == "partner" && defined(slug.current)] {
     "type": "partner",
     "title": title,
-    "url": "/partners/" + slug.current,
+    "url": select(slug.current == "partner-program" => "/partner-program", "/partners/" + slug.current),
     "description": coalesce(description, "")
   }
 }`;

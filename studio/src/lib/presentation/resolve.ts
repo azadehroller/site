@@ -154,6 +154,16 @@ export const locations = {
       }
     },
   }),
+  partner: defineLocations({
+    select: {title: 'title', slug: 'slug.current'},
+    resolve: (doc) => {
+      const slug = presentationSlug(doc)
+      if (!slug) return {locations: []}
+      // The program page lives at the site root.
+      const href = slug === 'partner-program' ? '/partner-program' : `/partners/${slug}`
+      return {locations: [{title: doc?.title || 'Partner', href}]}
+    },
+  }),
   testPage: defineLocations({
     select: {title: 'title'},
     resolve: (doc) => ({
@@ -297,6 +307,14 @@ export const resolve: DocumentResolver = {
     {
       route: '/solutions/:slug',
       filter: `_type == "solution" && slug.current == $slug`,
+    },
+    {
+      route: '/partner-program',
+      filter: `_type == "partner" && slug.current == "partner-program"`,
+    },
+    {
+      route: '/partners/:slug',
+      filter: `_type == "partner" && slug.current == $slug`,
     },
     // New hubs and customer stories. Kept above the '/:slug' catch-all so single-segment hub routes resolve first.
     {

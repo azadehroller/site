@@ -1,4 +1,5 @@
 import {defineType, defineField, defineArrayMember} from 'sanity'
+import {LINK_PATTERN} from './blockFields'
 import {ImageIcon} from '@sanity/icons/Image'
 import {
   STANDALONE_TWO_COLUMN_BACKGROUND_POSITIONS,
@@ -115,12 +116,17 @@ export const linkFields = [
     name: 'href',
     title: 'URL',
     type: 'url',
+    description: 'A full URL, a path (/get-started, no trailing slash) or a section on this page (#partner-form).',
     hidden: ({parent}) => parent?.urlType === 'CONTENT',
     validation: (Rule) =>
-      Rule.custom((value, context) => {
+      Rule.uri({allowRelative: true, scheme: ['http', 'https', 'mailto', 'tel']}).custom((value, context) => {
         const urlType = (context.parent as {urlType?: string})?.urlType
         if (urlType === 'CONTENT') return true
         if (!value) return 'URL is required'
+        // Sanity's own check also accepts "www.example.com" as a relative path.
+        if (urlType !== 'EMAIL_ADDRESS' && !LINK_PATTERN.test(value)) {
+          return 'Use https://…, a path starting with /, #section-id, mailto: or tel:.'
+        }
         return true
       }),
   }),
