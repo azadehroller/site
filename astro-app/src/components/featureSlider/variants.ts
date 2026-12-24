@@ -3,6 +3,7 @@ export * from './options';
 import type { StandaloneTwoColumnImage } from '../standaloneTwoColumn/variants';
 import type {
   FeatureSliderBackground,
+  FeatureSliderHeadingSize,
   FeatureSliderPadding,
   FeatureSliderSlidesGap,
   FeatureSliderTextSize,
@@ -32,6 +33,7 @@ export interface FeatureSliderProps {
   text?: string;
   slides?: FeatureSliderSlide[] | null;
   background?: FeatureSliderBackground;
+  headingSize?: FeatureSliderHeadingSize;
   textSize?: FeatureSliderTextSize;
   slidesGap?: FeatureSliderSlidesGap;
   paddingTop?: FeatureSliderPadding;

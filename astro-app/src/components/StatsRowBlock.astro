@@ -6,6 +6,10 @@
  * a short label. Stacked with 2px rules between them below 1032px, one row
  * with 2px vertical rules from 1032px. No heading (live has none).
  *
+ * Second layout, "Stacked, right half" (live /solutions pages, HubSpot
+ * `stats-set-stacked` module): left-aligned figures with 1px rules, in the
+ * right half from 768px, over an optional decorative image (the globe).
+ *
  * Layout, spacing and type copy the live HubSpot template CSS
  * (template_index.css Tailwind utilities; module_stats-set.min.css adds
  * nothing that applies here) and the page's inline row styles. Values
@@ -16,22 +20,27 @@
  */
 import { cleanStega } from '@utils/stega';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import { buildResponsiveImage, hotspotObjectPosition } from './standaloneTwoColumn/image';
 import type { StatsRowProps } from './statsRow/variants';
 import {
   STATS_ROW_DEFAULTS,
   STATS_ROW_LIMITS,
   isStatsRowDarkTheme,
   resolveStatsRowBackground,
+  resolveStatsRowLayout,
   resolveStatsRowPadding,
   resolveStatsRowTheme,
+  statsRowAllowsBackgroundImage,
 } from './statsRow/variants';
 
 export type Props = StatsRowProps;
 
 const {
   _key: blockKey,
+  layout: rawLayout,
   theme: rawTheme,
   background: rawBackground,
+  backgroundImage,
   paddingTop: rawPaddingTop,
   paddingBottom: rawPaddingBottom,
   noSpaceAboveOnPhones = STATS_ROW_DEFAULTS.noSpaceAboveOnPhones,
@@ -40,6 +49,8 @@ const {
   documentType,
 } = Astro.props;
 
+const layout = resolveStatsRowLayout(cleanStega(rawLayout));
+const isStacked = layout === 'stackedRight';
 const theme = resolveStatsRowTheme(cleanStega(rawTheme), cleanStega(rawBackground));
 const background = resolveStatsRowBackground(cleanStega(rawBackground), theme);
 const paddingTop = resolveStatsRowPadding(cleanStega(rawPaddingTop) || STATS_ROW_DEFAULTS.paddingTop);
@@ -47,6 +58,18 @@ const paddingBottom = resolveStatsRowPadding(
   cleanStega(rawPaddingBottom) || STATS_ROW_DEFAULTS.paddingBottom,
 );
 const isDark = isStatsRowDarkTheme(theme);
+
+/**
+ * Decorative image behind the stacked figures. It covers the section, so on
+ * phones and narrow desktops it is wider than the viewport (live globe:
+ * 1920 x 728 in a section about 660px tall, 505px on phones).
+ */
+const BACKGROUND_WIDTHS = [1340, 1920, 2560] as const;
+const BACKGROUND_SIZES = '(max-width: 767.98px) 1340px, max(100vw, 1740px)';
+const backgroundSource = statsRowAllowsBackgroundImage(layout, theme)
+  ? buildResponsiveImage(backgroundImage ?? undefined, BACKGROUND_WIDTHS)
+  : null;
+const backgroundPosition = hotspotObjectPosition(backgroundImage ?? undefined);
 
 /** Items with something to show, capped at the schema maximum. */
 const stats = (Array.isArray(items) ? items : [])
@@ -72,7 +95,8 @@ const sectionClass = [
   isDark ? 'dark' : 'light',
   `pt-${paddingTop}`,
   `pb-${paddingBottom}`,
-  noSpaceAboveOnPhones !== false ? 'no-top-phone' : '',
+  isStacked ? 'stacked' : '',
+  !isStacked && noSpaceAboveOnPhones !== false ? 'no-top-phone' : '',
 ]
   .filter(Boolean)
   .join(' ');
@@ -85,6 +109,20 @@ const sectionClass = [
     class={sectionClass}
     {...createDataSanityAttrs(blockPath ? { id: documentId!, type: documentType!, path: blockPath } : null)}
   >
+    {backgroundSource && (
+      <img
+        class="backdrop"
+        src={backgroundSource.src}
+        srcset={backgroundSource.srcset}
+        sizes={backgroundSource.srcset ? BACKGROUND_SIZES : undefined}
+        width={backgroundSource.width}
+        height={backgroundSource.height}
+        style={backgroundPosition ? `object-position: ${backgroundPosition}` : undefined}
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    )}
     <div class="inner">
       {/* role="list": Safari drops list semantics when list-style is none. */}
       <ul class="stats" role="list" {...createDataSanityAttrs(fieldInfo('items'))}>
@@ -127,6 +165,8 @@ const sectionClass = [
      .dnd_area-row-2-background-layers rgba(235, 242, 254) = #EBF2FE.
      Live sets Proxima Nova on body (.font-body; the app's body font is Inter). */
   .stats-row {
+    --stats-row-rule: var(--primary-20);
+
     padding-block: var(--spacing-20);
     font-family: var(--font-family-brand);
     /* body.leading-snug on live */
@@ -149,8 +189,22 @@ const sectionClass = [
   .stats-row.bg-white     { background-color: var(--neutral-white); }
   .stats-row.bg-lightBlue { background-color: var(--blue-99); }
   .stats-row.bg-softBlue  { background-color: var(--blue-95); }
+  .stats-row.bg-paleBlue  { background-color: var(--primary-10); }
   .stats-row.bg-navy      { background-color: var(--primary-50); }
   .stats-row.bg-darkBlue  { background-color: var(--blue-10); }
+
+  /* Live /solutions/multi-venue and /solutions/enterprise: white rules. */
+  .stats-row.bg-brightBlue,
+  .stats-row.bg-blueToRed {
+    --stats-row-rule: var(--neutral-white);
+  }
+
+  .stats-row.bg-brightBlue { background-color: var(--blue-50); }
+
+  .stats-row.bg-blueToRed {
+    background-color: var(--blue-50);
+    background-image: var(--gradient-blue-to-red);
+  }
 
   /* Live: .text-primary-50 (#033180) on every stat. */
   .stats-row.light { color: var(--primary-50); }
@@ -229,7 +283,7 @@ const sectionClass = [
   }
 
   .stat + .stat {
-    border-block-start: 2px solid var(--primary-20);
+    border-block-start: 2px solid var(--stats-row-rule);
   }
 
   @media (min-width: 720px) {
@@ -245,7 +299,7 @@ const sectionClass = [
 
     .stat + .stat {
       border-block-start: 0;
-      border-inline-start: 2px solid var(--primary-20);
+      border-inline-start: 2px solid var(--stats-row-rule);
     }
   }
 
@@ -297,6 +351,116 @@ const sectionClass = [
   @media (min-width: 720px) {
     .stat__label {
       max-inline-size: calc(18rem * var(--phone-rem-scale)); /* live rem value, no token */
+    }
+  }
+
+  /* ─── Stacked, right half ─────────────────────────────────────────────────
+     Live /solutions pages (stats-set-stacked module), measured at 390, 768,
+     1100 and 1440px. Section padding is the usual 48px on phones, 80px from
+     768px. The figures take the right one of two columns 28px apart (642px
+     wide at 1440px); phones use the full width with 32px at each side. */
+  .stats-row.stacked {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .stats-row.stacked:not(.pt-small, .pt-none) { padding-block-start: var(--spacing-12); }
+  .stats-row.stacked:not(.pb-small, .pb-none) { padding-block-end: var(--spacing-12); }
+
+  /* Live background: cover, centre top. */
+  .backdrop {
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+    object-position: center top;
+  }
+
+  /* On phones the figures sit on the lit part of the globe, where blue is
+     2.9:1. Fading the picture into the dark blue brings it above 3:1. */
+  @media (max-width: 767.98px) {
+    .backdrop { opacity: 0.6; }
+  }
+
+  .stacked .inner {
+    padding-inline: var(--spacing-8);
+  }
+
+  .stacked .stats {
+    display: block;
+  }
+
+  .stacked .stat {
+    align-items: flex-start;
+    gap: var(--spacing-1);
+    padding-block: calc(var(--spacing-6) * var(--phone-rem-scale));
+    padding-inline: 0;
+    text-align: start;
+  }
+
+  .stacked .stat:first-child { padding-block-start: 0; }
+  .stacked .stat:last-child  { padding-block-end: 0; }
+
+  .stacked .stat + .stat {
+    border-block-start: 1px solid var(--stats-row-rule);
+    border-inline-start: 0;
+  }
+
+  /* Live sets px sizes here, so no phone scale: 32px / 40px, 48px / 60px
+     from 768px. */
+  .stacked .stat__number {
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+  }
+
+  /* Blue figures (large text) only where they reach 3:1: the light
+     backgrounds and dark blue (3.3:1). Navy, bright blue and the gradient
+     keep the theme's white. */
+  .stacked.light .stat__number,
+  .stacked.bg-darkBlue .stat__number {
+    color: var(--blue-50);
+  }
+
+  .stacked .stat__label {
+    max-inline-size: none;
+    margin: 0;
+    font-size: var(--font-size-16);
+    line-height: calc(var(--line-height-text-lg) * var(--phone-rem-scale));
+    letter-spacing: normal;
+  }
+
+  @media (min-width: 768px) {
+    .stats-row.stacked:not(.pt-small, .pt-none) { padding-block-start: var(--spacing-20); }
+    .stats-row.stacked:not(.pb-small, .pb-none) { padding-block-end: var(--spacing-20); }
+
+    .stacked .inner {
+      padding-inline: var(--spacing-12);
+    }
+
+    .stacked .stats {
+      inline-size: calc((100% - var(--spacing-7)) / 2);
+      margin-inline: auto 0;
+    }
+
+    .stacked .stat {
+      gap: 0;
+    }
+
+    .stacked .stat__number {
+      font-size: var(--font-size-48);
+    }
+
+    .stacked .stat__label {
+      font-size: var(--font-size-18);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .stacked .inner {
+      padding-inline: 0;
     }
   }
 </style>

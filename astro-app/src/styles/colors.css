@@ -143,6 +143,11 @@
      (live `.bg-hero`, e.g. the roller.software/features hero). #022765 has
      no primitive (nearest --primary-60 #032663); it lives only here. */
   --gradient-hero-navy: linear-gradient(180deg, var(--primary-50) 29.5%, #022765 100%);
+  /* Bright blue to brand red, left to right: the stats row on the live
+     /solutions/enterprise page. Live ends at full red, where white 20px
+     labels are 3.8:1. The red stop sits past the edge (115%), so the band
+     ends at 87% red and white text is at least 4.5:1 along its whole width. */
+  --gradient-blue-to-red: linear-gradient(to right, var(--blue-50), var(--secondary-50) 115%);
   /* Announcement bar "Cyan" theme (live announcement.module, cyan_theme). */
   --gradient-announcement-cyan: linear-gradient(90deg, #b2cdfc 0%, #8fb8fa 22%, #a4dafe 50%, #aef2fe 70%, #b9f9ff 90%, #c7fcff 100%);
   /* Gradient eyebrow text, left to right: red, purple, blue, then cyan

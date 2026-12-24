@@ -191,3 +191,50 @@ export const multiVenueSliderProps: FeatureSliderProps = {
   paddingTop: 'default',
   paddingBottom: 'default',
 };
+
+/**
+ * Live roller.software/solutions/enterprise slider (read 2026-12-24). Live
+ * serves these pictures at 923 x 520.
+ */
+export const enterpriseSliderProps: FeatureSliderProps = {
+  _key: 'enterpriseSlider',
+  eyebrow: 'Robust features you can trust',
+  heading: 'Better business growth at your fingertips',
+  text: 'Realize your full potential with a cloud-based venue management platform designed to empower the creators of unforgettable experiences.',
+  slides: toSlides('enterprise', [
+    [
+      'your-brand-your-way.png',
+      'ROLLER venue settings with brand options',
+      'Your brand, your way',
+      'Opt for an all-in-one approach, or choose from the powerful features you need. Plus, ROLLER’s open APIs and integrations allow you to customize your experience even further.',
+      'Learn more',
+      '/get-started',
+    ],
+    [
+      'multi-site-done-right.png',
+      'Updating one product across several venues in ROLLER',
+      'Multi-site done right',
+      'Perfection from location one to 100 (and beyond). With a cloud-based platform and multi-site management, you can make changes across locations instantly, streamline admin, and reduce human error.',
+      'Learn more',
+      '/get-started',
+    ],
+    [
+      'Easy-onboarding@1.5x.png',
+      'ROLLER onboarding steps',
+      'We’re invested in you',
+      'We offer 24/7 priority support to keep your venue ready to transact, and your dedicated customer success manager ensures you have everything you need to succeed.',
+      'Learn more',
+      '/get-started',
+    ],
+  ]).map((slide) => ({
+    ...slide,
+    image: {
+      ...slide.image,
+      asset: { ...slide.image?.asset, metadata: { dimensions: { width: 923, height: 520 } } },
+    },
+  })),
+  background: 'darkBlue',
+  headingSize: 'medium',
+  textSize: 'normal',
+  slidesGap: 'large',
+};

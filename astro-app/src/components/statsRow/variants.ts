@@ -1,6 +1,7 @@
 export * from './options';
 
-import type { StatsRowBackground, StatsRowPadding, StatsRowTheme } from './options';
+import type { StandaloneTwoColumnImage } from '../standaloneTwoColumn/variants';
+import type { StatsRowBackground, StatsRowLayout, StatsRowPadding, StatsRowTheme } from './options';
 
 /** One stat. Both values are plain text, shown as typed. */
 export interface StatsRowItem {
@@ -14,11 +15,15 @@ export interface StatsRowItem {
 export interface StatsRowProps {
   _type?: 'statsRowBlock';
   _key?: string;
+  /** Unset counts as 'row'. */
+  layout?: StatsRowLayout;
   theme?: StatsRowTheme;
   background?: StatsRowBackground;
+  /** Decorative. Stacked layout on a dark theme only. */
+  backgroundImage?: StandaloneTwoColumnImage | null;
   paddingTop?: StatsRowPadding;
   paddingBottom?: StatsRowPadding;
-  /** Live has no top padding on this row below 768px. Unset counts as true. */
+  /** Live has no top padding on this row below 768px. Unset counts as true. Side by side layout only. */
   noSpaceAboveOnPhones?: boolean;
   items?: StatsRowItem[] | null;
   documentId?: string;

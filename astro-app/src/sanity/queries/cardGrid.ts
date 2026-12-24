@@ -22,6 +22,7 @@ export const cardGridFields = groq`
   cardStyle,
   columns,
   headingAlign,
+  headingSize,
   titlePlacement,
   linkStyle,
   background,
@@ -32,6 +33,8 @@ export const cardGridFields = groq`
     label,
     title,
     text,
+    quoterName,
+    quoterPosition,
     link{ label, href, openInNewTab },
     image {
       asset->{ _id, url, metadata { dimensions { width, height } } },

@@ -5,7 +5,7 @@
  * then a list of cards, up to 4 per row. Each card can have an icon or logo,
  * a small label, a title (H3), text and one link. No client JS.
  *
- * Three styles (cardGrid/options.ts):
+ * Four styles (cardGrid/options.ts):
  *   - card: white rounded cards, centred (live /features/api-integrations
  *     "API Subscription Plans").
  *   - plain: no card, left aligned, image in a 64px tile, the title can run
@@ -14,7 +14,14 @@
  *   - story: no card, 2px red rule on the left, a 148 x 80 logo, an
  *     extra-bold headline and a navy link with a red arrow circle (live
  *     industry pages, "We work with the best in the business"). A card
- *     without a logo starts with its headline (no empty logo box).
+ *     without a logo starts with its headline (no empty logo box). With a
+ *     quoter name the headline is a customer quote (blockquote and caption,
+ *     not a heading), as on the live solutions pages.
+ *   - image: a wide picture on top of a rounded card, title, text and a
+ *     chevron link (live /solutions/enterprise "Built for your needs").
+ *
+ * The dark blue background switches text, links and focus rings to white and
+ * image cards to #032663.
  *
  * Cards sit in a flex row of fixed-width columns so an incomplete last row
  * centres (card style) or stays left (plain), as on live. Columns follow the
@@ -34,17 +41,22 @@ import { urlFor } from '@utils/image';
 import { stableId } from '@utils/stableId';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
 import Button from '@components/foundation/Button.astro';
+import ChevronRightIcon from '@components/foundation/ChevronRightIcon.astro';
 import PortableTextLink from '@components/ui/PortableTextLink.astro';
 import type { StandaloneTwoColumnImage } from './standaloneTwoColumn/variants';
 import type { CardGridProps } from './cardGrid/variants';
+import { buildResponsiveImage, hotspotObjectPosition } from './standaloneTwoColumn/image';
 import {
+  CARD_GRID_CARD_IMAGE_SIZE,
   CARD_GRID_DEFAULTS,
   CARD_GRID_IMAGE_SIZE,
   CARD_GRID_STORY_LOGO_SIZE,
+  isCardGridDarkBackground,
   resolveCardGridBackground,
   resolveCardGridCardStyle,
   resolveCardGridColumns,
   resolveCardGridHeadingAlign,
+  resolveCardGridHeadingSize,
   resolveCardGridLinkStyle,
   resolveCardGridPadding,
   resolveCardGridTitlePlacement,
@@ -61,6 +73,7 @@ const {
   cardStyle: rawCardStyle,
   columns: rawColumns,
   headingAlign: rawHeadingAlign,
+  headingSize: rawHeadingSize,
   titlePlacement: rawTitlePlacement,
   linkStyle: rawLinkStyle,
   background: rawBackground,
@@ -72,16 +85,24 @@ const {
 
 const cardStyle = resolveCardGridCardStyle(cleanStega(rawCardStyle));
 const isStory = cardStyle === 'story';
-// Rendered box of the card image: the 64px tile, or the story logo box.
+const isImageCard = cardStyle === 'image';
+// Rendered box of the card image: the 64px tile, the story logo box or the
+// picture across the top of an image card.
 const imageBox = isStory
   ? CARD_GRID_STORY_LOGO_SIZE
+  : isImageCard
+  ? CARD_GRID_CARD_IMAGE_SIZE
   : { width: CARD_GRID_IMAGE_SIZE, height: CARD_GRID_IMAGE_SIZE };
 const columns = resolveCardGridColumns(cleanStega(rawColumns));
+const headingSize = resolveCardGridHeadingSize(cleanStega(rawHeadingSize));
 const headingAlign = resolveCardGridHeadingAlign(cleanStega(rawHeadingAlign));
 // The inline title only exists in the plain style (it is hidden in Studio otherwise).
 const titleInline = cardStyle === 'plain' && resolveCardGridTitlePlacement(cleanStega(rawTitlePlacement)) === 'inline';
 const linkStyle = resolveCardGridLinkStyle(cleanStega(rawLinkStyle));
 const background = resolveCardGridBackground(cleanStega(rawBackground));
+const isDark = isCardGridDarkBackground(background);
+// White cards keep navy links on a dark section.
+const linkTone = isDark && cardStyle !== 'card' ? 'white' : 'navy';
 const paddingTop = resolveCardGridPadding(cleanStega(rawPaddingTop) || CARD_GRID_DEFAULTS.paddingTop);
 const paddingBottom = resolveCardGridPadding(cleanStega(rawPaddingBottom) || CARD_GRID_DEFAULTS.paddingBottom);
 
@@ -99,6 +120,13 @@ function imageSrc(image: StandaloneTwoColumnImage | null | undefined): string | 
     .auto('format')
     .url();
 }
+
+/** Image style: widths up to 2x of a half-width card, sized per column count. */
+const PICTURE_WIDTHS = [416, 640, 832, 1280] as const;
+const PICTURE_GAP = 32;
+const pictureColumns = Number(columns);
+const pictureMaxWidth = Math.round((1312 - (pictureColumns - 1) * PICTURE_GAP) / pictureColumns);
+const PICTURE_SIZES = `(min-width: 1440px) ${pictureMaxWidth}px, (min-width: 992px) ${Math.round(100 / pictureColumns)}vw, (min-width: 672px) 50vw, calc(100vw - 64px)`;
 
 const textBlocks: PortableTextBlock[] = (Array.isArray(text) ? text : []).filter(
   (block) => block?._type === 'block',
@@ -118,13 +146,18 @@ const items = (Array.isArray(cards) ? cards : [])
   .map((card, index) => {
     const linkHref = safeHref(cleanStega(card.link?.href));
     const linkLabel = cleanStega(card.link?.label);
+    const picture = isImageCard ? buildResponsiveImage(card.image ?? undefined, PICTURE_WIDTHS) : null;
     return {
       ...card,
       titleId: `${idBase}-card-${cleanStega(card._key).replace(/[^a-zA-Z0-9_-]/g, '') || index}`,
-      src: imageSrc(card.image),
+      src: isImageCard ? picture?.src : imageSrc(card.image),
+      srcset: picture?.srcset,
+      objectPosition: isImageCard ? hotspotObjectPosition(card.image ?? undefined) : undefined,
       alt: cleanStega(card.image?.alt),
       hasLabel: Boolean(cleanStega(card.label)),
       hasText: Boolean(cleanStega(card.text)),
+      isQuote: isStory && Boolean(cleanStega(card.quoterName)),
+      hasPosition: Boolean(cleanStega(card.quoterPosition)),
       linkHref,
       hasLink: Boolean(linkHref) && Boolean(linkLabel),
     };
@@ -151,12 +184,12 @@ function cardInfo(cardKey: string | undefined, field?: string): SanityEditInfo |
 
 const portableTextComponents = { mark: { link: PortableTextLink } };
 
-// The story logo box comes from the shared constant, so CSS and the img
+// The logo or picture box comes from the shared constant, so CSS and the img
 // width/height attributes cannot drift apart.
 const listStyle = [
   `--card-grid-columns: ${columns}`,
   isStory && `--card-grid-logo-width: ${imageBox.width}px`,
-  isStory && `--card-grid-logo-ratio: ${imageBox.width} / ${imageBox.height}`,
+  (isStory || isImageCard) && `--card-grid-media-ratio: ${imageBox.width} / ${imageBox.height}`,
 ]
   .filter(Boolean)
   .join('; ');
@@ -165,6 +198,8 @@ const sectionClass = [
   'card-grid',
   `card-grid--${cardStyle}`,
   `card-grid--align-${headingAlign}`,
+  `card-grid--heading-${headingSize}`,
+  isDark && 'card-grid--dark',
   `bg-${background}`,
   `pt-${paddingTop}`,
   `pb-${paddingBottom}`,
@@ -193,12 +228,15 @@ const sectionClass = [
     <div class="card-grid__body">
       <ul class="card-grid__list" role="list" style={listStyle}>
         {items.map((card) => (
-          <li class="card-grid__card" {...createDataSanityAttrs(cardInfo(card._key))}>
+          <li class:list={['card-grid__card', card.isQuote && 'card-grid__card--quote']} {...createDataSanityAttrs(cardInfo(card._key))}>
             {card.src && (
               <span class="card-grid__media">
                 <img
                   class="card-grid__image"
                   src={card.src}
+                  srcset={card.srcset}
+                  sizes={card.srcset ? PICTURE_SIZES : undefined}
+                  style={card.objectPosition ? `object-position: ${card.objectPosition}` : undefined}
                   alt={card.alt || ''}
                   width={imageBox.width}
                   height={imageBox.height}
@@ -208,18 +246,44 @@ const sectionClass = [
                 />
               </span>
             )}
-            <div class="card-grid__content">
-              {card.hasLabel && (
-                <p class="card-grid__label" {...createDataSanityAttrs(cardInfo(card._key, 'label'))}>{card.label}</p>
-              )}
-              <h3 id={card.titleId} class="card-grid__title" {...createDataSanityAttrs(cardInfo(card._key, 'title'))}>
-                {card.title}
-              </h3>
-              {titleInline && card.hasText && <span class="card-grid__separator" aria-hidden="true">{': '}</span>}
-              {card.hasText && (
-                <p class="card-grid__card-text" {...createDataSanityAttrs(cardInfo(card._key, 'text'))}>{card.text}</p>
-              )}
-            </div>
+            {card.isQuote ? (
+              <figure class="card-grid__content card-grid__quote">
+                {card.hasLabel && (
+                  <p class="card-grid__label" {...createDataSanityAttrs(cardInfo(card._key, 'label'))}>{card.label}</p>
+                )}
+                <blockquote class="card-grid__blockquote">
+                  <p id={card.titleId} class="card-grid__title" {...createDataSanityAttrs(cardInfo(card._key, 'title'))}>
+                    {card.title}
+                  </p>
+                  {card.hasText && (
+                    <p class="card-grid__card-text" {...createDataSanityAttrs(cardInfo(card._key, 'text'))}>{card.text}</p>
+                  )}
+                </blockquote>
+                <figcaption class="card-grid__quoter">
+                  <span class="card-grid__quoter-name" {...createDataSanityAttrs(cardInfo(card._key, 'quoterName'))}>
+                    {card.quoterName}
+                  </span>
+                  {card.hasPosition && (
+                    <span class="card-grid__quoter-position" {...createDataSanityAttrs(cardInfo(card._key, 'quoterPosition'))}>
+                      {card.quoterPosition}
+                    </span>
+                  )}
+                </figcaption>
+              </figure>
+            ) : (
+              <div class="card-grid__content">
+                {card.hasLabel && (
+                  <p class="card-grid__label" {...createDataSanityAttrs(cardInfo(card._key, 'label'))}>{card.label}</p>
+                )}
+                <h3 id={card.titleId} class="card-grid__title" {...createDataSanityAttrs(cardInfo(card._key, 'title'))}>
+                  {card.title}
+                </h3>
+                {titleInline && card.hasText && <span class="card-grid__separator" aria-hidden="true">{': '}</span>}
+                {card.hasText && (
+                  <p class="card-grid__card-text" {...createDataSanityAttrs(cardInfo(card._key, 'text'))}>{card.text}</p>
+                )}
+              </div>
+            )}
             {card.hasLink && (
               <div class="card-grid__action">
                 {isStory ? (
@@ -227,13 +291,26 @@ const sectionClass = [
                     label={card.link?.label}
                     href={card.linkHref}
                     kind="quaternary"
-                    tone="navy"
+                    tone={linkTone}
                     icon="outsideTrailing"
                     iconTone="red"
                     openInNewTab={card.link?.openInNewTab === true}
                     describedBy={card.titleId}
                     editAttrs={createDataSanityAttrs(cardInfo(card._key, 'link'))}
                   />
+                ) : isImageCard ? (
+                  <Button
+                    label={card.link?.label}
+                    href={card.linkHref}
+                    kind="ghost"
+                    tone={linkTone}
+                    icon="trailing"
+                    openInNewTab={card.link?.openInNewTab === true}
+                    describedBy={card.titleId}
+                    editAttrs={createDataSanityAttrs(cardInfo(card._key, 'link'))}
+                  >
+                    <ChevronRightIcon slot="icon" />
+                  </Button>
                 ) : linkStyle === 'button' ? (
                   <Button
                     label={card.link?.label}
@@ -250,7 +327,7 @@ const sectionClass = [
                     label={card.link?.label}
                     href={card.linkHref}
                     kind="ghost"
-                    tone="navy"
+                    tone={linkTone}
                     icon="trailing"
                     openInNewTab={card.link?.openInNewTab === true}
                     describedBy={card.titleId}
@@ -285,18 +362,36 @@ const sectionClass = [
      element is needed. */
   .card-grid {
     --card-grid-gutter: var(--spacing-8);
+    --card-grid-ink: var(--primary-50);
+    --card-grid-label: var(--primary-40);
+    --card-grid-link: var(--blue-50);
 
     display: grid;
     gap: var(--spacing-10);
     padding-block: var(--spacing-12);
     padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--card-grid-gutter));
-    color: var(--primary-50);
+    color: var(--card-grid-ink);
     font-family: var(--font-family-brand);
   }
 
   .card-grid.bg-softBlue  { background-color: var(--blue-95); }
   .card-grid.bg-lightBlue { background-color: var(--blue-99); }
   .card-grid.bg-white     { background-color: var(--neutral-white); }
+  .card-grid.bg-darkBlue  { background-color: var(--blue-10); }
+
+  /* Live solutions pages: white text on #011840. The red eyebrow stays
+     (4.6:1); text links turn light blue. */
+  .card-grid--dark {
+    --card-grid-ink: var(--neutral-white);
+    --card-grid-label: var(--primary-20);
+    --card-grid-link: var(--primary-20);
+  }
+
+  /* White cards keep their own colours on a dark section. */
+  .card-grid--card .card-grid__card {
+    --card-grid-ink: var(--primary-50);
+    --card-grid-label: var(--primary-40);
+  }
 
   @media (min-width: 721px) {
     .card-grid {
@@ -364,6 +459,23 @@ const sectionClass = [
     letter-spacing: var(--letter-spacing-snug);
   }
 
+  /* Medium: live solutions pages, h3 40px / 50px (25.6px / 32px on phones)
+     under a 16px / 22px eyebrow. */
+  .card-grid--heading-medium .card-grid__eyebrow {
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    line-height: var(--line-height-snug);
+  }
+
+  .card-grid--heading-medium .card-grid__heading {
+    font-size: calc(var(--font-size-29) * var(--phone-rem-scale));
+  }
+
+  @media (min-width: 768px) {
+    .card-grid--heading-medium .card-grid__heading {
+      font-size: var(--font-size-40);
+    }
+  }
+
   /* Live: .text-base under a centred heading (api-integrations), .text-lg
      under a left one (channel-management). Here 16px, 18px from 768px for
      both. Paragraphs come from PortableText, hence :global(). */
@@ -383,7 +495,7 @@ const sectionClass = [
      Blue against navy text is under 3:1, so an underline is added to tell
      the link apart without colour (WCAG 1.4.1). */
   .card-grid__text :global(a) {
-    color: var(--blue-50);
+    color: var(--card-grid-link);
     text-decoration: underline;
     text-underline-offset: 0.15em;
   }
@@ -472,7 +584,7 @@ const sectionClass = [
 
   /* Small line above the title (not used on live yet). */
   .card-grid__label {
-    color: var(--primary-40);
+    color: var(--card-grid-label);
     font-size: var(--font-size-14);
     font-weight: var(--font-weight-700);
     line-height: var(--line-height-24);
@@ -481,7 +593,7 @@ const sectionClass = [
   }
 
   .card-grid__card-text {
-    color: var(--primary-50);
+    color: var(--card-grid-ink);
     font-size: var(--font-size-16);
     line-height: var(--line-height-24);
   }
@@ -583,7 +695,7 @@ const sectionClass = [
 
   /* Title on its own line: live h3.text-lg.font-extrabold. */
   .card-grid--plain .card-grid__title {
-    color: var(--primary-50);
+    color: var(--card-grid-ink);
     font-size: var(--font-size-18);
     font-weight: var(--font-weight-800);
     line-height: var(--line-height-24);
@@ -613,7 +725,7 @@ const sectionClass = [
   }
 
   .card-grid--title-inline .card-grid__separator {
-    color: var(--primary-50);
+    color: var(--card-grid-ink);
   }
 
   .card-grid--plain .card-grid__action {
@@ -664,7 +776,7 @@ const sectionClass = [
     display: flex;
     inline-size: var(--card-grid-logo-width);
     max-inline-size: 100%;
-    aspect-ratio: var(--card-grid-logo-ratio);
+    aspect-ratio: var(--card-grid-media-ratio);
     overflow: hidden;
     border-radius: var(--radius-base);
   }
@@ -680,7 +792,7 @@ const sectionClass = [
      specificity and sets 18px / 1.5, so 18px is what renders (checked
      Dec 2026 on adventure-parks-software). */
   .card-grid--story .card-grid__title {
-    color: var(--primary-50);
+    color: var(--card-grid-ink);
     font-size: var(--font-size-18);
     font-weight: var(--font-weight-800);
     line-height: var(--line-height-24);
@@ -695,6 +807,131 @@ const sectionClass = [
     display: flex;
   }
 
+  /* Quote (live solutions pages): 16px between the quote and the name, 12px
+     under the caption when there is no link (live's empty last grid row).
+     Without a logo the same 12px sits above the quote. */
+  .card-grid__quote {
+    margin: 0;
+  }
+
+  .card-grid--story .card-grid__quote {
+    gap: calc(var(--spacing-4) * var(--phone-rem-scale));
+  }
+
+  .card-grid--story .card-grid__quote:first-child {
+    padding-block-start: calc(var(--spacing-3) * var(--phone-rem-scale));
+  }
+
+  .card-grid--story .card-grid__quote:last-child {
+    padding-block-end: calc(var(--spacing-3) * var(--phone-rem-scale));
+  }
+
+  .card-grid__blockquote {
+    display: grid;
+    gap: var(--spacing-2);
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .card-grid__quoter {
+    display: grid;
+    color: var(--card-grid-ink);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    overflow-wrap: break-word;
+  }
+
+  .card-grid__quoter-name {
+    font-weight: var(--font-weight-600);
+  }
+
+  /* ─── Image style ─────────────────────────────────────────────────────────
+     Live "Built for your needs" on the solutions pages: 32px under the
+     heading block and between cards (28.4px on phones); each card has a
+     32px radius and the "onlight" shadow, a 416 x 220 picture, then 16px to
+     the title. Text is inset 48px (32px on phones and narrow cards) with 8px
+     above, 8px between title and text, 24px to the link and 32px under it. */
+  .card-grid--image {
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale));
+  }
+
+  @media (min-width: 768px) {
+    .card-grid--image .card-grid__text :global(p) {
+      font-size: var(--font-size-16);
+    }
+  }
+
+  .card-grid--image .card-grid__list {
+    --card-grid-row-gap: calc(var(--spacing-8) * var(--phone-rem-scale));
+    --card-grid-col-gap: var(--spacing-8);
+
+    justify-content: flex-start;
+  }
+
+  .card-grid--image .card-grid__card {
+    --card-grid-inset: var(--spacing-8);
+
+    gap: calc(var(--spacing-4) * var(--phone-rem-scale));
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background-color: var(--neutral-white);
+    box-shadow: var(--shadown-onlight);
+  }
+
+  .card-grid--image.card-grid--dark .card-grid__card {
+    background-color: var(--primary-60);
+  }
+
+  @container (min-width: 62rem) {
+    .card-grid--image .card-grid__card {
+      --card-grid-inset: var(--spacing-12);
+    }
+  }
+
+  .card-grid--image .card-grid__media {
+    aspect-ratio: var(--card-grid-media-ratio);
+    overflow: hidden;
+  }
+
+  .card-grid--image .card-grid__image {
+    object-fit: cover;
+  }
+
+  .card-grid--image .card-grid__content {
+    gap: calc(var(--spacing-2) * var(--phone-rem-scale));
+    padding-block: calc(var(--spacing-2) * var(--phone-rem-scale));
+    padding-inline: var(--card-grid-inset);
+  }
+
+  /* No picture, or no link: the card's own edge space. */
+  .card-grid--image .card-grid__content:first-child {
+    padding-block-start: var(--spacing-8);
+  }
+
+  .card-grid--image .card-grid__content:last-child {
+    padding-block-end: var(--spacing-8);
+  }
+
+  .card-grid--image .card-grid__title {
+    color: var(--card-grid-ink);
+    font-size: calc(var(--font-size-24) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-600);
+    line-height: calc(var(--line-height-text-2xl) * var(--phone-rem-scale));
+    letter-spacing: normal;
+    text-wrap: wrap;
+  }
+
+  .card-grid--image .card-grid__card-text {
+    line-height: var(--line-height-snug);
+  }
+
+  .card-grid--image .card-grid__action {
+    margin-block-start: auto;
+    padding-inline: var(--card-grid-inset);
+    padding-block-end: calc(var(--spacing-8) * var(--phone-rem-scale));
+  }
+
   @media (forced-colors: active) {
     .card-grid--story .card-grid__card {
       border-inline-start-color: CanvasText;
@@ -702,9 +939,9 @@ const sectionClass = [
   }
 
   /* ─── Focus ───────────────────────────────────────────────────────────────
-     Navy ring, visible on every background option. */
+     Navy ring on light backgrounds and white cards, white on dark ones. */
   .card-grid :global(a:focus-visible) {
-    outline: 2px solid var(--primary-50);
+    outline: 2px solid var(--card-grid-ink);
     outline-offset: 2px;
   }
 
@@ -714,8 +951,14 @@ const sectionClass = [
     text-align: center;
   }
 
+  .card-grid--image :global(.btn) {
+    white-space: normal;
+    text-align: start;
+  }
+
   @media (forced-colors: active) {
-    .card-grid--card .card-grid__card {
+    .card-grid--card .card-grid__card,
+    .card-grid--image .card-grid__card {
       border: 1px solid CanvasText;
     }
   }

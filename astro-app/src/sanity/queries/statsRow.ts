@@ -4,8 +4,14 @@ import groq from 'groq'
 export const statsRowFields = groq`
   _type,
   _key,
+  layout,
   theme,
   background,
+  backgroundImage {
+    asset->{ _id, url, metadata { dimensions { width, height } } },
+    crop,
+    hotspot
+  },
   paddingTop,
   paddingBottom,
   noSpaceAboveOnPhones,

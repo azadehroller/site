@@ -11,6 +11,7 @@ export const featureSliderFields = groq`
   heading,
   text,
   background,
+  headingSize,
   textSize,
   slidesGap,
   paddingTop,

@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from 'astrobook';
 import FeatureSliderBlock from '@components/FeatureSliderBlock.astro';
 import {
+  enterpriseSliderProps,
   guestFeedbackSliderProps,
   mobileOrderingSliderProps,
   multiVenueSliderProps,
@@ -82,4 +83,12 @@ export const LightBlue: Story = {
 /** Pale blue band (#EDF4FF, live FEC ticketing) with the medium 40px gap (live trampoline ticketing). */
 export const PaleBlueMediumGap: Story = {
   args: { ...posSliderProps, _key: 'paleBlue', background: 'paleBlue', slidesGap: 'medium' },
+};
+
+/**
+ * Live /solutions/enterprise: dark blue (#032663), medium heading, white text
+ * and links, red tab titles. The eyebrow is light blue (live: red, 3.8:1).
+ */
+export const DarkBlue: Story = {
+  args: enterpriseSliderProps,
 };

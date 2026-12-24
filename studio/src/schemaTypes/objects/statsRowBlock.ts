@@ -3,9 +3,13 @@ import {BarChartIcon} from '@sanity/icons/BarChart'
 import {
   STATS_ROW_BACKGROUNDS,
   STATS_ROW_DEFAULTS,
+  STATS_ROW_LAYOUTS,
   STATS_ROW_LIMITS,
   STATS_ROW_PADDINGS,
   STATS_ROW_THEMES,
+  resolveStatsRowLayout,
+  resolveStatsRowTheme,
+  statsRowAllowsBackgroundImage,
   toSanityList,
 } from '../../../../astro-app/src/components/statsRow/options'
 import {ThemeAwareStatsRowBackgroundInput} from '../../components/ThemeAwareOptionsInput'
@@ -14,11 +18,25 @@ const BACKGROUND_LABELS: Record<string, string> = Object.fromEntries(
   STATS_ROW_BACKGROUNDS.map(({title, value}) => [value, title]),
 )
 
+type StatsRowParent = {layout?: string; theme?: string; background?: string} | undefined
+
+const isStacked = (parent: unknown) =>
+  resolveStatsRowLayout((parent as StatsRowParent)?.layout) === 'stackedRight'
+
+const allowsBackgroundImage = (parent: unknown) => {
+  const {layout, theme, background} = (parent as StatsRowParent) ?? {}
+  return statsRowAllowsBackgroundImage(
+    resolveStatsRowLayout(layout),
+    resolveStatsRowTheme(theme, background),
+  )
+}
+
 /**
  * Stats Row: 2 to 4 stats, each a typed figure over a short label (live
  * roller.software/get-started stats row). No heading. Numbers are text, so
  * editors type them exactly as shown ("1.5x larger", "-40%"). Colours and
- * spacing use the same constrained lists as the other new blocks.
+ * spacing use the same constrained lists as the other new blocks. The stacked
+ * layout is the "$5B transactions" section of the live /solutions pages.
  */
 export default defineType({
   name: 'statsRowBlock',
@@ -70,6 +88,20 @@ export default defineType({
         Rule.required().min(STATS_ROW_LIMITS.itemsMin).max(STATS_ROW_LIMITS.itemsMax),
     }),
     defineField({
+      name: 'layout',
+      title: 'Layout',
+      type: 'string',
+      group: 'layout',
+      description:
+        'Side by side: one centred row on wide screens. Stacked, right half: a left-aligned list with thin lines, on the right from tablet and full width on phones (solution pages, over the globe).',
+      options: {
+        list: toSanityList(STATS_ROW_LAYOUTS),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: STATS_ROW_DEFAULTS.layout,
+    }),
+    defineField({
       name: 'theme',
       title: 'Theme',
       type: 'string',
@@ -89,7 +121,7 @@ export default defineType({
       type: 'string',
       group: 'layout',
       description:
-        'Soft blue (#EBF2FE) is the colour of the stats row on the live Get Started page. Light blue (#F5F8FF) is the paler one used by the sections above it.',
+        'Soft blue (#EBF2FE) is the colour of the stats row on the live Get Started page. Light blue (#F5F8FF) is the paler one used by the sections above it. Solution pages use Pale blue, Bright blue or Blue to red under the hero. Stacked layout: figures are blue on Dark blue and on light backgrounds, white on the others.',
       options: {
         list: toSanityList(STATS_ROW_BACKGROUNDS),
         layout: 'radio',
@@ -97,6 +129,16 @@ export default defineType({
       initialValue: STATS_ROW_DEFAULTS.background,
       validation: (Rule) => Rule.required(),
       components: {input: ThemeAwareStatsRowBackgroundInput},
+    }),
+    defineField({
+      name: 'backgroundImage',
+      title: 'Background image',
+      type: 'image',
+      group: 'layout',
+      description:
+        'Optional decoration behind the stacked figures, e.g. the globe (1920 x 728). Use a dark picture that is plain on the right, where the text sits, with the Dark blue background.',
+      options: {hotspot: true},
+      hidden: ({parent}) => !allowsBackgroundImage(parent),
     }),
     defineField({
       name: 'paddingTop',
@@ -129,6 +171,7 @@ export default defineType({
       group: 'layout',
       description:
         'Below 768px wide the stats start right under the section above, as on the live page (each stat has its own padding).',
+      hidden: ({parent}) => isStacked(parent),
       initialValue: STATS_ROW_DEFAULTS.noSpaceAboveOnPhones,
     }),
   ],

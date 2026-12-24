@@ -3,6 +3,7 @@ import {ImagesIcon} from '@sanity/icons/Images'
 import {
   FEATURE_SLIDER_BACKGROUNDS,
   FEATURE_SLIDER_DEFAULTS,
+  FEATURE_SLIDER_HEADING_SIZES,
   FEATURE_SLIDER_LIMITS,
   FEATURE_SLIDER_PADDINGS,
   FEATURE_SLIDER_SLIDES_GAPS,
@@ -21,7 +22,8 @@ const LINK_PATTERN = /^(\/(?![/\\])\S*|https?:\/\/\S+)$/
  * guest-feedback-software, mobile-food-and-beverage-ordering,
  * multi-venue-management). Eyebrow, H2 and text, then 2 or 3 wide images
  * that crossfade every 5 seconds, each with a tab under the slider (title,
- * text and an arrow link). Feature pages only.
+ * text and an arrow link). Also on the industry sub-pages and, on dark blue,
+ * the live solution pages.
  */
 export default defineType({
   name: 'featureSliderBlock',
@@ -161,6 +163,19 @@ export default defineType({
         direction: 'horizontal',
       },
       initialValue: FEATURE_SLIDER_DEFAULTS.background,
+    }),
+    defineField({
+      name: 'headingSize',
+      title: 'Heading size',
+      type: 'string',
+      group: 'layout',
+      description: 'Heading and eyebrow. Medium is the size on the live Enterprise and Multi-venue pages.',
+      options: {
+        list: toSanityList(FEATURE_SLIDER_HEADING_SIZES),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: FEATURE_SLIDER_DEFAULTS.headingSize,
     }),
     defineField({
       name: 'textSize',

@@ -6,6 +6,7 @@ import {
   CARD_GRID_COLUMNS,
   CARD_GRID_DEFAULTS,
   CARD_GRID_HEADING_ALIGNS,
+  CARD_GRID_HEADING_SIZES,
   CARD_GRID_LIMITS,
   CARD_GRID_LINK_STYLES,
   CARD_GRID_PADDINGS,
@@ -45,6 +46,8 @@ function cardGridBlockOf(document: unknown, path: readonly PathSegment[] | undef
   return node && typeof node === 'object' ? (node as {cardStyle?: string}) : undefined
 }
 
+const isImageStyle = (parent: unknown) => (parent as {cardStyle?: string} | undefined)?.cardStyle === 'image'
+
 const isStoryStyle = (parent: unknown) => (parent as {cardStyle?: string} | undefined)?.cardStyle === 'story'
 
 /** Plain text of a Portable Text value, for the length warning. */
@@ -67,7 +70,9 @@ function blocksText(value: unknown): string {
  * title, text and one link. Usable on any page. Live examples: the API plan
  * cards on /features/api-integrations ("White card, centred"), the OTA
  * partner list on /features/channel-management ("Plain, left aligned") and
- * the two customer stories on the industry pages ("Story").
+ * the two customer stories on the industry pages ("Story"), and on the
+ * solution pages the value cards ("Image card") and customer quotes ("Story"
+ * with a quoter name).
  */
 export default defineType({
   name: 'cardGridBlock',
@@ -163,10 +168,10 @@ export default defineType({
           fields: [
             defineField({
               name: 'image',
-              title: 'Icon or logo',
+              title: 'Icon, logo or picture',
               type: 'image',
               description:
-                'Optional. Shown in a 64 x 64 box; square SVG or PNG works best. Story style: the customer logo, in a 148 x 80 box. Use the same kind of image on every card.',
+                'Optional. Shown in a 64 x 64 box; square SVG or PNG works best. Story style: the customer logo, in a 148 x 80 box. Image card: a wide picture across the top of the card, 832 x 440 or larger (shown at 416 x 220). Use the same kind of image on every card.',
               options: {hotspot: true},
               fields: [
                 defineField({
@@ -189,7 +194,7 @@ export default defineType({
               name: 'title',
               title: 'Title',
               type: 'string',
-              description: `Shown as an H3, e.g. "API Lite" or "Viator" (up to ${CARD_GRID_LIMITS.titleMax} characters). Story style: the headline, e.g. "TreeClimb automates 90% of transactions…" (up to ${CARD_GRID_LIMITS.storyTitleMax}).`,
+              description: `Shown as an H3, e.g. "API Lite" or "Viator" (up to ${CARD_GRID_LIMITS.titleMax} characters). Story style: the headline, e.g. "TreeClimb automates 90% of transactions…" or a customer quote (up to ${CARD_GRID_LIMITS.storyTitleMax}). With a quoter name it is shown as a quotation, not a heading.`,
               validation: (Rule) =>
                 Rule.required().custom((value: string | undefined, context) => {
                   const block = cardGridBlockOf(context.document, context.path as PathSegment[] | undefined)
@@ -209,6 +214,32 @@ export default defineType({
                 Rule.max(CARD_GRID_LIMITS.cardTextRecommendedMax).warning(
                   `Keep it under ${CARD_GRID_LIMITS.cardTextRecommendedMax} characters.`,
                 ),
+            }),
+            defineField({
+              name: 'quoterName',
+              title: 'Quoter name',
+              type: 'string',
+              description: 'Optional. Who said it, e.g. "Elyss Larkham". The title is then a customer quote.',
+              hidden: ({document, path}) =>
+                !isStoryStyle(cardGridBlockOf(document, path as PathSegment[])),
+              validation: (Rule) =>
+                Rule.max(CARD_GRID_LIMITS.quoterNameMax).custom((value, context) => {
+                  const parent = context.parent as {quoterPosition?: string} | undefined
+                  // Both fields are hidden outside the Story style, so don't block publishing there.
+                  const block = cardGridBlockOf(context.document, (context.path ?? []) as PathSegment[])
+                  return isStoryStyle(block) && parent?.quoterPosition && !value
+                    ? 'Add a name: the position is only shown under a name.'
+                    : true
+                }),
+            }),
+            defineField({
+              name: 'quoterPosition',
+              title: 'Quoter position',
+              type: 'string',
+              description: 'Optional. Role and company, e.g. "General Manager, THE LUME". Shown under the name.',
+              hidden: ({document, path}) =>
+                !isStoryStyle(cardGridBlockOf(document, path as PathSegment[])),
+              validation: (Rule) => Rule.max(CARD_GRID_LIMITS.quoterPositionMax),
             }),
             defineField({
               name: 'link',
@@ -288,7 +319,7 @@ export default defineType({
       type: 'string',
       group: 'layout',
       description:
-        'White card: rounded white cards, everything centred (API plans). Plain: no card, left aligned, image in a light blue tile (OTA partners). Story: red rule on the left, customer logo, bold headline and a link with a red arrow (industry pages; use 2 per row and left heading alignment).',
+        'White card: rounded white cards, everything centred (API plans). Plain: no card, left aligned, image in a light blue tile (OTA partners). Story: red rule on the left, customer logo, bold headline and a link with a red arrow (industry pages; use 2 per row and left heading alignment); add a quoter name for a customer quote. Image card: a wide picture on top, title, text and a text link, on a white card or a navy one on dark blue (solution pages; use 3 per row and left heading alignment).',
       options: {
         list: toSanityList(CARD_GRID_CARD_STYLES),
         layout: 'radio',
@@ -314,8 +345,8 @@ export default defineType({
       title: 'Link style',
       type: 'string',
       group: 'layout',
-      description: 'How every card link looks. Story cards always use a navy link with a red arrow circle.',
-      hidden: ({parent}) => (parent as {cardStyle?: string} | undefined)?.cardStyle === 'story',
+      description: 'How every card link looks. Story cards always use a link with a red arrow circle, image cards a text link with a small arrow.',
+      hidden: ({parent}) => isStoryStyle(parent) || isImageStyle(parent),
       options: {
         list: toSanityList(CARD_GRID_LINK_STYLES),
         layout: 'radio',
@@ -328,7 +359,7 @@ export default defineType({
       title: 'Cards per row',
       type: 'string',
       group: 'layout',
-      description: 'On wide screens. Tablets show 2 and phones 1. A short last row is centred for white cards. Story cards: 2.',
+      description: 'On wide screens. Tablets show 2 and phones 1. A short last row is centred for white cards. Story cards: 2. Image cards: 3.',
       options: {
         list: toSanityList(CARD_GRID_COLUMNS),
         layout: 'radio',
@@ -339,7 +370,9 @@ export default defineType({
         Rule.custom((value: string | undefined, context) =>
           isStoryStyle(context.parent) && (value ?? CARD_GRID_DEFAULTS.columns) !== '2'
             ? 'Story cards are designed two per row (live industry pages).'
-            : true,
+            : isImageStyle(context.parent) && (value ?? CARD_GRID_DEFAULTS.columns) === '4'
+              ? 'Image cards are designed three per row (live solution pages); four leaves little room for text.'
+              : true,
         ).warning(),
     }),
     defineField({
@@ -360,6 +393,19 @@ export default defineType({
             ? 'Story cards are designed with the heading on the left (live industry pages).'
             : true,
         ).warning(),
+    }),
+    defineField({
+      name: 'headingSize',
+      title: 'Heading size',
+      type: 'string',
+      group: 'layout',
+      description: 'Heading and eyebrow. Medium is the size above the image cards on the live Enterprise and Multi-venue pages.',
+      options: {
+        list: toSanityList(CARD_GRID_HEADING_SIZES),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: CARD_GRID_DEFAULTS.headingSize,
     }),
     defineField({
       name: 'background',

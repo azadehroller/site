@@ -34,7 +34,9 @@ import {
   FEATURE_SLIDER_DEFAULTS,
   FEATURE_SLIDER_LABELS,
   FEATURE_SLIDER_TIMING,
+  isFeatureSliderDarkBackground,
   resolveFeatureSliderBackground,
+  resolveFeatureSliderHeadingSize,
   resolveFeatureSliderPadding,
   resolveFeatureSliderSlidesGap,
   resolveFeatureSliderTextSize,
@@ -49,6 +51,7 @@ const {
   text,
   slides: rawSlides,
   background: rawBackground,
+  headingSize: rawHeadingSize,
   textSize: rawTextSize,
   slidesGap: rawSlidesGap,
   paddingTop: rawPaddingTop,
@@ -58,6 +61,8 @@ const {
 } = Astro.props;
 
 const background = resolveFeatureSliderBackground(cleanStega(rawBackground));
+const isDark = isFeatureSliderDarkBackground(background);
+const headingSize = resolveFeatureSliderHeadingSize(cleanStega(rawHeadingSize));
 const textSize = resolveFeatureSliderTextSize(cleanStega(rawTextSize));
 const slidesGap = resolveFeatureSliderSlidesGap(cleanStega(rawSlidesGap));
 const paddingTop = resolveFeatureSliderPadding(cleanStega(rawPaddingTop) || FEATURE_SLIDER_DEFAULTS.paddingTop);
@@ -120,10 +125,14 @@ function slideInfo(slideKey: string | undefined, field?: string): SanityEditInfo
 const sectionClass = [
   'feature-slider',
   `bg-${background}`,
+  isDark && 'feature-slider--dark',
+  `feature-slider--heading-${headingSize}`,
   `feature-slider--text-${textSize}`,
   `pt-${paddingTop}`,
   `pb-${paddingBottom}`,
-].join(' ');
+]
+  .filter(Boolean)
+  .join(' ');
 ---
 
 {hasHeading && total > 0 && (
@@ -234,7 +243,7 @@ const sectionClass = [
                   label={slide.linkLabel}
                   href={slide.safeLink}
                   kind="ghost"
-                  tone="navy"
+                  tone={isDark ? 'white' : 'navy'}
                   icon="outsideTrailing"
                   iconTone="red"
                   describedBy={slide.titleId}
@@ -392,16 +401,19 @@ const sectionClass = [
   /* ─── Section ─────────────────────────────────────────────────────────────
      Live: .s-layout section padding, 48px on phones and 80px from 768px (as
      the industry selector), row background #EBF2FE, #F5F8FF (industry
-     sub-pages) or none.
+     sub-pages), #032663 (solutions pages) or none.
      Container: max 1312px with 32px side padding, 48px from 721px, none from
      1440px (same as the other new blocks), done with padding so no wrapper
      element is needed. */
   .feature-slider {
     --feature-slider-gutter: var(--spacing-8);
+    --feature-slider-ink: var(--primary-50);
+    --feature-slider-eyebrow: var(--secondary-50);
+    --feature-slider-track: var(--neutral-30);
 
     padding-block: var(--spacing-12);
     padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--feature-slider-gutter));
-    color: var(--primary-50);
+    color: var(--feature-slider-ink);
     font-family: var(--font-family-brand);
   }
 
@@ -409,6 +421,15 @@ const sectionClass = [
   .feature-slider.bg-paleBlue  { background-color: var(--blue-96); }
   .feature-slider.bg-lightBlue { background-color: var(--blue-99); }
   .feature-slider.bg-white     { background-color: var(--neutral-white); }
+  .feature-slider.bg-darkBlue  { background-color: var(--primary-60); }
+
+  /* Live solutions pages: white text and links, #F5F8FF bars. The eyebrow is
+     light blue (7.7:1) instead of live's red (3.8:1, too low for 16px). */
+  .feature-slider--dark {
+    --feature-slider-ink: var(--neutral-white);
+    --feature-slider-eyebrow: var(--primary-20);
+    --feature-slider-track: var(--blue-99);
+  }
 
   @media (min-width: 721px) {
     .feature-slider {
@@ -450,7 +471,7 @@ const sectionClass = [
 
   /* Live .eyebrow: 18px, 800, uppercase, red. */
   .feature-slider__eyebrow {
-    color: var(--secondary-50);
+    color: var(--feature-slider-eyebrow);
     font-size: var(--font-size-18);
     font-weight: var(--font-weight-800);
     line-height: var(--line-height-24);
@@ -465,6 +486,23 @@ const sectionClass = [
     line-height: var(--line-height-20);
     letter-spacing: var(--letter-spacing-snug);
     text-wrap: wrap;
+  }
+
+  /* Medium: live solutions pages, h3 40px / 50px (25.6px / 32px on phones)
+     under a 16px / 22px eyebrow. */
+  .feature-slider--heading-medium .feature-slider__eyebrow {
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    line-height: var(--line-height-snug);
+  }
+
+  .feature-slider--heading-medium .feature-slider__heading {
+    font-size: calc(var(--font-size-29) * var(--phone-rem-scale));
+  }
+
+  @media (min-width: 768px) {
+    .feature-slider--heading-medium .feature-slider__heading {
+      font-size: var(--font-size-40);
+    }
   }
 
   /* Live .text-base (pos): 16px / 24px. .text-lg (guest-feedback-software):
@@ -609,7 +647,7 @@ const sectionClass = [
     display: block;
     block-size: var(--spacing-1);
     overflow: hidden;
-    background-color: var(--neutral-30);
+    background-color: var(--feature-slider-track);
   }
 
   .feature-slider__progress::before {
@@ -649,6 +687,13 @@ const sectionClass = [
     overflow-wrap: break-word;
   }
 
+  /* Red on #032663 is 3.8:1, enough for large text only: keep 24px on phones
+     (live 21px). */
+  .feature-slider--dark .feature-slider__title {
+    font-size: var(--font-size-24);
+    line-height: var(--line-height-text-2xl);
+  }
+
   /* The title button looks like live's text; its ::after covers the whole
      tab (bar, title, text), the click area of live's pagination bullet. */
   .feature-slider__pick {
@@ -674,14 +719,14 @@ const sectionClass = [
   }
 
   .feature-slider__pick:focus-visible::after {
-    outline: 2px solid var(--primary-50);
+    outline: 2px solid var(--feature-slider-ink);
     outline-offset: 4px;
   }
 
   /* Live .pag-text: text-base (16px / 24px), navy. */
   .feature-slider__item-text {
     margin: 0;
-    color: var(--primary-50);
+    color: var(--feature-slider-ink);
     font-size: var(--font-size-16);
     line-height: var(--line-height-24);
     overflow-wrap: break-word;
@@ -701,6 +746,11 @@ const sectionClass = [
 
   .feature-slider__toggle:focus-visible {
     outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  .feature-slider--dark .feature-slider__link :global(a:focus-visible) {
+    outline: 2px solid var(--neutral-white);
     outline-offset: 2px;
   }
 

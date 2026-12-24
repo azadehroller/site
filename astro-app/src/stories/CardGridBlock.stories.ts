@@ -3,6 +3,8 @@ import CardGridBlock from '@components/CardGridBlock.astro';
 import {
   adventureParksStoriesCardGridProps,
   apiPlansCardGridProps,
+  enterpriseQuotesProps,
+  enterpriseValueCardsProps,
   otaPartnersCardGridProps,
 } from './cardGrid/fixtures';
 
@@ -116,4 +118,76 @@ export const StoriesLongCopy: Story = {
       link: { label: 'Die ganze Geschichte lesen', href: card.link?.href },
     })),
   },
+};
+
+/**
+ * Live /solutions/enterprise "Built for your needs": image cards (#032663) on
+ * dark blue (#011840), medium heading, white text and chevron links. 3 per
+ * row from 56rem of block width, 2 from 36rem, 1 on phones.
+ */
+export const ImageCardsDark: Story = {
+  args: enterpriseValueCardsProps,
+};
+
+/** Live /solutions/grow-your-business look: white image cards on soft blue, normal heading. The second card has no link. */
+export const ImageCardsLight: Story = {
+  args: {
+    ...enterpriseValueCardsProps,
+    _key: 'imageCardsLight',
+    headingSize: 'normal',
+    background: 'softBlue',
+    cards: enterpriseValueCardsProps.cards?.map((card, index) => (index === 1 ? { ...card, link: null } : card)),
+  },
+};
+
+/** Image cards with a missing picture, and German-length titles and links. */
+export const ImageCardsLongCopy: Story = {
+  args: {
+    ...enterpriseValueCardsProps,
+    _key: 'imageCardsLongCopy',
+    cards: enterpriseValueCardsProps.cards?.map((card, index) => ({
+      ...card,
+      image: index === 0 ? null : card.image,
+      title: `${card.title} – Benutzerfreundlichkeit für Freizeiteinrichtungen`,
+      link: { label: 'Erfahren Sie mehr über die Plattform', href: card.link?.href },
+    })),
+  },
+};
+
+/**
+ * Live /solutions/enterprise customer quotes: story style with a quoter name
+ * and position on dark blue. The quote is a blockquote with a caption.
+ */
+export const QuotesDark: Story = {
+  args: enterpriseQuotesProps,
+};
+
+/** Quotes on soft blue (live multi-venue and grow-your-business). First card: no logo, with a link; second: no position. */
+export const QuotesLight: Story = {
+  args: {
+    ...enterpriseQuotesProps,
+    _key: 'quotesLight',
+    background: 'softBlue',
+    paddingBottom: 'default',
+    cards: enterpriseQuotesProps.cards?.map((card, index) =>
+      index === 0
+        ? { ...card, image: null, link: { label: 'Read the full story', href: '/customers/stories' } }
+        : { ...card, image: adventureParksStoriesCardGridProps.cards?.[1]?.image, quoterPosition: undefined },
+    ),
+  },
+};
+
+/** Industry stories on dark blue: headline and link turn white. */
+export const StoriesDark: Story = {
+  args: { ...adventureParksStoriesCardGridProps, _key: 'storiesDark', background: 'darkBlue', paddingBottom: 'default' },
+};
+
+/** Plain style on dark blue: white text and links, the logo tiles stay light. */
+export const PlainDark: Story = {
+  args: { ...otaPartnersCardGridProps, _key: 'plainDark', background: 'darkBlue', paddingTop: 'default' },
+};
+
+/** White cards on dark blue keep their navy text. */
+export const WhiteCardsDark: Story = {
+  args: { ...apiPlansCardGridProps, _key: 'whiteCardsDark', background: 'darkBlue', linkStyle: 'arrow' },
 };

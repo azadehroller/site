@@ -39,12 +39,28 @@ export const FEATURE_SLIDER_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
  * blue (`--blue-96`) is that exact #EDF4FF, for the FEC ticketing sub-page.
  * guest-feedback-software has no row background (white). Light blue
  * (`--blue-99`, #F5F8FF) is the slider band on the live industry sub-pages.
+ * Dark blue (`--primary-60`, #032663) is the live /solutions/enterprise and
+ * /solutions/multi-venue band: white text, red tab titles.
  */
 export const FEATURE_SLIDER_BACKGROUNDS = [
   { title: 'Soft blue (#EBF2FE)', value: 'softBlue' },
   { title: 'Pale blue (#EDF4FF)', value: 'paleBlue' },
   { title: 'Light blue (#F5F8FF)', value: 'lightBlue' },
   { title: 'White', value: 'white' },
+  { title: 'Dark blue (#032663), white text', value: 'darkBlue' },
+] as const;
+
+/** Backgrounds that switch the block to white text, links and focus rings. */
+const FEATURE_SLIDER_DARK_BACKGROUNDS: readonly string[] = ['darkBlue'];
+
+/**
+ * Size of the H2 and its eyebrow. Normal: live feature pages (48px, 28px on
+ * phones; 18px eyebrow). Medium: live /solutions pages (40px, 26px on phones;
+ * 16px eyebrow).
+ */
+export const FEATURE_SLIDER_HEADING_SIZES = [
+  { title: 'Normal (48px)', value: 'normal' },
+  { title: 'Medium (40px)', value: 'medium' },
 ] as const;
 
 /** Text under the heading: live `text-base` (pos) or `text-lg` (guest-feedback-software). */
@@ -97,6 +113,7 @@ export const FEATURE_SLIDER_LABELS = {
 
 export const FEATURE_SLIDER_DEFAULTS = {
   background: 'softBlue',
+  headingSize: 'normal',
   textSize: 'large',
   slidesGap: 'large',
   paddingTop: 'default',
@@ -104,6 +121,7 @@ export const FEATURE_SLIDER_DEFAULTS = {
 } as const;
 
 export type FeatureSliderBackground = OptionValue<typeof FEATURE_SLIDER_BACKGROUNDS>;
+export type FeatureSliderHeadingSize = OptionValue<typeof FEATURE_SLIDER_HEADING_SIZES>;
 export type FeatureSliderTextSize = OptionValue<typeof FEATURE_SLIDER_TEXT_SIZES>;
 export type FeatureSliderSlidesGap = OptionValue<typeof FEATURE_SLIDER_SLIDES_GAPS>;
 export type FeatureSliderPadding = StandaloneTwoColumnPadding;
@@ -118,6 +136,12 @@ function resolveOption<T extends readonly { value: string }[]>(
 
 export const resolveFeatureSliderBackground = (value: string | null | undefined): FeatureSliderBackground =>
   resolveOption(FEATURE_SLIDER_BACKGROUNDS, value, FEATURE_SLIDER_DEFAULTS.background);
+
+export const isFeatureSliderDarkBackground = (background: FeatureSliderBackground): boolean =>
+  FEATURE_SLIDER_DARK_BACKGROUNDS.includes(background);
+
+export const resolveFeatureSliderHeadingSize = (value: string | null | undefined): FeatureSliderHeadingSize =>
+  resolveOption(FEATURE_SLIDER_HEADING_SIZES, value, FEATURE_SLIDER_DEFAULTS.headingSize);
 
 export const resolveFeatureSliderTextSize = (value: string | null | undefined): FeatureSliderTextSize =>
   resolveOption(FEATURE_SLIDER_TEXT_SIZES, value, FEATURE_SLIDER_DEFAULTS.textSize);

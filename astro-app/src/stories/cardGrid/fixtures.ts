@@ -133,3 +133,88 @@ export const adventureParksStoriesCardGridProps: CardGridProps = {
   paddingTop: 'default',
   paddingBottom: 'none',
 };
+
+const HUBFS = 'https://www.roller.software/hubfs';
+
+/** Live 416 x 220 card picture. Decorative: the title names the card. */
+const cardPicture = (file: string) => ({
+  asset: { url: `${HUBFS}/${file}`, metadata: { dimensions: { width: 416, height: 220 } } },
+  alt: '',
+});
+
+/** Live roller.software/solutions/enterprise "Built for your needs" (read 2026-12-24). */
+export const enterpriseValueCardsProps: CardGridProps = {
+  _key: 'enterpriseValueCards',
+  eyebrow: 'One unified system',
+  heading: 'Built for your needs',
+  text: [
+    paragraph(
+      'enterpriseValueText',
+      'Discover how ROLLER helps enterprises create joy at scale and exceed expectations with ease.',
+    ),
+  ],
+  cards: [
+    {
+      _key: 'utility',
+      image: cardPicture('more-than-a-utility.png'),
+      title: 'More than a utility',
+      text: 'Our open API means no dead ends—your options are limitless for creating seamless, customized experiences.',
+      link: { label: 'Learn more', href: '/features/api-integrations' },
+    },
+    {
+      _key: 'innovation',
+      image: cardPicture('innovation-for-modern-enterprises.png'),
+      title: 'Innovation for modern enterprises',
+      text: 'Experience an agile and thoughtful roadmap shaped by your needs and industry trends.',
+      link: { label: 'Learn more', href: '/blog/tag/product-updates' },
+    },
+    {
+      _key: 'user',
+      image: cardPicture('boost-revenue.png'),
+      title: 'Tech that puts the user first',
+      text: 'Easy to use for staff and frictionless for guests, resulting in less admin and more smiles.',
+      link: { label: 'Learn more', href: '/blog/case-study-lost-island' },
+    },
+  ],
+  cardStyle: 'image',
+  columns: '3',
+  headingAlign: 'left',
+  headingSize: 'medium',
+  background: 'darkBlue',
+};
+
+/** Live roller.software/solutions/enterprise "Happier guests = happier operators". */
+export const enterpriseQuotesProps: CardGridProps = {
+  _key: 'enterpriseQuotes',
+  eyebrow: 'See what other operators have to say',
+  heading: 'Happier guests = happier operators',
+  text: [
+    paragraph(
+      'enterpriseQuotesText',
+      'The proof of ROLLER’s powerful platform and simplified operations are in the smiles we help create and the growth we unlock for enterprises and franchises around the world.',
+    ),
+  ],
+  cards: [
+    {
+      _key: 'oakvale',
+      image: { ...storyLogo('Oakvale@2x.png'), alt: '' },
+      title:
+        'Going from the previous reservations system to ROLLER, our wildlife encounters were up 300% in the first six months.',
+      quoterName: 'Elyss Larkham',
+      quoterPosition: 'Business Development Manager, Oakvale Wildlife Park',
+    },
+    {
+      _key: 'lume',
+      image: { ...storyLogo('The-Lume-on-dark.png'), alt: '' },
+      title:
+        "We have rich data coming through, which is invaluable in assessing the impact of our campaigns. It's gone a long way in shaping our advertising spend.",
+      quoterName: 'Josh Ogilvie',
+      quoterPosition: 'General Manager, THE LUME',
+    },
+  ],
+  cardStyle: 'story',
+  columns: '2',
+  headingAlign: 'left',
+  background: 'darkBlue',
+  paddingBottom: 'none',
+};

@@ -15,8 +15,12 @@
  *   - /industries/* "We work with the best in the business" (story style):
  *     two customer stories, each with a red rule on the left, a 148 x 80
  *     logo, an extra-bold headline and a navy link with a red arrow circle.
+ *   - /solutions/* "Built for your needs" (image style): a wide image on top
+ *     of a rounded card, title, text and a chevron link; and "Happier guests =
+ *     happier operators" (story style with a quoter): logo, quote, name and
+ *     position.
  *
- * Every visual difference between the two is a constrained choice here, so
+ * Every visual difference between them is a constrained choice here, so
  * editors pick a style and never set colours or sizes.
  *
  * Section spacing reuses the Standalone Two Column steps (default 80px,
@@ -45,11 +49,16 @@ export const CARD_GRID_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
  *   (contained), an 18px extra-bold headline and a navy link with a red
  *   arrow circle (live industry proof strip, quote module). Without a logo
  *   the headline moves to the top. The link style setting does not apply.
+ *   With a quoter name the headline is a customer quote (live /solutions).
+ * - image: 32px radius card, white (#032663 on dark blue), a 416 x 220 image
+ *   across the top, 24px title, text and a chevron link (live /solutions).
+ *   The link style setting does not apply.
  */
 export const CARD_GRID_CARD_STYLES = [
   { title: 'White card, centred', value: 'card' },
   { title: 'Plain, left aligned', value: 'plain' },
   { title: 'Story (logo, headline, link)', value: 'story' },
+  { title: 'Image card, left aligned', value: 'image' },
 ] as const;
 
 /** Cards per row on wide screens. Phones always show one, tablets two. */
@@ -63,6 +72,16 @@ export const CARD_GRID_COLUMNS = [
 export const CARD_GRID_HEADING_ALIGNS = [
   { title: 'Left', value: 'left' },
   { title: 'Centred', value: 'center' },
+] as const;
+
+/**
+ * Size of the H2 and its eyebrow. Normal: 48px (28px on phones), 18px
+ * eyebrow. Medium: 40px (26px on phones), 16px eyebrow (live
+ * /solutions/enterprise and /solutions/multi-venue value cards).
+ */
+export const CARD_GRID_HEADING_SIZES = [
+  { title: 'Normal (48px)', value: 'normal' },
+  { title: 'Medium (40px)', value: 'medium' },
 ] as const;
 
 /**
@@ -88,13 +107,17 @@ export const CARD_GRID_LINK_STYLES = [
 
 /**
  * Section backgrounds. Both live sections sit on soft blue (#EBF2FE,
- * --blue-95).
+ * --blue-95). Dark blue (#011840, --blue-10) is the live /solutions band: it
+ * switches the section to white text and links, and image cards to #032663.
  */
 export const CARD_GRID_BACKGROUNDS = [
   { title: 'Soft blue (#EBF2FE)', value: 'softBlue' },
   { title: 'Light blue (#F5F8FF)', value: 'lightBlue' },
   { title: 'White', value: 'white' },
+  { title: 'Dark blue (#011840), white text', value: 'darkBlue' },
 ] as const;
+
+const CARD_GRID_DARK_BACKGROUNDS: readonly string[] = ['darkBlue'];
 
 /** Editor limits, shared by schema validation and the component. */
 export const CARD_GRID_LIMITS = {
@@ -114,6 +137,9 @@ export const CARD_GRID_LIMITS = {
   storyTitleMax: 200,
   /** Soft limit: live's longest card text is about 110 characters. */
   cardTextRecommendedMax: 200,
+  quoterNameMax: 60,
+  /** Live's longest is 53 characters ("VP of Internal Operations, Alpha Group Altitude Parks"). */
+  quoterPositionMax: 100,
   /** Live story links reach 36 characters (skating rink: "Read more about Pigeon's Roller Rink"). */
   linkLabelMax: 40,
 } as const;
@@ -124,10 +150,14 @@ export const CARD_GRID_IMAGE_SIZE = 64;
 /** Story style logo box on live: 148 x 80, logo contained; raster files get a 2x source. */
 export const CARD_GRID_STORY_LOGO_SIZE = { width: 148, height: 80 } as const;
 
+/** Image style: the picture's shape on live (416 x 220, cropped to fill). */
+export const CARD_GRID_CARD_IMAGE_SIZE = { width: 416, height: 220 } as const;
+
 export const CARD_GRID_DEFAULTS = {
   cardStyle: 'card',
   columns: '4',
   headingAlign: 'center',
+  headingSize: 'normal',
   titlePlacement: 'above',
   linkStyle: 'button',
   background: 'softBlue',
@@ -138,6 +168,7 @@ export const CARD_GRID_DEFAULTS = {
 export type CardGridCardStyle = OptionValue<typeof CARD_GRID_CARD_STYLES>;
 export type CardGridColumns = OptionValue<typeof CARD_GRID_COLUMNS>;
 export type CardGridHeadingAlign = OptionValue<typeof CARD_GRID_HEADING_ALIGNS>;
+export type CardGridHeadingSize = OptionValue<typeof CARD_GRID_HEADING_SIZES>;
 export type CardGridTitlePlacement = OptionValue<typeof CARD_GRID_TITLE_PLACEMENTS>;
 export type CardGridLinkStyle = OptionValue<typeof CARD_GRID_LINK_STYLES>;
 export type CardGridBackground = OptionValue<typeof CARD_GRID_BACKGROUNDS>;
@@ -160,6 +191,9 @@ export const resolveCardGridColumns = (value: string | null | undefined): CardGr
 export const resolveCardGridHeadingAlign = (value: string | null | undefined): CardGridHeadingAlign =>
   resolveOption(CARD_GRID_HEADING_ALIGNS, value, CARD_GRID_DEFAULTS.headingAlign);
 
+export const resolveCardGridHeadingSize = (value: string | null | undefined): CardGridHeadingSize =>
+  resolveOption(CARD_GRID_HEADING_SIZES, value, CARD_GRID_DEFAULTS.headingSize);
+
 export const resolveCardGridTitlePlacement = (value: string | null | undefined): CardGridTitlePlacement =>
   resolveOption(CARD_GRID_TITLE_PLACEMENTS, value, CARD_GRID_DEFAULTS.titlePlacement);
 
@@ -168,5 +202,8 @@ export const resolveCardGridLinkStyle = (value: string | null | undefined): Card
 
 export const resolveCardGridBackground = (value: string | null | undefined): CardGridBackground =>
   resolveOption(CARD_GRID_BACKGROUNDS, value, CARD_GRID_DEFAULTS.background);
+
+export const isCardGridDarkBackground = (background: CardGridBackground): boolean =>
+  CARD_GRID_DARK_BACKGROUNDS.includes(background);
 
 export const resolveCardGridPadding = resolveStandaloneTwoColumnPadding;

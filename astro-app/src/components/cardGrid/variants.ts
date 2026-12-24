@@ -7,6 +7,7 @@ import type {
   CardGridCardStyle,
   CardGridColumns,
   CardGridHeadingAlign,
+  CardGridHeadingSize,
   CardGridLinkStyle,
   CardGridPadding,
   CardGridTitlePlacement,
@@ -22,13 +23,17 @@ export interface CardGridLink {
 
 export interface CardGridCard {
   _key?: string;
-  /** Icon or logo. Empty alt = decorative (the title already names it). */
+  /** Icon, logo or (image style) picture. Empty alt = decorative (the title already names it). */
   image?: StandaloneTwoColumnImage | null;
   /** Optional small line above the title. */
   label?: string;
   /** Always an H3. */
   title?: string;
   text?: string;
+  /** Story style only: who said the quote. Turns the title into a quotation. */
+  quoterName?: string;
+  /** Story style only: role and company, under the name. */
+  quoterPosition?: string;
   /** Shown only with both a label and a link. */
   link?: CardGridLink | null;
 }
@@ -45,6 +50,7 @@ export interface CardGridProps {
   cardStyle?: CardGridCardStyle;
   columns?: CardGridColumns;
   headingAlign?: CardGridHeadingAlign;
+  headingSize?: CardGridHeadingSize;
   /** Plain style only. */
   titlePlacement?: CardGridTitlePlacement;
   linkStyle?: CardGridLinkStyle;
