@@ -3,10 +3,66 @@
 - **Purpose:** show what is left to build for every single-segment URL (one slug after the domain), map each live section to a block we have or must build, and give each agent its work as copy-pasteable briefs.
 - **Inputs used:** four part analyses of live HTML fetched 2026-12-24 (A company and conversion pages, B legal, C reports and gated content, D year in review, events and webinars), the block, document, route and URL inventory, `docs/ia/crawl-inventory.csv`, `solutions-pages.md`, `industries-pages.md`, `get-started-page.md`, published Sanity data. **Sanity drafts were not read**; draft states come from project notes and repo documents. Nothing was rendered, run or submitted.
 - **Date:** 2026-12-24
-- **Status:** Planned, nothing built.
-- **Rules applied:** like-for-like (same sections, order, copy, visuals and behaviour as live). Nothing is retired. No trailing slash. All live slugs kept. /fr and /de not worked on. Partner directory (/partners, /integrations) out of scope. Blog ignored for now. Old legacy blocks are not used. Numbers are text fields. Drafts only when building; nothing published or committed without your go-ahead. Header theme comes from the per-page Header Theme field, never hard-coded.
+- **Status:** Planned. The Legals section (`legalPage`) is built in the Studio code since 2026-12-25; no pages built.
+- **Rules applied:** like-for-like (same sections, order, copy, visuals and behaviour as live). Nothing is retired. No trailing slash. All live slugs kept. /fr and /de not worked on. Partner directory (/partners, /integrations) was out of scope; both are in `partner-pages.md` since 2026-12-25, where that is an open question. Blog ignored for now. Old legacy blocks are not used. Numbers are text fields. Drafts only when building; nothing published or committed without your go-ahead. Header theme comes from the per-page Header Theme field, never hard-coded.
 
 **Summary.** 85 single-segment URLs: 60 to build, 3 partly done, 1 done, 18 redirect or 404, 2 out of scope, 1 blog (deferred). The 60 pages fall into five groups (A to E) that can each become their own document later. They need 9 new blocks (plus 1 optional), 17 extensions, and route support for `page`, `reportPage`, `eventPage` and `landingPage`. Build the solutions batches S0 to S2 first: several extensions sit on the same blocks.
+
+## 0. Where each page belongs (your decision, 2026-12-25)
+
+This section replaces the document types proposed further down wherever they differ. Groups A to E are kept only because the build batches use them.
+
+### Company pages (5)
+
+| Page | Live URL | Note |
+|---|---|---|
+| About Us | `/about-us` | Empty `page` document exists |
+| Careers | `/people-and-culture/careers-jobs` | Two-segment URL, needs its own route; tabs and a jobs widget. Not analysed in this document |
+| Our Values | `/about-us/values` | Two-segment URL, needs its own route. Not analysed in this document |
+| Security | `/security` | |
+| Modern Slavery Statements | [PDF](https://www.roller.software/hubfs/PDFs/ROLLER%20Modern%20Slavery%20Statement%20FY2025.pdf) | A footer link to a PDF, not a page |
+
+### Reports section, `reportPage` (10): "report" in the slug
+
+- `/2025-benchmark-report`
+- `/2025-pulse-report`
+- `/2025-roller-skating-trends-report`
+- `/2025-water-park-trends-report`
+- `/2026-benchmark-report`
+- `/2026-industry-benchmark-report-pre-register`
+- `/2026-pulse-report`
+- `/2027-benchmark-report`
+- `/mystery-shopper-report`
+- `/party-parent-report`
+
+`/2025-pulse-report-webinar-registration` also has "report" in its slug, but it is with the webinars.
+
+### Legals section, `legalPage` (8): "legal" or "terms" in the slug
+
+- `/advanced-channel-management-supplemental-terms`
+- `/api-terms-of-service`
+- `/capital-terms-of-service`
+- `/instant-cashout-terms-of-service`
+- `/master-terms`
+- `/roller-connect-salesforce-terms`
+- `/roller-reseller-terms-of-use`
+- `/rpp-terms`
+
+### Product section: "/product-launch" in the slug
+
+`/product-launch` and its three launch pages: see [product-pages.md](product-pages.md).
+
+### Partner pages (3)
+
+`/partner-program`, `/integrations` and `/partners`, moved out of your Company list: see [partner-pages.md](partner-pages.md).
+
+### Webinar pages (5)
+
+See [webinar-pages.md](webinar-pages.md).
+
+### Everything else
+
+33 pages wait for your decision in [others.md](others.md). Five are already placed (`/`, `/features`, `/get-started`, `/industries`, `/blog`), and 18 URLs are redirects or a 404.
 
 ## Urgent problems on the live site
 
@@ -48,95 +104,95 @@ These affect the current HubSpot site today. They are for you or Marketing to fi
 
 ### Status of every single-segment URL
 
-The batch column refers to section 9. Redirect targets are in section 2.
+The Section column is your sorting of 2026-12-25 (section 0). The batch column refers to section 9. Redirect targets are in section 2.
 
-| URL | Crawl ID | Status | Group | Batch |
-|---|---|---|---|---|
-| `/` | URL-0001 | Partly done | - | CO-00 |
-| `/2023-rollup` | URL-0002 | To build | D | CO-22 |
-| `/2024-rollup` | URL-0003 | To build | D | CO-22 |
-| `/2025-benchmark-report` | URL-0004 | To build | C | CO-11 |
-| `/2025-pulse-report` | URL-0005 | To build | C | CO-11 |
-| `/2025-pulse-report-webinar-registration` | URL-0006 | To build | E | CO-18 |
-| `/2025-roll-up-year-in-review` | URL-0007 | To build | D | CO-22 |
-| `/2025-roller-skating-trends-report` | URL-0008 | To build | C | CO-09 |
-| `/2025-water-park-trends-report` | URL-0009 | To build | C | CO-09 |
-| `/2026-benchmark-report` | URL-0010 | To build | C | CO-11 |
-| `/2026-bowling-trends` | URL-0011 | To build | C | CO-09 |
-| `/2026-industry-benchmark-report-pre-register` | URL-0012 | To build | C | CO-11 |
-| `/2026-pulse-report` | URL-0013 | To build | C | CO-11 |
-| `/2026-wwa` | URL-0014 | To build | E | CO-20 |
-| `/2027-benchmark-report` | URL-0015 | To build | C | CO-12b |
-| `/about-us` | URL-0016 | To build | A | CO-02 |
-| `/advanced-channel-management-supplemental-terms` | URL-0018 | To build | B | CO-05 |
-| `/analytics-ebook` | URL-0019 | To build | C | CO-09 |
-| `/api-terms-of-service` | URL-0020 | To build | B | CO-05 |
-| `/blog` | URL-0021 | Blog deferred | - | - |
-| `/business-growth-webinar` | URL-0958 | To build | E | CO-18 |
-| `/capital-terms-of-service` | URL-0959 | To build | B | CO-05 |
-| `/centeredge-software-alternative` | URL-0960 | To build | A | CO-02 |
-| `/chatgpt-ebook` | URL-0961 | To build | C | CO-12b |
-| `/circustrix` | URL-0962 | Redirect or 404 | - | CO-23 |
-| `/company-facts` | URL-0964 | To build | A | CO-02 |
-| `/contact-us` | URL-0981 | Redirect or 404 | - | CO-23 |
-| `/cross-site-tracking` | URL-0982 | To build | B | CO-05 |
-| `/customer-stories` | URL-0983 | Redirect or 404 | - | CO-23 |
-| `/demo` | URL-0991 | To build | A | CO-16 |
-| `/dpa` | URL-0992 | To build | B | CO-04 |
-| `/expanding-your-business-playbook` | URL-0995 | To build | C | CO-09 |
-| `/features` | URL-0996 | Done | - | - |
-| `/from-airport-bowl-to-mega-city-webinar` | URL-1033 | To build | E | CO-18 |
-| `/get-started` | URL-1034 | Partly done | - | CO-00 |
-| `/get-started-2023` | URL-1035 | Redirect or 404 | - | CO-23 |
-| `/get-started-ab` | URL-1036 | Redirect or 404 | - | CO-23 |
-| `/guest-experience` | URL-1037 | To build | A | CO-14 |
-| `/guest-experience-playbook` | URL-1038 | To build | C | CO-09 |
-| `/gx-score` | URL-1039 | Redirect or 404 | - | CO-23 |
-| `/gx-show-ebook` | URL-1040 | To build | C | CO-09 |
-| `/hq-accounts` | URL-1041 | Redirect or 404 | - | CO-23 |
-| `/iaapa-europe-2026` | URL-1042 | To build | E | CO-20 |
-| `/iaapa-expo-orlando-2026` | URL-1043 | To build | E | CO-20 |
-| `/iaapaexpo2025` | URL-1044 | To build | E | CO-20 |
-| `/industries` | URL-1045 | Partly done | - | CO-00 |
-| `/instant-cashout-terms-of-service` | URL-1079 | To build | B | CO-05 |
-| `/integration-partners` | URL-1080 | Redirect or 404 | - | CO-23 |
-| `/integrations` | URL-1081 | Out of scope | - | - |
-| `/job-applicant-privacy-policy` | URL-1137 | To build | B | CO-05 |
-| `/loyalty-matters` | URL-1138 | To build | C | CO-12b |
-| `/master-terms` | URL-1139 | To build | B | CO-04 |
-| `/membership-ebook` | URL-1140 | To build | C | CO-09 |
-| `/mystery-shopper-report` | URL-1141 | To build | C | CO-09 |
-| `/online-ticketing-and-bookings` | URL-1143 | Redirect or 404 | - | CO-23 |
-| `/opening-your-first-attraction-playbook` | URL-1144 | To build | C | CO-09 |
-| `/partner-program` | URL-1145 | To build | A | CO-14 |
-| `/partners` | URL-1146 | Out of scope | - | - |
-| `/party-parent-report` | URL-1219 | To build | C | CO-09 |
-| `/party-parent-webinar` | URL-1220 | To build | E | CO-18 |
-| `/paymenttos` | URL-1221 | Redirect or 404 | - | CO-23 |
-| `/pricing` | URL-1223 | To build | A | CO-15 |
-| `/privacy-policy` | URL-1224 | To build | B | CO-04 |
-| `/pro-service-request` | URL-1225 | Redirect or 404 | - | CO-23 |
-| `/product-launch` | URL-1226 | To build | A | CO-16 |
-| `/professional-services` | URL-1238 | To build | A | CO-14 |
-| `/request-a-demo` | URL-1241 | Redirect or 404 | - | CO-23 |
-| `/request-a-demo-roller` | URL-1242 | Redirect or 404 | - | CO-23 |
-| `/reseller-terms-and-conditions` | URL-1243 | Redirect or 404 | - | CO-23 |
-| `/roller-connect-salesforce-terms` | URL-1245 | To build | B | CO-05 |
-| `/roller-payments` | URL-1246 | Redirect or 404 | - | CO-23 |
-| `/roller-reseller-terms-of-use` | URL-1247 | To build | B | CO-05 |
-| `/rpp-terms` | URL-1248 | To build | B | CO-05 |
-| `/sample-privacy-policy` | URL-1249 | To build | B | CO-05 |
-| `/school-vacation-optimization-guide` | URL-1250 | To build | C | CO-09 |
-| `/security` | URL-1251 | To build | A | CO-02 |
-| `/self-service-experiences-webinar` | URL-1252 | To build | E | CO-18 |
-| `/sub-processors` | URL-1256 | Redirect or 404 | - | CO-23 |
-| `/support` | URL-1257 | To build | A | CO-14 |
-| `/terms-of-service` | URL-1258 | Redirect or 404 | - | CO-23 |
-| `/the-guest-experience-show` | URL-1259 | To build | A | CO-16 |
-| `/venue-launch-checklist` | URL-1260 | To build | C | CO-09 |
-| `/venue-management-software` | URL-1261 | To build | A | CO-14 |
-| `/visitation-management-platform` | URL-1262 | Redirect or 404 | - | CO-23 |
-| `/waiver-error` | URL-1263 | To build | A | CO-02 |
+| URL | Crawl ID | Status | Group | Batch | Section |
+|---|---|---|---|---|---|
+| `/` | URL-0001 | Partly done | - | CO-00 | Already placed |
+| `/2023-rollup` | URL-0002 | To build | D | CO-22 | Others |
+| `/2024-rollup` | URL-0003 | To build | D | CO-22 | Others |
+| `/2025-benchmark-report` | URL-0004 | To build | C | CO-11 | Reports |
+| `/2025-pulse-report` | URL-0005 | To build | C | CO-11 | Reports |
+| `/2025-pulse-report-webinar-registration` | URL-0006 | To build | E | CO-18 | Webinars |
+| `/2025-roll-up-year-in-review` | URL-0007 | To build | D | CO-22 | Others |
+| `/2025-roller-skating-trends-report` | URL-0008 | To build | C | CO-09 | Reports |
+| `/2025-water-park-trends-report` | URL-0009 | To build | C | CO-09 | Reports |
+| `/2026-benchmark-report` | URL-0010 | To build | C | CO-11 | Reports |
+| `/2026-bowling-trends` | URL-0011 | To build | C | CO-09 | Others |
+| `/2026-industry-benchmark-report-pre-register` | URL-0012 | To build | C | CO-11 | Reports |
+| `/2026-pulse-report` | URL-0013 | To build | C | CO-11 | Reports |
+| `/2026-wwa` | URL-0014 | To build | E | CO-20 | Others |
+| `/2027-benchmark-report` | URL-0015 | To build | C | CO-12b | Reports |
+| `/about-us` | URL-0016 | To build | A | CO-02 | Company |
+| `/advanced-channel-management-supplemental-terms` | URL-0018 | To build | B | CO-05 | Legals |
+| `/analytics-ebook` | URL-0019 | To build | C | CO-09 | Others |
+| `/api-terms-of-service` | URL-0020 | To build | B | CO-05 | Legals |
+| `/blog` | URL-0021 | Blog deferred | - | - | Already placed |
+| `/business-growth-webinar` | URL-0958 | To build | E | CO-18 | Webinars |
+| `/capital-terms-of-service` | URL-0959 | To build | B | CO-05 | Legals |
+| `/centeredge-software-alternative` | URL-0960 | To build | A | CO-02 | Others |
+| `/chatgpt-ebook` | URL-0961 | To build | C | CO-12b | Others |
+| `/circustrix` | URL-0962 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/company-facts` | URL-0964 | To build | A | CO-02 | Others |
+| `/contact-us` | URL-0981 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/cross-site-tracking` | URL-0982 | To build | B | CO-05 | Others |
+| `/customer-stories` | URL-0983 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/demo` | URL-0991 | To build | A | CO-16 | Others |
+| `/dpa` | URL-0992 | To build | B | CO-04 | Others |
+| `/expanding-your-business-playbook` | URL-0995 | To build | C | CO-09 | Others |
+| `/features` | URL-0996 | Done | - | - | Already placed |
+| `/from-airport-bowl-to-mega-city-webinar` | URL-1033 | To build | E | CO-18 | Webinars |
+| `/get-started` | URL-1034 | Partly done | - | CO-00 | Already placed |
+| `/get-started-2023` | URL-1035 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/get-started-ab` | URL-1036 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/guest-experience` | URL-1037 | To build | A | CO-14 | Others |
+| `/guest-experience-playbook` | URL-1038 | To build | C | CO-09 | Others |
+| `/gx-score` | URL-1039 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/gx-show-ebook` | URL-1040 | To build | C | CO-09 | Others |
+| `/hq-accounts` | URL-1041 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/iaapa-europe-2026` | URL-1042 | To build | E | CO-20 | Others |
+| `/iaapa-expo-orlando-2026` | URL-1043 | To build | E | CO-20 | Others |
+| `/iaapaexpo2025` | URL-1044 | To build | E | CO-20 | Others |
+| `/industries` | URL-1045 | Partly done | - | CO-00 | Already placed |
+| `/instant-cashout-terms-of-service` | URL-1079 | To build | B | CO-05 | Legals |
+| `/integration-partners` | URL-1080 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/integrations` | URL-1081 | Out of scope | - | - | Partners |
+| `/job-applicant-privacy-policy` | URL-1137 | To build | B | CO-05 | Others |
+| `/loyalty-matters` | URL-1138 | To build | C | CO-12b | Others |
+| `/master-terms` | URL-1139 | To build | B | CO-04 | Legals |
+| `/membership-ebook` | URL-1140 | To build | C | CO-09 | Others |
+| `/mystery-shopper-report` | URL-1141 | To build | C | CO-09 | Reports |
+| `/online-ticketing-and-bookings` | URL-1143 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/opening-your-first-attraction-playbook` | URL-1144 | To build | C | CO-09 | Others |
+| `/partner-program` | URL-1145 | To build | A | CO-14 | Partners |
+| `/partners` | URL-1146 | Out of scope | - | - | Partners |
+| `/party-parent-report` | URL-1219 | To build | C | CO-09 | Reports |
+| `/party-parent-webinar` | URL-1220 | To build | E | CO-18 | Webinars |
+| `/paymenttos` | URL-1221 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/pricing` | URL-1223 | To build | A | CO-15 | Others |
+| `/privacy-policy` | URL-1224 | To build | B | CO-04 | Others |
+| `/pro-service-request` | URL-1225 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/product-launch` | URL-1226 | To build | A | CO-16 | Product |
+| `/professional-services` | URL-1238 | To build | A | CO-14 | Others |
+| `/request-a-demo` | URL-1241 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/request-a-demo-roller` | URL-1242 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/reseller-terms-and-conditions` | URL-1243 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/roller-connect-salesforce-terms` | URL-1245 | To build | B | CO-05 | Legals |
+| `/roller-payments` | URL-1246 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/roller-reseller-terms-of-use` | URL-1247 | To build | B | CO-05 | Legals |
+| `/rpp-terms` | URL-1248 | To build | B | CO-05 | Legals |
+| `/sample-privacy-policy` | URL-1249 | To build | B | CO-05 | Others |
+| `/school-vacation-optimization-guide` | URL-1250 | To build | C | CO-09 | Others |
+| `/security` | URL-1251 | To build | A | CO-02 | Company |
+| `/self-service-experiences-webinar` | URL-1252 | To build | E | CO-18 | Webinars |
+| `/sub-processors` | URL-1256 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/support` | URL-1257 | To build | A | CO-14 | Others |
+| `/terms-of-service` | URL-1258 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/the-guest-experience-show` | URL-1259 | To build | A | CO-16 | Others |
+| `/venue-launch-checklist` | URL-1260 | To build | C | CO-09 | Others |
+| `/venue-management-software` | URL-1261 | To build | A | CO-14 | Others |
+| `/visitation-management-platform` | URL-1262 | Redirect or 404 | - | CO-23 | None (redirect) |
+| `/waiver-error` | URL-1263 | To build | A | CO-02 | Others |
 
 **Partly done, what is left**
 
@@ -290,7 +346,7 @@ Status is from the crawl CSV; only `/pro-service-request` was re-checked today. 
 | EV-B | E | iaapaexpo2025 | Split hero, day slider, promos, quotes |
 | WB-A / WB-B / WB-C | E | 2 / 2 / 1 | Speakers with inline form / form popup / form popup then video |
 
-Document types (proposed): group A and B `page`; group C `reportPage` (loyalty-matters stays `landingPage`); group D `landingPage`; group E `eventPage`. The two groups C and D part files did not record header themes for every page, and part B did not record them at all: read each from live at build time and set the field.
+Document types (proposed 2026-12-24; section 0 now decides, and the pages in `others.md` are open): group A `page` (`/product-launch` goes to Product); group B `legalPage`; group C `reportPage` (loyalty-matters stays `landingPage`); group D `landingPage`; group E `eventPage`. The two groups C and D part files did not record header themes for every page, and part B did not record them at all: read each from live at build time and set the field.
 
 ## 4. Component inventory
 
@@ -377,6 +433,7 @@ Other facts: `pricingPage` and `demoPage` singletons have no route and are not p
 |---|---|---|
 | `page` | Add the new and reused sections, noindex and SEO fields, header menu setting | None; existing documents are empty |
 | `reportPage` | Add one-column, `gatedContentBlock`, benefit list, CN-06; add route | Empty `landingPage` and `page` documents on 9 slugs must be removed or unpublished, with your go-ahead |
+| `legalPage` | Type and Legals desk item built 2026-12-25 (one-column and divider only). Add `legalTextBlock`; add route and cache case | Empty `page` documents for `api-terms-of-service` (and `dpa`, if it goes to Legals) must be removed, with your go-ahead |
 | `eventPage` | Add blocks used in group E; add `eventStartDate`, `eventEndDate`, `eventType`; add to `[slug].astro` | Empty pulse webinar `landingPage` removed or unpublished, with approval |
 | `landingPage` | Add sections for loyalty and year in review | None |
 | `pricingPage`, `demoPage` | Not used; retire later (D-02) | None |
@@ -387,13 +444,13 @@ No effective-date or version fields for legal pages: dates are part of the copy.
 
 ## 7. Hub pages
 
-`/product-launch` is the only hub: entries link to `/product-launch/november-2026`, `may-2026`, `november-2025` (two segments, not in this document). Page table in section 13. Legal pages have no hub; the `/master-terms` sidebar and the footer group them.
+`/product-launch` is the only hub: entries link to `/product-launch/november-2026`, `may-2026`, `november-2025` (two segments, listed in `product-pages.md`). Page table in section 13. Legal pages have no hub; the `/master-terms` sidebar and the footer group them.
 
 ## 8. Decisions and open questions (proposed here)
 
 - Portable Text for legal prose; sanitised HTML only for tables. Typed clause numbers stay typed; automatic numbers are compared clause by clause.
 - One responsive section replaces each desktop/mobile duplicate pair.
-- `page` for company pages, `reportPage` for reports, `eventPage` for events and webinars, `landingPage` for year in review and loyalty.
+- `page` for company pages, `legalPage` for legal pages, the Product types for `/product-launch`, `reportPage` for reports, `eventPage` for events and webinars, `landingPage` for year in review and loyalty.
 - One form-behaviour change (CX-01) serves reports and webinars.
 
 Your decisions are in section 11; designer items in section 10b.
@@ -439,11 +496,11 @@ Paste each brief as its own new task, in order. Start the next only when the rev
 
 > **CO-01. Agent: design-engineer. New task.** Inputs: `docs/ia/company-pages.md` sections 4, 5 (GW-1) and 13 group A; `astro-app/src/pages/[slug].astro`; the pages queries; the `page` schema. Do: allow, project, type and render on `page` the existing new blocks used by group A (and divider); confirm or add noindex and SEO fields; add the CX-16 setting (hide header menu, or no header and footer). Acceptance: each block renders on a scratch draft in Presentation (then removed); existing pages unchanged; Header Theme comes only from the field; build passes; no Sanity publish, no commit. Final report: 150 words maximum.
 
-> **CO-03. Agent: design-engineer. New task.** Inputs: `docs/ia/company-pages.md` sections 4.3 (CN-01) and 13 group B; `[slug].astro`; page queries; `sectionBodyText.ts`; live `/dpa`, `/privacy-policy`, `/master-terms`. Do: build `legalTextBlock` with the sidebar option and add it to `page`. Acceptance: a test draft shows all list types, 3 nesting levels, a merged-cell nested table with no page-level sideways scroll on phones, and the sidebar; unsafe HTML is stripped; no publish or commit. Final report: 150 words maximum.
+> **CO-03. Agent: design-engineer. New task.** Inputs: `docs/ia/company-pages.md` sections 4.3 (CN-01) and 13 group B; `[slug].astro`; page queries; `sectionBodyText.ts`; live `/dpa`, `/privacy-policy`, `/master-terms`. Do: build `legalTextBlock` with the sidebar option and add it to `legalPage`; add `legalPage` to `[slug].astro`, its query and `api/revalidate.ts`. Acceptance: a test draft shows all list types, 3 nesting levels, a merged-cell nested table with no page-level sideways scroll on phones, and the sidebar; unsafe HTML is stripped; no publish or commit. Final report: 150 words maximum.
 
-> **CO-04. Agent: design-engineer. New task.** Inputs: CO-03 output, live HTML of `/dpa`, `/privacy-policy`, `/master-terms` (or a HubSpot export if the user supplies one). Do: write a repeatable converter to `legalTextBlock`; create drafts only; write a text diff per page (only whitespace and non-breaking spaces normalised) and compare list numbering item by item, reading DPA automatic numbers from the rendered live page. Never retype or correct wording. Acceptance: zero word, number or punctuation differences; link targets identical unless decided in D-12 or D-13; differences listed. Final report: 150 words maximum.
+> **CO-04. Agent: design-engineer. New task.** Inputs: CO-03 output, live HTML of `/dpa`, `/privacy-policy`, `/master-terms` (or a HubSpot export if the user supplies one). Do: write a repeatable converter to `legalTextBlock`; create `legalPage` drafts only; write a text diff per page (only whitespace and non-breaking spaces normalised) and compare list numbering item by item, reading DPA automatic numbers from the rendered live page. Never retype or correct wording. Acceptance: zero word, number or punctuation differences; link targets identical unless decided in D-12 or D-13; differences listed. Final report: 150 words maximum.
 
-> **CO-05. Agent: design-engineer. New task.** Inputs: the approved converter; the 9 other legal URLs in section 2 group B; live `/cross-site-tracking`. Do: convert the 9 as drafts with the same checks; create a `/cross-site-tracking` draft with no header or footer, noindex, title "test cross site script", and report whether the site's existing tag manager and consent setup can load `GTM-523D5KT` there (do not add a second container without telling the user). Acceptance: as CO-04; blank page matches live. Final report: 150 words maximum.
+> **CO-05. Agent: design-engineer. New task.** Inputs: the approved converter; the 9 other legal URLs in section 2 group B; live `/cross-site-tracking`. Do: convert the 9 as `legalPage` drafts with the same checks (pages still open in `others.md` only once decided); create a `/cross-site-tracking` draft with no header or footer, noindex, title "test cross site script", and report whether the site's existing tag manager and consent setup can load `GTM-523D5KT` there (do not add a second container without telling the user). Acceptance: as CO-04; blank page matches live. Final report: 150 words maximum.
 
 > **CO-07. Agent: design-engineer. New task.** Inputs: `docs/ia/company-pages.md` sections 4.2 (CX-01, 02, 03, 04), 5 (GW-2), 13 group C; `utils/hubspot-loader.ts`; `[slug].astro`. Do: add `reportPage` to the route and allow-list with GROQ and form reference; CX-01 to CX-04. Acceptance: redirect, message, video and dialog behaviours are fixed options; dialog is keyboard operable and returns focus; existing forms unchanged; never submit a form; build passes; nothing published or committed. Final report: 150 words maximum.
 
@@ -457,7 +514,7 @@ Paste each brief as its own new task, in order. Start the next only when the rev
 
 > **CO-15. Agent: design-engineer. New task, after solutions S2 and decision D-03.** Inputs: section 13 (`/pricing`), live page, D-04. Do: build `pricingPlansBlock` (schema, component, query) reusing the plan object of `planSummaryBlock`, then write the `/pricing` `page` draft. Acceptance: currency switch, compare toggle and table match live; programmatic table headers; works at phone width; drafts only. Final report: 150 words maximum.
 
-> **CO-16. Agent: design-engineer. New task, after D-05, D-06, D-07.** Inputs: section 13 (`/product-launch`, `/demo`, GX show). Do: CN-05 or CX-07, CN-04, and the three `page` drafts. Acceptance: matches live apart from agreed changes; embeds load only on their own page; images have alt; drafts only. Final report: 150 words maximum.
+> **CO-16. Agent: design-engineer. New task, after D-05, D-06, D-07.** Inputs: section 13 (`/product-launch`, `/demo`, GX show). Do: CN-05 or CX-07, CN-04, and the drafts: `page` for `/demo` and the GX show, the Product type in `product-pages.md` for `/product-launch`. Acceptance: matches live apart from agreed changes; embeds load only on their own page; images have alt; drafts only. Final report: 150 words maximum.
 
 > **CO-17. Agent: design-engineer. New task.** Inputs: sections 5 (GW-3), 6 and 13 group E. Do: `eventPage` sections, date and type fields, query, `[slug].astro`; `peopleBlock` from `speakerList`. Acceptance: a test draft resolves at its root slug; other routes unchanged; no deletion of the pulse `landingPage` without approval; build passes. Final report: 150 words maximum.
 

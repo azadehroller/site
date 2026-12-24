@@ -48,6 +48,7 @@ import solutionsLandingPage from './documents/solutionsLandingPage'
 import resourcesLandingPage from './documents/resourcesLandingPage'
 import reportPage from './documents/reportPage'
 import eventPage from './documents/eventPage'
+import legalPage from './documents/legalPage'
 import { rawHtmlPage } from './documents/rawHtmlPage'
 import { widgetStats, widgetUserReviews, testimonialCarousel, logoSetGlobal, featuresSelectorGlobal, headerGlobal } from './documents/globals'
 import { industrySelectorGlobalDoc } from './documents/industrySelectorGlobalDoc'
@@ -153,6 +154,7 @@ export const schemaTypes = withCustomerCountCheck([
   customerStory,
   reportPage,
   eventPage,
+  legalPage,
   // Blog taxonomy
   blogTopic,
   blogAuthor,
