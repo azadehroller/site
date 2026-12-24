@@ -16,12 +16,18 @@ import type { LegalNoticeProps } from "../components/legalNotice/variants";
 import type { FeatureCategoriesProps } from "../components/featureCategories/variants";
 import type { BenefitListProps } from "../components/benefitList/variants";
 import type { PlanSummaryProps } from "../components/planSummary/variants";
+import type { VideoHeroProps } from '../components/videoHero/variants';
+import type { StorySummaryProps } from '../components/storySummary/variants';
+import type { PictureCardsProps } from '../components/pictureCards/variants';
+import type { MetricCardsProps } from '../components/metricCards/variants';
+import type { EventsListProps } from '../components/eventsList/variants';
+import type { ItemListProps } from '../components/itemList/variants';
 import type { GuideGroupsProps } from "../components/guideGroups/variants";
 import type { TestimonialCarouselDesign } from "../components/testimonialCarousel/options";
 import type { ReviewBadgesProps } from "../components/reviewBadges/variants";
 import type { FeatureIndustrySelectorProps } from "../components/featureIndustrySelector/variants";
 import type { FeatureSliderProps } from "../components/featureSlider/variants";
-import type { GlobalStatsDesign, GlobalStatsPadding } from "../components/globalStats/options";
+import type { GlobalStatsBackground, GlobalStatsDesign, GlobalStatsPadding } from "../components/globalStats/options";
 import type { StandaloneTwoColumnImage } from "../components/standaloneTwoColumn/variants";
 
 // Column content types
@@ -1023,7 +1029,7 @@ export interface Partner extends SEOFields {
   title?: string;
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | FeatureIndustrySelectorBlock | VideoHeroBlock | StorySummaryBlock | PictureCardsBlock | MetricCardsBlock | EventsListBlock | ItemListBlock)[];
   headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1546,6 +1552,42 @@ export interface PlanSummaryBlock
   _type: 'planSummaryBlock';
 }
 
+/** Page hero over a silent background video, with a "Watch" button (Wistia). */
+export interface VideoHeroBlock
+  extends Omit<VideoHeroProps, 'documentId' | 'documentType'> {
+  _type: 'videoHero';
+}
+
+/** Dark overview: large summary, jump links and facts about the customer or partner. */
+export interface StorySummaryBlock
+  extends Omit<StorySummaryProps, 'documentId' | 'documentType'> {
+  _type: 'storySummary';
+}
+
+/** Large picture cards, two per row. */
+export interface PictureCardsBlock
+  extends Omit<PictureCardsProps, 'documentId' | 'documentType'> {
+  _type: 'pictureCardsBlock';
+}
+
+/** Photo cards with a customer logo and a headline figure. */
+export interface MetricCardsBlock
+  extends Omit<MetricCardsProps, 'documentId' | 'documentType'> {
+  _type: 'metricCardsBlock';
+}
+
+/** Dark list of events with a region filter. */
+export interface EventsListBlock
+  extends Omit<EventsListProps, 'documentId' | 'documentType'> {
+  _type: 'eventsListBlock';
+}
+
+/** Heading and a short list of items, in four layouts. */
+export interface ItemListBlock
+  extends Omit<ItemListProps, 'documentId' | 'documentType'> {
+  _type: 'itemListBlock';
+}
+
 /** Guides hubs: filter tabs, then one card per group of guides with a "More detail" list. */
 export interface GuideGroupsBlock
   extends Omit<GuideGroupsProps, 'documentId' | 'documentType'> {
@@ -1612,6 +1654,8 @@ export interface GlobalStatsBlock {
   design?: GlobalStatsDesign | string;
   /** Card designs only. Unset keeps the design's own space above. */
   paddingTop?: GlobalStatsPadding | string;
+  /** Industry sub-page card only: colour behind the card. Unset is white. */
+  background?: GlobalStatsBackground | string;
   /** Industry sub-page card only: decorative image behind the card. */
   backgroundImage?: StandaloneTwoColumnImage;
 }

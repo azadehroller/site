@@ -9,6 +9,7 @@ import groq from 'groq'
 export const standaloneOneColumnFields = groq`
   _type,
   _key,
+  anchorId,
   theme,
   background,
   textColor,

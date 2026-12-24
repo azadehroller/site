@@ -164,6 +164,7 @@ export const STANDALONE_TWO_COLUMN_HERO_SPACINGS = [
 export const STANDALONE_TWO_COLUMN_IMAGE_WIDTHS = [
   { title: 'Fill the column', value: 'full' },
   { title: 'Up to 640px, centred', value: 'medium' },
+  { title: 'Up to 300px, centred', value: 'small' },
 ] as const;
 
 /**
@@ -224,6 +225,7 @@ export const STANDALONE_TWO_COLUMN_BUTTON_STYLES = [
   { title: 'Transparent with red arrow', value: 'transparentRedArrow', kind: 'arrow' },
   { title: 'Transparent with red arrow before the text', value: 'transparentRedArrowLeading', kind: 'arrow' },
   { title: 'Transparent with blue arrow', value: 'transparentBlueArrow', kind: 'arrow' },
+  { title: 'Transparent with small chevron', value: 'transparentChevron', kind: 'arrow' },
   { title: 'Red', value: 'red', kind: 'pill' },
   { title: 'Blue', value: 'blue', kind: 'pill' },
   { title: 'Blue with arrow', value: 'blueArrow', kind: 'pill' },
@@ -648,10 +650,11 @@ export function standaloneTwoColumnButtonAppearance(
   style: StandaloneTwoColumnButtonStyle,
   theme: StandaloneTwoColumnTheme,
 ): {
-  kind: 'primary' | 'tertiary' | 'quaternary';
+  kind: 'primary' | 'tertiary' | 'quaternary' | 'ghost';
   tone: 'red' | 'blue' | 'navy' | 'white' | 'inherit';
   icon: 'none' | 'trailing' | 'outsideLeading' | 'outsideTrailing';
   iconTone?: 'red' | 'blue';
+  iconShape?: 'arrow' | 'chevron';
   stretch: boolean;
 } {
   switch (style) {
@@ -679,6 +682,14 @@ export function standaloneTwoColumnButtonAppearance(
         tone: 'inherit',
         icon: 'outsideTrailing',
         iconTone: 'blue',
+        stretch: false,
+      };
+    case 'transparentChevron':
+      return {
+        kind: 'ghost',
+        tone: theme === 'dark' ? 'white' : 'navy',
+        icon: 'trailing',
+        iconShape: 'chevron',
         stretch: false,
       };
     case 'transparentRedArrowLeading':

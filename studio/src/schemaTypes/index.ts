@@ -118,6 +118,10 @@ import launchCard from './objects/launchCard'
 import eventProgramme from './objects/eventProgramme'
 import speakerList from './objects/speakerList'
 import videoHero from './objects/videoHero'
+import pictureCardsBlock from './objects/pictureCardsBlock'
+import metricCardsBlock from './objects/metricCardsBlock'
+import eventsListBlock from './objects/eventsListBlock'
+import itemListBlock from './objects/itemListBlock'
 
 import { withCustomerCountCheck } from '../lib/customerCountCheck'
 
@@ -302,4 +306,9 @@ export const schemaTypes = withCustomerCountCheck([
   speakerList,
   // Hero blocks (BLK-01)
   videoHero,
+  // Partner pages: large picture cards, customer figures, events, short item lists
+  pictureCardsBlock,
+  metricCardsBlock,
+  eventsListBlock,
+  itemListBlock,
 ])

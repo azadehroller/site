@@ -1,0 +1,372 @@
+---
+/**
+ * Events List
+ * Dark blue section: optional logo lockup, H2, text, a region filter and a
+ * ruled list of events with a date, a region tag and a link. Live
+ * /partners/qubicaamf (events tabs module).
+ *
+ * All events are in the HTML; a small script shows the filter and hides the
+ * events of other regions. Without JS the full list stays visible.
+ */
+import { cleanStega } from '@utils/stega';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import Button from '@components/foundation/Button.astro';
+import ChevronRightIcon from '@components/foundation/ChevronRightIcon.astro';
+import { resolveAnchorId, resolveBlockLink } from '@components/foundation/blockLink';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import type { EventsListProps } from './eventsList/variants';
+import { EVENTS_LIST_REGIONS, resolveEventsListPadding, resolveEventsListRegion } from './eventsList/variants';
+
+export type Props = EventsListProps;
+
+const props = Astro.props;
+const { heading, text } = props;
+const paddingTop = resolveEventsListPadding(cleanStega(props.paddingTop));
+const paddingBottom = resolveEventsListPadding(cleanStega(props.paddingBottom));
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const idBase = stableId('events-list', cleanStega(props._key) || cleanStega(heading));
+const headingId = `${idBase}-heading`;
+const listId = `${idBase}-list`;
+const has = (value: string | undefined) => Boolean(cleanStega(value).trim());
+
+const logoUrl = cleanStega(props.image?.asset?.url);
+const logo = /\.svg($|\?)/i.test(logoUrl)
+  ? { src: logoUrl, srcset: undefined, ...props.image?.asset?.metadata?.dimensions }
+  : buildResponsiveImage(props.image ?? undefined, [488, 976]);
+
+const events = (props.events ?? [])
+  .filter((event) => has(event?.title))
+  .map((event, index) => ({
+    ...event,
+    titleId: `${idBase}-event-${index}`,
+    tag: resolveEventsListRegion(cleanStega(event.region)),
+    button: resolveBlockLink(event.link),
+  }));
+
+const filters = [
+  { title: 'All', value: 'all' },
+  ...EVENTS_LIST_REGIONS.filter((region) => region.value !== 'online'),
+];
+---
+
+{has(heading) && events.length > 0 && (
+  <section
+    id={resolveAnchorId(props.anchorId)}
+    class={`events-list pt-${paddingTop} pb-${paddingBottom}`}
+    aria-labelledby={headingId}
+    {...createDataSanityAttrs(edit.block)}
+  >
+    {logo && (
+      <img
+        class="events-list__logo"
+        src={logo.src}
+        srcset={logo.srcset}
+        sizes={logo.srcset ? '488px' : undefined}
+        width={logo.width}
+        height={logo.height}
+        alt={cleanStega(props.image?.alt)}
+        loading="lazy"
+        decoding="async"
+        {...createDataSanityAttrs(edit.field('image'))}
+      />
+    )}
+    <div class="events-list__header">
+      <h2 id={headingId} class="events-list__heading" {...createDataSanityAttrs(edit.field('heading'))}>{heading}</h2>
+      {has(text) && <p class="events-list__text" {...createDataSanityAttrs(edit.field('text'))}>{text}</p>}
+    </div>
+
+    <div class="events-list__events" data-events-list>
+      {props.showFilter !== false && (
+        <div class="events-list__filter" role="group" aria-label="Filter events by region" data-events-filter hidden>
+          {filters.map((filter) => (
+            <button
+              type="button"
+              class="events-list__filter-button"
+              data-region={filter.value}
+              aria-pressed={filter.value === 'all' ? 'true' : 'false'}
+              aria-controls={listId}
+            >
+              {filter.title}
+            </button>
+          ))}
+        </div>
+      )}
+      <ul id={listId} class="events-list__list" role="list">
+        {events.map((event) => (
+          <li class="events-list__event" data-region={event.tag?.value} {...createDataSanityAttrs(edit.item('events', event._key))}>
+            <div class="events-list__info">
+              {has(event.date) && (
+                <p class="events-list__meta">
+                  <span {...createDataSanityAttrs(edit.item('events', event._key, 'date'))}>{event.date}</span>
+                  {event.tag && <span class="events-list__tag">{event.tag.title}</span>}
+                </p>
+              )}
+              <div class="events-list__title-row">
+                <h3 id={event.titleId} class="events-list__title" {...createDataSanityAttrs(edit.item('events', event._key, 'title'))}>
+                  {event.title}
+                </h3>
+                {!has(event.date) && event.tag && <span class="events-list__tag">{event.tag.title}</span>}
+              </div>
+            </div>
+            {event.button && (
+              <Button
+                {...event.button}
+                kind="ghost"
+                tone="white"
+                icon="trailing"
+                describedBy={event.titleId}
+                editAttrs={createDataSanityAttrs(edit.item('events', event._key, 'link'))}
+              >
+                <ChevronRightIcon slot="icon" />
+              </Button>
+            )}
+          </li>
+        ))}
+      </ul>
+      <p class="events-list__empty" role="status" data-events-status></p>
+    </div>
+  </section>
+)}
+
+<script>
+  // Runs on first load and after every client-side navigation.
+  const init = () => document.querySelectorAll<HTMLElement>('[data-events-list]').forEach((root) => {
+    if (root.dataset.ready) return;
+    root.dataset.ready = 'true';
+    const filter = root.querySelector<HTMLElement>('[data-events-filter]');
+    const status = root.querySelector<HTMLElement>('[data-events-status]');
+    const items = [...root.querySelectorAll<HTMLElement>('li[data-region], .events-list__event')];
+    if (!filter) return;
+    filter.hidden = false;
+
+    filter.addEventListener('click', (event) => {
+      const button = (event.target as Element).closest<HTMLButtonElement>('button[data-region]');
+      if (!button) return;
+      const region = button.dataset.region;
+      filter.querySelectorAll('button').forEach((other) => {
+        other.setAttribute('aria-pressed', String(other === button));
+      });
+      let shown = 0;
+      items.forEach((item) => {
+        const visible = region === 'all' || item.dataset.region === region || item.dataset.region === 'online';
+        item.hidden = !visible;
+        if (visible) shown += 1;
+      });
+      if (status) status.textContent = shown === 0 ? 'No upcoming events in this region.' : '';
+    });
+  });
+
+  document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+  /* Values are live's events-module (dark). */
+  .events-list {
+    scroll-margin-block-start: var(--content-offset-sm);
+    --events-list-gutter: var(--spacing-8);
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-8);
+    padding-block: var(--spacing-20) var(--spacing-16);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--events-list-gutter));
+    background-color: var(--blue-10);
+    color: var(--neutral-white);
+    font-family: var(--font-family-brand);
+  }
+
+  @media (min-width: 721px) {
+    .events-list { --events-list-gutter: var(--spacing-12); }
+  }
+
+  @media (min-width: 768px) {
+    .events-list {
+      gap: var(--spacing-12);
+      padding-block: 120px 100px;
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .events-list { --events-list-gutter: 0px; }
+  }
+
+  .events-list.pt-small { padding-block-start: var(--spacing-10); }
+  .events-list.pt-none  { padding-block-start: 0; }
+  .events-list.pb-small { padding-block-end: var(--spacing-10); }
+  .events-list.pb-none  { padding-block-end: 0; }
+
+  .events-list__logo {
+    display: block;
+    block-size: auto;
+    max-inline-size: min(100%, 488px);
+  }
+
+  .events-list__header {
+    display: grid;
+    gap: var(--spacing-4);
+    justify-items: center;
+    text-align: center;
+  }
+
+  .events-list__heading,
+  .events-list__text,
+  .events-list__meta,
+  .events-list__title,
+  .events-list__empty {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  .events-list__heading {
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .events-list__text {
+    max-inline-size: 54rem;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .events-list__events {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    inline-size: 100%;
+    max-inline-size: 54rem;
+  }
+
+  .events-list__filter {
+    display: flex;
+    gap: var(--spacing-4);
+    max-inline-size: 100%;
+    margin-block-end: var(--spacing-8);
+    overflow-x: auto;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary-60);
+  }
+
+  .events-list__filter[hidden],
+  .events-list__event[hidden] {
+    display: none;
+  }
+
+  .events-list__filter-button {
+    flex: none;
+    padding: var(--spacing-2) var(--spacing-4);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    color: var(--neutral-white);
+    font: inherit;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+    cursor: pointer;
+  }
+
+  .events-list__filter-button:hover,
+  .events-list__filter-button[aria-pressed='true'] {
+    background-color: var(--blue-50);
+  }
+
+  .events-list__list {
+    inline-size: 100%;
+    margin: 0;
+    padding: 0;
+    border-block-start: 1px solid currentColor;
+    list-style: none;
+  }
+
+  /* No event left in the chosen region: no loose rule above the message. */
+  .events-list__list:not(:has(.events-list__event:not([hidden]))) {
+    border-block-start: 0;
+  }
+
+  .events-list__event {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    padding-block: var(--spacing-4);
+    border-block-end: 1px solid currentColor;
+  }
+
+  .events-list__info {
+    display: grid;
+    flex: 1;
+    gap: var(--spacing-2);
+    min-inline-size: 0;
+  }
+
+  .events-list__meta,
+  .events-list__title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--spacing-2);
+  }
+
+  .events-list__meta {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .events-list__title {
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+    letter-spacing: normal;
+  }
+
+  .events-list__tag {
+    padding: 3px var(--spacing-3);
+    border-radius: var(--radius-pill);
+    background-color: var(--primary-60);
+    color: var(--primary-20);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-400);
+    line-height: 18px;
+    white-space: nowrap;
+  }
+
+  .events-list__event :global(.btn) {
+    min-block-size: 0;
+    padding-block: 0;
+  }
+
+  .events-list__empty:not(:empty) {
+    padding-block: var(--spacing-4);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  @media (min-width: 768px) {
+    .events-list__heading { font-size: var(--font-size-48); }
+
+    .events-list__text,
+    .events-list__title { font-size: var(--font-size-18); }
+
+    .events-list__event {
+      flex-direction: row;
+      align-items: center;
+    }
+  }
+
+  .events-list :global(a:focus-visible),
+  .events-list__filter-button:focus-visible {
+    outline: 2px solid var(--neutral-white);
+    outline-offset: -2px;
+  }
+
+  @media (forced-colors: active) {
+    .events-list__filter-button[aria-pressed='true'] { outline: 2px solid Highlight; }
+  }
+</style>
