@@ -1,43 +1,70 @@
 # Webinar pages
 
-The webinar pages from [company-pages.md](company-pages.md), moved here on 2026-12-25. All five are on demand, and all are still to build (batch CO-18).
+All eight webinar pages are built (2026-12-25): the five from [company-pages.md](company-pages.md), and three watch pages their forms lead to. They match the live pages, including the live problems listed below.
 
-They go to the **Webinars** section in Sanity (`webinarPage`), built on 2026-12-25 at your request. It has no pages yet.
+They are in the **Webinars** section in Sanity (`webinarPage`).
 
-| Page | Crawl ID | Layout | In Sanity today |
+| Page | Crawl ID | Type | Status |
 |---|---|---|---|
-| [/2025-pulse-report-webinar-registration](https://www.roller.software/2025-pulse-report-webinar-registration) | URL-0006 | Speakers, form on the page | Empty document in Landing Pages |
-| [/party-parent-webinar](https://www.roller.software/party-parent-webinar) | URL-1220 | Speakers, form on the page | None |
-| [/business-growth-webinar](https://www.roller.software/business-growth-webinar) | URL-0958 | Form in a popup, hosts | None |
-| [/self-service-experiences-webinar](https://www.roller.software/self-service-experiences-webinar) | URL-1252 | Form in a popup, no hosts | None |
-| [/from-airport-bowl-to-mega-city-webinar](https://www.roller.software/from-airport-bowl-to-mega-city-webinar) | URL-1033 | Form in a popup, then video; speakers | None |
+| [/2025-pulse-report-webinar-registration](https://www.roller.software/2025-pulse-report-webinar-registration) | URL-0006 | Sign-up | Built |
+| [/party-parent-webinar](https://www.roller.software/party-parent-webinar) | URL-1220 | Sign-up | Built |
+| [/party-parent](https://www.roller.software/party-parent) | Not in the crawl | Watch | Built |
+| [/business-growth-webinar](https://www.roller.software/business-growth-webinar) | URL-0958 | Sign-up | Built |
+| [/business-growth-webinar-watch](https://www.roller.software/business-growth-webinar-watch) | Not in the crawl | Watch | Built |
+| [/self-service-experiences-webinar](https://www.roller.software/self-service-experiences-webinar) | URL-1252 | Sign-up | Built |
+| [/self-service-webinar](https://www.roller.software/self-service-webinar) | Not in the crawl | Watch | Built |
+| [/from-airport-bowl-to-mega-city-webinar](https://www.roller.software/from-airport-bowl-to-mega-city-webinar) | URL-1033 | Sign-up and watch | Built |
 
 ## Sections on each page
 
-| Page | Sections, in live order | Form | After the form |
+| Page | Sections, in order | Form | After the form |
 |---|---|---|---|
-| Pulse report | Hero with "Watch the webinar"; 1 moderator and 3 operators; form | `700cbf19` | Returns to the same page |
-| Party parent | Same as pulse report, with 1 moderator and 2 operators | `d2bbf276` | `/party-parent` |
-| Business growth | Hero with "Watch now" and image; "Your hosts" (2 people) with a second "Watch now" | `93275b7f` | `/business-growth-webinar-watch` |
-| Self-service | One section: "WATCH THE WEBINAR" | `4778c44a` | `/self-service-webinar` |
-| Airport bowl | Hero with "Watch the webinar"; "Your speakers" (4 people) | `7e77c6c9` | Video popup (Wistia `exx4m2hvh4`) |
+| Pulse report | Webinar Hero with a button; People (1 moderator, 3 operators); Form Section | `700cbf19` | Same page |
+| Party parent, sign-up | Webinar Hero with a button that jumps to the form; People (1 moderator, 2 operators); Form Section | `d2bbf276` | `/party-parent` |
+| Party parent, watch | Webinar Hero with a video that opens in a popup; People | None | |
+| Business growth, sign-up | Webinar Hero with a form popup and image; People (2 hosts) with a second form popup | `93275b7f` | `/business-growth-webinar-watch` |
+| Business growth, watch | Webinar Hero with a video; People | None | |
+| Self-service, sign-up | Webinar Hero with a form popup and image | `4778c44a` | `/self-service-webinar` |
+| Self-service, watch | Webinar Hero with a video | None | |
+| Airport bowl | Webinar Hero with moving light trails and a form popup; People (4 speakers) | `7e77c6c9` | Video in a popup (Wistia `exx4m2hvh4`) |
 
-Form IDs are shortened; take the full ID from the live page when building. Block mapping is in [company-pages.md](company-pages.md) section 13.
+Form IDs are shortened. The full IDs are in Sanity, in the five HubSpot form documents whose names start with "Webinar /".
 
-## Blocks needed
+## Blocks
 
-- `peopleBlock` (CN-10) for moderators, hosts and speakers.
-- Form in a popup, plus the redirect or video after it (CX-01).
-- A button that jumps to the form (CX-03).
-- A site route, query and cache clearing for `webinarPage`. Until then, pages in the Webinars section do not show on the site.
+| Block | Used for | Designs |
+|---|---|---|
+| Webinar Hero (`webinarHeroBlock`) | Intro with a button, image or Wistia video | Standard, large title, light stream |
+| People (`peopleBlock`, CN-10) | Moderators, hosts, speakers | Glowing photos, soft cards, outlined cards |
+| Form Section (`formSectionBlock`) | HubSpot form across the page on dark blue | One |
 
-The Webinars section accepts only the one-column block, the two-column block and a divider for now.
+- The button in Webinar Hero and People opens a HubSpot form in a popup, or links to a page or a place on the page. After the form, it can open a page or play a video (CX-01, CX-03).
+- Forms show only on the live domain. Local, staging and preview sites show a placeholder, so tests never reach HubSpot.
+- The Webinars section also accepts the one-column and two-column blocks.
 
-## Problems on the live pages
+## Live problems, copied as they are
 
-- **Pulse report:** the form returns visitors to the sign-up page, so they may never reach the video.
-- **Airport bowl:** the form's redirect points to a different webinar (`/self-service-webinar`). Confirm the right destination (D-24). The page also has no H1.
-- **Watch pages:** `/business-growth-webinar-watch`, `/self-service-webinar` and `/party-parent` are not in the crawl. Check that they exist and plan for them, or the forms will lead nowhere after the move.
+- **Pulse report:** the hero button jumps to a place that does not exist, so nothing happens. The form returns visitors to the same page, and there is no link to the video.
+- **Pulse report on phones:** the three operators run past the edge of the screen, so the page scrolls sideways.
+- **Airport bowl:** the page has no H1.
+- **Self-service, both pages:** the H1 is "WATCH THE WEBINAR"; the real title is an H2.
+- **Party parent, both pages:** the text says "Gudapatias they" (missing space and comma) and "Hyper Kids", while the speaker's company is "Hyper Kidz".
+- **Party parent, watch page:** the people section sits 32px too far right.
+- **Form popups on desktop:** they sit 35px right of centre.
+
+## Different from live on purpose
+
+- Images have descriptive alt text. Live uses file names such as "1x".
+
+## Decided
+
+- **D-24:** the airport bowl form does not send visitors to another webinar. That redirect is a leftover setting; live plays the video in a popup, and so does the new page.
+
+## Still to do
+
+- **Cache clearing:** add `webinarPage` to the filter of the Sanity webhook that calls `/api/revalidate`. The site code is ready. Until then, edits to webinar pages can take longer to show.
+- **Before go-live:** send one test through each form on the live domain. The forms were checked without sending anything.
+- **Old document:** the empty Landing Pages document "Guest Experience Trends 2025" uses the same address as the pulse report page. The webinar page wins, so it does no harm and can be deleted.
 
 ## Related, not listed above
 

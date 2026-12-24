@@ -1,0 +1,99 @@
+---
+/**
+ * Form Section
+ * A HubSpot form across the full page width on dark blue, as on live
+ * /party-parent-webinar. The anchor ID lets a hero button jump to it.
+ */
+import { cleanStega } from '@utils/stega';
+import { createBlockEditInfo, createDataSanityAttrs } from '@utils/visualEditing';
+import HubspotForm from './blocks/HubspotForm.astro';
+import type { FormSectionProps } from './webinar/variants';
+
+export type Props = FormSectionProps;
+
+const { _key, anchorId, form, redirectTo, documentId, documentType } = Astro.props;
+
+const sectionKey = cleanStega(_key);
+const editInfo =
+  documentId && documentType && sectionKey ? createBlockEditInfo(documentId, documentType, sectionKey) : null;
+---
+
+{form?.portalId && form.formId && (
+  <section class="form-section" id={cleanStega(anchorId) || undefined} {...createDataSanityAttrs(editInfo)}>
+    <HubspotForm
+      portalId={form.portalId}
+      formId={form.formId}
+      region={form.region}
+      formName={form.name}
+      theme="dark"
+      siteStyles
+      redirectTo={redirectTo}
+    />
+  </section>
+)}
+
+<style>
+  .form-section {
+    --form-gutter: var(--spacing-8);
+
+    padding-block: calc(var(--spacing-20) + 28px) var(--spacing-20);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--form-gutter));
+    background-color: var(--blue-10);
+    color: var(--neutral-white);
+    font-family: var(--font-family-brand);
+  }
+
+  .form-section :global(form) { margin-block: 0; }
+
+  .form-section :global(form :is(input:not([type='checkbox'], [type='radio'], [type='submit']), select)) {
+    border-block-start: 0;
+    border-inline: 0;
+  }
+
+  .form-section :global(form label) {
+    font-size: calc(var(--font-size-14) * var(--phone-rem-scale));
+    line-height: calc(18 / 14);
+  }
+
+  .form-section :global(.hs-form-field) { margin-block-end: calc(var(--spacing-6) * var(--phone-rem-scale)); }
+  .form-section :global(form .hs_recaptcha) { margin-block: var(--spacing-6) var(--spacing-12); }
+
+  .form-section :global(form input[type='submit']) {
+    margin-block-start: var(--spacing-4);
+    border: 0;
+    background-color: var(--blue-50);
+    line-height: var(--line-height-24);
+  }
+
+  .form-section :global(form input[type='submit']:hover) { background-color: #053d9e; }
+  .form-section :global(.actions) { text-align: start; }
+
+  .form-section :global(form :is(input, select, textarea, a):focus-visible) {
+    outline: 2px solid var(--neutral-white);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 767.98px) {
+    .form-section :global(.hs-custom-form .form-columns-2) { display: block; }
+    .form-section :global(form :is(.actions, input[type='submit'])) { width: 100%; }
+
+    .form-section :global(form fieldset .hs-form-field) {
+      float: none;
+      width: 100% !important; /* the shared rule sets its width with !important */
+    }
+  }
+
+  @media (min-width: 768px) {
+    .form-section {
+      --form-gutter: var(--spacing-12);
+
+      padding-block-start: var(--spacing-20);
+    }
+
+    .form-section :global(form input[type='submit']) { margin-block-start: var(--spacing-8); }
+  }
+
+  @media (min-width: 1408px) {
+    .form-section { --form-gutter: 0px; }
+  }
+</style>

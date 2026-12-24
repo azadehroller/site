@@ -38,6 +38,10 @@ declare global {
           target: string | Element;
           cssClass?: string;
           css?: string;
+          /** Page to open after the submission. Not together with inlineMessage. */
+          redirectUrl?: string;
+          /** Text shown in place of the form after the submission. */
+          inlineMessage?: string;
           onFormReady?: HubSpotFormCallback;
           /** Runs after client-side validation, before the submission is sent. */
           onFormSubmit?: HubSpotFormCallback;
@@ -174,6 +178,9 @@ export interface HubSpotFormOptions {
    * HubSpot puts a form that has a HubSpot theme in an iframe.
    */
   rawHtml?: boolean;
+  /** After the submission: open this URL, or show this text. Unset: as set in HubSpot. */
+  redirectUrl?: string;
+  inlineMessage?: string;
   onFormReady?: HubSpotFormCallback;
   onFormSubmit?: HubSpotFormCallback;
   onFormSubmitted?: HubSpotFormSubmittedCallback;
@@ -248,6 +255,8 @@ export async function initHubSpotForm(options: HubSpotFormOptions): Promise<bool
       cssClass: options.cssClass || 'hs-form stacked hs-custom-form',
       // An empty `css` is HubSpot's switch for raw HTML.
       ...(options.rawHtml ? { css: '' } : {}),
+      ...(options.redirectUrl ? { redirectUrl: options.redirectUrl } : {}),
+      ...(options.inlineMessage ? { inlineMessage: options.inlineMessage } : {}),
       onFormReady: options.onFormReady,
       onFormSubmit: options.onFormSubmit,
       onFormSubmitted: options.onFormSubmitted,

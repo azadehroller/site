@@ -1,11 +1,12 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
-import type { Page, LandingPage, NotFoundPage, ColumnsBlock, Post } from "../types";
+import type { Page, LandingPage, NotFoundPage, WebinarPage, ColumnsBlock, Post } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
 import { cardGridFields } from "./cardGrid";
 import { standaloneOneColumnFields } from "./standaloneOneColumn";
+import { formSectionFields, peopleBlockFields, webinarHeroFields } from "./webinar";
 import { seoFields } from "./seo";
 
 export async function getPage(slug: string, request?: Request) {
@@ -909,6 +910,43 @@ export async function getPage(slug: string, request?: Request) {
   });
 }
 
+
+/** Webinar sign-up and watch pages: root-level slugs, like landing pages. */
+export async function getWebinarPage(slug: string, request?: Request) {
+  return await loadQuery<WebinarPage | null>({
+    query: groq`*[_type == "webinarPage" && slug.current == $slug][0]{
+      _id,
+      _type,
+      ${seoFields}
+      title,
+      slug,
+      headerTheme,
+      announcementBar,
+      sections[]{
+        _type,
+        _key,
+        _type == 'webinarHeroBlock' => {
+          ${webinarHeroFields}
+        },
+        _type == 'peopleBlock' => {
+          ${peopleBlockFields}
+        },
+        _type == 'formSectionBlock' => {
+          ${formSectionFields}
+        },
+        _type == 'standaloneTwoColumnBlock' => {
+          ${standaloneTwoColumnFields}
+        },
+        _type == 'standaloneOneColumnBlock' => {
+          ${standaloneOneColumnFields}
+        }
+      }
+    }`,
+    params: { slug },
+    request,
+    queryType: 'page',
+  });
+}
 
 export async function getLandingPage(slug: string, request?: Request) {
   return await loadQuery<LandingPage | null>({

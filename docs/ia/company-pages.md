@@ -76,7 +76,7 @@ See [report-pages.md](report-pages.md).
 
 ### Webinars section, `webinarPage` (5)
 
-See [webinar-pages.md](webinar-pages.md).
+All five are built, with three watch pages that are not in the crawl. See [webinar-pages.md](webinar-pages.md).
 
 ### Events section, `eventPage` (4)
 
@@ -148,7 +148,7 @@ These affect the current HubSpot site today. They are for you or Marketing to fi
 
 | Work | Count |
 |---|---|
-| To build, by group | A company, service, conversion, topic: 14; B legal: 13; C reports, ebooks, gated: 21; D year in review: 3; E events and webinars: 9 |
+| To build, by group | A company, service, conversion, topic: 14; B legal: 13; C reports, ebooks, gated: 21; D year in review: 3; E events: 4 (the 5 webinars are built) |
 | New blocks | 9, plus 1 optional (section 4.3) |
 | Extensions to existing blocks and settings | 17 (section 4.2) |
 | Route and type groundwork | 4 (section 5) |
@@ -166,7 +166,7 @@ The Section column is your sorting of 2026-12-25 (section 0). The batch column r
 | `/2024-rollup` | URL-0003 | To build | D | CO-22 | Landing Pages |
 | `/2025-benchmark-report` | URL-0004 | To build | C | CO-11 | Reports |
 | `/2025-pulse-report` | URL-0005 | To build | C | CO-11 | Reports |
-| `/2025-pulse-report-webinar-registration` | URL-0006 | To build | E | CO-18 | Webinars |
+| `/2025-pulse-report-webinar-registration` | URL-0006 | Built 2026-12-25 | E | CO-18 | Webinars |
 | `/2025-roll-up-year-in-review` | URL-0007 | To build | D | CO-22 | Landing Pages |
 | `/2025-roller-skating-trends-report` | URL-0008 | To build | C | CO-09 | Reports |
 | `/2025-water-park-trends-report` | URL-0009 | To build | C | CO-09 | Reports |
@@ -181,7 +181,7 @@ The Section column is your sorting of 2026-12-25 (section 0). The batch column r
 | `/analytics-ebook` | URL-0019 | To build | C | CO-09 | Reports |
 | `/api-terms-of-service` | URL-0020 | To build | B | CO-05 | Legals |
 | `/blog` | URL-0021 | Blog deferred | - | - | Already placed |
-| `/business-growth-webinar` | URL-0958 | To build | E | CO-18 | Webinars |
+| `/business-growth-webinar` | URL-0958 | Built 2026-12-25 | E | CO-18 | Webinars |
 | `/capital-terms-of-service` | URL-0959 | To build | B | CO-05 | Legals |
 | `/centeredge-software-alternative` | URL-0960 | To build | A | CO-02 | General Pages |
 | `/chatgpt-ebook` | URL-0961 | To build | C | CO-12b | Reports |
@@ -194,7 +194,7 @@ The Section column is your sorting of 2026-12-25 (section 0). The batch column r
 | `/dpa` | URL-0992 | To build | B | CO-04 | Legals |
 | `/expanding-your-business-playbook` | URL-0995 | To build | C | CO-09 | Reports |
 | `/features` | URL-0996 | Done | - | - | Already placed |
-| `/from-airport-bowl-to-mega-city-webinar` | URL-1033 | To build | E | CO-18 | Webinars |
+| `/from-airport-bowl-to-mega-city-webinar` | URL-1033 | Built 2026-12-25 | E | CO-18 | Webinars |
 | `/get-started` | URL-1034 | Partly done | - | CO-00 | Already placed |
 | `/get-started-2023` | URL-1035 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/get-started-ab` | URL-1036 | Redirect or 404 | - | CO-23 | None (redirect) |
@@ -220,7 +220,7 @@ The Section column is your sorting of 2026-12-25 (section 0). The batch column r
 | `/partner-program` | URL-1145 | To build | A | CO-14 | Partners |
 | `/partners` | URL-1146 | Out of scope | - | - | Partners |
 | `/party-parent-report` | URL-1219 | To build | C | CO-09 | Reports |
-| `/party-parent-webinar` | URL-1220 | To build | E | CO-18 | Webinars |
+| `/party-parent-webinar` | URL-1220 | Built 2026-12-25 | E | CO-18 | Webinars |
 | `/paymenttos` | URL-1221 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/pricing` | URL-1223 | To build | A | CO-15 | General Pages |
 | `/privacy-policy` | URL-1224 | To build | B | CO-04 | Legals |
@@ -237,7 +237,7 @@ The Section column is your sorting of 2026-12-25 (section 0). The batch column r
 | `/sample-privacy-policy` | URL-1249 | To build | B | CO-05 | Legals |
 | `/school-vacation-optimization-guide` | URL-1250 | To build | C | CO-09 | Reports |
 | `/security` | URL-1251 | To build | A | CO-02 | Company |
-| `/self-service-experiences-webinar` | URL-1252 | To build | E | CO-18 | Webinars |
+| `/self-service-experiences-webinar` | URL-1252 | Built 2026-12-25 | E | CO-18 | Webinars |
 | `/sub-processors` | URL-1256 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/support` | URL-1257 | To build | A | CO-14 | General Pages |
 | `/terms-of-service` | URL-1258 | Redirect or 404 | - | CO-23 | None (redirect) |
@@ -459,7 +459,7 @@ One name per block across all parts and `solutions-pages.md`. "S0 to S2" are the
 | CN-07 | `monthlyFeaturesBlock` | Swiper of month, icon, label, link (15, 16, 18 items) | 3 roll-ups | CO-21 |
 | CN-08 | `photoStripBlock` | Full-bleed image row | 3 EV-A, 2024, 2025 | CO-19 |
 | CN-09 | `eventAgendaBlock` | Days and items; accordion (EV-A) or slider (EV-B); base on unrendered `eventProgramme` | 4 events | CO-19 |
-| CN-10 | `peopleBlock` | Name, role, company, photo, group heading; base on unrendered `speakerList` | 4 webinars | CO-17 |
+| CN-10 | `peopleBlock` | Name, role, company, photo, group heading; base on unrendered `speakerList` | 4 webinars, 2 watch pages | Built 2026-12-25 (not based on `speakerList`) |
 
 **Shared with solutions (built there, not counted here):** `planSummaryBlock` (S2), extensions E1 to E8 (S1, S2).
 
@@ -491,7 +491,7 @@ Other facts: `pricingPage` and `demoPage` singletons have no route and are not p
 | `page` | Add the new and reused sections, noindex and SEO fields, header menu setting | None; existing documents are empty |
 | `reportPage` | Add one-column, `gatedContentBlock`, benefit list, CN-06; add route | Empty `landingPage` and `page` documents on 9 slugs must be removed or unpublished, with your go-ahead |
 | `legalPage` | Built 2026-12-25: type, Legals desk item, `legalTextBlock`, route and cache case | Empty `page` documents for `api-terms-of-service` and `dpa` deleted 2026-12-25. `legalPage` added to the Sanity webhook filter 2026-12-25 |
-| `webinarPage` | Type and Webinars desk item built 2026-12-25 (one-column, two-column and divider only). Add `peopleBlock`; add route and cache case | Empty pulse webinar `landingPage` must be removed, with your go-ahead |
+| `webinarPage` | Built 2026-12-25: type, desk item, blocks, route and cache case. Add `webinarPage` to the Sanity webhook filter | Empty pulse webinar `landingPage` is harmless (the webinar page wins); remove with your go-ahead |
 | `eventPage` | Add blocks used in group E; add `eventStartDate`, `eventEndDate`, `eventType`; add to `[slug].astro` | Empty pulse webinar `landingPage` removed or unpublished, with approval |
 | `landingPage` | Add sections for loyalty and year in review | None |
 | `pricingPage`, `demoPage` | Not used; retire later (D-02) | None |
@@ -538,7 +538,7 @@ Run solutions S0, S1, S2 (`solutions-pages.md` section 10a) before CO-07 and lat
 | CO-15 | A | `pricingPlansBlock` and pricing draft | design-engineer | CR |
 | CO-16 | A | product-launch, demo, GX show | design-engineer | CR |
 | CO-17 | E | `eventPage` support (GW-3), `peopleBlock` | design-engineer | CR |
-| CO-18 | E | 5 webinar pages | site-editor | code-reviewer |
+| CO-18 | E | 5 webinar pages: built 2026-12-25, plus 3 watch pages | site-editor | code-reviewer |
 | CO-19 | E | CN-08, CN-09, CX-10 | design-engineer | CR |
 | CO-20 | E | 4 event pages | site-editor | code-reviewer |
 | CO-21 | D | CN-07, CX-09 (wide), CX-15, CX-17 | design-engineer | CR |
@@ -637,7 +637,7 @@ Pricing table on phones; purple #603FF5 and navy sections; company-facts readabi
 | D-21 | `eventPage` or `landingPage` for events and webinars? | Decided 2026-12-25: `eventPage` for events, a separate `webinarPage` for webinars |
 | D-22 | Year-in-review monthly features and confetti | Build once; confetti last, as an option |
 | D-23 | Year-in-review figures are baked into images | Keep images with full alt text; real figures later |
-| D-24 | Airport Bowl redirect (U3) | Confirm the correct destination before build |
+| D-24 | Airport Bowl redirect (U3) | Resolved 2026-12-25: the redirect is a leftover setting; live plays the video in a popup, and the new page does the same |
 | D-25 | Merge desktop/mobile duplicate sections? | Yes |
 | D-26 | Remove empty documents that would shadow new `reportPage` and `eventPage` slugs | Yes, per batch, with a backup |
 

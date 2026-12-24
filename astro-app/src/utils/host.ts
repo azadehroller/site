@@ -48,6 +48,11 @@ export function toSiteRelativeHref(href: string): string {
   return `${path}${url.search}${url.hash}`;
 }
 
+/** The value when it is a path on this site ("/x"), otherwise undefined. Rejects `//host` and `/\\host`. */
+export function sitePath(value: string | undefined): string | undefined {
+  return value && /^\/(?![/\\])/.test(value) ? value : undefined;
+}
+
 const LOOPBACK_HOSTNAMES = ['localhost', '127.0.0.1', '[::1]', '::1'] as const;
 
 /**

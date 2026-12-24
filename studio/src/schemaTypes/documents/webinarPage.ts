@@ -57,11 +57,12 @@ export default defineType({
       type: 'array',
       group: 'content',
       description: 'Add and arrange sections for this webinar page',
-      // The speakers block (peopleBlock, docs/ia/company-pages.md CN-10) is added here once built.
       of: [
+        {type: 'webinarHeroBlock'},
+        {type: 'peopleBlock'},
+        {type: 'formSectionBlock'},
         {type: 'standaloneOneColumnBlock'},
         {type: 'standaloneTwoColumnBlock'},
-        {type: 'divider'},
       ],
     }),
     // Settings

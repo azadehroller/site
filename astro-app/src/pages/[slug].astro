@@ -8,28 +8,34 @@ import CtaBandBlock from "@components/CtaBandBlock.astro";
 import CardGridBlock from "@components/CardGridBlock.astro";
 import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
+import WebinarHeroBlock from "@components/WebinarHeroBlock.astro";
+import PeopleBlock from "@components/PeopleBlock.astro";
+import FormSectionBlock from "@components/FormSectionBlock.astro";
 import LegalTextBlock from "@components/LegalTextBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
 import { pageSeo } from "@utils/seo";
-import { getPage, getLandingPage, getLegalPage, getLayoutData, type ColumnsBlock, type Post } from "@utils/sanity";
+import { getPage, getLandingPage, getLegalPage, getWebinarPage, getLayoutData, type ColumnsBlock, type Post } from "@utils/sanity";
 
 // SSR enabled for preview/draft mode
 export const prerender = false;
 
 const { slug } = Astro.params;
 
-// Legal + landing + layout in parallel; regular page only if neither matches.
-// When a slug exists in more than one type: legal page, then landing, then page.
-const [{ data: legalPage }, { data: landing }, layoutSanity] = await Promise.all([
+// Every type of this route in parallel; regular page only if none matches.
+// When a slug exists in more than one type: webinar, legal, landing, then page.
+const [{ data: webinarPage }, { data: legal }, { data: landing }, layoutSanity] = await Promise.all([
+  getWebinarPage(slug as string, Astro.request),
   getLegalPage(slug as string, Astro.request),
   getLandingPage(slug as string, Astro.request),
   getLayoutData(Astro.request),
 ]);
-const landingPage = legalPage ? null : landing;
-const { data: regularPage } = legalPage || landingPage ? { data: null } : await getPage(slug as string, Astro.request);
+const legalPage = webinarPage ? null : legal;
+const landingPage = webinarPage || legalPage ? null : landing;
+const { data: regularPage } =
+  webinarPage || legalPage || landingPage ? { data: null } : await getPage(slug as string, Astro.request);
 
-const page = legalPage || landingPage || regularPage;
+const page = webinarPage || legalPage || landingPage || regularPage;
 
 if (!page) {
   // Return a real 404 status instead of redirecting to /404. A redirect would
@@ -40,13 +46,26 @@ if (!page) {
 
 // Document info for visual editing
 const documentId = page?._id || '';
-const documentType = legalPage ? 'legalPage' : landingPage ? 'landingPage' : 'page';
-// Get header theme from page data (available on both regular pages and landing pages)
-const headerTheme = legalPage?.headerTheme || landingPage?.headerTheme || regularPage?.headerTheme || 'default';
+const documentType = webinarPage ? 'webinarPage' : legalPage ? 'legalPage' : landingPage ? 'landingPage' : 'page';
+// Get header theme from page data (available on every page type of this route)
+const headerTheme = page.headerTheme || 'default';
 ---
 
-<Layout title={page?.title || "Page"} seo={pageSeo(page)} headerTheme={headerTheme} announcementBar={(legalPage || landingPage)?.announcementBar} layoutSanity={layoutSanity}>
-  {page?.sections?.map((section) => {
+<Layout title={page?.title || "Page"} seo={pageSeo(page)} headerTheme={headerTheme} announcementBar={(webinarPage || legalPage || landingPage)?.announcementBar} layoutSanity={layoutSanity}>
+  {webinarPage?.sections?.map((section) => {
+    if (section._type === "webinarHeroBlock") {
+      return <WebinarHeroBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "peopleBlock") {
+      return <PeopleBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "formSectionBlock") {
+      return <FormSectionBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "standaloneOneColumnBlock") {
+      return <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "standaloneTwoColumnBlock") {
+      return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+    }
+  })}
+  {!webinarPage && (legalPage || landingPage || regularPage)?.sections?.map((section) => {
     if (section._type === "columnsBlock") {
       const columnsBlock = section as ColumnsBlock;
       const sectionKey = columnsBlock._key;

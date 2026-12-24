@@ -1,0 +1,64 @@
+---
+/**
+ * One button of a webinar block: a link, or a button that opens a HubSpot form
+ * in a popup (FormDialog). Renders nothing without a label.
+ */
+import Button from '@components/foundation/Button.astro';
+import { sitePath, toSiteRelativeHref } from '@utils/host';
+import { cleanStega } from '@utils/stega';
+import { createDataSanityAttrs, isVisualEditingEnabled, type SanityEditInfo } from '@utils/visualEditing';
+import FormDialog from './FormDialog.astro';
+import {
+  FORM_BUTTON_ACTIONS,
+  FORM_BUTTON_STYLES,
+  WEBINAR_DEFAULTS,
+  resolveOption,
+  type FormButton,
+} from './variants';
+
+interface Props {
+  button?: FormButton;
+  /** Unique on the page: names the popup. */
+  dialogId: string;
+  editInfo?: SanityEditInfo | null;
+  /** On phones the popup is a floating card instead of the full screen. */
+  floatingOnPhones?: boolean;
+}
+
+const { button, dialogId, editInfo = null, floatingOnPhones = false } = Astro.props;
+
+const label = cleanStega(button?.label).trim();
+const action = resolveOption(FORM_BUTTON_ACTIONS, cleanStega(button?.action), WEBINAR_DEFAULTS.buttonAction);
+const tone = resolveOption(FORM_BUTTON_STYLES, cleanStega(button?.style), WEBINAR_DEFAULTS.buttonStyle);
+const portalId = cleanStega(button?.form?.portalId);
+const formId = cleanStega(button?.form?.formId);
+const opensForm = action === 'form' && Boolean(portalId && formId);
+const href = action === 'link' ? toSiteRelativeHref(cleanStega(button?.href)) : undefined;
+// In visual editing the button stays a plain click-to-edit target.
+const isInteractive = opensForm && !isVisualEditingEnabled();
+---
+
+{label && (
+  <Button
+    label={button?.label}
+    href={href}
+    tone={tone}
+    stretch
+    editAttrs={createDataSanityAttrs(editInfo)}
+    extraAttrs={isInteractive ? { 'data-form-dialog': dialogId, 'aria-haspopup': 'dialog' } : undefined}
+  />
+)}
+
+{label && isInteractive && (
+  <FormDialog
+    id={dialogId}
+    label={label}
+    portalId={portalId}
+    formId={formId}
+    region={cleanStega(button?.form?.region) || undefined}
+    formName={cleanStega(button?.form?.name) || undefined}
+    redirectTo={sitePath(cleanStega(button?.redirectTo))}
+    videoId={cleanStega(button?.videoId) || undefined}
+    floatingOnPhones={floatingOnPhones}
+  />
+)}

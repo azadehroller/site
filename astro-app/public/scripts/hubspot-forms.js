@@ -1,11 +1,14 @@
 (function() {
   'use strict';
 
-  if (window.__hubspotLoaderSetup) {
-    observeForms();
-    return;
-  }
+  // Own flag: the footer sets __hubspotLoaderSetup first on production, which
+  // used to skip the astro:page-load listener below.
+  if (window.__hubspotFormsScript) return;
+  window.__hubspotFormsScript = true;
   window.__hubspotLoaderSetup = true;
+
+  // Elements, not ids: after a page swap a new container can reuse an old id.
+  var claimedTargets = new WeakSet();
 
   window.__hubspotFormsInitialized = window.__hubspotFormsInitialized || {};
   window.__hubspotReadyCallbacks = window.__hubspotReadyCallbacks || [];
@@ -120,17 +123,19 @@
 
   function initForm(target) {
     var targetId = target.id;
-    if (window.__hubspotFormsInitialized[targetId]) return;
+    if (claimedTargets.has(target)) return;
 
     var portalId = target.getAttribute('data-portal-id');
     var formId = target.getAttribute('data-form-id');
     var region = target.getAttribute('data-region') || 'na1';
 
     if (portalId && formId) {
+      claimedTargets.add(target);
       window.__hubspotFormsInitialized[targetId] = true;
 
       loadScript(function() {
-        if (window.hbspt) {
+        // The page may have changed while HubSpot's script was loading.
+        if (window.hbspt && target.isConnected) {
           try {
             var options = {
               portalId: portalId,
@@ -150,9 +155,13 @@
                 onFormReady();
               };
             }
+            // Page to open after the submission; unset, HubSpot's own setting applies.
+            var redirectTo = target.getAttribute('data-redirect-to');
+            if (redirectTo) options.redirectUrl = new URL(redirectTo, window.location.origin).href;
             window.hbspt.forms.create(options);
           } catch (error) {
             console.log('[HubSpot] Form creation error:', error);
+            claimedTargets.delete(target);
             delete window.__hubspotFormsInitialized[targetId];
           }
         }
