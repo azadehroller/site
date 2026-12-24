@@ -9,7 +9,9 @@
  * 768px), an optional intro, then 2 to 4 benefits in a 2 x 2 grid beside one rounded image in
  * the third column. Each benefit: a 48px icon tile (#CEDFFD), an extra-bold
  * title, a sentence or two and one link with a red arrow circle. Below 768px
- * the benefits stack and the image is hidden, as on live.
+ * the benefits stack and the image is hidden, as on live. Without an image
+ * the benefits run across the full width, up to 4 in a row (live /solutions
+ * "We're invested in your success").
  *
  * Every visual choice is a constrained option: no colour, size or free
  * spacing fields. Section spacing reuses the Standalone Two Column steps.
@@ -29,13 +31,18 @@ export const BENEFIT_LIST_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
 
 /**
  * Section backgrounds. Live: soft blue (#EBF2FE, `--blue-95`) on the
- * industry pages; the museums page's #E5EFFF snaps to it (DQ-7).
+ * industry pages; the museums page's #E5EFFF snaps to it (DQ-7). The navy
+ * gradient (live /solutions pages) also sets white text and links, a light
+ * blue eyebrow and bright blue icon tiles, so no pair can fail contrast.
  */
 export const BENEFIT_LIST_BACKGROUNDS = [
   { title: 'Soft blue (#EBF2FE)', value: 'softBlue' },
   { title: 'Light blue (#F5F8FF)', value: 'lightBlue' },
   { title: 'White', value: 'white' },
+  { title: 'Navy gradient (white text)', value: 'navyGradient' },
 ] as const;
+
+const BENEFIT_LIST_DARK_BACKGROUNDS: readonly string[] = ['navyGradient'];
 
 /**
  * Heading level. H2 for a page section (default); H3 when the block sits
@@ -71,7 +78,7 @@ export const BENEFIT_LIST_LIMITS = {
   /** Soft limit: live's one intro (laser tag) is 125 characters. */
   introRecommendedMax: 240,
   itemsMin: 2,
-  /** Live always has 4: a 2 x 2 grid beside the image. */
+  /** Live always has 4: a 2 x 2 grid beside the image, or one row without it. */
   itemsMax: 4,
   /** Live titles reach about 60 characters. */
   itemTitleMax: 80,
@@ -129,6 +136,9 @@ function resolveOption<T extends readonly { value: string }[]>(
 
 export const resolveBenefitListBackground = (value: string | null | undefined): BenefitListBackground =>
   resolveOption(BENEFIT_LIST_BACKGROUNDS, value, BENEFIT_LIST_DEFAULTS.background);
+
+export const isBenefitListDarkBackground = (background: BenefitListBackground): boolean =>
+  BENEFIT_LIST_DARK_BACKGROUNDS.includes(background);
 
 export const resolveBenefitListHeadingLevel = (value: string | null | undefined): BenefitListHeadingLevel =>
   resolveOption(BENEFIT_LIST_HEADING_LEVELS, value, BENEFIT_LIST_DEFAULTS.headingLevel);

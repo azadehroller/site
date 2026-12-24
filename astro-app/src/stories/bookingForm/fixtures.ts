@@ -25,6 +25,12 @@ function paragraph(...spans: Array<string | { bold: string }>): PortableTextBloc
   };
 }
 
+const bullet = (text: string): PortableTextBlock => ({
+  ...paragraph(text),
+  listItem: 'bullet',
+  level: 1,
+});
+
 export const getStartedBody: PortableTextBlock[] = [
   paragraph('Need a quick overview of how ROLLER helps venues grow? We’ve got you covered!'),
   paragraph({ bold: 'Online bookings + POS = Higher revenue' }),
@@ -73,4 +79,24 @@ export const getStartedBookingFormProps: BookingFormProps = {
   form: null,
   anchorId: 'book-a-demo',
   scheduler: getStartedScheduler,
+};
+
+/** Live /solutions/enterprise "Ready to get started?" (copy as live, December 2026). No form, as above. */
+export const enterpriseSectionProps: BookingFormProps = {
+  _key: 'enterpriseSection',
+  layout: 'section',
+  eyebrow: 'Power up your enterprise',
+  heading: 'Ready to get started?',
+  body: [
+    paragraph(
+      "We've built innovative, easy-to-use tools to help enterprises like yours effectively run their business, drive revenue growth, and deliver amazing guest experiences. Here's what ROLLER can help you achieve:",
+    ),
+    bullet('Increase online conversion rate'),
+    bullet('Drive repeat visitation'),
+    bullet('Increase in online conversion rate'),
+    bullet('Stay on the cutting edge with innovative features'),
+    bullet('Peace of mind with next-level security and support'),
+    paragraph('Simply complete the form to discuss your enterprise’s goals and get a personalized demo.'),
+  ],
+  form: null,
 };

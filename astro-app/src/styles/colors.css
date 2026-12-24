@@ -143,6 +143,9 @@
      (live `.bg-hero`, e.g. the roller.software/features hero). #022765 has
      no primitive (nearest --primary-60 #032663); it lives only here. */
   --gradient-hero-navy: linear-gradient(180deg, var(--primary-50) 29.5%, #022765 100%);
+  /* Navy deepening to dark blue, top to bottom: the support grid on the live
+     /solutions pages ("We're invested in your success"). */
+  --gradient-navy-to-dark-blue: linear-gradient(to bottom, var(--primary-50), var(--blue-10));
   /* Bright blue to brand red, left to right: the stats row on the live
      /solutions/enterprise page. Live ends at full red, where white 20px
      labels are 3.8:1. The red stop sits past the edge (115%), so the band

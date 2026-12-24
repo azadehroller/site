@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from 'astrobook';
 import BookingFormBlock from '@components/BookingFormBlock.astro';
-import { getStartedBookingFormProps } from './bookingForm/fixtures';
+import { enterpriseSectionProps, getStartedBookingFormProps } from './bookingForm/fixtures';
 
 const meta: Meta<typeof BookingFormBlock> = {
   title: 'Booking Form Block',
@@ -22,4 +22,14 @@ export const LongCopy: Story = {
     _key: 'longCopy',
     heading: 'ROLLER in 30 Sekunden: Ihre persönliche Produktdemo',
   },
+};
+
+/** Section layout: live /solutions/enterprise. Eyebrow, H2, bullets, copy centred on the form, no scheduler. */
+export const Section: Story = {
+  args: enterpriseSectionProps,
+};
+
+/** Section layout without eyebrow and text: the heading alone, still an H2. */
+export const SectionHeadingOnly: Story = {
+  args: { ...enterpriseSectionProps, _key: 'sectionHeadingOnly', eyebrow: undefined, body: undefined },
 };

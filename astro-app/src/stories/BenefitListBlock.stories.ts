@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from 'astrobook';
 import BenefitListBlock from '@components/BenefitListBlock.astro';
-import { adventureParksBenefitListProps, adventureParksBenefits } from './benefitList/fixtures';
+import { adventureParksBenefitListProps, adventureParksBenefits, supportGridProps } from './benefitList/fixtures';
 
 const meta: Meta<typeof BenefitListBlock> = {
   title: 'Benefit List',
@@ -66,7 +66,7 @@ export const H3WithEyebrow: Story = {
 
 /**
  * Missing optional fields: no icons (no empty tiles, titles stay level), one
- * benefit without a link, and no image (the benefits take the full width).
+ * benefit without a link, and no image (the benefits share one row).
  * Icons are all or none: the Studio blocks publishing a mix, which would
  * set the titles in a row at different heights.
  */
@@ -104,4 +104,19 @@ export const TallImage: Story = {
     imageHeight: 'tall',
     items: adventureParksBenefits.map((item) => ({ ...item, text: 'One short sentence.' })),
   },
+};
+
+/** Live /solutions "We're invested in your success": no image, four across, navy gradient, bright blue tiles. */
+export const SupportGridDark: Story = {
+  args: supportGridProps,
+};
+
+/** Navy gradient with an image, links and an eyebrow: white text, links and focus rings. */
+export const DarkWithImageAndLinks: Story = {
+  args: { ...adventureParksBenefitListProps, _key: 'darkImage', eyebrow: 'Why ROLLER', background: 'navyGradient' },
+};
+
+/** No image, three benefits: three equal columns, no empty place. */
+export const NoImageThreeBenefits: Story = {
+  args: { ...supportGridProps, _key: 'supportThree', items: supportGridProps.items?.slice(0, 3) },
 };

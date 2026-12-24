@@ -12,6 +12,7 @@ import { reviewBadgesFields } from "./reviewBadges";
 import { featureSliderFields } from "./featureSlider";
 import { benefitListFields } from "./benefitList";
 import { bookingFormFields } from "./bookingForm";
+import { planSummaryFields } from "./planSummary";
 import { featureIndustrySelectorFields } from "./featureIndustrySelector";
 import { seoFields } from "./seo";
 
@@ -57,6 +58,9 @@ export async function getSolution(slug: string, request?: Request) {
         },
         _type == 'bookingFormBlock' => {
           ${bookingFormFields}
+        },
+        _type == 'planSummaryBlock' => {
+          ${planSummaryFields}
         },
         _type == 'featureIndustrySelectorBlock' => {
           ${featureIndustrySelectorFields}

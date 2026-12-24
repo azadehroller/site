@@ -1,18 +1,35 @@
 /**
  * Single source of truth for Booking Form Block options.
  *
- * Read by the Astro component and the Sanity schema. The block has one look
- * (live roller.software/get-started hero: white section, navy copy on the
- * left, HubSpot form on the right), so editors get content fields only.
+ * Read by the Astro component and the Sanity schema. White section, navy copy
+ * on the left, HubSpot form on the right, in one of two fixed looks (hero or
+ * section), so editors get no styling fields.
  */
+import { toSanityList } from '../standaloneTwoColumn/options';
+
+export { toSanityList };
+
+/**
+ * Hero (default): live roller.software/get-started, a display-size H1 and the
+ * optional scheduler. Section: live /solutions pages "Ready to get started?",
+ * an optional eyebrow and an H2 (48px), centred on the form, no scheduler.
+ */
+export const BOOKING_FORM_LAYOUTS = [
+  { title: 'Hero (page H1, first on the page)', value: 'hero' },
+  { title: 'Section (H2, further down a page)', value: 'section' },
+] as const;
+
+export type BookingFormLayout = (typeof BOOKING_FORM_LAYOUTS)[number]['value'];
 
 /** Editor limits, shared by schema validation and the component. */
 export const BOOKING_FORM_LIMITS = {
+  eyebrowMax: 60,
   headingMax: 80,
   anchorIdMax: 40,
 } as const;
 
 export const BOOKING_FORM_DEFAULTS = {
+  layout: 'hero',
   /** In-page anchor other blocks link to (e.g. the closing CTA's `#book-a-demo`). */
   anchorId: 'book-a-demo',
 } as const;
@@ -119,6 +136,13 @@ export function isCalendlyBookingUrl(value: unknown): value is string {
   } catch {
     return false;
   }
+}
+
+/** Unset or unknown: the hero. */
+export function resolveBookingFormLayout(raw: string | undefined): BookingFormLayout {
+  return BOOKING_FORM_LAYOUTS.some((option) => option.value === raw)
+    ? (raw as BookingFormLayout)
+    : BOOKING_FORM_DEFAULTS.layout;
 }
 
 /** Valid anchor from Studio input, or the default. */

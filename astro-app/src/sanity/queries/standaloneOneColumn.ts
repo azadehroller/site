@@ -3,7 +3,7 @@ import groq from 'groq'
 /**
  * Fields rendered by StandaloneOneColumnBlock. Same shapes as the Standalone
  * Two Column copy, buttons and background image, plus the optional image
- * above or below the text, the boxed card surround and the optional HubSpot
+ * above, below or beside the text, the boxed card surround (colour and image) and the optional HubSpot
  * form (null when none is set or the form document is missing).
  */
 export const standaloneOneColumnFields = groq`
@@ -20,6 +20,11 @@ export const standaloneOneColumnFields = groq`
   backgroundPosition,
   backgroundSize,
   boxed,
+  surroundImage {
+    asset->{ _id, url, metadata { dimensions { width, height } } },
+    crop,
+    hotspot
+  },
   alignment,
   paddingTop,
   paddingBottom,

@@ -38,6 +38,11 @@ function croppedAspect(value: unknown): number | undefined {
   return width > 0 && height > 0 ? width / height : undefined
 }
 
+/** The block has a photo beside the benefits; without one they run across. */
+function hasImage(parent: unknown): boolean {
+  return Boolean((parent as {image?: ImageValue} | undefined)?.image?.asset)
+}
+
 type BenefitItemValue = {icon?: {asset?: {_ref?: string}} | null}
 
 /** The component shows the icon tile only when the icon has an asset. */
@@ -56,9 +61,10 @@ const PORTRAIT_ASPECT = BENEFIT_LIST_IMAGE_RATIO.width / BENEFIT_LIST_IMAGE_RATI
 
 /**
  * Benefit List: an optional eyebrow, a heading and an optional intro, then 2 to 4 benefits
- * (icon, title, text, link) in a 2 x 2 grid beside one image. Live: the
- * "Discover the benefits of …" section on the industry pages (results-list
- * module, also on /solutions and other pages). Replaces the old Results List
+ * (icon, title, text, link) in a 2 x 2 grid beside one image, or up to 4
+ * across without an image. Live: the "Discover the benefits of …" section on
+ * the industry pages and "We're invested in your success" on the solution
+ * pages (results-list module). Replaces the old Results List
  * for new pages; the old block is unchanged.
  */
 export default defineType({
@@ -119,7 +125,7 @@ export default defineType({
       title: 'Benefits',
       type: 'array',
       group: 'content',
-      description: `${BENEFIT_LIST_LIMITS.itemsMin} to ${BENEFIT_LIST_LIMITS.itemsMax} benefits (live always has ${BENEFIT_LIST_LIMITS.itemsMax}), shown in this order: two per row beside the image on wide screens, one under the other on phones. Give every benefit an icon, or none.`,
+      description: `${BENEFIT_LIST_LIMITS.itemsMin} to ${BENEFIT_LIST_LIMITS.itemsMax} benefits (live always has ${BENEFIT_LIST_LIMITS.itemsMax}), shown in this order: two per row beside the image on wide screens, or all in one row without an image; one under the other on phones. Give every benefit an icon, or none.`,
       validation: (Rule) => [
         Rule.required().min(BENEFIT_LIST_LIMITS.itemsMin).max(BENEFIT_LIST_LIMITS.itemsMax),
         // An error, not a warning: a mix sets titles at different heights in
@@ -132,7 +138,8 @@ export default defineType({
           const which = missing.length === 1 ? `Benefit ${missing[0]} has` : `Benefits ${listPositions(missing)} have`
           return `${which} no icon. Give every benefit an icon, or remove them all: a mix puts the titles at different heights.`
         }),
-        Rule.custom((items: unknown[] | undefined) =>
+        Rule.custom((items: unknown[] | undefined, context) =>
+          hasImage(context.parent) &&
           Array.isArray(items) &&
           items.length >= BENEFIT_LIST_LIMITS.itemsMin &&
           items.length < BENEFIT_LIST_LIMITS.itemsMax
@@ -152,7 +159,7 @@ export default defineType({
               title: 'Icon',
               type: 'image',
               description:
-                'Square SVG, shown at 48 x 48 in a light blue tile. Decorative: the title names the benefit, so it has no alt text. All benefits in the block have one, or none do.',
+                'Square SVG, shown at 48 x 48 in a light blue tile (use a navy icon), or a bright blue tile on the navy gradient (use a white or pale blue icon). Decorative: the title names the benefit, so it has no alt text. All benefits in the block have one, or none do.',
               options: {accept: 'image/svg+xml,image/png,image/webp'},
             }),
             defineField({
@@ -225,26 +232,29 @@ export default defineType({
       type: 'image',
       group: 'content',
       description:
-        'One photo beside the benefits on tablets and desktops (hidden on phones, as live). Use a portrait photo (3:4 or taller): it is cut to a 3:4 crop around the hotspot, then to the height of the benefits, with rounded corners.',
+        'Optional. One photo beside the benefits on tablets and desktops (hidden on phones, as live). Without it the benefits run across the full width. Use a portrait photo (3:4 or taller): it is cut to a 3:4 crop around the hotspot, then to the height of the benefits, with rounded corners.',
       options: {hotspot: true},
       fields: [
         defineField({
           name: 'alt',
           title: 'Alt text',
           type: 'string',
-          description: 'Describe the photo, e.g. "Child on a zipline". Required.',
-          validation: (Rule) => Rule.required(),
+          description: 'Describe the photo, e.g. "Child on a zipline". Required with an image.',
+          validation: (Rule) =>
+            Rule.custom((alt, context) => {
+              const parent = context.parent as ImageValue | undefined
+              if (!parent?.asset) return true
+              return typeof alt === 'string' && alt.trim() ? true : 'Add alt text: without it the photo does not show.'
+            }),
         }),
       ],
-      validation: (Rule) => [
-        Rule.required(),
+      validation: (Rule) =>
         Rule.custom((value) => {
           const aspect = croppedAspect(value)
           return aspect !== undefined && aspect > PORTRAIT_ASPECT + 0.01
             ? 'This image (or its crop) is wider than 3:4. Only a narrow portrait slice around the hotspot will show; a portrait photo works better.'
             : true
         }).warning(),
-      ],
     }),
     defineField({
       name: 'imageSide',
@@ -258,6 +268,7 @@ export default defineType({
         direction: 'horizontal',
       },
       initialValue: BENEFIT_LIST_DEFAULTS.imageSide,
+      hidden: ({parent}) => !hasImage(parent),
     }),
     // No initial value: unset follows the text, as every block before this option.
     defineField({
@@ -270,13 +281,15 @@ export default defineType({
         list: toSanityList(BENEFIT_LIST_IMAGE_HEIGHTS),
         layout: 'dropdown',
       },
+      hidden: ({parent}) => !hasImage(parent),
     }),
     defineField({
       name: 'background',
       title: 'Background',
       type: 'string',
       group: 'layout',
-      description: 'Soft blue is the benefits band on the live industry pages.',
+      description:
+        'Soft blue is the benefits band on the live industry pages. The navy gradient (solution pages) turns the text and links white and the icon tiles bright blue.',
       options: {
         list: toSanityList(BENEFIT_LIST_BACKGROUNDS),
         layout: 'radio',

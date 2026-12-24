@@ -31,7 +31,7 @@ export interface BenefitListProps {
   /** Optional short paragraph under the heading. */
   intro?: string;
   items?: BenefitListItem[] | null;
-  /** One image beside the benefits from 768px; alt text required (hidden on phones, as live). */
+  /** Optional image beside the benefits from 768px (without it: up to 4 benefits in a row); alt text required (hidden on phones, as live). */
   image?: StandaloneTwoColumnImage | null;
   imageSide?: BenefitListImageSide;
   /** Follows the text (default) or at least 536px from 768px. */

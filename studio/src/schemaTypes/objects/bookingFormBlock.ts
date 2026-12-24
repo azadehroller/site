@@ -3,6 +3,7 @@ import {CalendarIcon} from '@sanity/icons/Calendar'
 import {
   BOOKING_FORM_ANCHOR_PATTERN,
   BOOKING_FORM_DEFAULTS,
+  BOOKING_FORM_LAYOUTS,
   BOOKING_FORM_LIMITS,
   BOOKING_SCHEDULER_COUNTRY_CODES,
   BOOKING_SCHEDULER_DEFAULTS,
@@ -10,6 +11,7 @@ import {
   BOOKING_SCHEDULER_REGION_OPTIONS,
   HUBSPOT_FORM_GUID_PATTERN,
   isCalendlyBookingUrl,
+  toSanityList,
 } from '../../../../astro-app/src/components/bookingForm/options'
 
 /** "France (FR)" style titles for the country dropdown, from the browser's Intl data. */
@@ -44,7 +46,9 @@ const bookingUrlField = defineField({
   validation: (Rule) =>
     Rule.required()
       .uri({scheme: ['https']})
-      .custom((value) => (value === undefined || isCalendlyBookingUrl(value) ? true : CALENDLY_URL_MESSAGE)),
+      .custom((value) =>
+        value === undefined || isCalendlyBookingUrl(value) ? true : CALENDLY_URL_MESSAGE,
+      ),
 })
 
 /** Duplicate values of `key` across array items (for "one row each" checks). */
@@ -53,7 +57,8 @@ function duplicates(items: unknown, key: string): string[] {
   const seen = new Set<string>()
   const dupes = new Set<string>()
   for (const item of items) {
-    const value = item && typeof item === 'object' ? (item as Record<string, unknown>)[key] : undefined
+    const value =
+      item && typeof item === 'object' ? (item as Record<string, unknown>)[key] : undefined
     if (typeof value !== 'string') continue
     if (seen.has(value)) dupes.add(value)
     seen.add(value)
@@ -66,24 +71,32 @@ function schedulerEnabled(context: {parent?: unknown}): boolean {
   return parent?.enabled === true
 }
 
+/** The Section layout: a section with an H2 further down a page, not the hero. */
+export function isBookingFormSection(block: unknown): boolean {
+  return (block as {layout?: unknown} | null | undefined)?.layout === 'section'
+}
+
 /**
  * True when this array item is a Booking Form Block that renders its <h1>
- * (the heading is always an H1 when it has text). Used by page-level H1 checks.
+ * (the heading is an H1 when it has text, except in the Section layout, where
+ * it is an H2). Used by page-level H1 checks.
  */
 export function rendersBookingFormH1(item: unknown): boolean {
   if (!item || typeof item !== 'object') return false
   const block = item as {_type?: string; heading?: unknown}
   return (
     block._type === 'bookingFormBlock' &&
+    !isBookingFormSection(block) &&
     typeof block.heading === 'string' &&
     block.heading.trim().length > 0
   )
 }
 
 /**
- * Booking Form Block: the Get Started hero. H1 and rich copy on the left, a
- * HubSpot form (from the global forms library) on the right. One fixed look,
- * copied from the live page, so there are no styling fields.
+ * Booking Form Block: copy on the left, a HubSpot form (from the global forms
+ * library) on the right. Two fixed looks, copied from live, so there are no
+ * styling fields: Hero (Get Started, H1; the default) and Section (solution
+ * pages "Ready to get started?": eyebrow, H2, no scheduler).
  *
  * The optional scheduler shows a Calendly calendar, picked by the visitor's
  * region, after the form is submitted (live /get-started behaviour).
@@ -100,12 +113,33 @@ export default defineType({
     {name: 'settings', title: 'Settings'},
   ],
   fields: [
+    // No initial value: unset is the hero, as every block before this option.
+    defineField({
+      name: 'layout',
+      title: 'Layout',
+      type: 'string',
+      group: 'content',
+      description:
+        'Leave empty for the hero: first on the page, its heading is the page H1. Choose Section further down a page that already has a hero: the heading is an H2 and there is no scheduler.',
+      options: {list: toSanityList(BOOKING_FORM_LAYOUTS), layout: 'dropdown'},
+    }),
+    defineField({
+      name: 'eyebrow',
+      title: 'Eyebrow',
+      type: 'string',
+      group: 'content',
+      description:
+        'Optional short line above the heading, e.g. "Power up your venue". Shown in capitals. Never a heading.',
+      validation: (Rule) => Rule.max(BOOKING_FORM_LIMITS.eyebrowMax),
+      hidden: ({parent}) => !isBookingFormSection(parent),
+    }),
     defineField({
       name: 'heading',
       title: 'Heading',
       type: 'string',
       group: 'content',
-      description: 'The page H1. Use this block once per page, as the first section.',
+      description:
+        'The page H1 in the Hero layout, an H2 in the Section layout. Use this block once per page.',
       validation: (Rule) => Rule.required().max(BOOKING_FORM_LIMITS.headingMax),
     }),
     defineField({
@@ -114,12 +148,12 @@ export default defineType({
       type: 'array',
       group: 'content',
       description:
-        'Paragraphs next to the form. Use Bold for the short lead-ins and Shift+Enter for a line break inside a paragraph (e.g. the sales phone numbers).',
+        'Paragraphs next to the form. Use Bold for the short lead-ins and Shift+Enter for a line break inside a paragraph (e.g. the sales phone numbers). A bullet list suits a few short benefits.',
       of: [
         defineArrayMember({
           type: 'block',
           styles: [{title: 'Normal', value: 'normal'}],
-          lists: [],
+          lists: [{title: 'Bullet list', value: 'bullet'}],
           marks: {
             decorators: [{title: 'Bold', value: 'strong'}],
             annotations: [],
@@ -145,6 +179,7 @@ export default defineType({
       description:
         'After the form is sent, show a Calendly calendar in its place so the visitor can book a demo straight away. The calendar is picked from the visitor’s country (Americas, Asia Pacific, or Europe, Middle East, Africa and UK). Booked meetings are real: test with care.',
       options: {collapsible: false},
+      hidden: ({parent}) => isBookingFormSection(parent),
       fields: [
         defineField({
           name: 'enabled',
@@ -177,7 +212,10 @@ export default defineType({
               preview: {
                 select: {region: 'region', url: 'bookingUrl'},
                 prepare({region, url}) {
-                  return {title: regionTitle(region) ?? 'Choose a region', subtitle: url || 'No link'}
+                  return {
+                    title: regionTitle(region) ?? 'Choose a region',
+                    subtitle: url || 'No link',
+                  }
                 },
               },
             }),
@@ -216,7 +254,10 @@ export default defineType({
               preview: {
                 select: {country: 'country', url: 'bookingUrl'},
                 prepare({country, url}) {
-                  return {title: countryTitle(country) ?? 'Choose a country', subtitle: url || 'No link'}
+                  return {
+                    title: countryTitle(country) ?? 'Choose a country',
+                    subtitle: url || 'No link',
+                  }
                 },
               },
             }),
@@ -281,13 +322,33 @@ export default defineType({
     }),
   ],
   preview: {
-    select: {heading: 'heading', formName: 'form.name', schedulerOn: 'scheduler.enabled'},
-    prepare({heading, formName, schedulerOn}) {
+    select: {
+      heading: 'heading',
+      layout: 'layout',
+      formName: 'form.name',
+      schedulerOn: 'scheduler.enabled',
+    },
+    prepare({heading, layout, formName, schedulerOn}) {
+      const isSection = layout === 'section'
       return {
         title: heading || 'Booking Form',
-        subtitle: `Booking form · ${formName || 'No form selected'}${schedulerOn ? ' · Scheduler on' : ''}`,
+        subtitle: `Booking form${isSection ? ' section' : ''} · ${formName || 'No form selected'}${schedulerOn && !isSection ? ' · Scheduler on' : ''}`,
         media: CalendarIcon,
       }
     },
   },
 })
+
+/**
+ * Document rule for a page's sections: at most one Booking Form block, because
+ * they all share the #book-a-demo anchor. Use it as an error.
+ */
+export function validateSingleBookingForm(sections: unknown): true | string {
+  if (!Array.isArray(sections)) return true
+  const count = sections.filter(
+    (section) => (section as {_type?: string})?._type === 'bookingFormBlock',
+  ).length
+  return count > 1
+    ? `There are ${count} Booking Form blocks. Keep one: they share the same anchor (#book-a-demo).`
+    : true
+}

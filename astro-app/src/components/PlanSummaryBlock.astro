@@ -1,0 +1,347 @@
+---
+/**
+ * Plan Summary
+ * Live roller.software/solutions/grow-your-business "Subscription plans"
+ * (HubSpot featured-pricing-cards module): a centred eyebrow, H2 and text,
+ * then 2 or 3 white cards side by side from 1032px (stacked below that) and
+ * one button. Each card: plan name (H3), a sentence, a rule, a label and a
+ * short list. No prices, as on live. No client JS.
+ */
+import { cleanStega } from '@utils/stega';
+import { safeHref } from '@utils/safeHref';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import Button from '@components/foundation/Button.astro';
+import type { PlanSummaryProps } from './planSummary/variants';
+import {
+  PLAN_SUMMARY_DEFAULTS,
+  PLAN_SUMMARY_LIMITS,
+  resolvePlanSummaryBackground,
+  resolvePlanSummaryPadding,
+} from './planSummary/variants';
+
+export type Props = PlanSummaryProps;
+
+const {
+  _key: blockKey,
+  eyebrow,
+  heading,
+  text,
+  plans: rawPlans,
+  button,
+  background: rawBackground,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const background = resolvePlanSummaryBackground(cleanStega(rawBackground));
+const paddingTop = resolvePlanSummaryPadding(cleanStega(rawPaddingTop) || PLAN_SUMMARY_DEFAULTS.paddingTop);
+const paddingBottom = resolvePlanSummaryPadding(cleanStega(rawPaddingBottom) || PLAN_SUMMARY_DEFAULTS.paddingBottom);
+
+const hasText = (value: string | undefined) => Boolean(cleanStega(value).trim());
+
+const sectionKey = cleanStega(blockKey);
+const idBase = stableId('plan-summary', sectionKey || cleanStega(heading));
+const headingId = `${idBase}-heading`;
+
+const plans = (Array.isArray(rawPlans) ? rawPlans : [])
+  .filter((plan) => hasText(plan?.name))
+  .slice(0, PLAN_SUMMARY_LIMITS.plansMax)
+  .map((plan, index) => ({
+    ...plan,
+    labelId: `${idBase}-plan-${cleanStega(plan._key).replace(/[^a-zA-Z0-9_-]/g, '') || index}`,
+    items: (Array.isArray(plan.items) ? plan.items : []).filter((item) => hasText(item)),
+  }));
+
+const buttonHref = safeHref(cleanStega(button?.href));
+const hasButton = Boolean(buttonHref) && hasText(button?.label);
+
+const blockInfo: SanityEditInfo | null =
+  documentId && documentType && sectionKey
+    ? { id: documentId, type: documentType, path: `sections[_key=="${sectionKey}"]` }
+    : null;
+
+function fieldInfo(field: string): SanityEditInfo | null {
+  return blockInfo ? { ...blockInfo, path: `${blockInfo.path}.${field}` } : null;
+}
+
+function planInfo(planKey: string | undefined, field?: string): SanityEditInfo | null {
+  const key = cleanStega(planKey);
+  if (!key) return null;
+  const path = `plans[_key=="${key}"]`;
+  return fieldInfo(field ? `${path}.${field}` : path);
+}
+---
+
+{hasText(heading) && plans.length > 0 && (
+  <section
+    class={`plan-summary bg-${background} pt-${paddingTop} pb-${paddingBottom}`}
+    aria-labelledby={headingId}
+    {...createDataSanityAttrs(blockInfo)}
+  >
+    <div class="plan-summary__header">
+      {hasText(eyebrow) && (
+        <p class="plan-summary__eyebrow" {...createDataSanityAttrs(fieldInfo('eyebrow'))}>{eyebrow}</p>
+      )}
+      <h2 id={headingId} class="plan-summary__heading" {...createDataSanityAttrs(fieldInfo('heading'))}>{heading}</h2>
+      {hasText(text) && (
+        <p class="plan-summary__text" {...createDataSanityAttrs(fieldInfo('text'))}>{text}</p>
+      )}
+    </div>
+
+    <ul class="plan-summary__plans" role="list" style={`--plan-summary-columns: ${plans.length}`}>
+      {plans.map((plan) => (
+        <li class="plan-summary__plan" {...createDataSanityAttrs(planInfo(plan._key))}>
+          <div class="plan-summary__plan-header">
+            <h3 class="plan-summary__name" {...createDataSanityAttrs(planInfo(plan._key, 'name'))}>{plan.name}</h3>
+            {hasText(plan.description) && (
+              <p class="plan-summary__description" {...createDataSanityAttrs(planInfo(plan._key, 'description'))}>
+                {plan.description}
+              </p>
+            )}
+          </div>
+          {plan.items.length > 0 && (
+            <div class="plan-summary__includes">
+              {hasText(plan.itemsLabel) && (
+                <p
+                  id={plan.labelId}
+                  class="plan-summary__label"
+                  {...createDataSanityAttrs(planInfo(plan._key, 'itemsLabel'))}
+                >
+                  {plan.itemsLabel}
+                </p>
+              )}
+              <ul
+                class="plan-summary__items"
+                role="list"
+                aria-labelledby={hasText(plan.itemsLabel) ? plan.labelId : undefined}
+                {...createDataSanityAttrs(planInfo(plan._key, 'items'))}
+              >
+                {plan.items.map((item) => (
+                  <li class="plan-summary__item">{item}</li>
+                ))}
+              </ul>
+            </div>
+          )}
+        </li>
+      ))}
+    </ul>
+
+    {hasButton && (
+      <div class="plan-summary__action">
+        <Button
+          label={button?.label}
+          href={buttonHref}
+          kind="primary"
+          tone="red"
+          stretch
+          openInNewTab={button?.openInNewTab === true}
+          editAttrs={createDataSanityAttrs(fieldInfo('button'))}
+        />
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  /* Values in comments are live roller.software/solutions/
+     grow-your-business, measured at 1440px and 390px. Live's rem is 14.224px
+     below 768px, hence --phone-rem-scale; body copy stays 16px. */
+
+  /* ─── Section ─────────────────────────────────────────────────────────────
+     Live: 80px above and below (48px on phones); 48px between the text, the
+     cards and the button (42.7px on phones). Container: max 1312px, 32px
+     side padding, 48px from 721px, none from 1440px. */
+  .plan-summary {
+    --plan-summary-gutter: var(--spacing-8);
+
+    container-type: inline-size;
+    display: grid;
+    gap: calc(var(--spacing-12) * var(--phone-rem-scale));
+    padding-block: var(--spacing-12);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--plan-summary-gutter));
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+  }
+
+  .plan-summary.bg-softBlue  { background-color: var(--blue-95); }
+  .plan-summary.bg-lightBlue { background-color: var(--blue-99); }
+  .plan-summary.bg-white     { background-color: var(--neutral-white); }
+
+  @media (min-width: 721px) {
+    .plan-summary {
+      --plan-summary-gutter: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .plan-summary {
+      padding-block: var(--spacing-20);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .plan-summary {
+      --plan-summary-gutter: 0px;
+    }
+  }
+
+  .plan-summary.pt-small { padding-block-start: var(--spacing-10); }
+  .plan-summary.pt-none  { padding-block-start: 0; }
+  .plan-summary.pb-small { padding-block-end: var(--spacing-10); }
+  .plan-summary.pb-none  { padding-block-end: 0; }
+
+  /* Live nests a second side padding below 1440px (cards 262px wide at
+     390px); the button keeps the section width. */
+  .plan-summary__header,
+  .plan-summary__plans {
+    margin-inline: var(--plan-summary-gutter);
+  }
+
+  .plan-summary__eyebrow,
+  .plan-summary__heading,
+  .plan-summary__text,
+  .plan-summary__name,
+  .plan-summary__description,
+  .plan-summary__label,
+  .plan-summary__item {
+    margin: 0;
+    color: inherit;
+    letter-spacing: normal;
+    overflow-wrap: break-word;
+  }
+
+  /* ─── Header ────────────────────────────────────────────────────────────── */
+  .plan-summary__header {
+    display: grid;
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+    text-align: center;
+  }
+
+  .plan-summary__eyebrow {
+    /* Darker than brand red so small text reaches 4.5:1. */
+    color: var(--red-65);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-snug);
+    text-transform: uppercase;
+  }
+
+  .plan-summary__heading {
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .plan-summary__text {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  /* ─── Plans ─────────────────────────────────────────────────────────────── */
+  .plan-summary__plans,
+  .plan-summary__items {
+    margin-block: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .plan-summary__plans {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+  }
+
+  @media (min-width: 1032px) {
+    .plan-summary__plans {
+      grid-template-columns: repeat(var(--plan-summary-columns, 3), minmax(0, 1fr));
+    }
+  }
+
+  /* Live: 32px corners, 48px padding (32px on phones), 32px between parts. */
+  .plan-summary__plan {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale));
+    min-inline-size: 0;
+    padding: var(--spacing-8);
+    border-radius: var(--radius-xl);
+    background-color: var(--neutral-white);
+    box-shadow: var(--shadown-onlight);
+  }
+
+  @media (min-width: 768px) {
+    .plan-summary__plan {
+      padding: var(--spacing-12);
+    }
+  }
+
+  .plan-summary__plan-header {
+    display: grid;
+    gap: calc(var(--spacing-4) * var(--phone-rem-scale));
+  }
+
+  .plan-summary__name {
+    /* Darker than brand red so small text reaches 4.5:1. */
+    color: var(--red-65);
+    font-size: calc(var(--font-size-18) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: calc(var(--line-height-text-lg) * var(--phone-rem-scale));
+    text-transform: uppercase;
+  }
+
+  .plan-summary__description,
+  .plan-summary__label {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-snug);
+  }
+
+  /* Live: a 1px rule, then the label, 40px, then the list. */
+  .plan-summary__includes {
+    display: grid;
+    gap: calc(var(--spacing-10) * var(--phone-rem-scale));
+    padding-block-start: calc(var(--spacing-8) * var(--phone-rem-scale));
+    border-block-start: 1px solid var(--primary-40);
+  }
+
+  .plan-summary__label {
+    font-weight: var(--font-weight-600);
+  }
+
+  /* Live types "• " in the text, 8px in; here the bullet is drawn, so wrapped
+     lines align and screen readers do not read it. */
+  .plan-summary__item {
+    position: relative;
+    padding-block: var(--spacing-2);
+    padding-inline-start: 1.125rem;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-22);
+  }
+
+  .plan-summary__item::before {
+    content: '•';
+    content: '•' / '';
+    position: absolute;
+    inset-inline-start: var(--spacing-2);
+  }
+
+  .plan-summary__action {
+    display: flex;
+    justify-content: center;
+  }
+
+  /* ─── Focus ─────────────────────────────────────────────────────────────── */
+  .plan-summary :global(a:focus-visible) {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  @media (forced-colors: active) {
+    .plan-summary__plan {
+      border: 1px solid CanvasText;
+    }
+  }
+</style>

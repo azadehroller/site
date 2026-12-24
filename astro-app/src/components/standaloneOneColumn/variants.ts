@@ -78,7 +78,7 @@ export interface StandaloneOneColumnProps {
   buttonPosition?: StandaloneOneColumnButtonPosition;
   /** Optional image (logo lockup, logo wall) with required alt text. */
   image?: StandaloneTwoColumnImage;
-  /** Above the text (default) or below it, before the buttons. */
+  /** Above the text (default), below it, or beside it (boxed card only). */
   imagePosition?: StandaloneOneColumnImagePosition;
   /** Largest width the image may take (small, for logos, by default). */
   imageWidth?: StandaloneOneColumnImageWidth;
@@ -88,6 +88,8 @@ export interface StandaloneOneColumnProps {
   formLayout?: StandaloneOneColumnFormLayout;
   /** Rounded card filled with the background, on this light surround; none by default. */
   boxed?: StandaloneOneColumnBoxed;
+  /** Boxed card only: decorative image covering the area around the card (no alt text). */
+  surroundImage?: StandaloneTwoColumnImage;
   documentId?: string;
   documentType?: string;
 }

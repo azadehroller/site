@@ -3,6 +3,10 @@ import benefitIcon1 from './icons/benefit-1.svg?url';
 import benefitIcon2 from './icons/benefit-2.svg?url';
 import benefitIcon3 from './icons/benefit-3.svg?url';
 import benefitIcon4 from './icons/benefit-4.svg?url';
+import supportIcon1 from './icons/support-1.svg?url';
+import supportIcon2 from './icons/support-2.svg?url';
+import supportIcon3 from './icons/support-3.svg?url';
+import supportIcon4 from './icons/support-4.svg?url';
 
 /**
  * Live roller.software/industries/adventure-parks-software "Discover the
@@ -63,4 +67,43 @@ export const adventureParksBenefitListProps: BenefitListProps = {
   background: 'softBlue',
   paddingTop: 'default',
   paddingBottom: 'default',
+};
+
+/**
+ * Live roller.software/solutions/enterprise "We're invested in your success",
+ * read 2026-12-24: no image, no links, pale blue icons (live's inline SVGs).
+ */
+export const supportGridProps: BenefitListProps = {
+  _key: 'supportGrid',
+  eyebrow: 'Peace of mind',
+  heading: 'We’re invested in your success',
+  headingLevel: 'h2',
+  intro: 'Our mission is to support you. Here’s how we do it.',
+  background: 'navyGradient',
+  items: [
+    {
+      _key: 'support1',
+      icon: { asset: { url: supportIcon1 } },
+      title: 'Dedicated customer experience team',
+      text: 'Your dedicated customer success manager is just as invested in your brand as you are.',
+    },
+    {
+      _key: 'support2',
+      icon: { asset: { url: supportIcon2 } },
+      title: '24/7 global support',
+      text: 'Partner with a team that is here for you whenever you need.',
+    },
+    {
+      _key: 'support3',
+      icon: { asset: { url: supportIcon3 } },
+      title: 'Top-tier compliance',
+      text: 'Rest assured that your data is in good hands with our proactive approach to mitigating risks.',
+    },
+    {
+      _key: 'support4',
+      icon: { asset: { url: supportIcon4 } },
+      title: 'Feature-rich and fast',
+      text: 'Our constant innovation and dedicated, global team allow us to meet your needs so that your brand stays at the forefront of the industry.',
+    },
+  ],
 };

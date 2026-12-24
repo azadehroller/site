@@ -10,6 +10,10 @@
  * and on local `astro dev` (explicit request, see `isLocalDevHost`). Staging
  * and Vercel previews show the same placeholder as every other HubSpot form.
  *
+ * Two layouts: the hero (default) and "Section" (live /solutions pages "Ready
+ * to get started?"): optional eyebrow, H2, copy centred on the form, no
+ * scheduler. Its values are the live /solutions/enterprise ones.
+ *
  * After HubSpot accepts a submission the block dispatches a bubbling
  * `booking-form:submitted` event with email, first and last name and phone.
  *
@@ -25,7 +29,11 @@ import { cleanStega } from '@utils/stega';
 import { isLocalDevHost, isProductionHost } from '@utils/host';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
 import type { BookingFormProps } from './bookingForm/variants';
-import { BOOKING_SCHEDULER_MESSAGES, resolveBookingFormAnchorId } from './bookingForm/variants';
+import {
+  BOOKING_SCHEDULER_MESSAGES,
+  resolveBookingFormAnchorId,
+  resolveBookingFormLayout,
+} from './bookingForm/variants';
 import { buildSchedulerConfig } from './bookingForm/schedulerConfig';
 // Global HubSpot form rules, shared with HubspotForm.astro (Vite bundles one copy per page).
 import './blocks/hubspot-form.css';
@@ -34,6 +42,8 @@ export type Props = BookingFormProps;
 
 const {
   _key: blockKey,
+  layout: rawLayout,
+  eyebrow,
   heading,
   body,
   form,
@@ -44,6 +54,9 @@ const {
 } = Astro.props;
 
 const anchorId = resolveBookingFormAnchorId(cleanStega(rawAnchorId));
+const isSection = resolveBookingFormLayout(cleanStega(rawLayout)) === 'section';
+const HeadingTag = isSection ? 'h2' : 'h1';
+const hasEyebrow = isSection && Boolean(cleanStega(eyebrow).trim());
 const hasHeading = Boolean(cleanStega(heading));
 const hasBody = Array.isArray(body) && body.length > 0;
 
@@ -59,7 +72,7 @@ const hostname = Astro.url.hostname;
 const formAllowed = isProductionHost(hostname) || isLocalDevHost(hostname);
 
 // Only built where the form renders: the scheduler is this form's next step.
-const schedulerConfig = hasForm && formAllowed ? buildSchedulerConfig(scheduler, portalId) : null;
+const schedulerConfig = !isSection && hasForm && formAllowed ? buildSchedulerConfig(scheduler, portalId) : null;
 
 const safeKey = cleanStega(blockKey).replace(/[^a-zA-Z0-9_-]/g, '');
 const idBase = `booking-form-${safeKey || formId.replace(/[^a-zA-Z0-9]/g, '').slice(0, 12) || 'block'}`;
@@ -76,16 +89,19 @@ function fieldInfo(field: string): SanityEditInfo | null {
 
 <section
   id={anchorId}
-  class="booking-form"
+  class:list={['booking-form', isSection && 'booking-form--section']}
   data-booking-form
   {...createDataSanityAttrs(blockPath ? { id: documentId!, type: documentType!, path: blockPath } : null)}
 >
   <div class="row">
     <div class="col col--copy">
-      {(hasHeading || hasBody) && (
+      {(hasEyebrow || hasHeading || hasBody) && (
         <div class="copy">
+          {hasEyebrow && (
+            <p class="eyebrow" {...createDataSanityAttrs(fieldInfo('eyebrow'))}>{eyebrow}</p>
+          )}
           {hasHeading && (
-            <h1 class="heading" {...createDataSanityAttrs(fieldInfo('heading'))}>{heading}</h1>
+            <HeadingTag class="heading" {...createDataSanityAttrs(fieldInfo('heading'))}>{heading}</HeadingTag>
           )}
           {hasBody && (
             <div class="body" {...createDataSanityAttrs(fieldInfo('body'))}>
@@ -105,6 +121,7 @@ function fieldInfo(field: string): SanityEditInfo | null {
           data-portal-id={portalId}
           data-form-id={formId}
           data-region={region}
+          data-raw-html={isSection ? '' : undefined}
         ></div>
       ) : (
         <div class="form-placeholder" data-staging-placeholder>
@@ -276,6 +293,90 @@ function fieldInfo(field: string): SanityEditInfo | null {
     font-weight: var(--font-weight-700);
   }
 
+  /* Bullets: the marker sits 8px in, the text 31px (27.6px on phones). */
+  .body :global(ul) {
+    margin: 0 0 calc(1rem * var(--phone-rem-scale));
+    padding-inline-start: calc(1.9375rem * var(--phone-rem-scale));
+    list-style: disc;
+  }
+
+  .body :global(li) {
+    margin: 0;
+    line-height: var(--line-height-24);
+  }
+
+  @media (min-width: 768px) {
+    .body :global(li) {
+      font-size: var(--font-size-18);
+    }
+  }
+
+  /* ─── Section layout (live /solutions/enterprise "Ready to get started?") ──
+     Copy centred on the form from 768px. 24px between eyebrow, heading and
+     text and around the list (21.3px on phones); text 16px / 22.4px. The form
+     column starts at the grid column, without the hero's 64px inset. */
+  .booking-form--section .col--copy {
+    align-self: center;
+    padding-block-end: 0;
+  }
+
+  .booking-form--section .eyebrow {
+    margin: 0;
+    /* Darker than brand red so small text reaches 4.5:1. */
+    color: var(--red-65);
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-snug);
+    letter-spacing: normal;
+    text-transform: uppercase;
+    overflow-wrap: break-word;
+  }
+
+  .booking-form--section .heading {
+    font-size: var(--font-size-fluid-48);
+    line-height: var(--line-height-20);
+  }
+
+  .booking-form--section .body {
+    display: grid;
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+  }
+
+  .booking-form--section .body :global(:is(p, ul)) {
+    margin: 0;
+  }
+
+  .booking-form--section .body :global(:is(p, li)) {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-22);
+  }
+
+  /* HubSpot's stylesheet insets raw HTML fields by 15px through a chain of
+     attribute selectors; `:not(#hs)` outranks it. Live: no inset, 8px above
+     and below. */
+  .booking-form--section .col--form :global(form.hs-custom-style .hs-input:is(input, select):not(#hs)) {
+    padding: calc(var(--spacing-2) * var(--phone-rem-scale)) 0;
+  }
+
+  /* The shared form rules remove the outline; keep a visible focus ring. */
+  .booking-form--section .col--form :global(form :is(input, select, textarea, a):focus-visible) {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  /* Same side padding as the copy column at every width. */
+  @media (min-width: 721px) {
+    .booking-form--section .col--form {
+      padding-inline-start: var(--spacing-12);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .booking-form--section .col--form {
+      padding-inline-start: 0;
+    }
+  }
+
   /* ─── Form ────────────────────────────────────────────────────────────────
      HubSpot markup is styled by the shared rules in blocks/hubspot-form.css
      (same as HubspotForm.astro). Below: only where live's get-started page
@@ -308,11 +409,11 @@ function fieldInfo(field: string): SanityEditInfo | null {
   /* Live page rules: email and phone each take a full row (first/last name
      and company/industry stay side by side). Specificity beats HubSpot's
      injected `fieldset.form-columns-2 .hs-form-field { width: 50% }`. */
-  .col--form :global(fieldset.form-columns-2 :is(.hs_email, .hs_phone)) {
+  .booking-form:not(.booking-form--section) .col--form :global(fieldset.form-columns-2 :is(.hs_email, .hs_phone)) {
     width: 100%;
   }
 
-  .col--form :global(fieldset.form-columns-2 .hs_email .input) {
+  .booking-form:not(.booking-form--section) .col--form :global(fieldset.form-columns-2 .hs_email .input) {
     margin-inline-end: 0;
   }
 
@@ -460,6 +561,7 @@ function fieldInfo(field: string): SanityEditInfo | null {
       target,
       // Live creates this form without a custom class.
       cssClass: 'hs-form',
+      rawHtml: target.dataset.rawHtml !== undefined,
       // Fires after validation, before HubSpot sends the data: the fields are still in the DOM.
       onFormSubmit: () => {
         captured = readFields(target);

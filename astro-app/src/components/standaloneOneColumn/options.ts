@@ -135,11 +135,13 @@ export const STANDALONE_ONE_COLUMN_FORM_LAYOUTS = [
 /**
  * Optional image (E3): a partner logo lockup above the heading (bowling
  * QubicaAMF promo) or a logo wall below the text (index). Below sits between
- * the text and the buttons.
+ * the text and the buttons. Beside works in a boxed card only (live /solutions
+ * partner band): text on 3/4, image on 1/4 from 1032px, stacked below that.
  */
 export const STANDALONE_ONE_COLUMN_IMAGE_POSITIONS = [
   { title: 'Above the text', value: 'above' },
   { title: 'Below the text', value: 'below' },
+  { title: 'Beside the text (boxed card)', value: 'beside' },
 ] as const;
 
 /**
@@ -159,7 +161,9 @@ export const STANDALONE_ONE_COLUMN_IMAGE_WIDTHS = [
  * Boxed card (DQ-9): the block sits in a rounded card filled with its
  * Background (and background image); the section around the card takes the
  * colour chosen here. Live: the bowling QubicaAMF promo, a navy card on light
- * blue. Only light surrounds: a card reads as a card on a light page.
+ * blue. Only light surrounds: a card reads as a card on a light page. An
+ * optional decorative image can cover the surround (live /solutions partner
+ * band).
  */
 export const STANDALONE_ONE_COLUMN_BOXED = [
   { title: 'No card (full width)', value: 'none' },
@@ -167,6 +171,12 @@ export const STANDALONE_ONE_COLUMN_BOXED = [
   { title: 'Card on light blue (#F5F8FF)', value: 'lightBlue' },
   { title: 'Card on soft blue (#EBF2FE)', value: 'softBlue' },
 ] as const;
+
+/**
+ * Largest width of an image beside the text while it is stacked (px, feeds
+ * `sizes`). Live's two award badges are 323px wide together.
+ */
+export const STANDALONE_ONE_COLUMN_BESIDE_IMAGE_STACKED = 320;
 
 export const STANDALONE_ONE_COLUMN_DEFAULTS = {
   theme: STANDALONE_TWO_COLUMN_DEFAULTS.theme,

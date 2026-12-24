@@ -1,7 +1,7 @@
 export * from './options';
 
 import type { PortableTextBlock } from '@portabletext/types';
-import type { BookingSchedulerRegion } from './options';
+import type { BookingFormLayout, BookingSchedulerRegion } from './options';
 
 /** The `hubspotForm` global the block references (resolved with `form->`). */
 export interface BookingFormHubspotForm {
@@ -68,9 +68,13 @@ export interface BookingSchedulerConfig {
 export interface BookingFormProps {
   _type?: 'bookingFormBlock';
   _key?: string;
-  /** Always rendered as the page H1. */
+  /** Hero (default, page H1) or a section further down (H2, no scheduler). */
+  layout?: BookingFormLayout;
+  /** Section layout only: short line above the heading, never a heading. */
+  eyebrow?: string;
+  /** The page H1 in the hero, an H2 in a section. */
   heading?: string;
-  /** Paragraphs with bold text and line breaks (Shift+Enter in Studio). */
+  /** Paragraphs with bold text, line breaks (Shift+Enter in Studio) and bullet lists. */
   body?: PortableTextBlock[];
   form?: BookingFormHubspotForm | null;
   /** In-page anchor on the section; invalid values fall back to `book-a-demo`. */

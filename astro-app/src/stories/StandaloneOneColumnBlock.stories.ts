@@ -15,6 +15,7 @@ import {
   leftIntroProps,
   listProps,
   logoWallProps,
+  partnerBandProps,
   softBlueButtonsProps,
   userReviewsIntroProps,
   videoButtonProps,
@@ -154,4 +155,36 @@ export const FormStackedDark: Story = {
 /** The form document has no form ID (or was deleted): the block shows its text only. */
 export const FormMissing: Story = {
   args: { ...formTwoColumnsProps, _key: 'formMissing', form: null },
+};
+
+/** Live /solutions partner band: card with the image beside the text from 1032px, pictures in and around the card. */
+export const CardImageBeside: Story = {
+  args: partnerBandProps,
+};
+
+/** The same card on a light background: dark blue text, no pictures, with buttons under the text. */
+export const CardImageBesideLight: Story = {
+  args: {
+    ...partnerBandProps,
+    _key: 'partnerBandLight',
+    theme: 'light',
+    background: 'white',
+    textColor: 'dark',
+    boxed: 'softBlue',
+    surroundImage: undefined,
+    backgroundImage: undefined,
+    buttons: [{ _key: 'b1', label: 'About ROLLER', style: 'red', link: { href: '/about' } }],
+  },
+};
+
+/** No image and no pictures: the text takes the whole card. */
+export const CardImageBesideMissingImage: Story = {
+  args: {
+    ...partnerBandProps,
+    _key: 'partnerBandNoImage',
+    boxed: 'lightBlue',
+    surroundImage: undefined,
+    backgroundImage: undefined,
+    image: undefined,
+  },
 };

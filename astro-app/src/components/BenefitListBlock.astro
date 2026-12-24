@@ -9,6 +9,9 @@
  * Each benefit: a 48px icon tile, a title one level below the heading, a
  * sentence or two and one link (navy label, red arrow circle). Below 768px
  * the benefits stack and the image is hidden, as on live. No client JS.
+ * Without an image the benefits share one row from 1032px (two per row from
+ * 768px), as on the live /solutions pages; there on the navy gradient, which
+ * turns text and links white and the icon tiles bright blue.
  *
  * Icons are decorative (the title names the benefit): always empty alt.
  * SVGs are served as-is from the Sanity CDN in <img>, which never runs their
@@ -32,6 +35,7 @@ import {
   BENEFIT_LIST_IMAGE_RATIO,
   BENEFIT_LIST_IMAGE_SIZES,
   BENEFIT_LIST_IMAGE_WIDTHS,
+  isBenefitListDarkBackground,
   resolveBenefitListBackground,
   resolveBenefitListHeadingLevel,
   resolveBenefitListImageHeight,
@@ -64,6 +68,7 @@ const ItemHeading = headingLevel === 'h2' ? 'h3' : 'h4';
 const imageHeight = resolveBenefitListImageHeight(cleanStega(rawImageHeight));
 const imageSide = resolveBenefitListImageSide(cleanStega(rawImageSide));
 const background = resolveBenefitListBackground(cleanStega(rawBackground));
+const isDark = isBenefitListDarkBackground(background);
 const paddingTop = resolveBenefitListPadding(cleanStega(rawPaddingTop) || BENEFIT_LIST_DEFAULTS.paddingTop);
 const paddingBottom = resolveBenefitListPadding(cleanStega(rawPaddingBottom) || BENEFIT_LIST_DEFAULTS.paddingBottom);
 
@@ -174,10 +179,13 @@ function itemInfo(itemKey: string | undefined, field?: string): SanityEditInfo |
 
 const sectionClass = [
   'benefit-list',
+  isDark && 'benefit-list--dark',
   `bg-${background}`,
   `pt-${paddingTop}`,
   `pb-${paddingBottom}`,
-].join(' ');
+]
+  .filter(Boolean)
+  .join(' ');
 ---
 
 {hasHeading && benefits.length > 0 && (
@@ -200,6 +208,7 @@ const sectionClass = [
         media ? `benefit-list__body--image-${imageSide}` : 'benefit-list__body--no-image',
         media && imageHeight === 'tall' && 'benefit-list__body--tall',
       ]}
+      style={media ? undefined : `--benefit-list-columns: ${benefits.length}`}
     >
       <ul class="benefit-list__items" role="list">
         {benefits.map((item) => (
@@ -235,7 +244,7 @@ const sectionClass = [
                     label={item.linkLabel}
                     href={item.href}
                     kind="quaternary"
-                    tone="navy"
+                    tone={isDark ? 'white' : 'navy'}
                     icon="outsideTrailing"
                     iconTone="red"
                     describedBy={item.titleId}
@@ -282,18 +291,33 @@ const sectionClass = [
      are 24px apart (21.3px on phones) plus the list's 48px top margin. */
   .benefit-list {
     --benefit-list-gutter: var(--spacing-8);
+    --benefit-list-ink: var(--primary-50);
+    --benefit-list-eyebrow: var(--secondary-50);
+    --benefit-list-tile: var(--primary-10);
 
     display: grid;
     gap: calc(var(--spacing-6) * var(--phone-rem-scale) + var(--spacing-12));
     padding-block: var(--spacing-12);
     padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--benefit-list-gutter));
-    color: var(--primary-50);
+    color: var(--benefit-list-ink);
     font-family: var(--font-family-brand);
   }
 
   .benefit-list.bg-softBlue  { background-color: var(--blue-95); }
   .benefit-list.bg-lightBlue { background-color: var(--blue-99); }
   .benefit-list.bg-white     { background-color: var(--neutral-white); }
+
+  .benefit-list.bg-navyGradient {
+    background-color: var(--primary-50);
+    background-image: var(--gradient-navy-to-dark-blue);
+  }
+
+  /* Live's eyebrow is red here (3.2:1 on navy); light blue passes AA (DQ-4). */
+  .benefit-list--dark {
+    --benefit-list-ink: var(--neutral-white);
+    --benefit-list-eyebrow: var(--primary-20);
+    --benefit-list-tile: var(--blue-50);
+  }
 
   @media (min-width: 721px) {
     .benefit-list {
@@ -342,7 +366,7 @@ const sectionClass = [
   }
 
   .benefit-list__eyebrow {
-    color: var(--secondary-50);
+    color: var(--benefit-list-eyebrow);
     font-size: var(--font-size-18);
     font-weight: var(--font-weight-800);
     line-height: var(--line-height-24);
@@ -417,6 +441,14 @@ const sectionClass = [
     }
   }
 
+  /* No image: one row (live md:grid-cols-4, 304px columns at 1440px). Live
+     already does this from 768px, where a column is only 144px wide. */
+  @media (min-width: 1032px) {
+    .benefit-list__body--no-image .benefit-list__items {
+      grid-template-columns: repeat(var(--benefit-list-columns, 4), minmax(0, 1fr));
+    }
+  }
+
   /* ─── Benefit ─────────────────────────────────────────────────────────────
      Live: flex column gap-3 (16px, 14.2px on phones); 48px #CEDFFD tile,
      8px radius, the icon filling it; text column gap-2 (8px, 7.1px). */
@@ -436,7 +468,7 @@ const sectionClass = [
     block-size: var(--size-6);
     overflow: hidden;
     border-radius: var(--radius-base);
-    background-color: var(--primary-10);
+    background-color: var(--benefit-list-tile);
   }
 
   .benefit-list__icon {
@@ -461,6 +493,11 @@ const sectionClass = [
     font-weight: var(--font-weight-800);
     line-height: calc(var(--line-height-text-lg) * var(--phone-rem-scale));
     letter-spacing: normal;
+  }
+
+  /* Live /solutions: slightly tighter, so the longest title fits a quarter. */
+  .benefit-list__body--no-image .benefit-list__title {
+    letter-spacing: var(--letter-spacing-snug);
   }
 
   /* Live .results-list-text: 16px / 22px (body copy: no phone scale). */
@@ -504,9 +541,9 @@ const sectionClass = [
   }
 
   /* ─── Focus ───────────────────────────────────────────────────────────────
-     Navy ring, visible on every background option. */
+     Navy ring on light backgrounds, white on the navy gradient. */
   .benefit-list :global(a:focus-visible) {
-    outline: 2px solid var(--primary-50);
+    outline: 2px solid var(--benefit-list-ink);
     outline-offset: 2px;
   }
 

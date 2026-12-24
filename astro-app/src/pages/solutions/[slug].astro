@@ -13,6 +13,7 @@ import ReviewBadgesBlock from "@components/ReviewBadgesBlock.astro";
 import FeatureSliderBlock from "@components/FeatureSliderBlock.astro";
 import BenefitListBlock from "@components/BenefitListBlock.astro";
 import BookingFormBlock from "@components/BookingFormBlock.astro";
+import PlanSummaryBlock from "@components/PlanSummaryBlock.astro";
 import FeatureIndustrySelectorBlock from "@components/FeatureIndustrySelectorBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
@@ -130,6 +131,8 @@ const documentType = 'solution';
       return <BenefitListBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "bookingFormBlock") {
       return <BookingFormBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "planSummaryBlock") {
+      return <PlanSummaryBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "featureIndustrySelectorBlock") {
       return <FeatureIndustrySelectorBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "globalStatsBlock") {

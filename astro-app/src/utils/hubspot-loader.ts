@@ -37,6 +37,7 @@ declare global {
           region?: string;
           target: string | Element;
           cssClass?: string;
+          css?: string;
           onFormReady?: HubSpotFormCallback;
           /** Runs after client-side validation, before the submission is sent. */
           onFormSubmit?: HubSpotFormCallback;
@@ -168,6 +169,11 @@ export interface HubSpotFormOptions {
   region?: string;
   target: string | Element;
   cssClass?: string;
+  /**
+   * Render plain markup the site's CSS can style, as live does. Without it
+   * HubSpot puts a form that has a HubSpot theme in an iframe.
+   */
+  rawHtml?: boolean;
   onFormReady?: HubSpotFormCallback;
   onFormSubmit?: HubSpotFormCallback;
   onFormSubmitted?: HubSpotFormSubmittedCallback;
@@ -240,6 +246,8 @@ export async function initHubSpotForm(options: HubSpotFormOptions): Promise<bool
       region: options.region || 'na1',
       target: selector,
       cssClass: options.cssClass || 'hs-form stacked hs-custom-form',
+      // An empty `css` is HubSpot's switch for raw HTML.
+      ...(options.rawHtml ? { css: '' } : {}),
       onFormReady: options.onFormReady,
       onFormSubmit: options.onFormSubmit,
       onFormSubmitted: options.onFormSubmitted,

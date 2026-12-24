@@ -10,6 +10,8 @@ import groq from 'groq'
 export const bookingFormFields = groq`
   _type,
   _key,
+  layout,
+  eyebrow,
   heading,
   body,
   anchorId,

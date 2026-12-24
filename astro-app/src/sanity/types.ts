@@ -15,6 +15,7 @@ import type { ComparisonListProps } from "../components/comparisonList/variants"
 import type { LegalNoticeProps } from "../components/legalNotice/variants";
 import type { FeatureCategoriesProps } from "../components/featureCategories/variants";
 import type { BenefitListProps } from "../components/benefitList/variants";
+import type { PlanSummaryProps } from "../components/planSummary/variants";
 import type { GuideGroupsProps } from "../components/guideGroups/variants";
 import type { TestimonialCarouselDesign } from "../components/testimonialCarousel/options";
 import type { ReviewBadgesProps } from "../components/reviewBadges/variants";
@@ -1302,7 +1303,7 @@ export interface Solution extends SEOFields {
   title: string;
   slug: { current: string };
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | StatsRowBlock | LogoCarouselBlock | ReviewBadgesBlock | FeatureSliderBlock | BenefitListBlock | BookingFormBlock | FeatureIndustrySelectorBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | StatsRowBlock | LogoCarouselBlock | ReviewBadgesBlock | FeatureSliderBlock | BenefitListBlock | BookingFormBlock | PlanSummaryBlock | FeatureIndustrySelectorBlock)[];
   headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1467,7 +1468,7 @@ export interface CtaBannerBlock
   _type: 'ctaBanner';
 }
 
-/** Get Started hero: H1 and copy beside a HubSpot form (`hubspotForm` global). */
+/** Copy beside a HubSpot form (`hubspotForm` global): the Get Started hero (H1) or a section (H2). */
 export interface BookingFormBlock
   extends Omit<BookingFormProps, 'documentId' | 'documentType'> {
   _type: 'bookingFormBlock';
@@ -1533,10 +1534,16 @@ export interface LegalNoticeBlock
   _type: 'legalNoticeBlock';
 }
 
-/** Industry pages "Discover the benefits of …": heading, 2 to 4 benefits (icon, title, text, link) beside one image. */
+/** Industry and solution pages: heading, 2 to 4 benefits (icon, title, text, link) beside one image, or in a row without it. */
 export interface BenefitListBlock
   extends Omit<BenefitListProps, 'documentId' | 'documentType'> {
   _type: 'benefitListBlock';
+}
+
+/** Solution pages "Subscription plans": H2, 2 or 3 plans with what each includes, one button. No prices. */
+export interface PlanSummaryBlock
+  extends Omit<PlanSummaryProps, 'documentId' | 'documentType'> {
+  _type: 'planSummaryBlock';
 }
 
 /** Guides hubs: filter tabs, then one card per group of guides with a "More detail" list. */

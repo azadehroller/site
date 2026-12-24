@@ -12,7 +12,9 @@
  * (text-only heroes, live roller.software/features); an optional image above
  * or below the text with alt text (E3: logo lockup, logo wall); and a boxed
  * card (DQ-9: live bowling QubicaAMF promo, a static version of the live
- * card, no animated stream).
+ * card, no animated stream). In a card the image can sit beside the text
+ * (live /solutions partner band): left aligned text on 3/4, image on 1/4 from
+ * 1032px, with an optional decorative image around the card.
  *
  * Optional HubSpot form at the end (live /industries/family-entertainment-
  * centers), through the shared HubspotForm component: it shows on production
@@ -58,6 +60,7 @@ import {
   resolveStandaloneOneColumnTextWidth,
   resolveStandaloneOneColumnTheme,
   standaloneOneColumnButtonAppearance,
+  STANDALONE_ONE_COLUMN_BESIDE_IMAGE_STACKED,
   STANDALONE_ONE_COLUMN_LIMITS,
 } from './standaloneOneColumn/variants';
 
@@ -87,6 +90,7 @@ const {
   form,
   formLayout: rawFormLayout,
   boxed: rawBoxed,
+  surroundImage,
   documentId,
   documentType,
 } = Astro.props;
@@ -96,7 +100,15 @@ const background = resolveStandaloneOneColumnBackground(cleanStega(rawBackground
 const textColor = resolveStandaloneOneColumnTextColor(cleanStega(rawTextColor), theme);
 const backgroundPosition = resolveStandaloneOneColumnBackgroundPosition(cleanStega(rawBackgroundPosition));
 const backgroundSize = resolveStandaloneOneColumnBackgroundSize(cleanStega(rawBackgroundSize));
-const alignment = resolveStandaloneOneColumnAlignment(cleanStega(rawAlignment));
+// ─── Boxed card (DQ-9) ────────────────────────────────────────────────────
+const boxed = resolveStandaloneOneColumnBoxed(cleanStega(rawBoxed));
+const isBoxed = boxed !== 'none';
+// Beside needs the card; without one the image falls back to above the text.
+const rawPosition = resolveStandaloneOneColumnImagePosition(cleanStega(rawImagePosition));
+const isBeside = isBoxed && rawPosition === 'beside';
+const imagePosition = rawPosition === 'beside' && !isBoxed ? 'above' : rawPosition;
+// Text beside an image always starts at the left edge.
+const alignment = isBeside ? 'left' : resolveStandaloneOneColumnAlignment(cleanStega(rawAlignment));
 const paddingTop = resolveStandaloneOneColumnPadding(cleanStega(rawPaddingTop));
 const paddingBottom = resolveStandaloneOneColumnPadding(cleanStega(rawPaddingBottom));
 // The level drives the look too: H1 gets the hero size, H2 to H4 the section size.
@@ -132,33 +144,36 @@ const hasForm = Boolean(formPortalId && formId);
 // get candidates from half to twice the chosen max width; the helper drops
 // any wider than the original. An H1 block is the page hero, so its image
 // loads eagerly; elsewhere it loads lazily.
-const imagePosition = resolveStandaloneOneColumnImagePosition(cleanStega(rawImagePosition));
 const imageWidth = resolveStandaloneOneColumnImageWidth(cleanStega(rawImageWidth));
+const BESIDE_STACKED = STANDALONE_ONE_COLUMN_BESIDE_IMAGE_STACKED;
 const rawImageUrl = cleanStega(image?.asset?.url);
 const imageIsSvg = /\.svg($|\?)/i.test(rawImageUrl);
 const imageDims = image?.asset?.metadata?.dimensions;
 const contentImage = imageIsSvg
   ? { src: rawImageUrl, srcset: undefined, width: imageDims?.width, height: imageDims?.height }
-  : buildResponsiveImage(image, [0.5, 1, 1.5, 2].map((factor) => Math.round(imageWidth.px * factor)));
+  : buildResponsiveImage(
+      image,
+      [0.5, 1, 1.5, 2].map((factor) => Math.round((isBeside ? BESIDE_STACKED : imageWidth.px) * factor)),
+    );
 const hasImage = Boolean(contentImage?.src);
 const imageAttrs = hasImage
   ? {
       src: contentImage?.src,
       srcset: contentImage?.srcset,
       // Upper bound: the column is narrower inside a card or on phones.
-      sizes: contentImage?.srcset ? `(min-width: ${imageWidth.px + 128}px) ${imageWidth.px}px, calc(100vw - 64px)` : undefined,
+      sizes: !contentImage?.srcset
+        ? undefined
+        : isBeside
+        ? `${BESIDE_STACKED}px`
+        : `(min-width: ${imageWidth.px + 128}px) ${imageWidth.px}px, calc(100vw - 64px)`,
       width: contentImage?.width,
       height: contentImage?.height,
       alt: cleanStega(image?.alt).trim() || '',
       loading: HeadingTag === 'h1' ? ('eager' as const) : ('lazy' as const),
       decoding: 'async' as const,
-      class: `image image--${imageWidth.value} image--${imagePosition}`,
+      class: isBeside ? 'image image--beside' : `image image--${imageWidth.value} image--${imagePosition}`,
     }
   : null;
-
-// ─── Boxed card (DQ-9) ────────────────────────────────────────────────────
-const boxed = resolveStandaloneOneColumnBoxed(cleanStega(rawBoxed));
-const isBoxed = boxed !== 'none';
 
 const visualEditing = isVisualEditingEnabled();
 const hasVideoButton = visibleButtons.some(
@@ -176,6 +191,10 @@ function fieldInfo(field: string): SanityEditInfo | null {
 // Decorative background image (CSS only, no alt text).
 const backgroundImageSrc = buildResponsiveImage(backgroundImage, [2000])?.src || '';
 const backgroundImageStyle = backgroundImageSrc ? `--s1c-bg-image: url("${backgroundImageSrc}")` : undefined;
+
+// Decorative image around the card (CSS only, no alt text).
+const surroundImageSrc = isBoxed ? buildResponsiveImage(surroundImage, [2000])?.src || '' : '';
+const surroundImageStyle = surroundImageSrc ? `--s1c-surround-image: url("${surroundImageSrc}")` : undefined;
 
 // Beside the text only makes sense with left aligned copy, no card and no
 // image between the text and the buttons.
@@ -199,23 +218,23 @@ const surfaceClasses = [
 ];
 
 const sectionClass = [
-  ...(isBoxed ? [`bg-${boxed}`] : surfaceClasses),
+  ...(isBoxed ? [`bg-${boxed}`, surroundImageSrc && 'has-surround-image'] : surfaceClasses),
   paddingTop !== 'default' && `pt-${paddingTop}`,
   paddingBottom !== 'default' && `pb-${paddingBottom}`,
   `align-${alignment}`,
 ].filter(Boolean).join(' ');
 
-const surfaceClass = ['surface', ...(isBoxed ? ['card', ...surfaceClasses] : [])].filter(Boolean).join(' ');
+const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--beside', ...surfaceClasses] : [])].filter(Boolean).join(' ');
 ---
 
 {(hasCopy || visibleButtons.length > 0 || hasImage || hasForm) && (
   <section
     class={sectionClass}
-    style={isBoxed ? undefined : backgroundImageStyle}
+    style={isBoxed ? surroundImageStyle : backgroundImageStyle}
     {...createDataSanityAttrs(blockPath ? { id: documentId!, type: documentType!, path: blockPath } : null)}
   >
     <div class={surfaceClass} style={isBoxed ? backgroundImageStyle : undefined}>
-    <div class:list={['inner', buttonsBeside && 'inner--beside', hasForm && 'inner--form']}>
+    <div class:list={['inner', buttonsBeside && 'inner--beside', hasForm && 'inner--form', isBeside && hasImage && 'inner--media']}>
       {imageAttrs && imagePosition === 'above' && (
         <img {...imageAttrs} {...createDataSanityAttrs(fieldInfo('image'))} />
       )}
@@ -244,7 +263,7 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', ...surfaceClasses] : [])
         </div>
       )}
 
-      {imageAttrs && imagePosition === 'below' && (
+      {imageAttrs && (imagePosition === 'below' || imagePosition === 'beside') && (
         <img {...imageAttrs} {...createDataSanityAttrs(fieldInfo('image'))} />
       )}
 
@@ -346,6 +365,14 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', ...surfaceClasses] : [])
     background-image: var(--s1c-bg-image);
     background-repeat: no-repeat;
   }
+  /* Image around a boxed card. */
+  .has-surround-image {
+    background-image: var(--s1c-surround-image);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: cover;
+  }
+
   .bgpos-center { background-position: center center; }
   .bgpos-top    { background-position: center top; }
   .bgpos-bottom { background-position: center bottom; }
@@ -434,6 +461,75 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', ...surfaceClasses] : [])
     width: auto;
   }
 
+  /* ─── Card with the image beside the text (live /solutions partner band) ──
+     Up to 1312px wide, 48px padding, 24px corners and gaps (all x the phone
+     rem scale below 768px). Text over image until 1032px, then 3/4 and 1/4,
+     centred on each other. The card's background image keeps its left edge
+     in view, so on phones the text stays on the part drawn for it. */
+  .card--beside {
+    max-inline-size: var(--container-xl);
+    padding: calc(var(--spacing-12) * var(--phone-rem-scale));
+    border-radius: calc(var(--radius-band) * var(--phone-rem-scale));
+    box-shadow: var(--shadown-ondark-blue-10);
+  }
+
+  .card--beside.has-bg-image {
+    background-position-x: left;
+  }
+
+  .card--beside .inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+  }
+
+  .card--beside .copy {
+    align-items: flex-start;
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+    max-inline-size: none;
+  }
+
+  .card--beside .body {
+    max-inline-size: none;
+  }
+
+  .card--beside .heading {
+    font-size: calc(var(--font-size-29) * var(--phone-rem-scale));
+  }
+
+  @media (min-width: 48rem) {
+    .card--beside .heading {
+      font-size: var(--font-size-40);
+    }
+  }
+
+  @media (min-width: 1032px) {
+    .card--beside .inner--media {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+      align-items: center;
+    }
+
+    .card--beside .inner--media > * {
+      grid-column: 1;
+    }
+
+    .card--beside .inner--media > .image--beside {
+      grid-column: 2;
+      grid-row: 1;
+      justify-self: end;
+      max-inline-size: 100%;
+    }
+
+    /* With buttons the image is centred on text and buttons together. */
+    .card--beside .inner--media:has(> .actions) > .image--beside {
+      grid-row: 1 / span 2;
+    }
+
+    .card--beside .inner--media > .form {
+      grid-column: 1 / -1;
+    }
+  }
+
   /* ─── Image (E3) ──────────────────────────────────────────────────────────
      Its own size (the width attribute, so a lazy image has a box before it
      loads), never upscaled, capped at the chosen width and the column; the
@@ -445,6 +541,8 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', ...surfaceClasses] : [])
     block-size: auto;
   }
 
+  /* Stacked: STANDALONE_ONE_COLUMN_BESIDE_IMAGE_STACKED. */
+  .image--beside { max-inline-size: min(100%, 20rem); }
   .image--small  { max-inline-size: min(100%, var(--container-sm)); }
   .image--medium { max-inline-size: min(100%, var(--container-md)); }
   .image--large  { max-inline-size: min(100%, var(--container-lg)); }

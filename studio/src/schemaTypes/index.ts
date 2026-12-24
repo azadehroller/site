@@ -104,6 +104,7 @@ import comparisonListBlock from './objects/comparisonListBlock'
 import legalNoticeBlock from './objects/legalNoticeBlock'
 import featureCategoriesBlock from './objects/featureCategoriesBlock'
 import benefitListBlock from './objects/benefitListBlock'
+import planSummaryBlock from './objects/planSummaryBlock'
 import guideGroupsBlock from './objects/guideGroupsBlock'
 import { featureIndustryList } from './documents/featureIndustryList'
 import reviewBadges from './objects/reviewBadges'
@@ -280,6 +281,8 @@ export const schemaTypes = withCustomerCountCheck([
   featureCategoriesBlock,
   // Industry pages (and others): 2 to 4 benefits beside one image (live results-list)
   benefitListBlock,
+  // Solution pages: 2 or 3 subscription plans with what each includes (no prices)
+  planSummaryBlock,
   guideGroupsBlock,
   // Global review awards: block + the global document it references
   reviewBadges,

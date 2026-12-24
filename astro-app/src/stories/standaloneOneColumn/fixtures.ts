@@ -1,5 +1,6 @@
 import type { StandaloneOneColumnProps } from '@components/standaloneOneColumn/variants';
 import { storyImage, storyParagraph } from '../standaloneTwoColumn/fixtures';
+import awardBadges from './award-badges.png?url';
 
 /*
  * Features index heading-only sections (live roller.software/features).
@@ -304,4 +305,33 @@ export const formTwoColumnsProps: StandaloneOneColumnProps = {
     region: 'na1',
   },
   formLayout: 'twoColumns',
+};
+
+/**
+ * Live /solutions/enterprise "An established partner …": card with the image
+ * beside the text. The two live award badges are one file (DQ-3). Background
+ * pictures are live's HubSpot files until the pages are built in Sanity.
+ */
+export const partnerBandProps: StandaloneOneColumnProps = {
+  _key: 'partnerBand',
+  theme: 'dark',
+  background: 'navy',
+  textColor: 'white',
+  boxed: 'white',
+  surroundImage: {
+    asset: { url: 'https://www.roller.software/hs-fs/hubfs/Vertical%20Widgets@1.5x.png?width=2000&height=320' },
+  },
+  backgroundImage: {
+    asset: { url: 'https://3375779.fs1.hubspotusercontent-na1.net/hubfs/3375779/user-review-widget.png' },
+  },
+  heading: { text: 'An established partner with a bold outlook', level: 'h2', wrap: 'fill' },
+  body: storyParagraph(
+    'ROLLER has been helping venues like yours thrive since 2011. Our team is dedicated to seeing businesses realize their full potential and discover new ways of delighting guests while optimizing operations.',
+  ),
+  bodySize: 'normal',
+  image: {
+    asset: { url: awardBadges, metadata: { dimensions: { width: 323, height: 183 } } },
+    alt: 'Great Place To Work Certified, May 2024 to May 2025, USA; Financial Review Fast Global list 2023',
+  },
+  imagePosition: 'beside',
 };

@@ -65,6 +65,12 @@ function hasImageAsset(parent: unknown): boolean {
   return Boolean(image?.asset)
 }
 
+/** The block sits in a card (any surround other than "No card"). */
+function isBoxed(parent: unknown): boolean {
+  const boxed = (parent as {boxed?: string} | undefined)?.boxed
+  return Boolean(boxed) && boxed !== 'none'
+}
+
 /**
  * One column of copy: optional eyebrow, heading, rich text and up to two
  * buttons, centred or left aligned, and an optional image above or below the
@@ -218,7 +224,7 @@ export default defineType({
       hidden: ({parent}) =>
         !parent?.buttons?.length ||
         parent?.alignment !== 'left' ||
-        (Boolean(parent?.boxed) && parent.boxed !== 'none') ||
+        isBoxed(parent) ||
         (hasImageAsset(parent) && parent?.imagePosition === 'below'),
     }),
     defineField({
@@ -227,7 +233,7 @@ export default defineType({
       type: 'image',
       group: 'content',
       description:
-        'Optional. A partner logo lockup above the heading, or a logo wall below the text. It is part of the content, so it needs alt text. For a decorative picture behind the section use "Background image" (Layout) instead.',
+        'Optional. A partner logo lockup above the heading, a logo wall below the text, or award badges beside the text in a card (one file: combine several badges into one image). It is part of the content, so it needs alt text. For a decorative picture behind the section use "Background image" (Layout) instead.',
       fields: [
         defineField({
           name: 'alt',
@@ -251,13 +257,20 @@ export default defineType({
       title: 'Image position',
       type: 'string',
       group: 'content',
-      description: 'Below puts the image between the text and the buttons.',
+      description:
+        'Below puts the image between the text and the buttons. Beside is for a boxed card on wide screens: left aligned text on three quarters, the image on the last quarter; phones and tablets stack them.',
       options: {
         list: toSanityList(STANDALONE_ONE_COLUMN_IMAGE_POSITIONS),
         layout: 'radio',
         direction: 'horizontal',
       },
       initialValue: STANDALONE_ONE_COLUMN_DEFAULTS.imagePosition,
+      validation: (Rule) =>
+        Rule.custom((value, context) =>
+          value === 'beside' && hasImageAsset(context.parent) && !isBoxed(context.parent)
+            ? 'Beside needs a boxed card (Layout). Without one the image shows above the text.'
+            : true,
+        ).warning(),
       hidden: ({parent}) => !hasImageAsset(parent),
     }),
     defineField({
@@ -272,7 +285,8 @@ export default defineType({
         layout: 'radio',
       },
       initialValue: STANDALONE_ONE_COLUMN_DEFAULTS.imageWidth,
-      hidden: ({parent}) => !hasImageAsset(parent),
+      hidden: ({parent}) =>
+        !hasImageAsset(parent) || (parent?.imagePosition === 'beside' && isBoxed(parent)),
     }),
     defineField({
       name: 'form',
@@ -364,12 +378,21 @@ export default defineType({
         }).warning(),
     }),
     defineField({
+      name: 'surroundImage',
+      title: 'Image around the card',
+      type: 'image',
+      group: 'layout',
+      description:
+        'Optional decorative image behind the card, over the colour around it: it fills the section and is cropped to fit. For a picture inside the card use "Background image" below. It has no alt text.',
+      hidden: ({parent}) => !isBoxed(parent),
+    }),
+    defineField({
       name: 'backgroundImage',
       title: 'Background image',
       type: 'image',
       group: 'layout',
       description:
-        'Optional decorative image behind the section, on top of the background colour (it replaces the navy gradient). Placed with the position and size options below. Decorative only: it has no alt text. Check the text stays readable on it.',
+        'Optional decorative image behind the section (or inside the card, when boxed), on top of the background colour (it replaces the navy gradient). Placed with the position and size options below. Decorative only: it has no alt text. Check the text stays readable on it.',
     }),
     defineField({
       name: 'backgroundPosition',
