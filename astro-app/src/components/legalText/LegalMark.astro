@@ -1,0 +1,13 @@
+---
+/** Bold, italic, underline and highlight in the Legal Text body. */
+const { node } = Astro.props as { node: { markType?: string } };
+const tags: Record<string, 'strong' | 'em' | 'u' | 'mark'> = {
+  strong: 'strong',
+  em: 'em',
+  underline: 'u',
+  highlight: 'mark',
+};
+const Tag = tags[node.markType ?? ''];
+---
+
+{Tag ? <Tag><slot /></Tag> : <slot />}

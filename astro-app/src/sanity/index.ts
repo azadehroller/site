@@ -8,6 +8,7 @@ export * from "./queries/product";
 export * from "./queries/get-started";
 export * from "./queries/industries";
 export * from "./queries/pages";
+export * from "./queries/legal";
 export * from "./queries/blog";
 export * from "./queries/partners";
 export * from "./queries/competitors";

@@ -1,0 +1,10 @@
+---
+/** One list of the Legal Text body. `data-level` sets the indent (LegalTextBlock.astro). */
+import { resolveLegalTextList } from './options';
+
+const { node } = Astro.props as { node: { listItem?: string; level?: number } };
+const { tag: Tag, marker } = resolveLegalTextList(node.listItem);
+---
+
+{/* role: Safari drops list semantics when the marker is hidden. */}
+<Tag class={`legal-list legal-list--${marker}`} data-level={node.level ?? 1} role={marker === 'none' ? 'list' : undefined}><slot /></Tag>

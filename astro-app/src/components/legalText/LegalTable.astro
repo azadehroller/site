@@ -1,0 +1,13 @@
+---
+/** A table in the Legal Text body. Scrolls sideways on its own on small screens. */
+import { stegaClean } from '@sanity/client/stega';
+import { cleanStega } from '@utils/stega';
+import { safeTableHtml } from './tableHtml';
+
+const { node } = Astro.props as { node: { label?: string; html?: string } };
+// stegaClean, not cleanStega: line breaks inside a cell must survive.
+const html = safeTableHtml(stegaClean(node.html ?? ''));
+const label = cleanStega(node.label).trim() || 'Table';
+---
+
+{html && <div class="legal-table" role="region" aria-label={label} tabindex="0" set:html={html} />}

@@ -1315,6 +1315,25 @@ export interface LandingPage extends SEOFields {
   announcementBar?: AnnouncementBarSettings;
 }
 
+/** Long legal text. `body` is Portable Text plus `legalTable` members ({ label, html }). */
+export interface LegalTextBlock {
+  _type: "legalTextBlock";
+  _key: string;
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  body?: any[] | null;
+  sidebarHeading?: string | null;
+  sidebarLinks?: { _key: string; label?: string; href?: string }[] | null;
+}
+
+export interface LegalPage extends SEOFields {
+  _id: string;
+  title: string;
+  slug: { current: string };
+  sections?: (StandaloneOneColumnBlock | LegalTextBlock)[];
+  headerTheme?: HeaderTheme;
+  announcementBar?: AnnouncementBarSettings;
+}
+
 // Solution type for solution pages
 export interface Solution extends SEOFields {
   _id: string;

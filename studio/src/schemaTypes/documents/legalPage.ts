@@ -57,8 +57,8 @@ export default defineType({
       type: 'array',
       group: 'content',
       description: 'Add and arrange sections for this legal page',
-      // The legal body text block (legalTextBlock, docs/ia/company-pages.md CN-01) is added here once built.
-      of: [{type: 'standaloneOneColumnBlock'}, {type: 'divider'}],
+      // First the page title (one column block, H1), then the legal text.
+      of: [{type: 'standaloneOneColumnBlock'}, {type: 'legalTextBlock'}],
     }),
     // Settings
     headerThemeField(),

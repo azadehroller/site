@@ -107,6 +107,7 @@ import webinarHeroBlock from './objects/webinarHeroBlock'
 import peopleBlock from './objects/peopleBlock'
 import formSectionBlock from './objects/formSectionBlock'
 import legalNoticeBlock from './objects/legalNoticeBlock'
+import legalTextBlock from './objects/legalTextBlock'
 import featureCategoriesBlock from './objects/featureCategoriesBlock'
 import benefitListBlock from './objects/benefitListBlock'
 import planSummaryBlock from './objects/planSummaryBlock'
@@ -292,6 +293,7 @@ export const schemaTypes = withCustomerCountCheck([
   webinarHeroBlock,
   peopleBlock,
   formSectionBlock,
+  legalTextBlock,
   // Features index: grouped feature cards with a phone "Show more"
   featureCategoriesBlock,
   // Industry pages (and others): 2 to 4 benefits beside one image (live results-list)
