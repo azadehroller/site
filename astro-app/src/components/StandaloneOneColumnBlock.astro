@@ -249,7 +249,7 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--besid
 
           {headingText && (
             <HeadingTag
-              class:list={['heading', headingSize === 'medium' && 'heading--medium', headingSize === 'section' && 'heading--section', headingWrap === 'fill' && 'heading--fill']}
+              class:list={['heading', headingSize === 'medium' && 'heading--medium', headingSize === 'section' && 'heading--section', headingSize === 'large' && 'heading--large', headingWrap === 'fill' && 'heading--fill']}
               {...createDataSanityAttrs(fieldInfo('heading'))}>
               {headingText}
             </HeadingTag>
@@ -711,16 +711,28 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--besid
     }
   }
 
+  /* Large: live solution page heroes, at any level. 35.56px on phones, then
+     clamp(32px, 4vw, 64px): 57.6px at 1440. Same as the two-column block. */
+  .heading--large {
+    font-size: calc(var(--size-5) * var(--phone-rem-scale));
+  }
+
+  @media (min-width: 48rem) {
+    .heading--large {
+      font-size: var(--font-size-fluid-64);
+    }
+  }
+
   /* As the page h1 it follows the live heading-composition h1 (the
      /features hero): 40px on phones, 48px from 768px, 1.25 line height
      (live 40/50px and 48/60px). Live sets these in px, so unlike most
      tokens here they are not multiplied by --phone-rem-scale. */
-  h1.heading:not(.heading--section) {
+  h1.heading:not(.heading--section, .heading--large) {
     font-size: var(--font-size-40);
   }
 
   @media (min-width: 48rem) {
-    h1.heading:not(.heading--section) {
+    h1.heading:not(.heading--section, .heading--large) {
       font-size: var(--font-size-48);
     }
   }

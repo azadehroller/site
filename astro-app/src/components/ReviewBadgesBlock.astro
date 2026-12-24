@@ -185,7 +185,9 @@ const sectionClass = [
 
     display: flex;
     justify-content: center;
-    padding-block: var(--spacing-20);
+    /* Default space, both layouts: 48px on phones (live homepage, features
+       index, industry and solution pages: 48.65px at 390), 80px from 768px. */
+    padding-block: var(--spacing-12);
     /* Live: 32px gutter on phones, 48px from 721px, 64px from 768px. */
     padding-inline: var(--spacing-8);
     /* Live sets Proxima Nova on every module (the app's body font is Inter,
@@ -201,6 +203,7 @@ const sectionClass = [
 
   @media (min-width: 48rem) {
     section {
+      padding-block: var(--spacing-20);
       padding-inline: var(--spacing-16);
     }
   }
@@ -303,8 +306,11 @@ const sectionClass = [
   }
 
   /* ─── Badges ────────────────────────────────────────────────────────────
-     Two per row on phones, three on tablets, one row when there is room
-     (the live module's grid → flex steps).                                 */
+     Card: two per row on phones, three on tablets, one row when there is
+     room (live homepage and features index, widget-trusted-partner).
+     Plain (industry and solution pages, live user-review-badges): as many
+     70px+ columns as fit, then the same single row. As live: four across
+     at 390px, three at 375px and below.                                   */
   .badges {
     display: grid;
     grid-template-columns: repeat(2, var(--rb-badge));
@@ -327,6 +333,24 @@ const sectionClass = [
   @container rb-panel (min-width: 341px) {
     .badges {
       grid-template-columns: repeat(3, var(--rb-badge));
+    }
+  }
+
+  @container rb-panel (max-width: 625.98px) {
+    section.layout-plain .badges {
+      /* auto-fill keeps a short, left aligned set at the start. */
+      grid-template-columns: repeat(auto-fill, minmax(4.375rem, 1fr));
+      gap: var(--spacing-3);
+    }
+
+    section.layout-plain.align-center .badges {
+      grid-template-columns: repeat(auto-fit, minmax(4.375rem, 1fr));
+      justify-items: center;
+    }
+
+    section.layout-plain .badge {
+      inline-size: 100%;
+      max-inline-size: var(--rb-badge);
     }
   }
 

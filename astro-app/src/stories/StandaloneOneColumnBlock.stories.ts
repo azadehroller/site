@@ -124,6 +124,15 @@ export const IndustriesIndexHero: Story = {
   args: industriesIndexHeroProps,
 };
 
+/** "Large" heading size on an H1: live solution page heroes (57.6px at 1440, 35.56px on phones). */
+export const LargeHeading: Story = {
+  args: {
+    ...featuresHeroProps,
+    _key: 'largeHeading',
+    heading: { ...featuresHeroProps.heading, size: 'large' },
+  },
+};
+
 /** Live /industries logo wall: image only, joins the quote section above it. */
 export const ImageOnlyLogoWall: Story = {
   args: logoWallProps,

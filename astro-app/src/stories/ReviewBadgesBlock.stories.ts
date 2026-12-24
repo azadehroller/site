@@ -26,6 +26,17 @@ export const PlainLeft: Story = {
   },
 };
 
+/** Plain layout, centred: four badges across on phones, one row from tablet. */
+export const PlainCentred: Story = {
+  args: {
+    ...homepageReviewBadgesProps,
+    _key: 'plainCentred',
+    layout: 'plain',
+    alignment: 'center',
+    background: 'white',
+  },
+};
+
 /** Dark theme card on navy. */
 export const DarkNavy: Story = {
   args: {

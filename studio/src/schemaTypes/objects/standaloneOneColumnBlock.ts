@@ -151,7 +151,7 @@ export default defineType({
           name: 'size',
           title: 'Size',
           type: 'string',
-          description: 'Leave empty for the usual size: the section heading, or the hero size for an H1. Section gives an H1 the smaller phone size of a section heading; Medium has no effect on an H1.',
+          description: 'Leave empty for the usual size: the section heading, or the hero size for an H1. Section gives an H1 the smaller phone size of a section heading; Large is the bigger hero of the solution pages; Medium has no effect on an H1. In a boxed card the size is fixed.',
           options: {
             list: toSanityList(STANDALONE_ONE_COLUMN_HEADING_SIZES),
             layout: 'dropdown',

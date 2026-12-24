@@ -63,7 +63,7 @@ export interface StandaloneOneColumnProps {
   heading?: {
     text?: string;
     level?: StandaloneOneColumnHeadingLevel;
-    /** H2 to H4 only: normal (up to 48px) or medium (40px). */
+    /** Unset: the level sets the look. Medium is H2 to H4 only; section and large also apply to an H1. */
     size?: StandaloneOneColumnHeadingSize;
     /** Balanced lines (default) or lines that fill the width. */
     wrap?: StandaloneTwoColumnHeadingWrap;

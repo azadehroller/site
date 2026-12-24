@@ -93,12 +93,15 @@ export const STANDALONE_ONE_COLUMN_HEADING_WRAPS = STANDALONE_TWO_COLUMN_HEADING
  * 40px (25px on phones), the closing text of the live industry sub-pages. An
  * H1 keeps the hero size (48px, 40px on phones) unless it is set to Section:
  * the section heading look (48px, 28px on phones), the live industries index
- * hero.
+ * hero; or to Large: the live solution page heroes (fluid up to 64px, 57.6px
+ * at 1440, 36px on phones), same scale as Large on the two-column block.
+ * Section and Large apply at any level. A boxed card keeps its own size.
  */
 export const STANDALONE_ONE_COLUMN_HEADING_SIZES = [
   { title: 'Normal (48px)', value: 'normal' },
   { title: 'Medium (40px)', value: 'medium' },
   { title: 'Section (48px, 28px on phones; also on an H1)', value: 'section' },
+  { title: 'Large (bigger hero, up to 64px, 36px on phones; also on an H1)', value: 'large' },
 ] as const;
 
 /**
