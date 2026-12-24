@@ -2,7 +2,7 @@
 
 33 live pages from [company-pages.md](company-pages.md) that are not Company, Partner or Webinar pages and have no "report", "legal", "terms" or "/product-launch" in the slug. For each one, write the Sanity section you want in the last column. A blank means you agree with the suggestion.
 
-Sections available: Reports, Legals, Events, Product, Landing Pages, General Pages, or a new one.
+Sections available: Reports, Legals, Events, Webinars, Product, Landing Pages, General Pages, or a new one.
 
 ## Policies without "terms" in the slug (4)
 

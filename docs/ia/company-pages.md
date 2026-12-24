@@ -4,7 +4,7 @@
 - **Inputs used:** four part analyses of live HTML fetched 2026-12-24 (A company and conversion pages, B legal, C reports and gated content, D year in review, events and webinars), the block, document, route and URL inventory, `docs/ia/crawl-inventory.csv`, `solutions-pages.md`, `industries-pages.md`, `get-started-page.md`, published Sanity data. **Sanity drafts were not read**; draft states come from project notes and repo documents. Nothing was rendered, run or submitted.
 - **Date:** 2026-12-24
 - **Status:** Planned. The Legals section (`legalPage`) is built in the Studio code since 2026-12-25; no pages built.
-- **Rules applied:** like-for-like (same sections, order, copy, visuals and behaviour as live). Nothing is retired. No trailing slash. All live slugs kept. /fr and /de not worked on. Partner directory (/partners, /integrations) was out of scope; both are in `partner-pages.md` since 2026-12-25, where that is an open question. Blog ignored for now. Old legacy blocks are not used. Numbers are text fields. Drafts only when building; nothing published or committed without your go-ahead. Header theme comes from the per-page Header Theme field, never hard-coded.
+- **Rules applied:** like-for-like (same sections, order, copy, visuals and behaviour as live). Nothing is retired. No trailing slash. All live slugs kept. /fr and /de not worked on. Partner directory (/partners, /integrations) was out of scope; since 2026-12-25 it is confirmed that both stay on PartnerPage (`partner-pages.md`). Blog ignored for now. Old legacy blocks are not used. Numbers are text fields. Drafts only when building; nothing published or committed without your go-ahead. Header theme comes from the per-page Header Theme field, never hard-coded.
 
 **Summary.** 85 single-segment URLs: 60 to build, 3 partly done, 1 done, 18 redirect or 404, 2 out of scope, 1 blog (deferred). The 60 pages fall into five groups (A to E) that can each become their own document later. They need 9 new blocks (plus 1 optional), 17 extensions, and route support for `page`, `reportPage`, `eventPage` and `landingPage`. Build the solutions batches S0 to S2 first: several extensions sit on the same blocks.
 
@@ -54,9 +54,9 @@ This section replaces the document types proposed further down wherever they dif
 
 ### Partner pages (3)
 
-`/partner-program`, `/integrations` and `/partners`, moved out of your Company list: see [partner-pages.md](partner-pages.md).
+`/partner-program`, `/integrations` and `/partners`, moved out of your Company list: see [partner-pages.md](partner-pages.md). Only `/partner-program` is to build; the two directories stay on PartnerPage.
 
-### Webinar pages (5)
+### Webinars section, `webinarPage` (5)
 
 See [webinar-pages.md](webinar-pages.md).
 
@@ -346,7 +346,7 @@ Status is from the crawl CSV; only `/pro-service-request` was re-checked today. 
 | EV-B | E | iaapaexpo2025 | Split hero, day slider, promos, quotes |
 | WB-A / WB-B / WB-C | E | 2 / 2 / 1 | Speakers with inline form / form popup / form popup then video |
 
-Document types (proposed 2026-12-24; section 0 now decides, and the pages in `others.md` are open): group A `page` (`/product-launch` goes to Product); group B `legalPage`; group C `reportPage` (loyalty-matters stays `landingPage`); group D `landingPage`; group E `eventPage`. The two groups C and D part files did not record header themes for every page, and part B did not record them at all: read each from live at build time and set the field.
+Document types (proposed 2026-12-24; section 0 now decides, and the pages in `others.md` are open): group A `page` (`/product-launch` goes to Product); group B `legalPage`; group C `reportPage` (loyalty-matters stays `landingPage`); group D `landingPage`; group E `eventPage` for events and `webinarPage` for webinars. The two groups C and D part files did not record header themes for every page, and part B did not record them at all: read each from live at build time and set the field.
 
 ## 4. Component inventory
 
@@ -434,6 +434,7 @@ Other facts: `pricingPage` and `demoPage` singletons have no route and are not p
 | `page` | Add the new and reused sections, noindex and SEO fields, header menu setting | None; existing documents are empty |
 | `reportPage` | Add one-column, `gatedContentBlock`, benefit list, CN-06; add route | Empty `landingPage` and `page` documents on 9 slugs must be removed or unpublished, with your go-ahead |
 | `legalPage` | Type and Legals desk item built 2026-12-25 (one-column and divider only). Add `legalTextBlock`; add route and cache case | Empty `page` documents for `api-terms-of-service` (and `dpa`, if it goes to Legals) must be removed, with your go-ahead |
+| `webinarPage` | Type and Webinars desk item built 2026-12-25 (one-column, two-column and divider only). Add `peopleBlock`; add route and cache case | Empty pulse webinar `landingPage` must be removed, with your go-ahead |
 | `eventPage` | Add blocks used in group E; add `eventStartDate`, `eventEndDate`, `eventType`; add to `[slug].astro` | Empty pulse webinar `landingPage` removed or unpublished, with approval |
 | `landingPage` | Add sections for loyalty and year in review | None |
 | `pricingPage`, `demoPage` | Not used; retire later (D-02) | None |
@@ -450,7 +451,7 @@ No effective-date or version fields for legal pages: dates are part of the copy.
 
 - Portable Text for legal prose; sanitised HTML only for tables. Typed clause numbers stay typed; automatic numbers are compared clause by clause.
 - One responsive section replaces each desktop/mobile duplicate pair.
-- `page` for company pages, `legalPage` for legal pages, the Product types for `/product-launch`, `reportPage` for reports, `eventPage` for events and webinars, `landingPage` for year in review and loyalty.
+- `page` for company pages, `legalPage` for legal pages, the Product types for `/product-launch`, `reportPage` for reports, `eventPage` for events, `webinarPage` for webinars, `landingPage` for year in review and loyalty.
 - One form-behaviour change (CX-01) serves reports and webinars.
 
 Your decisions are in section 11; designer items in section 10b.
@@ -516,7 +517,7 @@ Paste each brief as its own new task, in order. Start the next only when the rev
 
 > **CO-16. Agent: design-engineer. New task, after D-05, D-06, D-07.** Inputs: section 13 (`/product-launch`, `/demo`, GX show). Do: CN-05 or CX-07, CN-04, and the drafts: `page` for `/demo` and the GX show, the Product type in `product-pages.md` for `/product-launch`. Acceptance: matches live apart from agreed changes; embeds load only on their own page; images have alt; drafts only. Final report: 150 words maximum.
 
-> **CO-17. Agent: design-engineer. New task.** Inputs: sections 5 (GW-3), 6 and 13 group E. Do: `eventPage` sections, date and type fields, query, `[slug].astro`; `peopleBlock` from `speakerList`. Acceptance: a test draft resolves at its root slug; other routes unchanged; no deletion of the pulse `landingPage` without approval; build passes. Final report: 150 words maximum.
+> **CO-17. Agent: design-engineer. New task.** Inputs: sections 5 (GW-3), 6 and 13 group E. Do: `eventPage` sections, date and type fields, query, `[slug].astro`; the same route, query and `api/revalidate.ts` support for `webinarPage`; `peopleBlock` from `speakerList`. Acceptance: a test draft resolves at its root slug; other routes unchanged; no deletion of the pulse `landingPage` without approval; build passes. Final report: 150 words maximum.
 
 > **CO-19. Agent: design-engineer. New task.** Inputs: sections 4 and 13 group E; live event pages. Do: CN-08, CN-09 (accordion and slider), CX-10. Acceptance: matches at 1440 and 390; keyboard operable; images have alt; an ended state only if D-20 asks for it. Final report: 150 words maximum.
 
@@ -576,7 +577,7 @@ Pricing table on phones; purple #603FF5 and navy sections; company-facts readabi
 | D-18 | Build the three old long reports? | Yes (slugs kept); confirm pre-register copy and PDF |
 | D-19 | Wrong PDFs (U1, U2) | Get correct files from Marketing before building |
 | D-20 | Past event pages | Build all four (like-for-like); ask Marketing about an "ended" state, and whether iaapaexpo2025 may redirect |
-| D-21 | `eventPage` or `landingPage` for events and webinars? | `eventPage` |
+| D-21 | `eventPage` or `landingPage` for events and webinars? | Decided 2026-12-25: `eventPage` for events, a separate `webinarPage` for webinars |
 | D-22 | Year-in-review monthly features and confetti | Build once; confetti last, as an option |
 | D-23 | Year-in-review figures are baked into images | Keep images with full alt text; real figures later |
 | D-24 | Airport Bowl redirect (U3) | Confirm the correct destination before build |

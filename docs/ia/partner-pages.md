@@ -1,12 +1,12 @@
 # Partner pages
 
-The partner pages from [company-pages.md](company-pages.md), moved here on 2026-12-25. They go to the **Partners** section in Sanity. None exists there yet.
+The partner pages from [company-pages.md](company-pages.md), moved here on 2026-12-25. Only `/partner-program` is built in Sanity, in the **Partners** section; it does not exist there yet. The two directories stay on PartnerPage (your decision, 2026-12-25), and the new site links to them.
 
 | Page | Live URL | Crawl ID | What it is | Status |
 |---|---|---|---|---|
 | Partner with ROLLER | [/partner-program](https://www.roller.software/partner-program) | URL-1145 | Partner sign-up page, dark header | To build (batch CO-14) |
-| Integration Partner Directory | [/integrations](https://www.roller.software/integrations) | URL-1081 | Searchable directory, served by PartnerPage | Needs your decision |
-| Service Partner Directory | [/partners](https://www.roller.software/partners) | URL-1146 | Searchable directory, served by PartnerPage | Needs your decision |
+| Integration Partner Directory | [/integrations](https://www.roller.software/integrations) | URL-1081 | Searchable directory, served by PartnerPage | Stays on PartnerPage; link only |
+| Service Partner Directory | [/partners](https://www.roller.software/partners) | URL-1146 | Searchable directory, served by PartnerPage | Stays on PartnerPage; link only |
 
 `/integration-partners` (URL-1080) is a 301 redirect to `/partners`, so there is no page to build.
 
@@ -22,9 +22,8 @@ The partner pages from [company-pages.md](company-pages.md), moved here on 2026-
 
 ## To settle before building
 
-1. **The two directories.** PartnerPage, not HubSpot, serves them today. You put them out of scope on 2026-12-07, then listed them as Company pages on 2026-12-25. Should they stay on PartnerPage, or be rebuilt in Sanity? Rebuilding also affects the 113 partner profile and contact pages beneath them.
-2. **URL for `/partner-program`.** The Partners section publishes at `/partners/<slug>`, so a root URL needs its own route or a General Pages document.
-3. **Clash at `/partners`.** The new site already has a Partners landing page at that URL, the same one as the live directory.
+1. **URL for `/partner-program`.** The Partners section publishes at `/partners/<slug>`, so a root URL needs its own route or a General Pages document.
+2. **Clash at `/partners`.** The new site already has a Partners landing page at that URL, the same one as the live directory. When the domain moves, `/partners`, `/integrations` and the 113 partner profile and contact pages beneath them must still reach PartnerPage, while the HubSpot pages under `/partners/` (below) come from the new site.
 
 ## Not from company-pages.md
 

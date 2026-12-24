@@ -2,7 +2,7 @@
 
 The webinar pages from [company-pages.md](company-pages.md), moved here on 2026-12-25. All five are on demand, and all are still to build (batch CO-18).
 
-Suggested Sanity section: **Events**, using `eventPage`. There is no Webinars section.
+They go to the **Webinars** section in Sanity (`webinarPage`), built on 2026-12-25 at your request. It has no pages yet.
 
 | Page | Crawl ID | Layout | In Sanity today |
 |---|---|---|---|
@@ -29,7 +29,9 @@ Form IDs are shortened; take the full ID from the live page when building. Block
 - `peopleBlock` (CN-10) for moderators, hosts and speakers.
 - Form in a popup, plus the redirect or video after it (CX-01).
 - A button that jumps to the form (CX-03).
-- Sections, date fields and a site route for `eventPage` (CO-17).
+- A site route, query and cache clearing for `webinarPage`. Until then, pages in the Webinars section do not show on the site.
+
+The Webinars section accepts only the one-column block, the two-column block and a divider for now.
 
 ## Problems on the live pages
 
