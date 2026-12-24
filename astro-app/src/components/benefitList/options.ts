@@ -6,7 +6,7 @@
  * The live roller.software "results-list" module (industry pages
  * "Discover the benefits of …", also /solutions, partners and about 53
  * pages site-wide): an optional eyebrow and a heading (two thirds wide from
- * 768px), then 2 to 4 benefits in a 2 x 2 grid beside one rounded image in
+ * 768px), an optional intro, then 2 to 4 benefits in a 2 x 2 grid beside one rounded image in
  * the third column. Each benefit: a 48px icon tile (#CEDFFD), an extra-bold
  * title, a sentence or two and one link with a red arrow circle. Below 768px
  * the benefits stack and the image is hidden, as on live.
@@ -68,6 +68,8 @@ export const BENEFIT_LIST_LIMITS = {
   eyebrowMax: 60,
   /** Live's longest benefits heading is about 95 characters. */
   headingMax: 120,
+  /** Soft limit: live's one intro (laser tag) is 125 characters. */
+  introRecommendedMax: 240,
   itemsMin: 2,
   /** Live always has 4: a 2 x 2 grid beside the image. */
   itemsMax: 4,

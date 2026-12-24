@@ -3,8 +3,9 @@
  * Benefit List
  * The live roller.software "results-list" module ("Discover the benefits
  * of …" on the industry pages, and about 53 pages site-wide): an optional
- * eyebrow and a heading (H2 by default, H3 selectable), then 2 to 4
- * benefits in a 2 x 2 grid with one rounded image in the third column.
+ * eyebrow, a heading (H2 by default, H3 selectable) and an optional intro
+ * paragraph (live laser tag), then 2 to 4 benefits in a 2 x 2 grid with one
+ * rounded image in the third column.
  * Each benefit: a 48px icon tile, a title one level below the heading, a
  * sentence or two and one link (navy label, red arrow circle). Below 768px
  * the benefits stack and the image is hidden, as on live. No client JS.
@@ -45,6 +46,7 @@ const {
   eyebrow,
   heading,
   headingLevel: rawHeadingLevel,
+  intro,
   items,
   image,
   imageSide: rawImageSide,
@@ -152,6 +154,7 @@ const media = imageAlt ? portraitImage(image) : null;
 
 const hasHeading = Boolean(cleanStega(heading));
 const hasEyebrow = Boolean(cleanStega(eyebrow));
+const hasIntro = Boolean(cleanStega(intro).trim());
 
 const blockInfo: SanityEditInfo | null =
   documentId && documentType && sectionKey
@@ -186,6 +189,9 @@ const sectionClass = [
       <Heading id={headingId} class="benefit-list__heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
         {heading}
       </Heading>
+      {hasIntro && (
+        <p class="benefit-list__intro" {...createDataSanityAttrs(fieldInfo('intro'))}>{intro}</p>
+      )}
     </div>
 
     <div
@@ -326,6 +332,7 @@ const sectionClass = [
 
   .benefit-list__eyebrow,
   .benefit-list__heading,
+  .benefit-list__intro,
   .benefit-list__title,
   .benefit-list__text,
   .benefit-list__action {
@@ -349,6 +356,13 @@ const sectionClass = [
     font-weight: var(--font-weight-800);
     line-height: var(--line-height-20);
     letter-spacing: var(--letter-spacing-snug);
+  }
+
+  /* Live laser tag: 16px / 24px, 24px under the heading, same column. */
+  .benefit-list__intro {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    letter-spacing: normal;
   }
 
   /* Live lines fill the width: override the reset's balanced headings. */

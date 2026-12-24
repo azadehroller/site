@@ -21,6 +21,17 @@ export const AdventureParks: Story = {
   args: adventureParksBenefitListProps,
 };
 
+/** Live /industries/laser-tag-software: an intro paragraph under the heading. */
+export const WithIntro: Story = {
+  args: {
+    ...adventureParksBenefitListProps,
+    _key: 'withIntro',
+    heading: 'Discover the advantages of a modern laser tag management platform',
+    intro:
+      'Laser tag software helps venues manage bookings, session scheduling, waivers, POS and guest operations in one connected system.',
+  },
+};
+
 /** Image in the first column (the only other image placement). */
 export const ImageLeft: Story = {
   args: { ...adventureParksBenefitListProps, _key: 'imageLeft', imageSide: 'left' },

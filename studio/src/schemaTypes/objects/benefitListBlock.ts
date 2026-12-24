@@ -55,7 +55,7 @@ function listPositions(positions: number[]): string {
 const PORTRAIT_ASPECT = BENEFIT_LIST_IMAGE_RATIO.width / BENEFIT_LIST_IMAGE_RATIO.height
 
 /**
- * Benefit List: an optional eyebrow and a heading, then 2 to 4 benefits
+ * Benefit List: an optional eyebrow, a heading and an optional intro, then 2 to 4 benefits
  * (icon, title, text, link) in a 2 x 2 grid beside one image. Live: the
  * "Discover the benefits of …" section on the industry pages (results-list
  * module, also on /solutions and other pages). Replaces the old Results List
@@ -101,6 +101,18 @@ export default defineType({
       },
       initialValue: BENEFIT_LIST_DEFAULTS.headingLevel,
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: 'intro',
+      title: 'Intro text',
+      type: 'text',
+      rows: 3,
+      group: 'content',
+      description: 'Optional. One or two short sentences under the heading. Most industry pages have none.',
+      validation: (Rule) =>
+        Rule.max(BENEFIT_LIST_LIMITS.introRecommendedMax).warning(
+          `Keep the intro under ${BENEFIT_LIST_LIMITS.introRecommendedMax} characters: the benefits below carry the detail.`,
+        ),
     }),
     defineField({
       name: 'items',

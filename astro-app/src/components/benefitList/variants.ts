@@ -28,6 +28,8 @@ export interface BenefitListProps {
   eyebrow?: string;
   heading?: string;
   headingLevel?: BenefitListHeadingLevel;
+  /** Optional short paragraph under the heading. */
+  intro?: string;
   items?: BenefitListItem[] | null;
   /** One image beside the benefits from 768px; alt text required (hidden on phones, as live). */
   image?: StandaloneTwoColumnImage | null;
