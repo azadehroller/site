@@ -76,7 +76,7 @@ Node IDs (`SM-nn`) are stable within this document. Counts are in-scope live 200
 ├── /industries                                 SM-04 index
 │   ├── /industries/<industry>                  SM-05 (21)
 │   └── /industries/<industry>/<product>        SM-06 (7)
-├── /solutions                                  SM-07 NEW hub (404 today)
+├── /solutions                                  SM-07 hub DEFERRED, not built (404)
 │   └── /solutions/<slug>                       SM-08 (3)
 ├── /customers/stories                          SM-09 NEW hub (canonical; 404 today)
 │   └── /customers/stories/<slug>               SM-10 (2)
@@ -159,7 +159,7 @@ Dispositions: **Keep** (URL and purpose stay), **Merge**, **Split**, **Retire**,
 | DSP-02 | Features index and detail | `/features`, `/features/<slug>` | 31 | GRP-01 | Keep | | `/features/pos-system/` (EX-04) |
 | DSP-03 | Industries index and detail | `/industries`, `/industries/<slug>` | 22 | GRP-02 | Keep | `/industries` needs an H1 (none today, AN-09). | |
 | DSP-04 | Industry x product | `/industries/<industry>/<product>` | 7 | GRP-02 | Keep | Two parents are not live pages (EX-05). | Parent slugs |
-| DSP-05 | Solutions hub | `/solutions` | 0 | GRP-03 | New | Header already treats solutions as a group, `resolve.ts` already falls back to `/solutions`, but the URL returns 404. Prefix exists (R-07). | |
+| DSP-05 | Solutions hub | `/solutions` | 0 | GRP-03 | Deferred (2026-12-25, not built; `solutions-pages.md` D1). Proposed: New | Header already treats solutions as a group, `resolve.ts` already falls back to `/solutions`, but the URL returns 404. Prefix exists (R-07). | |
 | DSP-06 | Solution detail | `/solutions/<slug>` | 3 | GRP-03 | Keep | `/solutions/enterprise` and `/solutions/multi-venue` share an H1 (AN-07). | Overlap (Q-04) |
 | DSP-07 | Customer stories hub | `/customers/stories` | 0 | GRP-04 | New | Nav "Customer Stories" points to a blog tag today. The canonical pattern needs an index. | |
 | DSP-08 | Customer story (current) | `/customers/stories/<slug>` | 2 | GRP-04 | Keep | | |
@@ -217,7 +217,7 @@ Dispositions: **Keep** (URL and purpose stay), **Merge**, **Split**, **Retire**,
 | Keep, URL unchanged | 997 | Includes pages flagged as later candidates (about 25 in DSP-09, 10, 12, 18, 21 and the exceptions). |
 | Retire | 2 | `/circustrix/blog`, `/cross-site-tracking` |
 | Merge, split, move | 0 | Withdrawn under R-02. Candidates are listed in the "Later candidate" column. |
-| New (no live page) | 3 hubs + `/fr` and `/de` | `/solutions`, `/customers/stories`, `/competitor` |
+| New (no live page) | 3 hubs + `/fr` and `/de` | `/solutions` (deferred, DSP-05), `/customers/stories`, `/competitor` |
 
 ---
 
@@ -231,7 +231,7 @@ Navigation carries the grouping. No navigation item requires a URL change.
 |---|---|---|---|---|
 | 1 | Features | `/features` | Five groups as today: Sell online and in-venue, Serve your guests, Market your venues, Manage business operations, AI for attractions | One item ("Access Control") points to a partner page; see Q-07. |
 | 2 | Industries | `/industries` | 8 industries plus "See all" | |
-| 3 | Solutions | `/solutions` | enterprise, grow your business, multi-venue | Today grouped with customer stories. |
+| 3 | Solutions | `/solutions` | enterprise, grow your business, multi-venue | Today grouped with customer stories. `/solutions` is deferred (DSP-05): the label opens the menu and does not link there. |
 | 4 | Customers | `/customers/stories` | Featured stories | Replaces "Customer Stories" pointing at a blog tag. |
 | 5 | Resources | `/resources/featured` | Blog, Reports and guides (featured items), Events, Product launches, Guest Experience Show, Demo videos | Today a 12-item list that also holds About, Partner Directory, Support and external links. |
 | 6 | Pricing | `/pricing` | none | |

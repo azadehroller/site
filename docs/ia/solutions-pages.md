@@ -3,7 +3,7 @@
 - **Purpose:** list every section of the live Solutions pages, map each to a block we have or still have to build, and give each agent its work as copy-pasteable briefs.
 - **Inputs used:** live HTML of `/solutions/enterprise`, `/solutions/grow-your-business`, `/solutions/multi-venue` and `/solutions` (fetched 2026-12-24, 1.5 seconds apart, `robots.txt` read first; markup, inline CSS and `template_index.css` read; no page scripts run), the live sitemap, HEAD requests for `/solutions/business-solutions`, `/solutions/trampoline-parks` and four linked blog URLs, `docs/ia/industries-pages.md`, `crawl-inventory.csv`, `sitemap.md`, `page-types.md` (PT-12, PT-30), `sanity-documents.md`, the `solution` and `solutionsLandingPage` schemas, the solutions route and query, the block schemas, options and components, and read-only GROQ on the published dataset. **Drafts were not read.**
 - **Date:** 2026-12-24
-- **Status:** All recommendations (D1 to D10, DQ-1 to DQ-5) accepted 2026-12-24. S0 committed (3f6745f). S1 committed with the solution cache case 2026-12-24; designer check of DQ-1, DQ-4, DQ-5 open. Follow-ups: add the one-H1 and single-booking-form check to `solution` with E8; add a `solution` case to `api/revalidate.ts` and the webhook filter before S3. Both done. S2 committed eeea356. S3 (enterprise, multi-venue) built, reviewed, fixed (d679243) and published 2026-12-25; HubSpot form rendering not yet checked visually. S4 (grow-your-business) built, reviewed and published 2026-12-25; two corrections to this plan from live: its header is Light (white), not Dark, and it has a meta description (copied, so D10 is moot). Designer review of all three open. Next S5.
+- **Status:** All recommendations (D1 to D10, DQ-1 to DQ-5) accepted 2026-12-24. S0 committed (3f6745f). S1 committed with the solution cache case 2026-12-24; designer check of DQ-1, DQ-4, DQ-5 open. Follow-ups: add the one-H1 and single-booking-form check to `solution` with E8; add a `solution` case to `api/revalidate.ts` and the webhook filter before S3. Both done. S2 committed eeea356. S3 (enterprise, multi-venue) built, reviewed, fixed (d679243) and published 2026-12-25; HubSpot form rendering not yet checked visually. S4 (grow-your-business) built, reviewed and published 2026-12-25; two corrections to this plan from live: its header is Light (white), not Dark, and it has a meta description (copied, so D10 is moot). Designer review of all three open. S5 recorded 2026-12-25: header and description corrections applied throughout; PT-12, section inventory and sitemap updated; `/solutions` stays unbuilt (DSP-05 deferred); trailing-slash rows (section 14) and SEO trim proposals (section 15) await your decision.
 - **Rules applied:** like-for-like (same sections, order, copy, visuals and behaviour as live). No trailing slash, including internal links. All live slugs kept. /fr and /de not worked on. Partner directory out of scope. Old legacy blocks are not used. Numbers are text fields. Drafts only when building; nothing published or committed without your go-ahead. Header theme comes from the per-page Header Theme field, never hard-coded.
 
 **Summary.** Three pages, one shared shape: ten sections each. Enterprise and multi-venue are the same template; grow-your-business swaps the image slider for a pricing summary. Most of the work is dark and coloured variants of blocks we already have, plus one small new pricing block. There is no hub to build (`/solutions` is 404 on live).
@@ -66,7 +66,7 @@ All three are self-canonical, have no trailing slash, and have no robots meta. A
 
 **Phone differences (from CSS and classes, not rendered):** stats row loses its top padding and stacks with horizontal dividers; the big-stats empty left column is hidden; the industry tiles are replaced by a select and button; cards, slider tabs, quotes, pricing and form stack. One logo module on enterprise and multi-venue carries a phone override class; check it at 390px.
 
-**Header theme:** all three live headers are `header dark`, background #033180. That is our **"Dark"** option. Set it on each document (the field defaults to Light, and the enterprise document has none).
+**Header theme (corrected in S5):** enterprise and multi-venue are **Dark** (#033180); grow-your-business is **Light** (white). All three say `header dark` in the served HTML, but a page script then applies `const theme = 'dark'` or `'light'`; on grow it adds `light` and removes `dark`. The first reading used the markup only. The published documents hold `dark`, `dark`, `light`. The field defaults to Light.
 
 **Announcement bars:** none found in the markup of the three pages.
 
@@ -77,7 +77,7 @@ All three are self-canonical, have no trailing slash, and have no robots meta. A
 | Block | Used for | Settings |
 |---|---|---|
 | `standaloneOneColumnBlock` | hero (3) | centred; red eyebrow; heading H1; image below, width Full. Enterprise and multi-venue: Navy gradient + background image `Rectangle.png`, dark. Grow: white. A background image replaces the built-in gradient (navy stays under it), so compare with live (DQ-2) |
-| `logoCarousel` | "Trusted by over 3,800+ venues worldwide" (3) | enterprise and multi-venue: dark theme, `logoSetGlobalDark`; grow: light, `logoSetGlobal`. Background matches the cards block above, no space between |
+| `logoCarousel` | "Trusted by over 3,800+ venues worldwide" (3) | enterprise and multi-venue: dark theme, `logoSetGlobalDark`; grow: light, `logoSetGlobal`. Background matches the cards block above, no space between. S4 added a Soft blue (#EBF2FE) background for grow, so this block was extended after all |
 | `reviewBadges` | "Check out our consistently high industry ratings:" (3) | global set (6 badges, same six as live); theme and background follow the quotes block |
 | `featureIndustrySelectorBlock` | "Find the solution that works for your venue" (3) | default card; list `featureIndustryListFull` (19 labels match live exactly, no trailing slashes); background image `Vertical_Widgets@2x.png` |
 
@@ -147,7 +147,7 @@ Exactly one H1 per page: the hero heading. `bookingFormBlock` in "Section" layou
 
 ## 7. Hub page (/solutions)
 
-**Do not build (D1).** Live returns 404 and it is not in the sitemap, so there is no copy to match. `sitemap.md` (DSP-05) proposed a new hub; that can be done later as new content. Breadcrumbs and structured data must not link to `/solutions` until it exists.
+**Do not build (D1). DSP-05 is deferred; recorded in `sitemap.md` and `page-types.md` PT-30 (S5).** Live returns 404 and it is not in the sitemap, so there is no copy to match. `sitemap.md` (DSP-05) proposed a new hub; that can be done later as new content. Breadcrumbs and structured data must not link to `/solutions` until it exists.
 
 ## 8. Decisions and open questions proposed here
 
@@ -155,6 +155,7 @@ Exactly one H1 per page: the hero heading. `bookingFormBlock` in "Section" layou
 - Headline carries the H1 (live puts the H1 on the small eyebrow), as on industries.
 - Keep both enterprise and multi-venue: they share structure and much copy, but have different slugs, titles and canonicals.
 - Store the two live forms in the forms library and reuse them by reference.
+- Header Theme is per page: Dark on enterprise and multi-venue, Light on grow-your-business (corrected in S5).
 
 Designer questions are in section 10b; questions for you are in section 11.
 
@@ -169,7 +170,7 @@ Each row is its own new task. Every task's final report is 150 words maximum.
 | S2 | E6, E7, E8, N1, form entries | design-engineer | code-reviewer, then designer (DQ-3) |
 | S3 | Enterprise and multi-venue drafts | site-editor | code-reviewer |
 | S4 | Grow-your-business draft | site-editor | code-reviewer, then designer review of all three |
-| S5 | SEO, sitemap docs and redirect notes | ia-architect | you |
+| S5 | SEO, sitemap docs and redirect notes (done 2026-12-25) | ia-architect | you |
 
 ## 10. Assignments
 
@@ -209,7 +210,7 @@ Human review. There is no Figma node; live is the reference.
 
 **After S3 and S4:**
 
-> Agent: code-reviewer. New task, read-only. Inputs: `docs/ia/solutions-pages.md` section 13, the drafts for <pages> in local preview, the live pages. Check at 390 and 1440: section count and order, copy, links (site paths, no trailing slash, no 404), alt text, one H1, Header Theme "Dark", `{customerCount}` used, no horizontal overflow, published documents unchanged. List differences with a verdict. Final report: 150 words maximum.
+> Agent: code-reviewer. New task, read-only. Inputs: `docs/ia/solutions-pages.md` section 13, the drafts for <pages> in local preview, the live pages. Check at 390 and 1440: section count and order, copy, links (site paths, no trailing slash, no 404), alt text, one H1, Header Theme "Dark" (grow-your-business: "Light"), `{customerCount}` used, no horizontal overflow, published documents unchanged. List differences with a verdict. Final report: 150 words maximum.
 
 ### 10d. site-editor tasks
 
@@ -219,7 +220,7 @@ Human review. There is no Figma node; live is the reference.
 
 **S4: grow-your-business**
 
-> Agent: site-editor. New task, after S3 is reviewed. Same inputs and rules as S3, for live `/solutions/grow-your-business`: create a `grow-your-business` `solution` draft (section 13.3). The "Saves busy operators time" card has no link (live link is 404). Leave the SEO description empty (live has none) unless told otherwise. Same acceptance. Final report: 150 words maximum.
+> Agent: site-editor. New task, after S3 is reviewed. Same inputs and rules as S3, for live `/solutions/grow-your-business`: create a `grow-your-business` `solution` draft (section 13.3). The "Saves busy operators time" card has no link (live link is 404). Header Theme "Light"; copy the live SEO description (corrected in S5). Same acceptance, except the Header Theme. Final report: 150 words maximum.
 
 **Publish (only after your go-ahead):**
 
@@ -227,7 +228,7 @@ Human review. There is no Figma node; live is the reference.
 
 ### 10e. ia-architect follow-ups
 
-> Agent: ia-architect. New task. Inputs: `docs/ia/solutions-pages.md`, `page-types.md` PT-12, `section-inventory.md`, `sitemap.md`. Do: documents only. Update PT-12 section order to the live order; map the new and extended blocks in the section inventory; record that `/solutions` stays unbuilt (DSP-05 deferred); list redirect-plan rows for trailing-slash variants of the three URLs; propose SEO title and description trims (enterprise title and both descriptions are long; grow has none) without changing live copy. Final report: 150 words maximum.
+> Agent: ia-architect. New task. Inputs: `docs/ia/solutions-pages.md`, `page-types.md` PT-12, `section-inventory.md`, `sitemap.md`. Do: documents only. Update PT-12 section order to the live order; map the new and extended blocks in the section inventory; record that `/solutions` stays unbuilt (DSP-05 deferred); list redirect-plan rows for trailing-slash variants of the three URLs; propose SEO title and description trims (enterprise title and both descriptions are long; grow-your-business has a description too, see section 15) without changing live copy. Final report: 150 words maximum.
 
 ## 11. Decisions needed from you
 
@@ -242,7 +243,7 @@ Human review. There is no Figma node; live is the reference.
 | D7 | Live copy errors (section 12) | Keep as live; fix later with marketing |
 | D8 | Reuse the two live HubSpot forms so leads route as today | Yes |
 | D9 | Unpublish the `business-solutions` and `trampoline-parks` solution documents (404 on live, listed to the chatbot) | Yes, later, with your go-ahead; check the `page` `business-solutions` in the company-pages work |
-| D10 | Meta description for grow-your-business | Ask marketing; leave empty for now |
+| D10 | Meta description for grow-your-business | Moot (S5): live has one and it is published on our page. Trim proposal in section 15 |
 
 ## 12. Known issues found on live (2026-12-24)
 
@@ -250,7 +251,7 @@ Recorded, not fixed.
 
 - The H1 is the small eyebrow on all three; enterprise and multi-venue share it ("Where power meets simplicity").
 - `/blog/future-survival` is 404 (grow-your-business card).
-- Grow-your-business has no meta description.
+- ~~Grow-your-business has no meta description.~~ Wrong; corrected in S5. It has one (188 characters).
 - Enterprise form list repeats itself: "Increase online conversion rate" and "Increase in online conversion rate".
 - "Our friendly team is here for you when ever hours you keep." (multi-venue support grid).
 - British "Personalise" among American spelling; "165M" on grow, "165 million" on the other two.
@@ -302,7 +303,7 @@ Title: "The Future of Multi-Venue Management | ROLLER". Description: "Streamline
 
 ### 13.3 /solutions/grow-your-business
 
-Title: "Attractions Management Software | Streamline Operations and Maximize Revenue". No meta description.
+Title: "Attractions Management Software | Streamline Operations and Maximize Revenue". Description: "Manage your attractions business efficiently with ROLLER’s all-in-one platform. Boost online bookings, reduce admin time, and enhance guest experiences with our venue management software." Header Theme: **Light** (corrected in S5).
 
 | # | Content (live order) | Component | Verdict |
 |---|---|---|---|
@@ -319,13 +320,55 @@ Title: "Attractions Management Software | Streamline Operations and Maximize Rev
 | 9 | "Power up your venue"; "Ready to get started?"; 4 bullets; form `08f35b46` | `bookingFormBlock` | E8 |
 | 10 | Industry picker | `featureIndustrySelectorBlock` | Reuse |
 
+## 14. Trailing-slash variants (redirect-plan rows)
+
+**No per-URL redirect row is needed.** One site-wide rule is.
+
+| Checked | Result |
+|---|---|
+| Live (HEAD requests, 2026-12-25) | All three slash variants answer 301 to the URL without a slash |
+| `astro-app/vercel.json` | No `trailingSlash`, no redirect for these paths |
+| `astro-app/astro.config.mjs` | `trailingSlash` unset (Astro default `ignore`) |
+| Local build output (`astro-app/.vercel/output/config.json`) | `^/solutions/([^/]+?)/?$` serves both forms; no redirect |
+| `Layout.astro` canonical | With no `canonicalUrl` set (all three published documents have none), the canonical is built from the request path, so a slash request would name itself as canonical |
+
+So the rebuilt site would serve both forms as two self-canonical URLs, where live redirects one to the other. No search effect while the host is `noindex`; fix before go-live.
+
+| ID | Old URL | New URL | Status | Reason | Handled by |
+|---|---|---|---|---|---|
+| SOL-R1 | `/solutions/enterprise/` | `/solutions/enterprise` | 308 | Live redirects (301); no-slash rule (R-01) | Site-wide rule |
+| SOL-R2 | `/solutions/multi-venue/` | `/solutions/multi-venue` | 308 | Same | Site-wide rule |
+| SOL-R3 | `/solutions/grow-your-business/` | `/solutions/grow-your-business` | 308 | Same | Site-wide rule |
+
+**Proposed rule (for engineering, not changed here):** set `trailingSlash: 'never'` in `astro.config.mjs` (sitemap RP-08); the installed Vercel adapter passes a non-default value into the Vercel routing config. Set it in one place only, since the adapter warns if `vercel.json` disagrees. It applies to every route, so check it once across the site. Rejected: three rows in `vercel.json`, which would leave every other page with the same fault.
+
+## 15. SEO trim proposals (not applied)
+
+Live copy and Sanity are unchanged. Targets are those of META-A: title 50 to 60 characters, description 120 to 160. Lengths counted 2026-12-25.
+
+| Page | Field | Today | Chars | Proposed | Chars |
+|---|---|---|---|---|---|
+| enterprise | Title | Enterprise Venue Management Software \| Empower Your Attractions with ROLLER | 75 | Enterprise Venue Management Software \| ROLLER | 45 |
+| enterprise | Description | Unlock the full potential of your enterprise with ROLLER’s scalable platform. Designed to empower attractions to succeed, discover how the right tech can offer flexibility and unforgettable guest experiences across locations. | 225 | Scale your enterprise attraction with ROLLER’s platform. See how the right tech offers flexibility and unforgettable guest experiences across locations. | 152 |
+| multi-venue | Title | The Future of Multi-Venue Management \| ROLLER | 45 | Keep | 45 |
+| multi-venue | Description | Streamline operations and boost guest satisfaction across sites with a platform built for attractions groups. ROLLER helps you manage multiple venues effortlessly while maximizing revenue. | 188 | Manage multiple attraction venues with ROLLER. Streamline operations, boost guest satisfaction across sites and maximize revenue from one platform. | 147 |
+| grow-your-business | Title | Attractions Management Software \| Streamline Operations and Maximize Revenue | 76 | Attractions Management Software \| ROLLER | 40 |
+| grow-your-business | Description | Manage your attractions business efficiently with ROLLER’s all-in-one platform. Boost online bookings, reduce admin time, and enhance guest experiences with our venue management software. | 188 | Manage your attractions business with ROLLER’s all-in-one platform. Boost online bookings, reduce admin time and enhance guest experiences. | 139 |
+
+The two shorter titles fall under 50 characters. That is accepted here so as not to add claims that live does not make. Changing a title can move rankings, so the alternative is to keep live copy until after go-live (recommended).
+
 ## Open questions
 
-D1 to D10 (section 11) and DQ-1 to DQ-5 (section 10b).
+D1 to D10 (section 11) and DQ-1 to DQ-5 (section 10b) are accepted or closed. Still open:
+
+1. Designer review of all three pages.
+2. Visual check of the HubSpot forms on the deployed site.
+3. SEO trims (section 15): apply now, or after go-live? Recommendation: after go-live, so the move and the copy change are not mixed.
 
 ## Assumptions and not verified
 
-- Nothing was rendered. Heights, exact padding, font sizes, hover states, animation, carousel behaviour and all 390px layouts are not verified.
+- S5: the Light header on grow-your-business is read from the page script and confirmed against the published document; the colour was not rendered. Slash behaviour of our deployed site was not requested; section 14 rests on config and local build output.
+- Nothing was rendered for this plan. Heights, exact padding, font sizes, hover states, animation, carousel behaviour and all 390px layouts are not verified.
 - Backgrounds come from inline page CSS; card colours from class names. Partner-band card art (`user-review-widget.png`) and background images were not viewed.
 - Contrast ratios are calculated from the hex values, not measured on pixels.
 - HubSpot form fields and thank-you messages were not read; no form was submitted.

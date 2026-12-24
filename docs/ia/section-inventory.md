@@ -405,6 +405,29 @@ Fields are proposals. "Req" = required. Every media field has alt text; every li
 
 ---
 
+### 3.1 Solutions pages: what was built (added 2026-12-25)
+
+Checked against the schema and option files in the repo and the published documents. `solution` accepts all of these. Status in section 2 is unchanged: it records the original proposal.
+
+| Block ID | Code (schema type) | Change | Options used (stored value) | Pages |
+|---|---|---|---|---|
+| BLK-01 | `standaloneOneColumnBlock` (hero) | Extended: heading size "Large" | `theme`, `background` (`navyGradient` or `white`), `heading.size` `large` | all 3 |
+| BLK-04 | `benefitListBlock` | Extended: image optional (items in one row), navy gradient | `background` `navyGradient` | all 3 |
+| BLK-05 | `featureSliderBlock` | Extended: dark background (#032663). This, not `featuresHorizontalSlider`, is what these pages use | `background` `darkBlue` | enterprise, multi-venue |
+| BLK-07 | `cardGridBlock` | Extended: image card style, dark blue background | `cardStyle` `image`; `background` `darkBlue` or `softBlue` | all 3 |
+| BLK-08 | `logoCarousel` | Extended: soft blue background | `background` `softBlue` (grow-your-business), `darkBlue` (others); `theme` | all 3 |
+| BLK-09 | `reviewBadges` | Extended: phone layout of the plain style | `layout` `plain` | all 3 |
+| BLK-10 | `statsRowBlock` | Extended: three backgrounds, second layout with background image | `layout` `row` or `stackedRight`; `background` `paleBlue`, `brightBlue`, `blueToRed`, `darkBlue` | all 3 |
+| BLK-11 | `cardGridBlock` (quotes) | Extended: Story cards take quoter name, position, optional link, dark theme | `cardStyle` `story` | all 3 |
+| BLK-16 | `standaloneOneColumnBlock` (partner card) | Extended: image beside the text in a boxed card | `boxed` `softBlue`, `imagePosition` `beside`, `background` `darkBlue` | all 3 |
+| BLK-17 | `bookingFormBlock` | Extended: Section layout (H2, eyebrow, bullet list, no scheduler) | `layout` `section` | all 3 |
+| BLK-20 | `featureIndustrySelectorBlock` | Reused unchanged | `cardStyle` `default` | all 3 |
+| BLK-21 | `planSummaryBlock` | **New** schema and component: 2 to 3 plans with included items and one button, no prices | `background` `softBlue`, `lightBlue`, `white` | grow-your-business |
+
+`planSummaryBlock` is filed under BLK-21 (pricing) and does not replace a full pricing table. Whether `/pricing` can reuse it is not checked.
+
+---
+
 ## 4. Traceability: raw section variants to blocks
 
 All 108 raw variants. "Pages" = pages containing the module (CSV `modules`); for markup-only roots it is the number of section instances in the CSV `sections` column.

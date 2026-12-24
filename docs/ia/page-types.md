@@ -350,22 +350,27 @@ The three pages differ. The table gives the union. Pricing needs plan cards. Get
 | Primary task | See how ROLLER supports my situation. |
 | URL, example | `/solutions/enterprise`, `/solutions/grow-your-business`, `/solutions/multi-venue` |
 | Live count | 3. `/solutions/enterprise` and `/solutions/multi-venue` share an H1 (AN-07). |
-| Route, schema | `solutions/[slug]`, `solution` |
+| Route, schema | `solutions/[slug]`, `solution`. All three built and published 2026-12-25. |
 | Localisation, indexability | Wave 2. Indexable. |
 | JSON-LD | WebPage |
 | Required metadata | META-A, META-B, META-C (group: Solutions), META-D, META-E |
-| Shared documents | SD-stats, SD-testimonial, SD-industries, SD-forms |
+| Shared documents | SD-forms, logo set, review badge set, industry list, customer count (global stats). Quotes are typed on the page, not referenced. |
 
-| Order | Section | R/O |
-|---|---|---|
-| 1 | Hero | R |
-| 2 | Stats | O |
-| 3 | Cards | R |
-| 4 | Quote | O |
-| 5 | Review badges | O |
-| 6 | Results list | O |
-| 7 | Form | O |
-| 8 | Industry selector | O |
+Live order, updated 2026-12-25 (`solutions-pages.md` sections 3 and 13). Two templates: **T-S1** (enterprise, multi-venue) and **T-S2** (grow-your-business). "-" means the template does not have the section. R/O is editor guidance; all listed sections are on the live page. Exactly one H1, in the hero. Header Theme: Dark on T-S1, Light on T-S2.
+
+| T-S1 | T-S2 | Section | Block | R/O |
+|---|---|---|---|---|
+| 1 | 1 | Hero | `standaloneOneColumnBlock` | R |
+| 2 | 2 | Stats row | `statsRowBlock` (side by side) | O |
+| 3 | 3 | Value cards, then logo strip | `cardGridBlock` (image card), `logoCarousel` | R |
+| 4 | - | Feature slider | `featureSliderBlock` | O |
+| 5 | 4 | Two quotes, then review badges | `cardGridBlock` (story), `reviewBadges` | O |
+| 6 | 5 | Partner card | `standaloneOneColumnBlock` (boxed card, image beside) | O |
+| 7 | 6 | Support grid | `benefitListBlock` | O |
+| 8 | 7 | Big stats | `statsRowBlock` (stacked, right half) | O |
+| - | 8 | Pricing summary | `planSummaryBlock` | O |
+| 9 | 9 | Lead form | `bookingFormBlock` (Section layout) | R |
+| 10 | 10 | Industry picker | `featureIndustrySelectorBlock` | O |
 
 ### PT-13 Customer story
 
@@ -686,7 +691,7 @@ Two shapes exist: a short gate (one section) and a long benchmark page (up to 23
 
 | | |
 |---|---|
-| Purpose | Give a section with no index page an entry point: `/solutions`, `/customers/stories`, `/competitor`. |
+| Purpose | Give a section with no index page an entry point: `/solutions`, `/customers/stories`, `/competitor`. **`/solutions` is deferred (2026-12-25, `solutions-pages.md` D1): not built, stays 404 as on live. Do not link to it.** |
 | Audience | Visitors who strip the URL, and the navigation items that point at them. |
 | Primary task | See everything in this section and pick one. |
 | URL, example | `/solutions`, `/customers/stories`, `/competitor` |
