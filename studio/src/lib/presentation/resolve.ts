@@ -326,7 +326,8 @@ export const resolve: DocumentResolver = {
     },
     {
       route: '/:slug',
-      filter: `_type == "page" && slug.current == $slug`,
+      // The site shows a legal page before a General Page with the same slug.
+      filter: `slug.current == $slug && (_type == "legalPage" || (_type == "page" && count(*[_type == "legalPage" && slug.current == $slug]) == 0))`,
     },
   ]),
 }

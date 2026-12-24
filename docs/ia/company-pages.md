@@ -24,6 +24,8 @@ This section replaces the document types proposed further down wherever they dif
 
 ### Reports section, `reportPage` (20): "report" in the slug, plus ebooks, playbooks and guides
 
+See [report-pages.md](report-pages.md).
+
 - `/2025-benchmark-report`
 - `/2025-pulse-report`
 - `/2025-roller-skating-trends-report`
@@ -48,6 +50,8 @@ This section replaces the document types proposed further down wherever they dif
 `/2025-pulse-report-webinar-registration` also has "report" in its slug, but it is with the webinars.
 
 ### Legals section, `legalPage` (12): "legal" or "terms" in the slug, plus the policies
+
+**Built 2026-12-25.** See [legal-pages.md](legal-pages.md).
 
 - `/advanced-channel-management-supplemental-terms`
 - `/api-terms-of-service`
@@ -76,6 +80,8 @@ See [webinar-pages.md](webinar-pages.md).
 
 ### Events section, `eventPage` (4)
 
+See [event-pages.md](event-pages.md).
+
 - `/2026-wwa`
 - `/iaapa-europe-2026`
 - `/iaapa-expo-orlando-2026`
@@ -83,12 +89,16 @@ See [webinar-pages.md](webinar-pages.md).
 
 ### Landing Pages, `landingPage` (4)
 
+See [landing-pages.md](landing-pages.md).
+
 - `/2023-rollup`
 - `/2024-rollup`
 - `/2025-roll-up-year-in-review`
 - `/loyalty-matters`
 
 ### General Pages, `page` (11)
+
+See [general-pages.md](general-pages.md).
 
 - `/pricing`
 - `/demo`
@@ -121,7 +131,7 @@ These affect the current HubSpot site today. They are for you or Marketing to fi
 | U7 | `/2026-benchmark-report` | Webinar "December 9" is past; mobile "Register now" has an empty link | Markup only |
 | U8 | `/loyalty-matters` | "Get started now" points to a missing anchor | Markup only |
 | U9 | Orlando and Europe event pages (WWA 1 of 4) | "Read the full story" links are empty | Markup only |
-| U10 | ACM supplemental terms | Links to `/reseller-terms-and-conditions`, which is 404 | Markup; 404 status from the crawl |
+| U10 | ACM supplemental terms | Fixed on live: the link to `/reseller-terms-and-conditions` was 404 and now redirects to the reseller terms | Checked 2026-12-25 |
 
 ## 1. Answer: what we still have to build
 
@@ -129,7 +139,8 @@ These affect the current HubSpot site today. They are for you or Marketing to fi
 |---|---|---|
 | Done | 1 | `/features` (published; SEO copy still open) |
 | Partly done | 3 | `/`, `/get-started`, `/industries` |
-| To build | 60 | Groups A to E |
+| Done | 12 | Legal pages ([legal-pages.md](legal-pages.md)), built 2026-12-25 |
+| To build | 48 | Groups A to E, without the 12 legal pages |
 | Redirect or 404 | 18 | 17 redirects, 1 404 |
 | Out of scope | 2 | `/partners`, `/integrations` |
 | Blog deferred | 1 | `/blog` |
@@ -270,6 +281,8 @@ The Section column is your sorting of 2026-12-25 (section 0). The batch column r
 | URL-1263 | `/waiver-error` | T-U | none | build, noindex |
 
 ### Group B: legal and policy (13)
+
+The 12 legal pages were built on 2026-12-25; the last two columns below show the state before that. Current state: [legal-pages.md](legal-pages.md).
 
 | Crawl ID | URL | Words (CSV) | H1 (exact) | Date line in body | Rich-text needs | Deviates | `page` doc | Left to do |
 |---|---|---|---|---|---|---|---|---|
@@ -477,7 +490,7 @@ Other facts: `pricingPage` and `demoPage` singletons have no route and are not p
 |---|---|---|
 | `page` | Add the new and reused sections, noindex and SEO fields, header menu setting | None; existing documents are empty |
 | `reportPage` | Add one-column, `gatedContentBlock`, benefit list, CN-06; add route | Empty `landingPage` and `page` documents on 9 slugs must be removed or unpublished, with your go-ahead |
-| `legalPage` | Type and Legals desk item built 2026-12-25 (one-column and divider only). Add `legalTextBlock`; add route and cache case | Empty `page` documents for `api-terms-of-service` and `dpa` must be removed, with your go-ahead |
+| `legalPage` | Built 2026-12-25: type, Legals desk item, `legalTextBlock`, route and cache case | Empty `page` documents for `api-terms-of-service` and `dpa` deleted 2026-12-25. Add `legalPage` to the Sanity webhook filter |
 | `webinarPage` | Type and Webinars desk item built 2026-12-25 (one-column, two-column and divider only). Add `peopleBlock`; add route and cache case | Empty pulse webinar `landingPage` must be removed, with your go-ahead |
 | `eventPage` | Add blocks used in group E; add `eventStartDate`, `eventEndDate`, `eventType`; add to `[slug].astro` | Empty pulse webinar `landingPage` removed or unpublished, with approval |
 | `landingPage` | Add sections for loyalty and year in review | None |
@@ -509,9 +522,9 @@ Run solutions S0, S1, S2 (`solutions-pages.md` section 10a) before CO-07 and lat
 | CO-00 | - | Readiness check of `/`, `/get-started`, `/industries` | site-editor | you |
 | CO-01 | A | `page` support (GW-1, CX-16) | design-engineer | CR |
 | CO-02 | A | Reuse-only pages: security, company-facts, about-us, waiver-error, centeredge | site-editor, one task per page | code-reviewer |
-| CO-03 | B | `legalTextBlock` | design-engineer | CR |
-| CO-04 | B | Converter and 3 pilot pages | design-engineer | CR (text diff) |
-| CO-05 | B | Other 9 legal pages and `/cross-site-tracking` | design-engineer | CR |
+| CO-03 | B | `legalTextBlock` (done 2026-12-25) | design-engineer | CR |
+| CO-04 | B | Converter and 3 pilot pages (done 2026-12-25) | design-engineer | CR (text diff) |
+| CO-05 | B | Other 9 legal pages (done 2026-12-25) and `/cross-site-tracking` | design-engineer | CR |
 | CO-06 | B | Legal SEO, footer links, checks | site-editor | legal owner, designer |
 | CO-07 | C | `reportPage` route, CX-01, CX-02, CX-03, CX-04 | design-engineer | CR |
 | CO-08 | C | `gatedContentBlock` | design-engineer | CR |
@@ -609,7 +622,7 @@ Pricing table on phones; purple #603FF5 and navy sections; company-facts readabi
 | D-06 | GX show is a bare Wistia channel with no header, footer or H1 | Keep the embed, add header, footer and H1 (small departure) |
 | D-07 | Product launch: `releaseBlock` or two-column rows? | New block; editors add one about twice a year |
 | D-08 | Keep purple #603FF5? | Yes, as a named token |
-| D-09 | Target for 404 `/reseller-terms-and-conditions` | 301 to `/roller-reseller-terms-of-use` (likely intended page, inferred) |
+| D-09 | Target for `/reseller-terms-and-conditions` | Settled: live now redirects it to `/roller-reseller-terms-of-use` (checked 2026-12-25) |
 | D-10 | Live says both "3,500+" and "3,800+" venues | Copy as live now; later one `{customerCount}` |
 | D-11 | Legal source: live HTML or legal originals? | Live HTML; HubSpot export if available. Is there a legal approver? |
 | D-12 | Redirecting or broken links inside legal text | Keep the text; fix with redirects; ask legal about the reseller terms |

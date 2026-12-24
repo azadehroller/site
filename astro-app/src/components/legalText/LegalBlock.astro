@@ -1,0 +1,15 @@
+---
+/** One paragraph or heading of the Legal Text body. */
+const { node } = Astro.props as { node: { style?: string } };
+const style = node.style ?? 'normal';
+---
+
+{style === 'h2' ? (
+  <h2><slot /></h2>
+) : style === 'h2Small' ? (
+  <h2 class="is-small"><slot /></h2>
+) : style === 'h3' ? (
+  <h3><slot /></h3>
+) : (
+  <p class={style === 'indent' ? 'is-indented' : undefined}><slot /></p>
+)}

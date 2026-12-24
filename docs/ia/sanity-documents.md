@@ -245,7 +245,7 @@ Fields as built (verified): identical to `reportPage` apart from its names and d
 | Desk | A top-level **Legals** item, directly after **Webinars**: an `S.documentTypeList('legalPage')` (`DocumentTextIcon`), no landing item. |
 | Slug | The full live path, no prefix added. Same validation as `reportPage`. |
 
-Same fields as `reportPage`. Sections allow only `standaloneOneColumnBlock` and `divider` until `legalTextBlock` (CN-01) is built. No Astro route reads this type yet.
+Same fields as `reportPage`. Sections allow `standaloneOneColumnBlock` (the title) and `legalTextBlock` (CN-01, the text). The `/[slug]` route reads this type first, before `landingPage` and `page`. All 12 pages are published; see `legal-pages.md`.
 
 ### DOC-11 `webinarPage`  (PT-18, webinars only)  [BUILT 2026-12-25]
 

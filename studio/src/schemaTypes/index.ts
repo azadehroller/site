@@ -104,6 +104,7 @@ import cardGridBlock from './objects/cardGridBlock'
 import standaloneOneColumnBlock from './objects/standaloneOneColumnBlock'
 import comparisonListBlock from './objects/comparisonListBlock'
 import legalNoticeBlock from './objects/legalNoticeBlock'
+import legalTextBlock from './objects/legalTextBlock'
 import featureCategoriesBlock from './objects/featureCategoriesBlock'
 import benefitListBlock from './objects/benefitListBlock'
 import planSummaryBlock from './objects/planSummaryBlock'
@@ -281,6 +282,7 @@ export const schemaTypes = withCustomerCountCheck([
   comparisonListBlock,
   // Feature pages: regional legal notice card (capital)
   legalNoticeBlock,
+  legalTextBlock,
   // Features index: grouped feature cards with a phone "Show more"
   featureCategoriesBlock,
   // Industry pages (and others): 2 to 4 benefits beside one image (live results-list)

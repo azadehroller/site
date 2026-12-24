@@ -8,24 +8,28 @@ import CtaBandBlock from "@components/CtaBandBlock.astro";
 import CardGridBlock from "@components/CardGridBlock.astro";
 import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
+import LegalTextBlock from "@components/LegalTextBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
 import { pageSeo } from "@utils/seo";
-import { getPage, getLandingPage, getLayoutData, type ColumnsBlock, type Post } from "@utils/sanity";
+import { getPage, getLandingPage, getLegalPage, getLayoutData, type ColumnsBlock, type Post } from "@utils/sanity";
 
 // SSR enabled for preview/draft mode
 export const prerender = false;
 
 const { slug } = Astro.params;
 
-// Landing + layout in parallel; regular page only if no landing match
-const [{ data: landingPage }, layoutSanity] = await Promise.all([
+// Legal + landing + layout in parallel; regular page only if neither matches.
+// When a slug exists in more than one type: legal page, then landing, then page.
+const [{ data: legalPage }, { data: landing }, layoutSanity] = await Promise.all([
+  getLegalPage(slug as string, Astro.request),
   getLandingPage(slug as string, Astro.request),
   getLayoutData(Astro.request),
 ]);
-const { data: regularPage } = landingPage ? { data: null } : await getPage(slug as string, Astro.request);
+const landingPage = legalPage ? null : landing;
+const { data: regularPage } = legalPage || landingPage ? { data: null } : await getPage(slug as string, Astro.request);
 
-const page = landingPage || regularPage;
+const page = legalPage || landingPage || regularPage;
 
 if (!page) {
   // Return a real 404 status instead of redirecting to /404. A redirect would
@@ -36,12 +40,12 @@ if (!page) {
 
 // Document info for visual editing
 const documentId = page?._id || '';
-const documentType = landingPage ? 'landingPage' : 'page';
+const documentType = legalPage ? 'legalPage' : landingPage ? 'landingPage' : 'page';
 // Get header theme from page data (available on both regular pages and landing pages)
-const headerTheme = landingPage?.headerTheme || regularPage?.headerTheme || 'default';
+const headerTheme = legalPage?.headerTheme || landingPage?.headerTheme || regularPage?.headerTheme || 'default';
 ---
 
-<Layout title={page?.title || "Page"} seo={pageSeo(page)} headerTheme={headerTheme} announcementBar={landingPage?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={page?.title || "Page"} seo={pageSeo(page)} headerTheme={headerTheme} announcementBar={(legalPage || landingPage)?.announcementBar} layoutSanity={layoutSanity}>
   {page?.sections?.map((section) => {
     if (section._type === "columnsBlock") {
       const columnsBlock = section as ColumnsBlock;
@@ -107,6 +111,8 @@ const headerTheme = landingPage?.headerTheme || regularPage?.headerTheme || 'def
       return <CardGridBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "standaloneOneColumnBlock") {
       return <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "legalTextBlock") {
+      return <LegalTextBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "standaloneTwoColumnBlock") {
       return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "globalStatsBlock") {
