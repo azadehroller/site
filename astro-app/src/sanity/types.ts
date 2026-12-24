@@ -15,6 +15,8 @@ import type { ComparisonListProps } from "../components/comparisonList/variants"
 import type { LegalNoticeProps } from "../components/legalNotice/variants";
 import type { FeatureCategoriesProps } from "../components/featureCategories/variants";
 import type { BenefitListProps } from "../components/benefitList/variants";
+import type { GuideGroupsProps } from "../components/guideGroups/variants";
+import type { TestimonialCarouselDesign } from "../components/testimonialCarousel/options";
 import type { ReviewBadgesProps } from "../components/reviewBadges/variants";
 import type { FeatureIndustrySelectorProps } from "../components/featureIndustrySelector/variants";
 import type { FeatureSliderProps } from "../components/featureSlider/variants";
@@ -740,9 +742,23 @@ export interface TestimonialCarousel {
   testimonials?: TestimonialItem[];
 }
 
+/** Last card of the "Customer stories" design: a short text and one link. */
+export interface TestimonialCarouselClosingCard {
+  text?: string;
+  linkLabel?: string;
+  href?: string;
+  openInNewTab?: boolean;
+  noFollow?: boolean;
+}
+
 export interface TestimonialCarouselReference {
   _type: "testimonialCarouselReference";
   _key?: string;
+  /** Page sections only; unset is the moving row. */
+  design?: TestimonialCarouselDesign;
+  /** "Customer stories" design only. */
+  heading?: string;
+  closingCard?: TestimonialCarouselClosingCard | null;
   reference?: TestimonialCarousel;
 }
 
@@ -969,7 +985,7 @@ export interface Industry extends SEOFields {
   /** One segment ("go-karting") or two for industry x product pages ("family-entertainment-center-software/pos-system"). */
   slug: Slug;
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | ReviewBadgesBlock | ComparisonListBlock | BenefitListBlock | FeatureIndustrySelectorBlock | FeatureSliderBlock | TestimonialCarouselReference)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | ReviewBadgesBlock | ComparisonListBlock | BenefitListBlock | GuideGroupsBlock | FeatureIndustrySelectorBlock | FeatureSliderBlock | TestimonialCarouselReference)[];
   headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1521,6 +1537,12 @@ export interface LegalNoticeBlock
 export interface BenefitListBlock
   extends Omit<BenefitListProps, 'documentId' | 'documentType'> {
   _type: 'benefitListBlock';
+}
+
+/** Guides hubs: filter tabs, then one card per group of guides with a "More detail" list. */
+export interface GuideGroupsBlock
+  extends Omit<GuideGroupsProps, 'documentId' | 'documentType'> {
+  _type: 'guideGroupsBlock';
 }
 
 /** Features index "Explore all ROLLER features": H2, then groups (H3) of feature cards with a phone "Show more". */

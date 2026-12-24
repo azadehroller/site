@@ -3,7 +3,8 @@ import groq from 'groq'
 /**
  * Fields rendered by StandaloneOneColumnBlock. Same shapes as the Standalone
  * Two Column copy, buttons and background image, plus the optional image
- * above or below the text and the boxed card surround.
+ * above or below the text, the boxed card surround and the optional HubSpot
+ * form (null when none is set or the form document is missing).
  */
 export const standaloneOneColumnFields = groq`
   _type,
@@ -53,6 +54,14 @@ export const standaloneOneColumnFields = groq`
   imagePosition,
   imageWidth,
   buttonPosition,
+  "form": form->{
+    _id,
+    name,
+    portalId,
+    formId,
+    region
+  },
+  formLayout,
   "buttons": buttons[defined(label)] {
     _key,
     label,

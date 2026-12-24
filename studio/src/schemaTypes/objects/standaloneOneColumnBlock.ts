@@ -10,6 +10,7 @@ import {
   STANDALONE_ONE_COLUMN_BUTTON_POSITIONS,
   STANDALONE_ONE_COLUMN_DEFAULTS,
   STANDALONE_ONE_COLUMN_EYEBROW_COLORS,
+  STANDALONE_ONE_COLUMN_FORM_LAYOUTS,
   STANDALONE_ONE_COLUMN_HEADING_LEVELS,
   STANDALONE_ONE_COLUMN_HEADING_SIZES,
   STANDALONE_ONE_COLUMN_HEADING_WRAPS,
@@ -78,7 +79,7 @@ export default defineType({
   type: 'object',
   icon: TextIcon,
   description:
-    'Eyebrow, heading, text and buttons in one column, with an optional image above or below (a logo lockup or logo wall). Centred or left aligned, full width or as a boxed card.',
+    'Eyebrow, heading, text and buttons in one column, with an optional image above or below (a logo lockup or logo wall) and an optional HubSpot form at the end. Centred or left aligned, full width or as a boxed card.',
   groups: [
     {name: 'content', title: 'Content', default: true},
     {name: 'layout', title: 'Layout'},
@@ -273,6 +274,29 @@ export default defineType({
       initialValue: STANDALONE_ONE_COLUMN_DEFAULTS.imageWidth,
       hidden: ({parent}) => !hasImageAsset(parent),
     }),
+    defineField({
+      name: 'form',
+      title: 'HubSpot form',
+      type: 'reference',
+      group: 'content',
+      to: [{type: 'hubspotForm'}],
+      description:
+        'Optional. Shows a form from the HubSpot forms library under the text. Its fields, button text and thank-you message are set in HubSpot. The form only shows on the live site; local, staging and preview sites show a placeholder.',
+    }),
+    // No initial value: unset is one column.
+    defineField({
+      name: 'formLayout',
+      title: 'Form layout',
+      type: 'string',
+      group: 'content',
+      description:
+        'Leave empty for one column. Two columns puts the last two rows of the form on the right, which suits a form that ends with a message box. Phones always show one column.',
+      options: {
+        list: toSanityList(STANDALONE_ONE_COLUMN_FORM_LAYOUTS),
+        layout: 'dropdown',
+      },
+      hidden: ({parent}) => !parent?.form?._ref,
+    }),
 
     // ─── Layout ─────────────────────────────────────────────────────────────
     defineField({
@@ -423,9 +447,10 @@ export default defineType({
       theme: 'theme',
       background: 'background',
       boxed: 'boxed',
+      form: 'form._ref',
       media: 'image',
     },
-    prepare({heading, headingLevel, eyebrow, alignment, theme, background, boxed, media}) {
+    prepare({heading, headingLevel, eyebrow, alignment, theme, background, boxed, form, media}) {
       const level = typeof headingLevel === 'string' ? `${headingLevel.toUpperCase()} · ` : ''
       const align =
         alignmentTitles[alignment] ?? alignmentTitles[STANDALONE_ONE_COLUMN_DEFAULTS.alignment]
@@ -435,7 +460,7 @@ export default defineType({
       const card = typeof boxed === 'string' && boxed !== 'none' ? ' card' : ''
       return {
         title: heading || eyebrow || 'Standalone One Column Block',
-        subtitle: `${level}${themeTitle} · ${backgroundTitle}${card} · ${align}`,
+        subtitle: `${level}${themeTitle} · ${backgroundTitle}${card} · ${align}${form ? ' · form' : ''}`,
         media,
       }
     },

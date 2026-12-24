@@ -132,14 +132,25 @@
       loadScript(function() {
         if (window.hbspt) {
           try {
-            window.hbspt.forms.create({
+            var options = {
               portalId: portalId,
               formId: formId,
               region: region,
               target: '#' + targetId,
               cssClass: 'hs-form stacked hs-custom-form',
               onFormReady: onFormReady
-            });
+            };
+            // Use the site's styles, as live: an empty css value keeps the form
+            // in the page (no iframe); HubSpot's field look hangs on one class.
+            if (target.hasAttribute('data-site-styles')) {
+              options.css = '';
+              options.onFormReady = function() {
+                var form = target.querySelector('form');
+                if (form) form.classList.remove('hs-custom-style');
+                onFormReady();
+              };
+            }
+            window.hbspt.forms.create(options);
           } catch (error) {
             console.log('[HubSpot] Form creation error:', error);
             delete window.__hubspotFormsInitialized[targetId];

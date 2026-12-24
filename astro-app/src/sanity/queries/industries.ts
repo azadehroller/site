@@ -13,6 +13,7 @@ import { featureSliderFields } from "./featureSlider";
 import { testimonialCarouselReferenceFields } from "./testimonialCarousel";
 import { reviewBadgesFields } from "./reviewBadges";
 import { benefitListFields } from "./benefitList";
+import { guideGroupsFields } from "./guideGroups";
 import { seoFields } from "./seo";
 
 export async function getIndustriesLandingPage(request?: Request) {
@@ -1723,6 +1724,9 @@ export async function getIndustry(slug: string, request?: Request) {
         },
         _type == 'comparisonListBlock' => {
           ${comparisonListFields}
+        },
+        _type == 'guideGroupsBlock' => {
+          ${guideGroupsFields}
         },
         _type == 'benefitListBlock' => {
           ${benefitListFields}

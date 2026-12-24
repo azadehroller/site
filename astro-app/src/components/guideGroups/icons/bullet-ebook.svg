@@ -1,0 +1,10 @@
+<svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+<path d="M0 12C0 5.37258 5.37258 0 12 0C18.6274 0 24 5.37258 24 12C24 18.6274 18.6274 24 12 24C5.37258 24 0 18.6274 0 12Z" fill="#EBF2FE"/>
+<mask id="mask0_2918_9181" style="mask-type:luminance" maskUnits="userSpaceOnUse" x="4" y="4" width="17" height="16">
+<path d="M4.33325 4H20.3333V20H4.33325V4Z" fill="white"/>
+</mask>
+<g mask="url(#mask0_2918_9181)">
+<path d="M10.1667 8.5H14.5M9.33333 14.5H17.1667V18.1667H9.33333C8.32 18.1667 7.5 17.3467 7.5 16.3333C7.5 15.32 8.32 14.5 9.33333 14.5Z" stroke="#0960F6" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M7.5 16.3334V7.83337C7.5 7.30294 7.71071 6.79423 8.08579 6.41916C8.46086 6.04409 8.96957 5.83337 9.5 5.83337H16.5C16.6768 5.83337 16.8464 5.90361 16.9714 6.02864C17.0964 6.15366 17.1667 6.32323 17.1667 6.50004V14.6667" stroke="#0960F6" stroke-linecap="round" stroke-linejoin="round"/>
+</g>
+</svg>

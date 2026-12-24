@@ -386,12 +386,11 @@ export const deskStructure: StructureResolver = (S) =>
                     .documentId('widgetUserReviews')
                 ),
               S.listItem()
-                .title('Testimonial Carousel')
+                .title('Testimonial Carousels')
                 .icon(TagIcon)
                 .child(
-                  S.document()
-                    .schemaType('testimonialCarousel')
-                    .documentId('testimonialCarousel')
+                  S.documentTypeList('testimonialCarousel')
+                    .title('Testimonial Carousels')
                 ),
               S.listItem()
                 .title('Logo Set (Light Background)')

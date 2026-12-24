@@ -118,6 +118,9 @@ export default defineType({
           type: 'benefitListBlock',
         },
         {
+          type: 'guideGroupsBlock',
+        },
+        {
           type: 'comparisonListBlock',
         },
         {

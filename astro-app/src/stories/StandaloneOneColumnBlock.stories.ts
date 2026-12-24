@@ -6,6 +6,7 @@ import {
   customerStoryIntroProps,
   darkIntroProps,
   featuresHeroProps,
+  formTwoColumnsProps,
   headingOnlyProps,
   heroH1Props,
   imageBelowProps,
@@ -125,4 +126,32 @@ export const IndustriesIndexHero: Story = {
 /** Live /industries logo wall: image only, joins the quote section above it. */
 export const ImageOnlyLogoWall: Story = {
   args: logoWallProps,
+};
+
+/**
+ * Live /industries/family-entertainment-centers closing section with its
+ * HubSpot form in two columns. The form loads on production hosts only, so
+ * Storybook shows the placeholder.
+ */
+export const FormTwoColumns: Story = {
+  args: formTwoColumnsProps,
+};
+
+/** Form in one column (the default), centred copy, dark theme. */
+export const FormStackedDark: Story = {
+  args: {
+    ...formTwoColumnsProps,
+    _key: 'formStackedDark',
+    theme: 'dark',
+    background: 'navy',
+    textColor: 'white',
+    alignment: 'center',
+    textWidth: 'normal',
+    formLayout: undefined,
+  },
+};
+
+/** The form document has no form ID (or was deleted): the block shows its text only. */
+export const FormMissing: Story = {
+  args: { ...formTwoColumnsProps, _key: 'formMissing', form: null },
 };

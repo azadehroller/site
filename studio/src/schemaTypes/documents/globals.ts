@@ -445,6 +445,14 @@ export const testimonialCarousel = defineType({
   fields: [
     // Content group
     defineField({
+      name: 'title',
+      title: 'Name',
+      type: 'string',
+      description:
+        'Internal name, shown in Studio when a page picks a carousel, e.g. "FEC guides customer stories". Never on the site.',
+      group: 'content',
+    }),
+    defineField({
       name: 'eyebrow',
       title: 'Eyebrow',
       type: 'string',
@@ -463,13 +471,14 @@ export const testimonialCarousel = defineType({
   ],
   preview: {
     select: {
+      name: 'title',
       eyebrow: 'eyebrow',
       testimonials: 'testimonials',
     },
-    prepare({eyebrow, testimonials}: {eyebrow?: string; testimonials?: any[]}) {
+    prepare({name, eyebrow, testimonials}: {name?: string; eyebrow?: string; testimonials?: any[]}) {
       const count = testimonials?.length || 0
       return {
-        title: 'Testimonial Carousel',
+        title: name || 'Testimonial Carousel',
         subtitle: eyebrow || `${count} testimonial${count !== 1 ? 's' : ''}`,
       }
     },

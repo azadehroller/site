@@ -1,0 +1,863 @@
+---
+/**
+ * Guide Groups
+ * The live roller.software `blog-group-cards` module (guides hubs): filter
+ * tabs ("All" plus one per group), then one card per group: icon panel,
+ * eyebrow, headline (H2), text, the first three guide links and "More detail".
+ * A group tab shows that group alone, its headline larger, with every guide
+ * as an image row (title H3 on the image, excerpt, "Read more").
+ *
+ * Accessibility and structure over live (DQ-11):
+ * - Real tabs: one tab stop, arrow keys, Home and End. All tabs control the
+ *   same panel, which shows every group or one of them, so each group is in
+ *   the page once (live repeats it in a hidden panel).
+ * - "More detail" is a native <details> that opens in the card (live: jumps to
+ *   the group's tab). The group tab opens the same <details> and hides its
+ *   summary, so both views share one list of guides.
+ * - The script reveals the tabs: without it (off or failed) they stay hidden
+ *   and every card and disclosure still works.
+ * - Live's two headings per card (H2 label, H3 headline) are one H2 with the
+ *   label as an eyebrow, so H3 is free for the guide titles.
+ */
+import { PortableText } from 'astro-portabletext';
+import type { PortableTextBlock } from '@portabletext/types';
+import { cleanStega } from '@utils/stega';
+import { safeHref } from '@utils/safeHref';
+import { toSiteRelativeHref } from '@utils/host';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import Button from '@components/foundation/Button.astro';
+import ArrowIcon from '@components/foundation/ArrowIcon.astro';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import { buildResponsiveImage, hotspotObjectPosition } from './standaloneTwoColumn/image';
+import type { StandaloneTwoColumnImage } from './standaloneTwoColumn/variants';
+import type { GuideGroupsProps } from './guideGroups/variants';
+import {
+  GUIDE_GROUPS_DEFAULTS,
+  GUIDE_GROUPS_ICON_SIZE,
+  GUIDE_GROUPS_IMAGE_SIZES,
+  GUIDE_GROUPS_IMAGE_WIDTHS,
+  GUIDE_GROUPS_LABELS,
+  GUIDE_GROUPS_LIMITS,
+  resolveGuideGroupsPadding,
+  resolveGuideGroupsType,
+} from './guideGroups/variants';
+
+export type Props = GuideGroupsProps;
+
+const {
+  _key: blockKey,
+  groups: rawGroups,
+  paddingTop: rawPaddingTop,
+  paddingBottom: rawPaddingBottom,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const paddingTop = resolveGuideGroupsPadding(cleanStega(rawPaddingTop) || GUIDE_GROUPS_DEFAULTS.paddingTop);
+const paddingBottom = resolveGuideGroupsPadding(cleanStega(rawPaddingBottom) || GUIDE_GROUPS_DEFAULTS.paddingBottom);
+
+const sectionKey = cleanStega(blockKey);
+const idBase = stableId('guide-groups', sectionKey || cleanStega(rawGroups?.[0]?.label));
+const idPart = (key: string | undefined, index: number) =>
+  cleanStega(key).replace(/[^a-zA-Z0-9_-]/g, '') || String(index);
+
+/** SVG icons are served as-is; rasters at up to twice the shown size. */
+function iconSrc(icon: StandaloneTwoColumnImage | null | undefined): string | undefined {
+  const url = cleanStega(icon?.asset?.url);
+  if (!icon || !url) return undefined;
+  if (/\.svg($|\?)/i.test(url)) return url;
+  return buildResponsiveImage(icon, [GUIDE_GROUPS_ICON_SIZE * 2])?.src;
+}
+
+const hasText = (block: PortableTextBlock) =>
+  block?._type === 'block' &&
+  Array.isArray(block.children) &&
+  block.children.some((child) => typeof child?.text === 'string' && cleanStega(child.text).trim().length > 0);
+
+const groups = (Array.isArray(rawGroups) ? rawGroups : [])
+  .map((group, groupIndex) => {
+    const id = `${idBase}-${idPart(group._key, groupIndex)}`;
+    return {
+      ...group,
+      id,
+      type: resolveGuideGroupsType(cleanStega(group.guideType)),
+      iconUrl: iconSrc(group.icon),
+      textBlocks: (Array.isArray(group.text) ? group.text : []).filter(hasText),
+      guides: (Array.isArray(group.guides) ? group.guides : [])
+        .map((guide, index) => ({
+          ...guide,
+          id: `${id}-${idPart(guide._key, index)}`,
+          link: safeHref(toSiteRelativeHref(cleanStega(guide.href))),
+          media: buildResponsiveImage(guide.image ?? undefined, GUIDE_GROUPS_IMAGE_WIDTHS),
+          position: hotspotObjectPosition(guide.image ?? undefined),
+        }))
+        .filter((guide) => guide.link && cleanStega(guide.title)),
+    };
+  })
+  .filter((group) => cleanStega(group.label) && cleanStega(group.headline) && group.guides.length > 0);
+
+// One group has nothing to filter.
+const hasTabs = groups.length > 1;
+const allTabId = `${idBase}-tab-all`;
+const panelId = `${idBase}-panel`;
+
+const blockInfo: SanityEditInfo | null =
+  documentId && documentType && sectionKey
+    ? { id: documentId, type: documentType, path: `sections[_key=="${sectionKey}"]` }
+    : null;
+
+function editAttrs(groupKey: string | undefined, field = '', guideKey?: string): Record<string, string> {
+  const group = cleanStega(groupKey);
+  const guide = cleanStega(guideKey);
+  if (!blockInfo || !group) return {};
+  const parts = [`${blockInfo.path}.groups[_key=="${group}"]`];
+  if (guide) parts.push(`guides[_key=="${guide}"]`);
+  if (field) parts.push(field);
+  return createDataSanityAttrs({ ...blockInfo, path: parts.join('.') });
+}
+
+const portableTextComponents = { mark: { link: PortableTextLink } };
+---
+
+{groups.length > 0 && (
+  <div
+    class={`guide-groups pt-${paddingTop} pb-${paddingBottom}`}
+    data-guide-groups
+    data-view="all"
+    {...createDataSanityAttrs(blockInfo)}
+  >
+    {hasTabs && (
+      <div class="guide-groups__tabs">
+        <div class="guide-groups__scroller">
+          <div class="guide-groups__tablist" role="tablist" aria-label={GUIDE_GROUPS_LABELS.tabs}>
+            <button class="guide-groups__tab" type="button" role="tab" id={allTabId} aria-controls={panelId} aria-selected="true">
+              {GUIDE_GROUPS_LABELS.all}
+            </button>
+            {groups.map((group) => (
+              <button
+                class="guide-groups__tab"
+                type="button"
+                role="tab"
+                id={`${group.id}-tab`}
+                aria-controls={panelId}
+                aria-selected="false"
+                tabindex="-1"
+                data-group={group.id}
+              >
+                {group.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    )}
+
+    <div
+      class="guide-groups__panel"
+      id={panelId}
+      data-guide-groups-panel
+    >
+      {groups.map((group) => (
+        <section class="guide-group" id={group.id} aria-labelledby={`${group.id}-heading`} {...editAttrs(group._key)}>
+          <div class="guide-group__icon-panel">
+            {group.iconUrl && (
+              <img
+                class="guide-group__icon"
+                src={group.iconUrl}
+                alt=""
+                width={GUIDE_GROUPS_ICON_SIZE}
+                height={GUIDE_GROUPS_ICON_SIZE}
+                loading="lazy"
+                decoding="async"
+              />
+            )}
+          </div>
+
+          <div class="guide-group__content">
+            <div class="guide-group__header">
+              <p class="guide-group__eyebrow" {...editAttrs(group._key, 'label')}>{group.label}</p>
+              <h2 class="guide-group__headline" id={`${group.id}-heading`} {...editAttrs(group._key, 'headline')}>
+                {group.headline}
+              </h2>
+              {group.textBlocks.length > 0 && (
+                <div class="guide-group__text" {...editAttrs(group._key, 'text')}>
+                  <PortableText value={group.textBlocks} components={portableTextComponents} onMissingComponent={false} />
+                </div>
+              )}
+            </div>
+
+            <ul class="guide-group__links" role="list">
+              {group.guides.slice(0, GUIDE_GROUPS_LIMITS.guidesOnCard).map((guide) => (
+                <li class="guide-group__link-item">
+                  <span class={`guide-group__bullet guide-type--${group.type}`} aria-hidden="true"></span>
+                  <a class="guide-group__link" href={guide.link}>{guide.title}</a>
+                </li>
+              ))}
+            </ul>
+
+            <details class="guide-group__details">
+              <summary class="guide-group__summary">
+                <span class="guide-group__more">{GUIDE_GROUPS_LABELS.more}</span>
+                <span class="guide-group__less">{GUIDE_GROUPS_LABELS.less}</span>
+                <span class="sr-only">: {cleanStega(group.label)}</span>
+                <span class="guide-group__arrow" aria-hidden="true"><ArrowIcon /></span>
+              </summary>
+
+              <ul class="guide-group__guides" role="list">
+                {group.guides.map((guide) => (
+                  <li class="guide" {...editAttrs(group._key, '', guide._key)}>
+                    <div class="guide__media">
+                      {guide.media && (
+                        <img
+                          class="guide__image"
+                          src={guide.media.src}
+                          srcset={guide.media.srcset}
+                          sizes={guide.media.srcset ? GUIDE_GROUPS_IMAGE_SIZES : undefined}
+                          alt=""
+                          width={guide.media.width}
+                          height={guide.media.height}
+                          loading="lazy"
+                          decoding="async"
+                          style={guide.position ? `object-position: ${guide.position}` : undefined}
+                        />
+                      )}
+                      <span class={`guide__type guide-type--${group.type}`} aria-hidden="true"></span>
+                      <div class="guide__titles">
+                        {cleanStega(guide.eyebrow) && <p class="guide__eyebrow">{guide.eyebrow}</p>}
+                        <h3 class="guide__title" id={`${guide.id}-title`}>{guide.title}</h3>
+                      </div>
+                    </div>
+                    <div class="guide__body">
+                      {cleanStega(guide.excerpt) && <p class="guide__excerpt">{guide.excerpt}</p>}
+                      <Button
+                        label={GUIDE_GROUPS_LABELS.read}
+                        href={guide.link}
+                        kind="quaternary"
+                        tone="navy"
+                        icon="outsideTrailing"
+                        iconTone="blue"
+                        describedBy={`${guide.id}-title`}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+)}
+
+<style>
+  /* Values in comments are live roller.software/industries/
+     family-entertainment-centers (blog-group-cards module CSS), measured at
+     1440px, 768px and 390px. Live's rem is 14.224px below 768px, hence
+     --phone-rem-scale on small labels; body copy keeps 16px. */
+
+  /* ─── Section: live container, 1312px, 32px side padding (48px from 721px) */
+  .guide-groups {
+    --guide-groups-gutter: var(--spacing-8);
+    --guide-shadow: var(--shadown-onlight);
+
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--guide-groups-gutter));
+    padding-block: var(--spacing-12);
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+  }
+
+  @media (min-width: 721px) {
+    .guide-groups { --guide-groups-gutter: var(--spacing-12); }
+  }
+
+  @media (min-width: 768px) {
+    .guide-groups { padding-block: var(--spacing-20); }
+  }
+
+  @media (min-width: 1440px) {
+    .guide-groups { --guide-groups-gutter: 0px; }
+  }
+
+  .guide-groups.pt-small { padding-block-start: var(--spacing-10); }
+  .guide-groups.pt-none  { padding-block-start: 0; }
+  .guide-groups.pb-small { padding-block-end: var(--spacing-10); }
+  .guide-groups.pb-none  { padding-block-end: 0; }
+
+  .guide-groups :is(h2, h3, p, ul) {
+    margin: 0;
+    padding: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  /* ─── Tabs: live margin 24px 0 32px, one pill row that scrolls sideways ─── */
+  .guide-groups__tabs {
+    position: relative;
+    margin-block: var(--spacing-6) var(--spacing-8);
+  }
+
+  /* Fade on the right edge where the row can scroll (live box-shadow). */
+  .guide-groups__tabs::after {
+    content: '';
+    position: absolute;
+    inset-block: 0;
+    inset-inline-end: 0;
+    inline-size: var(--spacing-8);
+    background-image: linear-gradient(to right, transparent, var(--neutral-white));
+    pointer-events: none;
+  }
+
+  .guide-groups__scroller {
+    overflow-x: auto;
+    border-radius: var(--radius-pill);
+    scrollbar-width: none;
+  }
+
+  .guide-groups__scroller::-webkit-scrollbar {
+    display: none;
+  }
+
+  .guide-groups__tablist {
+    display: flex;
+    gap: var(--spacing-1);
+    inline-size: max-content;
+    border-radius: var(--radius-pill);
+    background-color: var(--blue-99);
+  }
+
+  .guide-groups__tab {
+    padding: var(--spacing-2) var(--spacing-6);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    color: inherit;
+    font: inherit;
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-600);
+    line-height: 1.7; /* live, no token */
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 300ms ease-in-out, color 300ms ease-in-out;
+  }
+
+  .guide-groups__tab:hover,
+  .guide-groups__tab[aria-selected='true'] {
+    background-color: var(--blue-50);
+    color: var(--neutral-white);
+  }
+
+  /* Inset: the scroller clips anything outside the pill. */
+  .guide-groups__tab:focus-visible {
+    outline: 2px solid var(--primary-50);
+    outline-offset: -4px;
+  }
+
+  .guide-groups__tab[aria-selected='true']:focus-visible,
+  .guide-groups__tab:hover:focus-visible {
+    outline-color: var(--neutral-white);
+  }
+
+  /* The tabs need the script; the cards do not. Hidden until it has run, with
+     their space kept so nothing moves when they appear. */
+  .guide-groups:not([data-ready]) .guide-groups__tabs {
+    visibility: hidden;
+  }
+
+  @media (scripting: none) {
+    .guide-groups__tabs { display: none; }
+  }
+
+  /* ─── Group card: live 32px radius, 48px apart, 304px icon panel ────────── */
+  .guide-groups__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--spacing-12) * var(--phone-rem-scale));
+  }
+
+  .guide-group {
+    display: flex;
+    border-radius: var(--radius-xl);
+    background-color: var(--neutral-white);
+    box-shadow: var(--guide-shadow);
+  }
+
+  .guide-group[hidden] {
+    display: none;
+  }
+
+  .guide-group__icon-panel {
+    display: none;
+  }
+
+  .guide-group__content {
+    flex: 1;
+    min-inline-size: 0;
+    padding: var(--spacing-8);
+  }
+
+  .guide-group__header {
+    display: grid;
+    gap: var(--spacing-2);
+  }
+
+  .guide-groups .guide-group__eyebrow {
+    color: var(--blue-50);
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: 1.6875rem; /* live 27px, no token */
+    letter-spacing: var(--letter-spacing-snug);
+    text-transform: uppercase;
+  }
+
+  .guide-group__headline {
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-700);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+    text-wrap: balance;
+  }
+
+  .guide-group__text :global(p) {
+    margin: 0;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .guide-group__text :global(a) {
+    color: var(--blue-50);
+    text-decoration: underline;
+  }
+
+  @media (min-width: 721px) {
+    .guide-group__icon-panel {
+      display: flex;
+      flex: 0 0 19rem; /* live 304px */
+      align-items: center;
+      justify-content: center;
+      border-start-start-radius: var(--radius-xl);
+      border-end-start-radius: var(--radius-xl);
+      background-color: var(--blue-95);
+    }
+
+    /* Keeps the icon beside the headline when the guides make the card tall. */
+    .guide-group:has(.guide-group__details[open]) .guide-group__icon-panel {
+      align-items: flex-start;
+      padding-block-start: var(--spacing-20);
+    }
+
+    .guide-group__headline {
+      font-size: var(--font-size-32);
+    }
+  }
+
+  /* ─── First guide links ─────────────────────────────────────────────────── */
+  .guide-groups .guide-group__links {
+    display: grid;
+    gap: var(--spacing-3);
+    margin-block: calc(var(--spacing-6) * var(--phone-rem-scale)) var(--spacing-8);
+    list-style: none;
+  }
+
+  .guide-group__link-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--spacing-2);
+    margin: 0;
+  }
+
+  .guide-group__link {
+    min-block-size: var(--spacing-6);
+    color: var(--blue-50);
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+    letter-spacing: normal;
+    text-decoration: none;
+  }
+
+  .guide-group__link:hover {
+    color: var(--blue-40);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+  }
+
+  /* ─── Type icons: live's files. Bullet: 24px disc on the card links; glyph:
+     white mark on the images. ─────────────────────────────────────────────── */
+
+  .guide-type--article {
+    --bullet: url('./guideGroups/icons/bullet-article.svg');
+    --glyph: url('./guideGroups/icons/article.svg');
+  }
+
+  .guide-type--document {
+    --bullet: url('./guideGroups/icons/bullet-document.svg');
+    --glyph: url('./guideGroups/icons/document.svg');
+  }
+
+  .guide-type--report {
+    --bullet: url('./guideGroups/icons/bullet-report.svg');
+    --glyph: url('./guideGroups/icons/report.svg');
+  }
+
+  .guide-type--ebook {
+    --bullet: url('./guideGroups/icons/bullet-ebook.svg');
+    --glyph: url('./guideGroups/icons/ebook.svg');
+  }
+
+  .guide-type--video {
+    --bullet: url('./guideGroups/icons/bullet-video.svg');
+    --glyph: url('./guideGroups/icons/video.svg');
+  }
+
+
+  .guide-group__bullet {
+    flex: none;
+    inline-size: var(--spacing-6);
+    block-size: var(--spacing-6);
+    background: var(--bullet) center / contain no-repeat;
+  }
+
+  /* ─── More detail: live outline pill, blue, arrow after the label ───────── */
+  .guide-group__summary {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    padding: var(--spacing-2) var(--spacing-4) var(--spacing-2) var(--spacing-6);
+    border: 1px solid var(--blue-50);
+    border-radius: var(--radius-pill);
+    background-color: var(--neutral-white);
+    color: var(--blue-50);
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-tight);
+    cursor: pointer;
+    list-style: none;
+    transition: background-color 300ms ease-in-out;
+  }
+
+  .guide-group__summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .guide-group__summary:hover {
+    background-color: var(--blue-95);
+  }
+
+  .guide-group__arrow {
+    display: flex;
+    transition: transform 300ms ease-in-out;
+  }
+
+  .guide-group__details[open] .guide-group__arrow {
+    transform: rotate(90deg);
+  }
+
+  .guide-group__details:not([open]) .guide-group__less,
+  .guide-group__details[open] .guide-group__more {
+    display: none;
+  }
+
+  /* ─── Guides ──────────────────────────────────────────────────────────────
+     Laid out by the width of the list: narrow inside a card on tablets, full
+     width in a group tab. Live: row with a 48% image and 312px height from
+     721px; stacked below, 184px image at 432px and less. */
+  .guide-group__details {
+    container-type: inline-size;
+  }
+
+  .guide-groups .guide-group__guides {
+    display: grid;
+    gap: var(--spacing-12);
+    margin-block-start: var(--spacing-8);
+    list-style: none;
+  }
+
+  .guide {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-4);
+    margin: 0;
+  }
+
+  .guide__media {
+    --guide-media-padding: var(--spacing-4);
+
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--spacing-3);
+    min-block-size: 11.5rem; /* live 184px */
+    padding: var(--guide-media-padding);
+    overflow: hidden;
+    border-radius: var(--radius-lg);
+    background-color: var(--blue-10);
+    color: var(--neutral-white);
+  }
+
+  .guide__image {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  /* Live's 20% shade over the whole image. The dark part of the shade belongs
+     to the titles, below. */
+  .guide__media::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-color: color-mix(in srgb, var(--blue-10) 20%, transparent);
+  }
+
+  .guide__type {
+    flex: none;
+    inline-size: var(--spacing-8);
+    block-size: var(--spacing-8);
+    background-color: var(--neutral-white);
+    mask: var(--glyph) center / contain no-repeat;
+  }
+
+  .guide__titles {
+    position: relative;
+    display: grid;
+    gap: var(--spacing-1);
+  }
+
+  /* Fades in above the titles and is dark enough for white text (4.5:1 on a
+     white image) from their first line, however many lines they take. Live's
+     fixed shade is too light behind long titles. */
+  .guide__titles::before {
+    content: '';
+    position: absolute;
+    inset-block: calc(-1 * var(--spacing-16)) calc(-1 * var(--guide-media-padding));
+    inset-inline: calc(-1 * var(--guide-media-padding));
+    z-index: -1;
+    background-image: linear-gradient(
+      180deg,
+      transparent,
+      color-mix(in srgb, var(--blue-10) 70%, transparent) var(--spacing-16),
+      var(--blue-10)
+    );
+  }
+
+  .guide-groups .guide__eyebrow {
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-700);
+    line-height: var(--line-height-22);
+  }
+
+  .guide__title {
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-snug);
+    text-wrap: balance;
+  }
+
+  .guide__body {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--spacing-4);
+    min-inline-size: 0;
+  }
+
+  .guide__excerpt {
+    display: -webkit-box;
+    overflow: hidden;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    letter-spacing: normal;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  @container (min-width: 27rem) {
+    .guide__media {
+      --guide-media-padding: var(--spacing-8);
+
+      min-block-size: 19.5rem; /* live 312px */
+    }
+
+    .guide__title {
+      font-size: var(--font-size-24);
+      line-height: var(--line-height-20);
+    }
+
+    .guide__excerpt {
+      -webkit-line-clamp: 4;
+      line-clamp: 4;
+    }
+  }
+
+  @container (min-width: 40rem) {
+    .guide {
+      flex-direction: row;
+      gap: var(--spacing-8);
+      overflow: hidden;
+      border-radius: var(--radius-xl);
+      background-color: var(--neutral-white);
+      box-shadow: var(--guide-shadow);
+    }
+
+    .guide__media {
+      flex: 0 0 48%;
+      border-radius: 0;
+    }
+
+    .guide__body {
+      flex: 1;
+      gap: var(--spacing-8);
+      padding-block: var(--spacing-8);
+      padding-inline-end: var(--spacing-8);
+    }
+
+    .guide__excerpt {
+      line-height: var(--line-height-22);
+    }
+  }
+
+  /* ─── One group (its tab): no card, larger headline, every guide ────────── */
+  .guide-groups[data-view='group'] .guide-group {
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .guide-groups[data-view='group'] .guide-group__content {
+    padding: 0;
+  }
+
+  .guide-groups[data-view='group'] :is(
+    .guide-group__icon-panel,
+    .guide-group__eyebrow,
+    .guide-group__links,
+    .guide-group__summary
+  ) {
+    display: none;
+  }
+
+  .guide-groups[data-view='group'] .guide-group__header {
+    gap: var(--spacing-6);
+  }
+
+  .guide-groups[data-view='group'] .guide-group__headline {
+    font-weight: var(--font-weight-800);
+    text-wrap: wrap;
+  }
+
+  .guide-groups[data-view='group'] .guide-group__guides {
+    margin-block-start: var(--spacing-12);
+  }
+
+  @media (min-width: 433px) {
+    .guide-groups[data-view='group'] .guide-group__headline { font-size: var(--font-size-32); }
+  }
+
+  @media (min-width: 721px) {
+    .guide-groups[data-view='group'] .guide-group__headline { font-size: var(--font-size-40); }
+  }
+
+  /* ─── Focus and motion ──────────────────────────────────────────────────── */
+  .guide-group :global(a:focus-visible),
+  .guide-group__summary:focus-visible {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .guide-groups__tab,
+    .guide-group__summary,
+    .guide-group__arrow {
+      transition: none;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .guide-group { border: 1px solid CanvasText; }
+    .guide-groups__tab[aria-selected='true'] { outline: 2px solid Highlight; outline-offset: -2px; }
+  }
+</style>
+
+<script>
+  /*
+   * Guide Groups tabs: one tab stop, arrow keys, Home and End; the focused tab
+   * is the selected one. "All" shows every card. A group tab hides the other
+   * cards and opens the group's <details>; "All" puts each <details> back to
+   * how the visitor left it.
+   */
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function initGuideGroups(root: HTMLElement) {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const panel = root.querySelector<HTMLElement>('[data-guide-groups-panel]');
+    const groups = Array.from(root.querySelectorAll<HTMLElement>('.guide-group'));
+    if (tabs.length < 2 || !panel) return;
+
+    const wasOpen = new Map<HTMLDetailsElement, boolean>();
+
+    function select(tab: HTMLButtonElement) {
+      if (tab.getAttribute('aria-selected') === 'true') return;
+      tabs.forEach((item) => {
+        const active = item === tab;
+        item.setAttribute('aria-selected', String(active));
+        item.tabIndex = active ? 0 : -1;
+      });
+      panel?.setAttribute('aria-labelledby', tab.id);
+
+      const target = tab.dataset.group;
+      const fromAll = root.dataset.view === 'all';
+      root.dataset.view = target ? 'group' : 'all';
+      groups.forEach((group) => {
+        group.hidden = Boolean(target) && group.id !== target;
+        const details = group.querySelector('details');
+        if (!details) return;
+        if (fromAll) wasOpen.set(details, details.open);
+        details.open = target ? group.id === target : (wasOpen.get(details) ?? false);
+      });
+
+      tab.scrollIntoView({
+        behavior: reducedMotion.matches ? 'auto' : 'smooth',
+        block: 'nearest',
+        inline: 'center',
+      });
+    }
+
+    tabs.forEach((tab, index) => {
+      tab.addEventListener('click', () => select(tab));
+      tab.addEventListener('keydown', (event) => {
+        // Leave browser shortcuts alone (Alt + Left is Back).
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+        const last = tabs.length - 1;
+        const next = {
+          ArrowRight: index === last ? 0 : index + 1,
+          ArrowLeft: index === 0 ? last : index - 1,
+          Home: 0,
+          End: last,
+        }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        tabs[next].focus({ preventScroll: true });
+        select(tabs[next]);
+      });
+    });
+
+    panel.setAttribute('role', 'tabpanel');
+    panel.setAttribute('aria-labelledby', tabs[0].id);
+    root.dataset.ready = '';
+  }
+
+  document.querySelectorAll<HTMLElement>('[data-guide-groups]').forEach(initGuideGroups);
+</script>

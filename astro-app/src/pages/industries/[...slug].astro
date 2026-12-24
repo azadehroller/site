@@ -9,6 +9,7 @@ import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
 import ComparisonListBlock from "@components/ComparisonListBlock.astro";
 import BenefitListBlock from "@components/BenefitListBlock.astro";
+import GuideGroupsBlock from "@components/GuideGroupsBlock.astro";
 import LogoCarouselBlock from "@components/LogoCarouselBlock.astro";
 import FeatureIndustrySelectorBlock from "@components/FeatureIndustrySelectorBlock.astro";
 import FeatureSliderBlock from "@components/FeatureSliderBlock.astro";
@@ -138,6 +139,8 @@ const documentType = 'industry';
       return <ComparisonListBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "benefitListBlock") {
       return <BenefitListBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "guideGroupsBlock") {
+      return <GuideGroupsBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "featureIndustrySelectorBlock") {
       return <FeatureIndustrySelectorBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "featureSliderBlock") {

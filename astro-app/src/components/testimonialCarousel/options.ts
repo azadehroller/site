@@ -1,0 +1,39 @@
+/**
+ * Single source of truth for the page-level Testimonial Carousel options.
+ *
+ * Read by the Astro components, the Storybook fixtures and the Sanity schema.
+ * The cards come from a global `testimonialCarousel` document; these options
+ * belong to the block on the page.
+ */
+export const TESTIMONIAL_CAROUSEL_DESIGNS = [
+  { title: 'Moving row (white cards)', value: 'loop' },
+  { title: 'Customer stories (heading, blue cards, arrows)', value: 'stories' },
+] as const;
+
+/** Editor limits, shared by schema validation and the component. */
+export const TESTIMONIAL_CAROUSEL_LIMITS = {
+  headingMax: 80,
+  closingTextMax: 80,
+  closingLabelMax: 50,
+} as const;
+
+export const TESTIMONIAL_CAROUSEL_DEFAULTS = {
+  design: 'loop',
+} as const;
+
+export const TESTIMONIAL_STORIES_LABELS = {
+  link: 'Read the full story',
+  previous: 'Previous stories',
+  next: 'Next stories',
+} as const;
+
+export type TestimonialCarouselDesign = (typeof TESTIMONIAL_CAROUSEL_DESIGNS)[number]['value'];
+
+/** `{ title, value }` lists for Sanity `options.list`. */
+export { toSanityList } from '../standaloneTwoColumn/options';
+
+/** Unset or unknown: the moving row, as every block before this option. */
+export const resolveTestimonialCarouselDesign = (value: string | null | undefined): TestimonialCarouselDesign =>
+  TESTIMONIAL_CAROUSEL_DESIGNS.some((option) => option.value === value)
+    ? (value as TestimonialCarouselDesign)
+    : TESTIMONIAL_CAROUSEL_DEFAULTS.design;

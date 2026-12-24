@@ -1,6 +1,8 @@
 import type { Meta, StoryObj } from 'astrobook';
 import TestimonialCarouselBlock from '@components/TestimonialCarouselBlock.astro';
 import {
+  fecStoriesCarousel,
+  fecStoriesProps,
   getStartedTestimonialCarousel,
   getStartedTestimonialCarouselProps,
 } from './testimonialCarousel/fixtures';
@@ -52,6 +54,34 @@ export const LongCopy: Story = {
           'Mit ROLLER läuft unser Betrieb deutlich reibungsloser. Alles ist einfacher, übersichtlicher und benutzerfreundlicher geworden, sowohl für unsere Gäste als auch für das gesamte Team vor Ort.',
         position: 'Geschäftsführerin und Leiterin der Gästebetreuung, Freizeitzentrum Musterstadt',
       })),
+    },
+  },
+};
+
+/**
+ * "Customer stories" design (live /industries/family-entertainment-centers):
+ * H2, blue cards and a white closing card. Below 1440px the row scrolls
+ * sideways and the previous / next buttons show.
+ */
+export const CustomerStories: Story = {
+  args: fecStoriesProps,
+};
+
+/** Two stories, one without a logo or link, no closing card: from 768px everything fits and the buttons hide. */
+export const CustomerStoriesMinimal: Story = {
+  args: {
+    ...fecStoriesProps,
+    _key: 'fecStoriesMinimal',
+    closingCard: null,
+    reference: {
+      ...fecStoriesCarousel,
+      testimonials: fecStoriesCarousel.testimonials
+        ?.slice(0, 2)
+        .map((item, index) =>
+          index === 1
+            ? { ...item, logo: undefined, link: undefined }
+            : { ...item, link: { ...item.link, openInNewTab: true } },
+        ),
     },
   },
 };

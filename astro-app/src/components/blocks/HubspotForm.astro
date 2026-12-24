@@ -20,6 +20,11 @@ interface Props {
   formName?: string;
   // Style options
   theme?: 'light' | 'dark';
+  /**
+   * Always use the site's form styles. Without it, a form that is not set to
+   * raw HTML in HubSpot loads in an iframe with HubSpot's own look.
+   */
+  siteStyles?: boolean;
 }
 
 const {
@@ -28,6 +33,7 @@ const {
   region = 'na1',
   formName,
   theme = 'light',
+  siteStyles = false,
 } = Astro.props;
 
 // Clean stega values
@@ -55,6 +61,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
       data-portal-id={cleanPortalId}
       data-form-id={cleanFormId}
       data-region={cleanRegion}
+      data-site-styles={siteStyles ? '' : undefined}
     ></div>
   ) : (
     <div class="hs-form-target" data-staging-placeholder>

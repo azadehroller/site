@@ -283,3 +283,25 @@ export const logoWallProps: StandaloneOneColumnProps = {
   paddingTop: 'none',
   paddingBottom: 'none',
 };
+
+/** Live /industries/family-entertainment-centers closing section: text, then the HubSpot form in two columns. */
+export const formTwoColumnsProps: StandaloneOneColumnProps = {
+  _key: 'formTwoColumns',
+  theme: 'light',
+  background: 'white',
+  textColor: 'navy',
+  alignment: 'left',
+  heading: { text: 'Run your business all from one platform', level: 'h2' },
+  body: storyParagraph(
+    'Purpose-built for growing attractions businesses, ROLLER is a cloud-based solution that replaces multiple tools needed to operate effectively and deliver better guest experiences.',
+  ),
+  bodySize: 'normal',
+  textWidth: 'wide',
+  form: {
+    name: 'Guides enquiry form',
+    portalId: '3375779',
+    formId: '6c317a40-231d-4117-a450-174892a5397a',
+    region: 'na1',
+  },
+  formLayout: 'twoColumns',
+};

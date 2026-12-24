@@ -122,6 +122,17 @@ export const STANDALONE_ONE_COLUMN_BUTTON_POSITIONS = [
 ] as const;
 
 /**
+ * Layout of the optional HubSpot form. Two columns (from tablet) puts the last
+ * two rows of the form on the right, the rest on the left: live
+ * /industries/family-entertainment-centers, where those rows are a select and
+ * the message box. Phones always stack.
+ */
+export const STANDALONE_ONE_COLUMN_FORM_LAYOUTS = [
+  { title: 'One column', value: 'stacked' },
+  { title: 'Two columns (last two rows on the right, from tablet)', value: 'twoColumns' },
+] as const;
+
+/**
  * Optional image (E3): a partner logo lockup above the heading (bowling
  * QubicaAMF promo) or a logo wall below the text (index). Below sits between
  * the text and the buttons.
@@ -176,6 +187,7 @@ export const STANDALONE_ONE_COLUMN_DEFAULTS = {
   headingSize: 'normal',
   textWidth: 'normal',
   buttonPosition: 'below',
+  formLayout: 'stacked',
 } as const;
 
 /** Editor limits, shared by schema validation and the component. */
@@ -213,6 +225,16 @@ export function resolveStandaloneOneColumnTextWidth(
   return STANDALONE_ONE_COLUMN_TEXT_WIDTHS.some((option) => option.value === raw)
     ? (raw as StandaloneOneColumnTextWidth)
     : STANDALONE_ONE_COLUMN_DEFAULTS.textWidth;
+}
+
+export type StandaloneOneColumnFormLayout = OptionValue<typeof STANDALONE_ONE_COLUMN_FORM_LAYOUTS>;
+
+export function resolveStandaloneOneColumnFormLayout(
+  raw: string | undefined,
+): StandaloneOneColumnFormLayout {
+  return STANDALONE_ONE_COLUMN_FORM_LAYOUTS.some((option) => option.value === raw)
+    ? (raw as StandaloneOneColumnFormLayout)
+    : STANDALONE_ONE_COLUMN_DEFAULTS.formLayout;
 }
 
 export function resolveStandaloneOneColumnButtonPosition(

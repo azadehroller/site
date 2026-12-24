@@ -85,3 +85,47 @@ export const getStartedTestimonialCarouselProps: Pick<TestimonialCarouselReferen
   _key: 'getStartedTestimonials',
   reference: getStartedTestimonialCarousel,
 };
+
+/** Live /industries/family-entertainment-centers "Recent customer stories": the second carousel document. */
+export const fecStoriesCarousel: TestimonialCarousel = {
+  _type: 'testimonialCarousel',
+  _id: 'testimonialCarousel-fec-guides',
+  testimonials: [
+    {
+      _key: "i7Story1",
+      content: "“Now what used to take hours takes five minutes to do.”",
+      author: "DIG World",
+      logo: { asset: { url: `${cdn}/33ab6a3696cc491f3752afe960a74c02952640d6-80x44.svg` }, alt: "DIG World" },
+      link: { href: "https://www.roller.software/blog/dig-world-increased-operations-efficiency-roller" },
+    },
+    {
+      _key: "i7Story2",
+      content: "“It’s quick and easy for me to access ROLLER systems from anywhere to make changes on the go. I can be on an airplane wifi and log in - it's just that simple.”",
+      author: "Altitude",
+      logo: { asset: { url: `${cdn}/bf5d95d620b30e9a7e83487a38cd8ae9a8dedac5-80x44.svg` }, alt: "Altitude" },
+      link: { href: "https://www.roller.software/blog/proven-strategies-to-elevate-visitor-experience" },
+    },
+    {
+      _key: "i7Story3",
+      content: "“It’s five times faster than if we didn’t have a digital platform to work off.”",
+      author: "Thrillz",
+      logo: { asset: { url: `${cdn}/30f3288da3e92e59c2530441fea4addd136a19ab-480x164.png` }, alt: "Thrillz" },
+      link: { href: "https://www.roller.software/blog/thrillz" },
+    },
+  ],
+};
+
+export const fecStoriesProps: TestimonialCarouselReference = {
+  _type: 'testimonialCarouselReference',
+  _key: 'fecStories',
+  design: 'stories',
+  heading: 'Recent customer stories',
+  reference: fecStoriesCarousel,
+  closingCard: {
+    text: 'Discover how businesses like yours are thriving.',
+    linkLabel: 'Visit our blog to get inspired!',
+    href: '/blog/tag/trampoline-parks',
+    openInNewTab: true,
+    noFollow: true,
+  },
+};

@@ -20,12 +20,22 @@ import type {
   StandaloneOneColumnBodySize,
   StandaloneOneColumnBoxed,
   StandaloneOneColumnButtonPosition,
+  StandaloneOneColumnFormLayout,
   StandaloneOneColumnHeadingLevel,
   StandaloneOneColumnHeadingSize,
   StandaloneOneColumnTextWidth,
   StandaloneOneColumnImagePosition,
   StandaloneOneColumnImageWidth,
 } from './options';
+
+/** The `hubspotForm` global the block references (resolved with `form->`). */
+export interface StandaloneOneColumnHubspotForm {
+  _id?: string;
+  name?: string;
+  portalId?: string;
+  formId?: string;
+  region?: string;
+}
 
 /** Same button object as the two-column block (link or Wistia popover). */
 export type StandaloneOneColumnButton = StandaloneTwoColumnButton;
@@ -72,6 +82,10 @@ export interface StandaloneOneColumnProps {
   imagePosition?: StandaloneOneColumnImagePosition;
   /** Largest width the image may take (small, for logos, by default). */
   imageWidth?: StandaloneOneColumnImageWidth;
+  /** Optional HubSpot form under the text and buttons. */
+  form?: StandaloneOneColumnHubspotForm | null;
+  /** One column (default) or two from tablet. */
+  formLayout?: StandaloneOneColumnFormLayout;
   /** Rounded card filled with the background, on this light surround; none by default. */
   boxed?: StandaloneOneColumnBoxed;
   documentId?: string;

@@ -9,6 +9,9 @@ import groq from 'groq'
 export const testimonialCarouselReferenceFields = groq`
   _type,
   _key,
+  design,
+  heading,
+  closingCard{ text, linkLabel, href, openInNewTab, noFollow },
   reference->{
     _id,
     _type,
