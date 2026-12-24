@@ -491,7 +491,7 @@ Other facts: `pricingPage` and `demoPage` singletons have no route and are not p
 | `page` | Add the new and reused sections, noindex and SEO fields, header menu setting | None; existing documents are empty |
 | `reportPage` | Add one-column, `gatedContentBlock`, benefit list, CN-06; add route | Empty `landingPage` and `page` documents on 9 slugs must be removed or unpublished, with your go-ahead |
 | `legalPage` | Built 2026-12-25: type, Legals desk item, `legalTextBlock`, route and cache case | Empty `page` documents for `api-terms-of-service` and `dpa` deleted 2026-12-25. `legalPage` added to the Sanity webhook filter 2026-12-25 |
-| `webinarPage` | Built 2026-12-25: type, desk item, blocks, route and cache case. Add `webinarPage` to the Sanity webhook filter | Empty pulse webinar `landingPage` is harmless (the webinar page wins); remove with your go-ahead |
+| `webinarPage` | Built 2026-12-25: type, desk item, blocks, route and cache case. `webinarPage` added to the Sanity webhook filter 2026-12-25 | Empty pulse webinar `landingPage` is harmless (the webinar page wins); remove with your go-ahead |
 | `eventPage` | Add blocks used in group E; add `eventStartDate`, `eventEndDate`, `eventType`; add to `[slug].astro` | Empty pulse webinar `landingPage` removed or unpublished, with approval |
 | `landingPage` | Add sections for loyalty and year in review | None |
 | `pricingPage`, `demoPage` | Not used; retire later (D-02) | None |

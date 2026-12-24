@@ -60,9 +60,10 @@ Form IDs are shortened. The full IDs are in Sanity, in the five HubSpot form doc
 
 - **D-24:** the airport bowl form does not send visitors to another webinar. That redirect is a leftover setting; live plays the video in a popup, and so does the new page.
 
+- **Cache clearing:** `webinarPage` was added to the Sanity webhook filter on 2026-12-25, so published edits show straight away.
+
 ## Still to do
 
-- **Cache clearing:** add `webinarPage` to the filter of the Sanity webhook that calls `/api/revalidate`. The site code is ready. Until then, edits to webinar pages can take longer to show.
 - **Before go-live:** send one test through each form on the live domain. The forms were checked without sending anything.
 - **Old document:** the empty Landing Pages document "Guest Experience Trends 2025" uses the same address as the pulse report page. The webinar page wins, so it does no harm and can be deleted.
 
