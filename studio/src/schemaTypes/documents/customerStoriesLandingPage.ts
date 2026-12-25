@@ -40,9 +40,6 @@ export default defineType({
       description: 'Add and arrange sections for the customer stories landing page',
       of: [
         {
-          type: 'columnsBlock',
-        },
-        {
           type: 'standaloneTwoColumnBlock',
         },
         {

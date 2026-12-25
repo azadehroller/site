@@ -88,9 +88,6 @@ export default defineType({
       group: 'content',
       of: [
         {
-          type: 'columnsBlock',
-        },
-        {
           type: 'standaloneTwoColumnBlock',
         },
         {

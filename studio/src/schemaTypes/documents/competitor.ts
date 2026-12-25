@@ -50,9 +50,6 @@ export default defineType({
       description: 'Add and arrange sections for this competitor comparison',
       of: [
         {
-          type: 'columnsBlock',
-        },
-        {
           type: 'standaloneTwoColumnBlock',
         },
         {

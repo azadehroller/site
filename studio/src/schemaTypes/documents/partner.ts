@@ -50,9 +50,6 @@ export default defineType({
       description: 'Add and arrange sections for this partner',
       of: [
         {
-          type: 'columnsBlock',
-        },
-        {
           type: 'standaloneTwoColumnBlock',
         },
         {

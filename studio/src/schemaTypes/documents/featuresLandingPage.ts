@@ -57,9 +57,6 @@ export default defineType({
         }).error(),
       of: [
         {
-          type: 'columnsBlock',
-        },
-        {
           type: 'standaloneTwoColumnBlock',
         },
         {

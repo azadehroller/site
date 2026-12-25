@@ -33,9 +33,6 @@ export default defineType({
       description: 'Add and arrange sections for the Demo page',
       of: [
         {
-          type: 'columnsBlock',
-        },
-        {
           type: 'standaloneTwoColumnBlock',
         },
         {

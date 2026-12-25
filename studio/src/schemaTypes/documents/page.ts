@@ -45,14 +45,12 @@ export default defineType({
       type: 'array',
       group: 'content',
       of: [
-        { type: 'columnsBlock' },
         { type: 'standaloneTwoColumnBlock' },
         { type: 'standaloneOneColumnBlock' },
         { type: 'faqBlock' },
         { type: 'ctaBandBlock' },
         { type: 'cardGridBlock' },
         { type: 'globalStatsBlock' },
-        { type: 'twoColumnSection' },
         { type: 'divider' },
         {
           type: 'reference',

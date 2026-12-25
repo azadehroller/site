@@ -95,9 +95,6 @@ export default defineType({
         }).warning(),
       of: [
         {
-          type: 'columnsBlock',
-        },
-        {
           type: 'standaloneTwoColumnBlock',
         },
         {

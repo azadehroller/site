@@ -59,9 +59,6 @@ export default defineType({
       description: 'Add and arrange sections for this event page',
       of: [
         {
-          type: 'columnsBlock',
-        },
-        {
           type: 'standaloneTwoColumnBlock',
         },
         {

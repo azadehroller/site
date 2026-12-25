@@ -52,9 +52,6 @@ export default defineType({
       description: 'Add and arrange sections for this landing page',
       of: [
         {
-          type: 'columnsBlock',
-        },
-        {
           type: 'standaloneTwoColumnBlock',
         },
         {

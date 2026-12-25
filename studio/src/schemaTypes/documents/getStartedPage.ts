@@ -77,9 +77,6 @@ export default defineType({
       ],
       of: [
         {
-          type: 'columnsBlock',
-        },
-        {
           type: 'standaloneTwoColumnBlock',
         },
         {
