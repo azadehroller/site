@@ -35,6 +35,7 @@
   --blue-20:  #032663;  /* = --primary-60 */
   --blue-30:  #033180;  /* = --primary-50 */
   --blue-35:  #143d82;
+  --blue-37:  #053d9e;  /* hover of filled blue buttons */
   --blue-38:  #0541a0;
   --blue-40:  #074dc5;  /* = --primary-40 */
   --blue-45:  #0270e0;
@@ -50,6 +51,7 @@
   /* ─── PURPLE / IRIS ──────────────────────────────────────────────────── */
   --iris:     #603ff5;  /* primary purple — alias of --iris-50 */
   --iris-50:  #603ff5;
+  --iris-60:  #9079f8;  /* eyebrow on dark, /2025-pulse-report */
 
   --purple-deep: #3c0091;  /* very dark saturated purple — GX score */
   --purple-40: #4c4eec;

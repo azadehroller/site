@@ -26,6 +26,7 @@ export default defineType({
         list: [
           {title: 'Tall', value: 'tall'},
           {title: 'Short', value: 'short'},
+          {title: 'Line only, no space', value: 'line'},
         ],
         layout: 'radio',
       },

@@ -39,6 +39,8 @@ export const standaloneTwoColumnRowFields = groq`
     asset->{ _id, url },
     alt
   },
+  figureStyle,
+  figures[] { _key, value, label },
   stat {
     number,
     label,
@@ -66,6 +68,7 @@ export const standaloneTwoColumnRowFields = groq`
     }
   },
   bodySize,
+  bodySpacing,
   textInset,
   quote {
     quoteText,

@@ -14,6 +14,14 @@ export const benefitListFields = groq`
   imageSide,
   imageHeight,
   background,
+  design,
+  button { label, href },
+  bandImage {
+    asset->{ _id, url, metadata { dimensions { width, height } } },
+    alt,
+    crop,
+    hotspot
+  },
   paddingTop,
   paddingBottom,
   "items": items[defined(title)]{

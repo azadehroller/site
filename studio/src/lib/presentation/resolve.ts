@@ -20,6 +20,17 @@ function presentationSlug(doc: {slug?: unknown} | null | undefined): string | un
   return undefined
 }
 
+/** Types served at /:slug, in the order `[slug].astro` picks one when a slug is used twice. */
+const SLUG_PAGE_TYPES = ['webinarPage', 'reportPage', 'legalPage', 'landingPage', 'page']
+
+/** Matches only the document the site shows: no type earlier in the list has the same slug. */
+const slugPageFilter = `slug.current == $slug && (${SLUG_PAGE_TYPES.map((type, index) => {
+  const earlier = SLUG_PAGE_TYPES.slice(0, index)
+  return earlier.length === 0
+    ? `_type == "${type}"`
+    : `(_type == "${type}" && count(*[_type in ${JSON.stringify(earlier)} && slug.current == $slug]) == 0)`
+}).join(' || ')})`
+
 // Configures the "Used on x pages" banner
 export const locations = {
   // Map document types to frontend routes
@@ -208,7 +219,7 @@ export const locations = {
       ],
     }),
   }),
-  // Root-level slugs, like `page`. No mainDocuments route: the '/:slug' catch-all belongs to `page`.
+  // Root-level slugs, like `page`. The '/:slug' route in mainDocuments picks between them.
   reportPage: defineLocations({
     select: {title: 'title', slug: 'slug.current'},
     resolve: (doc) => {
@@ -344,8 +355,7 @@ export const resolve: DocumentResolver = {
     },
     {
       route: '/:slug',
-      // The site shows a legal page before a General Page with the same slug.
-      filter: `slug.current == $slug && (_type == "legalPage" || (_type == "page" && count(*[_type == "legalPage" && slug.current == $slug]) == 0))`,
+      filter: slugPageFilter,
     },
   ]),
 }

@@ -10,6 +10,9 @@
  *   Navy  ROLLER Blue/30  #033180  → --primary-50
  *   Ink   ROLLER Blue/10  #011840  → --blue-10
  *   White Neutral/white   #ffffff  → --neutral-white
+ * Report pages only, not in the library:
+ *   Purple    #603ff5  → --iris-50
+ *   Pale blue #9dbffb  → --primary-20
  */
 
 export const BUTTON_KINDS = [
@@ -26,6 +29,8 @@ export const BUTTON_TONES = [
   { title: 'Navy', value: 'navy' },
   { title: 'Ink', value: 'ink' },
   { title: 'White', value: 'white' },
+  { title: 'Purple (filled only)', value: 'purple' },
+  { title: 'Pale blue (filled only)', value: 'paleBlue' },
   { title: 'Inherit', value: 'inherit' },
 ] as const;
 

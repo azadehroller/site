@@ -57,6 +57,15 @@ export const FORM_BUTTON_STYLES = [
   { title: 'Blue', value: 'blue' },
 ] as const;
 
+/** Everything the shared button can render. The extra colours are for the report pages. */
+export const FORM_BUTTON_ALL_STYLES = [
+  ...FORM_BUTTON_STYLES,
+  { title: 'Pale blue', value: 'paleBlue' },
+  { title: 'Purple', value: 'purple' },
+  { title: 'Dark blue', value: 'ink' },
+  { title: 'White', value: 'white' },
+] as const;
+
 /**
  * glow: line, group title, line; round photos in a glowing ring (dark blue).
  * softCards: red eyebrow, two pale blue cards on a light blue fade.
@@ -93,7 +102,7 @@ export type WebinarHeroH1 = OptionValue<typeof WEBINAR_HERO_H1>;
 export type WebinarHeroSpaceBelow = OptionValue<typeof WEBINAR_HERO_SPACE_BELOW>;
 export type WebinarVideoMode = OptionValue<typeof WEBINAR_VIDEO_MODES>;
 export type FormButtonAction = OptionValue<typeof FORM_BUTTON_ACTIONS>;
-export type FormButtonStyle = OptionValue<typeof FORM_BUTTON_STYLES>;
+export type FormButtonStyle = OptionValue<typeof FORM_BUTTON_ALL_STYLES>;
 export type PeopleDesign = OptionValue<typeof PEOPLE_DESIGNS>;
 
 /** The stored value when it is a known option, otherwise the fallback. */

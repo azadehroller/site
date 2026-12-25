@@ -1,12 +1,14 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
-import type { Page, LandingPage, NotFoundPage, WebinarPage, ColumnsBlock, Post } from "../types";
+import type { Page, LandingPage, NotFoundPage, ReportPage, WebinarPage, ColumnsBlock, Post } from "../types";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
 import { cardGridFields } from "./cardGrid";
 import { standaloneOneColumnFields } from "./standaloneOneColumn";
 import { formSectionFields, peopleBlockFields, webinarHeroFields } from "./webinar";
+import { benefitListFields } from "./benefitList";
+import { gatedContentFields, imageBandFields, reportHeroFields } from "./report";
 import { seoFields } from "./seo";
 
 export async function getPage(slug: string, request?: Request) {
@@ -939,6 +941,52 @@ export async function getWebinarPage(slug: string, request?: Request) {
         },
         _type == 'standaloneOneColumnBlock' => {
           ${standaloneOneColumnFields}
+        }
+      }
+    }`,
+    params: { slug },
+    request,
+    queryType: 'page',
+  });
+}
+
+/** Report, ebook and guide pages: root-level slugs, like landing pages. */
+export async function getReportPage(slug: string, request?: Request) {
+  return await loadQuery<ReportPage | null>({
+    query: groq`*[_type == "reportPage" && slug.current == $slug][0]{
+      _id,
+      _type,
+      ${seoFields}
+      title,
+      slug,
+      headerTheme,
+      announcementBar,
+      sections[]{
+        _type,
+        _key,
+        _type == 'reportHeroBlock' => {
+          ${reportHeroFields}
+        },
+        _type == 'gatedContentBlock' => {
+          ${gatedContentFields}
+        },
+        _type == 'imageBandBlock' => {
+          ${imageBandFields}
+        },
+        _type == 'benefitListBlock' => {
+          ${benefitListFields}
+        },
+        _type == 'standaloneTwoColumnBlock' => {
+          ${standaloneTwoColumnFields}
+        },
+        _type == 'standaloneOneColumnBlock' => {
+          ${standaloneOneColumnFields}
+        },
+        _type == 'divider' => {
+          showDivider,
+          dividerType,
+          background,
+          darkBackgroundColor
         }
       }
     }`,

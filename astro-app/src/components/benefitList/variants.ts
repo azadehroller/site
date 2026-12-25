@@ -3,6 +3,7 @@ export * from './options';
 import type { StandaloneTwoColumnImage } from '../standaloneTwoColumn/variants';
 import type {
   BenefitListBackground,
+  BenefitListDesign,
   BenefitListHeadingLevel,
   BenefitListImageHeight,
   BenefitListImageSide,
@@ -37,6 +38,12 @@ export interface BenefitListProps {
   /** Follows the text (default) or at least 536px from 768px. */
   imageHeight?: BenefitListImageHeight;
   background?: BenefitListBackground;
+  /** Unset is the usual list. */
+  design?: BenefitListDesign;
+  /** Centred design only: blue button under the benefits. */
+  button?: { label?: string; href?: string } | null;
+  /** Centred design only: picture along the bottom edge of the section. */
+  bandImage?: StandaloneTwoColumnImage | null;
   paddingTop?: BenefitListPadding;
   paddingBottom?: BenefitListPadding;
   documentId?: string;

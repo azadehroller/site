@@ -165,6 +165,9 @@
               message.textContent = thanksMessage;
               options.inlineMessage = message.outerHTML;
             }
+            // Message with a link, written and escaped by gatedContent/ThanksMessage.astro.
+            var thanks = target.parentElement && target.parentElement.querySelector(':scope > template[data-thanks]');
+            if (thanks && !redirectTo) options.inlineMessage = thanks.innerHTML;
             window.hbspt.forms.create(options);
           } catch (error) {
             console.log('[HubSpot] Form creation error:', error);

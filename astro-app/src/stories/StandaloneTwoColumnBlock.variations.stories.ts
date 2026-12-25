@@ -3,14 +3,16 @@ import StandaloneTwoColumnVariantGrid from '@components/standaloneTwoColumn/Stan
 import {
   STANDALONE_TWO_COLUMN_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_BODY_SIZES,
-  STANDALONE_TWO_COLUMN_BUTTON_STYLES,
-  STANDALONE_TWO_COLUMN_EYEBROW_COLORS,
+  STANDALONE_TWO_COLUMN_BODY_SPACINGS,
+  STANDALONE_TWO_COLUMN_FIGURE_STYLES,
   STANDALONE_TWO_COLUMN_HEADING_LEVELS,
   STANDALONE_TWO_COLUMN_HEADING_SIZES,
   STANDALONE_TWO_COLUMN_HERO_SPACINGS,
   STANDALONE_TWO_COLUMN_LAYOUTS,
   STANDALONE_TWO_COLUMN_MEDIA_SIDES,
   STANDALONE_TWO_COLUMN_PADDINGS,
+  STANDALONE_TWO_COLUMN_SECTION_BUTTON_STYLES,
+  STANDALONE_TWO_COLUMN_SECTION_EYEBROW_COLORS,
   STANDALONE_TWO_COLUMN_TEXT_COLORS,
   STANDALONE_TWO_COLUMN_THEMES,
   defaultStandaloneTwoColumnBackground,
@@ -19,6 +21,7 @@ import {
   type StandaloneTwoColumnProps,
   type StandaloneTwoColumnTheme,
 } from '@components/standaloneTwoColumn/variants';
+import { reportBody } from './report/fixtures';
 import { baseStandaloneTwoColumnProps } from './standaloneTwoColumn/fixtures';
 
 const meta: Meta<typeof StandaloneTwoColumnVariantGrid> = {
@@ -41,7 +44,7 @@ function itemsFrom<T extends { title: string; value: string }>(
 
 export const ButtonStyles: Story = {
   args: {
-    items: itemsFrom(STANDALONE_TWO_COLUMN_BUTTON_STYLES, (style) => {
+    items: itemsFrom(STANDALONE_TWO_COLUMN_SECTION_BUTTON_STYLES, (style) => {
       // The white pill is for dark backgrounds only.
       const theme: StandaloneTwoColumnTheme = style.value === 'white' ? 'dark' : 'light';
       return {
@@ -154,7 +157,7 @@ export const BodySizes: Story = {
 
 export const EyebrowColors: Story = {
   args: {
-    items: itemsFrom(STANDALONE_TWO_COLUMN_EYEBROW_COLORS, (color) => {
+    items: itemsFrom(STANDALONE_TWO_COLUMN_SECTION_EYEBROW_COLORS, (color) => {
       const theme = (
         color.themes.includes('light') ? 'light' : 'dark'
       ) as StandaloneTwoColumnTheme;
@@ -225,6 +228,40 @@ export const HeroSpacings: Story = {
       mediaSide: 'right',
       mediaOnTopMobile: true,
       heading: { text: `Hero spacing: ${spacing.title}`, size: 'title', level: 'h1' },
+    })),
+  },
+};
+
+/** Live report pages: taller lines and a tight list. */
+export const BodySpacings: Story = {
+  args: {
+    items: itemsFrom(STANDALONE_TWO_COLUMN_BODY_SPACINGS, (spacing) => ({
+      ...baseStandaloneTwoColumnProps,
+      heading: { text: spacing.title, size: 'normal' },
+      body: reportBody,
+      bodySize: 'large',
+      bodySpacing: spacing.value,
+    })),
+  },
+};
+
+/** Live /2026-benchmark-report: two figures instead of an image. */
+export const Figures: Story = {
+  args: {
+    items: itemsFrom(STANDALONE_TWO_COLUMN_FIGURE_STYLES, (style) => ({
+      ...baseStandaloneTwoColumnProps,
+      theme: 'dark',
+      background: 'darkBlue',
+      textColor: 'white',
+      eyebrow: { text: 'Two figures', color: 'brightBlue' },
+      heading: { text: style.title, size: 'normal' },
+      buttons: [],
+      mediaType: 'figures',
+      figureStyle: style.value,
+      figures: [
+        { _key: 'one', value: '4.9x', label: 'Member visits' },
+        { _key: 'two', value: '1.3x', label: 'Non-member visits' },
+      ],
     })),
   },
 };

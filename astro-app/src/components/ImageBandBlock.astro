@@ -1,0 +1,53 @@
+---
+/**
+ * Image Band
+ * One picture from edge to edge, used between sections on the long report
+ * pages (live /2025-pulse-report, /2026-benchmark-report and others).
+ */
+import { cleanStega } from '@utils/stega';
+import { createBlockEditInfo, createDataSanityAttrs } from '@utils/visualEditing';
+import BandPicture from './imageBand/BandPicture.astro';
+import {
+  IMAGE_BAND_BACKGROUNDS,
+  IMAGE_BAND_DEFAULTS,
+  IMAGE_BAND_FITS,
+  IMAGE_BAND_SPACE_BELOW,
+  resolveOption,
+  type ImageBandProps,
+} from './imageBand/variants';
+
+export type Props = ImageBandProps;
+
+const { _key, image, phoneImage, documentId, documentType, ...options } = Astro.props;
+
+const background = resolveOption(IMAGE_BAND_BACKGROUNDS, cleanStega(options.background), IMAGE_BAND_DEFAULTS.background);
+const spaceBelow = resolveOption(IMAGE_BAND_SPACE_BELOW, cleanStega(options.spaceBelow), IMAGE_BAND_DEFAULTS.spaceBelow);
+const fit = resolveOption(IMAGE_BAND_FITS, cleanStega(options.fit), IMAGE_BAND_DEFAULTS.fit);
+
+const sectionKey = cleanStega(_key);
+const edit = (field?: string) =>
+  createDataSanityAttrs(
+    documentId && documentType && sectionKey
+      ? createBlockEditInfo(documentId, documentType, sectionKey, field)
+      : null,
+  );
+---
+
+{image?.asset && (
+  <div class:list={['image-band', `bg-${background}`, `pb-${spaceBelow}`]} {...edit()}>
+    <BandPicture image={image} phoneImage={phoneImage} fit={fit} editAttrs={edit('image')} />
+  </div>
+)}
+
+<style>
+  .bg-white { background-color: var(--neutral-white); }
+  .bg-lightBlue { background-color: var(--blue-99); }
+  .bg-darkBlue { background-color: var(--blue-10); }
+  .bg-blue { background-color: var(--blue-50); }
+
+  .pb-default { padding-block-end: var(--spacing-12); }
+
+  @media (min-width: 768px) {
+    .pb-default { padding-block-end: var(--spacing-20); }
+  }
+</style>

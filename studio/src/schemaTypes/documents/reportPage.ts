@@ -59,13 +59,22 @@ export default defineType({
       description: 'Add and arrange sections for this report page',
       of: [
         {
-          type: 'columnsBlock',
+          type: 'reportHeroBlock',
+        },
+        {
+          type: 'gatedContentBlock',
+        },
+        {
+          type: 'imageBandBlock',
         },
         {
           type: 'standaloneTwoColumnBlock',
         },
         {
-          type: 'globalStatsBlock',
+          type: 'standaloneOneColumnBlock',
+        },
+        {
+          type: 'benefitListBlock',
         },
         {
           type: 'divider',

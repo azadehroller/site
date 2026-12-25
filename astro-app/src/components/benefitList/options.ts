@@ -40,9 +40,21 @@ export const BENEFIT_LIST_BACKGROUNDS = [
   { title: 'Light blue (#F5F8FF)', value: 'lightBlue' },
   { title: 'White', value: 'white' },
   { title: 'Navy gradient (white text)', value: 'navyGradient' },
+  { title: 'Dark blue with a blue glow at the bottom (white text)', value: 'darkBlueGlow' },
 ] as const;
 
-const BENEFIT_LIST_DARK_BACKGROUNDS: readonly string[] = ['navyGradient'];
+const BENEFIT_LIST_DARK_BACKGROUNDS: readonly string[] = ['navyGradient', 'darkBlueGlow'];
+
+/**
+ * Layout of the block. Unset is the usual list. Centred is the "What you'll
+ * learn" section of live /2027-benchmark-report: one row of plain 40px icons
+ * and centred text with thin lines between, an optional button and an
+ * optional picture along the bottom edge. It has no image column or links.
+ */
+export const BENEFIT_LIST_DESIGNS = [
+  { title: 'List (default)', value: 'list' },
+  { title: 'Centred columns with lines between', value: 'centered' },
+] as const;
 
 /**
  * Heading level. H2 for a page section (default); H3 when the block sits
@@ -118,8 +130,10 @@ export const BENEFIT_LIST_DEFAULTS = {
   paddingTop: 'default',
   paddingBottom: 'default',
   imageHeight: 'content',
+  design: 'list',
 } as const;
 
+export type BenefitListDesign = OptionValue<typeof BENEFIT_LIST_DESIGNS>;
 export type BenefitListBackground = OptionValue<typeof BENEFIT_LIST_BACKGROUNDS>;
 export type BenefitListHeadingLevel = OptionValue<typeof BENEFIT_LIST_HEADING_LEVELS>;
 export type BenefitListImageSide = OptionValue<typeof BENEFIT_LIST_IMAGE_SIDES>;
@@ -136,6 +150,9 @@ function resolveOption<T extends readonly { value: string }[]>(
 
 export const resolveBenefitListBackground = (value: string | null | undefined): BenefitListBackground =>
   resolveOption(BENEFIT_LIST_BACKGROUNDS, value, BENEFIT_LIST_DEFAULTS.background);
+
+export const resolveBenefitListDesign = (value: string | null | undefined): BenefitListDesign =>
+  resolveOption(BENEFIT_LIST_DESIGNS, value, BENEFIT_LIST_DEFAULTS.design);
 
 export const isBenefitListDarkBackground = (background: BenefitListBackground): boolean =>
   BENEFIT_LIST_DARK_BACKGROUNDS.includes(background);

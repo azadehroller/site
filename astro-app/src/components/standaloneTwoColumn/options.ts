@@ -71,7 +71,16 @@ export const STANDALONE_TWO_COLUMN_MEDIA_SIDES = [
 export const STANDALONE_TWO_COLUMN_MEDIA_TYPES = [
   { title: 'Image', value: 'image' },
   { title: 'Wistia video', value: 'wistia' },
+  { title: 'Two figures', value: 'figures' },
 ] as const;
+
+/** Media type "Two figures" (live /2026-benchmark-report). */
+export const STANDALONE_TWO_COLUMN_FIGURE_STYLES = [
+  { title: 'Bars', value: 'bars' },
+  { title: 'Circles', value: 'circles' },
+] as const;
+
+export const STANDALONE_TWO_COLUMN_FIGURES_MAX = 2;
 
 export const STANDALONE_TWO_COLUMN_IMAGE_LOADING = [
   { title: 'Lazy', value: 'lazy' },
@@ -91,6 +100,15 @@ export const STANDALONE_TWO_COLUMN_EYEBROW_COLORS = [
   { title: 'Light blue', value: 'lightBlue', themes: ['light', 'dark'] },
   { title: 'Gradient', value: 'gradient', themes: ['light', 'dark'] },
   { title: 'White', value: 'white', themes: ['dark'] },
+] as const;
+
+/** The list above plus the report-page colours. Two Column block only: the shared list also feeds other blocks. */
+export const STANDALONE_TWO_COLUMN_SECTION_EYEBROW_COLORS = [
+  ...STANDALONE_TWO_COLUMN_EYEBROW_COLORS,
+  { title: 'Purple', value: 'purple', themes: ['light'] },
+  { title: 'Violet', value: 'violet', themes: ['dark'] },
+  { title: 'Bright blue', value: 'brightBlue', themes: ['dark'] },
+  { title: 'Sky blue', value: 'sky', themes: ['dark'] },
 ] as const;
 
 /**
@@ -140,10 +158,20 @@ export const STANDALONE_TWO_COLUMN_BODY_SIZES = [
   { title: 'Large', value: 'large' },
 ] as const;
 
+/**
+ * Line and list spacing of the body on the live report pages. Unset keeps the
+ * usual spacing.
+ */
+export const STANDALONE_TWO_COLUMN_BODY_SPACINGS = [
+  { title: 'Report: taller lines, tight list at 16px', value: 'report' },
+  { title: 'Report: taller lines, tight list in the text size', value: 'reportLargeList' },
+] as const;
+
 export const STANDALONE_TWO_COLUMN_LAYOUTS = [
   { title: 'Equal columns', value: 'equal' },
   { title: 'Bigger left column', value: 'biggerLeft' },
   { title: 'Bigger text column (7 of 12 columns)', value: 'widerText' },
+  { title: 'Biggest text column (9 of 12 columns, for a logo beside the text)', value: 'widestText' },
   { title: 'Bigger media column (7 of 12 columns)', value: 'widerMedia' },
 ] as const;
 
@@ -234,6 +262,12 @@ export const STANDALONE_TWO_COLUMN_BUTTON_STYLES = [
   { title: 'Outlined', value: 'outlined', kind: 'pill' },
 ] as const;
 
+/** The list above plus purple (live /2025-pulse-report). Two Column block only. */
+export const STANDALONE_TWO_COLUMN_SECTION_BUTTON_STYLES = [
+  ...STANDALONE_TWO_COLUMN_BUTTON_STYLES,
+  { title: 'Purple', value: 'purple', kind: 'pill' },
+] as const;
+
 export const STANDALONE_TWO_COLUMN_DEFAULTS = {
   theme: 'light',
   background: 'white',
@@ -259,6 +293,7 @@ export const STANDALONE_TWO_COLUMN_DEFAULTS = {
   quoteImageStyle: 'logo',
   quotePlacement: 'content',
   quoteLineColor: 'red',
+  figureStyle: 'bars',
 } as const;
 
 type OptionValue<T extends readonly { value: string }[]> = T[number]['value'];
@@ -289,6 +324,10 @@ export type StandaloneTwoColumnQuoteSize = OptionValue<typeof STANDALONE_TWO_COL
 export type StandaloneTwoColumnQuoteImageStyle = OptionValue<typeof STANDALONE_TWO_COLUMN_QUOTE_IMAGE_STYLES>;
 export type StandaloneTwoColumnQuotePlacement = OptionValue<typeof STANDALONE_TWO_COLUMN_QUOTE_PLACEMENTS>;
 export type StandaloneTwoColumnQuoteLineColor = OptionValue<typeof STANDALONE_TWO_COLUMN_QUOTE_LINE_COLORS>;
+export type StandaloneTwoColumnSectionEyebrowColor = OptionValue<typeof STANDALONE_TWO_COLUMN_SECTION_EYEBROW_COLORS>;
+export type StandaloneTwoColumnSectionButtonStyle = OptionValue<typeof STANDALONE_TWO_COLUMN_SECTION_BUTTON_STYLES>;
+export type StandaloneTwoColumnBodySpacing = OptionValue<typeof STANDALONE_TWO_COLUMN_BODY_SPACINGS>;
+export type StandaloneTwoColumnFigureStyle = OptionValue<typeof STANDALONE_TWO_COLUMN_FIGURE_STYLES>;
 export type StandaloneTwoColumnButtonKind = (typeof STANDALONE_TWO_COLUMN_BUTTON_STYLES)[number]['kind'];
 
 export type StandaloneTwoColumnThemedOption = {
@@ -545,6 +584,33 @@ export function resolveStandaloneTwoColumnEyebrowColor(
   );
 }
 
+export function resolveStandaloneTwoColumnSectionEyebrowColor(
+  raw: string | undefined,
+  theme: StandaloneTwoColumnTheme,
+): StandaloneTwoColumnSectionEyebrowColor {
+  return resolveOption(
+    standaloneTwoColumnOptionsForTheme(STANDALONE_TWO_COLUMN_SECTION_EYEBROW_COLORS, theme),
+    raw,
+    defaultStandaloneTwoColumnEyebrowColor(theme),
+  );
+}
+
+export function resolveStandaloneTwoColumnBodySpacing(
+  raw: string | undefined,
+): StandaloneTwoColumnBodySpacing | undefined {
+  return STANDALONE_TWO_COLUMN_BODY_SPACINGS.find((option) => option.value === raw)?.value;
+}
+
+export function resolveStandaloneTwoColumnFigureStyle(
+  raw: string | undefined,
+): StandaloneTwoColumnFigureStyle {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_FIGURE_STYLES,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.figureStyle,
+  );
+}
+
 export function resolveStandaloneTwoColumnHeadingSize(
   raw: string | undefined,
 ): StandaloneTwoColumnHeadingSize {
@@ -590,6 +656,16 @@ export function resolveStandaloneTwoColumnButtonStyle(
 ): StandaloneTwoColumnButtonStyle {
   return resolveOption(
     STANDALONE_TWO_COLUMN_BUTTON_STYLES,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.buttonStyle,
+  );
+}
+
+export function resolveStandaloneTwoColumnSectionButtonStyle(
+  raw: string | undefined,
+): StandaloneTwoColumnSectionButtonStyle {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_SECTION_BUTTON_STYLES,
     raw,
     STANDALONE_TWO_COLUMN_DEFAULTS.buttonStyle,
   );
@@ -709,4 +785,14 @@ export function standaloneTwoColumnButtonAppearance(
         stretch: false,
       };
   }
+}
+
+/** As above, plus the purple button that only the Two Column block offers. */
+export function standaloneTwoColumnSectionButtonAppearance(
+  style: StandaloneTwoColumnSectionButtonStyle,
+  theme: StandaloneTwoColumnTheme,
+) {
+  return style === 'purple'
+    ? ({ kind: 'primary', tone: 'purple', icon: 'none', stretch: true } as const)
+    : standaloneTwoColumnButtonAppearance(style, theme);
 }

@@ -61,6 +61,8 @@ const groups: ButtonGroup[] = [
       filledRow('Navy', 'primary', 'navy'),
       filledRow('Ink', 'primary', 'ink'),
       filledRow('White', 'primary', 'white', 'tint'),
+      filledRow('Purple (report pages)', 'primary', 'purple'),
+      filledRow('Pale blue (report pages)', 'primary', 'paleBlue', 'dark'),
     ],
   },
   {

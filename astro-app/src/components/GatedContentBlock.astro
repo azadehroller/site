@@ -1,0 +1,447 @@
+---
+/**
+ * Gated Content
+ * Text about a report next to (or above) the HubSpot form that unlocks it.
+ * Three layouts, see gatedContent/options.ts:
+ *   split          the short report pages, e.g. live /party-parent-report
+ *   headingOnTop   live /guest-experience-playbook, /gx-show-ebook
+ *   stacked        the form section of the long report pages, e.g. /2026-benchmark-report
+ *
+ * The form shows on production hosts only
+ * (HubspotForm); elsewhere there is a placeholder.
+ */
+import { PortableText } from 'astro-portabletext';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import { stableId } from '@utils/stableId';
+import { cleanStega } from '@utils/stega';
+import { createBlockEditInfo, createDataSanityAttrs } from '@utils/visualEditing';
+import HubspotForm from './blocks/HubspotForm.astro';
+import { resolveAnchorId } from './foundation/blockLink';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import {
+  GATED_CONTENT_ALIGNMENTS,
+  GATED_CONTENT_BACKGROUNDS,
+  GATED_CONTENT_DEFAULTS,
+  GATED_CONTENT_FORM_WIDTHS,
+  GATED_CONTENT_IMAGE_SIZES,
+  GATED_CONTENT_LAYOUTS,
+  GATED_CONTENT_LIST_SPACING,
+  GATED_CONTENT_SPACE_ABOVE,
+  GATED_CONTENT_SPACE_BELOW,
+  GATED_CONTENT_SUBMIT_COLORS,
+  GATED_CONTENT_SUBMIT_WIDTHS,
+  REPORT_EYEBROW_COLORS,
+  REPORT_H1,
+  resolveAfterSubmit,
+  resolveOption,
+  type GatedContentProps,
+} from './gatedContent/variants';
+
+export type Props = GatedContentProps;
+
+const props = Astro.props;
+const { _key, eyebrow, heading, body, image, topImage, form, documentId, documentType } = props;
+
+const layout = resolveOption(GATED_CONTENT_LAYOUTS, cleanStega(props.layout), GATED_CONTENT_DEFAULTS.layout);
+const isStacked = layout === 'stacked';
+const hasColumns = !isStacked;
+
+// Background, alignment and widths only exist in the stacked layout.
+const background = isStacked
+  ? resolveOption(GATED_CONTENT_BACKGROUNDS, cleanStega(props.background), GATED_CONTENT_DEFAULTS.background)
+  : 'white';
+const isDark = GATED_CONTENT_BACKGROUNDS.some((option) => option.value === background && option.dark);
+const align = isStacked
+  ? resolveOption(GATED_CONTENT_ALIGNMENTS, cleanStega(props.align), GATED_CONTENT_DEFAULTS.align)
+  : 'start';
+const formWidth = isStacked
+  ? resolveOption(GATED_CONTENT_FORM_WIDTHS, cleanStega(props.formWidth), GATED_CONTENT_DEFAULTS.formWidth)
+  : 'full';
+const spaceAbove = isStacked
+  ? resolveOption(GATED_CONTENT_SPACE_ABOVE, cleanStega(props.spaceAbove), GATED_CONTENT_DEFAULTS.spaceAbove)
+  : GATED_CONTENT_DEFAULTS.spaceAbove;
+const spaceBelow = isStacked
+  ? resolveOption(GATED_CONTENT_SPACE_BELOW, cleanStega(props.spaceBelow), GATED_CONTENT_DEFAULTS.spaceBelow)
+  : 'default';
+const submitColor = resolveOption(
+  GATED_CONTENT_SUBMIT_COLORS,
+  cleanStega(props.submitColor),
+  GATED_CONTENT_DEFAULTS.submitColor,
+);
+const submitWidth = resolveOption(
+  GATED_CONTENT_SUBMIT_WIDTHS,
+  cleanStega(props.submitWidth),
+  GATED_CONTENT_DEFAULTS.submitWidth,
+);
+const eyebrowColor = resolveOption(
+  REPORT_EYEBROW_COLORS,
+  cleanStega(props.eyebrowColor),
+  GATED_CONTENT_DEFAULTS.eyebrowColor,
+);
+const h1 = resolveOption(REPORT_H1, cleanStega(props.h1), GATED_CONTENT_DEFAULTS.h1);
+const listSpacing = resolveOption(
+  GATED_CONTENT_LIST_SPACING,
+  cleanStega(props.listSpacing),
+  GATED_CONTENT_DEFAULTS.listSpacing,
+);
+const imageSize = resolveOption(
+  GATED_CONTENT_IMAGE_SIZES,
+  cleanStega(props.imageSize),
+  GATED_CONTENT_DEFAULTS.imageSize,
+);
+
+const EyebrowTag = h1 === 'eyebrow' ? 'h1' : 'p';
+const HeadingTag = h1 === 'heading' ? 'h1' : 'h2';
+const hasEyebrow = Boolean(cleanStega(eyebrow).trim());
+const hasHeading = Boolean(cleanStega(heading).trim());
+const bodyBlocks = Array.isArray(body) ? body : [];
+
+const sectionKey = cleanStega(_key);
+const idBase = stableId('gated-content', sectionKey || cleanStega(heading));
+const canEdit = Boolean(documentId && documentType && sectionKey);
+const edit = (field?: string) =>
+  createDataSanityAttrs(canEdit ? createBlockEditInfo(documentId!, documentType!, sectionKey, field) : null);
+
+const cover = hasColumns ? buildResponsiveImage(image, [480, 642, 960, 1284]) : null;
+const coverWidth = imageSize === 'natural' && cover?.width ? Math.min(cover.width, 642) : 642;
+const topBand = isStacked ? buildResponsiveImage(topImage, [672, 1312, 1968, 2624]) : null;
+const { redirectUrl, thanks } = resolveAfterSubmit(props.afterSubmit);
+const hasForm = Boolean(cleanStega(form?.portalId) && cleanStega(form?.formId));
+---
+
+<section
+  class:list={[
+    'gated-content',
+    `gated-content--${layout}`,
+    `bg-${background}`,
+    `align-${align}`,
+    `submit-${submitColor}`,
+    `submit-width-${submitWidth}`,
+    { 'is-dark': isDark, 'has-top-image': topBand, 'form-narrow': formWidth === 'narrow', 'pt-none': spaceAbove === 'none', 'pb-small': spaceBelow === 'small' },
+  ]}
+  id={resolveAnchorId(props.anchorId)}
+  aria-labelledby={hasHeading ? `${idBase}-heading` : undefined}
+  {...edit()}
+>
+  {topBand && (
+    <img
+      class="top-image"
+      src={topBand.src}
+      srcset={topBand.srcset}
+      sizes={topBand.srcset ? '(min-width: 1408px) 1312px, calc(100vw - 64px)' : undefined}
+      width={topBand.width}
+      height={topBand.height}
+      alt={cleanStega(topImage?.alt)}
+      loading="lazy"
+      decoding="async"
+      {...edit('topImage')}
+    />
+  )}
+
+  <div class="intro">
+    {(hasEyebrow || hasHeading) && (
+      <div class="heading-group">
+        {hasEyebrow && (
+          <EyebrowTag class={`eyebrow eyebrow--${eyebrowColor}`} {...edit('eyebrow')}>{eyebrow}</EyebrowTag>
+        )}
+        {hasHeading && (
+          <HeadingTag id={`${idBase}-heading`} class="heading" {...edit('heading')}>{heading}</HeadingTag>
+        )}
+      </div>
+    )}
+
+    {bodyBlocks.length > 0 && (
+      <div class:list={['body', `list-${listSpacing}`]} {...edit('body')}>
+        <PortableText value={bodyBlocks} components={{ mark: { link: PortableTextLink } }} onMissingComponent={false} />
+      </div>
+    )}
+
+    {cover && (
+      <img
+        class:list={['cover', { 'cover--natural': imageSize === 'natural' }]}
+        src={cover.src}
+        srcset={cover.srcset}
+        sizes={
+          cover.srcset
+            ? `(min-width: 1408px) ${coverWidth}px, (min-width: 768px) calc(50vw - 110px), calc(100vw - 64px)`
+            : undefined
+        }
+        width={cover.width}
+        height={cover.height}
+        alt={cleanStega(image?.alt)}
+        decoding="async"
+        {...edit('image')}
+      />
+    )}
+  </div>
+
+  {hasForm && (
+    <div class="form" {...edit('form')}>
+      <HubspotForm
+        portalId={form!.portalId!}
+        formId={form!.formId!}
+        region={form?.region}
+        formName={form?.name}
+        theme={isDark ? 'dark' : 'light'}
+        siteStyles
+        redirectUrl={redirectUrl}
+        thanks={thanks}
+      />
+    </div>
+  )}
+</section>
+
+<style>
+  .gated-content {
+    --gutter: var(--spacing-8);
+    --rem: var(--phone-rem-scale);
+
+    position: relative;
+    padding-block: var(--spacing-12);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--gutter));
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+  }
+
+  .bg-lightBlue { background-color: var(--blue-99); }
+  .bg-darkBlue { background-color: var(--blue-10); }
+  .bg-blue { background-color: var(--blue-50); }
+  .is-dark { color: var(--neutral-white); }
+
+  /* ─── Text ──────────────────────────────────────────────────────────────── */
+  .heading-group,
+  .intro {
+    display: grid;
+    gap: calc(var(--spacing-6) * var(--rem));
+  }
+
+  .eyebrow,
+  .heading {
+    margin: 0;
+    font-family: var(--font-family-brand);
+    font-weight: var(--font-weight-800);
+    letter-spacing: var(--letter-spacing-snug);
+    text-wrap: wrap;
+  }
+
+  .eyebrow {
+    font-size: calc(var(--font-size-16) * var(--rem));
+    line-height: 1.25;
+    text-transform: uppercase;
+  }
+
+  .eyebrow--red { color: var(--secondary-50); }
+  .eyebrow--purple { color: var(--iris-50); }
+  .eyebrow--violet { color: var(--iris-60); }
+  .eyebrow--brightBlue { color: var(--blue-52); }
+  .eyebrow--sky { color: var(--primary-30); }
+  .eyebrow--paleBlue { color: var(--primary-20); }
+
+  .heading {
+    color: inherit;
+    font-size: calc(2rem * var(--rem));
+    line-height: 1.25;
+  }
+
+  .body {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .body :global(p) {
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+    text-wrap: wrap;
+  }
+
+  .body :global(:is(p + p, ul + p, ol + p)) { margin-block-start: calc(var(--spacing-4) * var(--rem)); }
+
+  /* Live: a paragraph after a list sits right under it. */
+  .body.list-tight :global(:is(ul, ol) + p) { margin-block-start: 0; }
+
+  .body :global(:is(ul, ol)) {
+    margin: calc(var(--spacing-4) * var(--rem)) 0 0;
+    /* Live: 47px on phones, 50px from 768px. */
+    padding-inline-start: 47px;
+  }
+
+  .body :global(:is(ul, ol):first-child) { margin-block-start: 0; }
+  .body :global(ul) { list-style: disc; }
+  .body :global(ol) { list-style: decimal; }
+
+  .body :global(li) {
+    margin: 0;
+    padding-inline-start: var(--spacing-2);
+    font-size: calc(var(--font-size-16) * var(--rem));
+    line-height: 1.6875rem;
+  }
+
+  .body.list-loose :global(li) {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .body.list-loose :global(li + li) { margin-block-start: calc(var(--spacing-4) * var(--rem)); }
+  .body :global(strong) { font-weight: var(--font-weight-700); }
+  .body :global(a) { color: inherit; text-decoration: underline; }
+
+  .cover,
+  .top-image {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .cover--natural {
+    width: auto;
+    max-width: 100%;
+    margin-inline: auto;
+  }
+
+  .form { margin-block-start: 28px; }
+
+  /* ─── Stacked: text above a wide form ───────────────────────────────────── */
+  .gated-content--stacked .eyebrow {
+    font-size: var(--font-size-18);
+    line-height: 1.375;
+    letter-spacing: 0;
+  }
+
+  .gated-content--stacked:is(.has-top-image, .pt-none) { padding-block-start: 0; }
+  .top-image { margin-block-end: calc(var(--spacing-6) * var(--rem)); }
+  .align-center .intro { text-align: center; }
+  .align-center .body :global(:is(ul, ol)) { text-align: start; }
+
+  .form-narrow .form {
+    width: 100%;
+    max-width: 500px;
+    margin-inline: auto;
+  }
+
+  .pb-small { padding-block-end: var(--spacing-10); }
+
+  @media (min-width: 768px) {
+    .body :global(:is(ul, ol)) { padding-inline-start: 50px; }
+
+    .gated-content {
+      --gutter: var(--spacing-12);
+
+      padding-block: var(--spacing-20);
+    }
+
+    :is(.has-top-image, .pt-none) { padding-block-start: 0; }
+    .pb-small { padding-block-end: var(--spacing-10); }
+    .heading { font-size: var(--font-size-fluid-48); }
+
+    .body {
+      font-size: var(--font-size-18);
+      line-height: 1.6875rem;
+    }
+
+    .form { margin-block-start: var(--spacing-10); }
+
+    /* ─── Two columns ─────────────────────────────────────────────────────── */
+    .gated-content--split,
+    .gated-content--headingOnTop {
+      --column-gap: 28px;
+
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      /* Live pads each column by the page gutter until the full width fits. */
+      column-gap: calc(2 * var(--gutter) + var(--column-gap));
+      align-items: start;
+    }
+
+    .gated-content--split .form,
+    .gated-content--headingOnTop .form { margin-block-start: 0; }
+
+    .gated-content--split::before {
+      content: '';
+      position: absolute;
+      inset-block: var(--spacing-20);
+      inset-inline-start: calc(50% - var(--column-gap) / 2 - 1px);
+      width: 1px;
+      background-color: var(--primary-10);
+    }
+
+    .gated-content--headingOnTop .intro { display: contents; }
+
+    .gated-content--headingOnTop .heading-group {
+      grid-column: 1 / -1;
+      margin-block-end: var(--spacing-16);
+    }
+
+    .gated-content--headingOnTop .cover { grid-area: 2 / 1; }
+
+    .gated-content--headingOnTop .body {
+      grid-area: 3 / 1;
+      margin-block-start: var(--spacing-6);
+    }
+
+    .gated-content--headingOnTop .form { grid-area: 2 / 2 / span 2; }
+  }
+
+  @media (min-width: 1408px) {
+    .gated-content { --gutter: 0px; }
+    .gated-content--headingOnTop .heading-group { margin-block-end: var(--spacing-20); }
+  }
+
+  /* Phones: the cover comes before the text (it takes no focus, so tab order is unaffected). */
+  @media (max-width: 767.98px) {
+    .gated-content--headingOnTop { padding-block-start: var(--spacing-20); }
+    .gated-content--headingOnTop .cover { order: 1; }
+    .gated-content--headingOnTop .body { order: 2; }
+    .gated-content--headingOnTop .heading-group { margin-block-end: var(--spacing-6); }
+  }
+
+  /* ─── Form (HubSpot writes the markup at runtime) ───────────────────────── */
+  .form :global(form) { margin-block: 0; }
+
+  .form :global(form :is(input:not([type='checkbox'], [type='radio'], [type='submit']), select)) {
+    border-block-start: 0;
+    border-inline: 0;
+  }
+
+  .form :global(form label) {
+    font-size: calc(var(--font-size-14) * var(--rem));
+    line-height: calc(18 / 14);
+  }
+
+  .form :global(.hs-form-field) { margin-block-end: calc(var(--spacing-6) * var(--rem)); }
+  .form :global(form .hs_recaptcha) { margin-block: var(--spacing-6) var(--spacing-12); }
+  .form :global(.actions) { text-align: start; }
+  .align-center .form :global(.hs-submit) { justify-content: center; }
+
+  .form :global(form input[type='submit']) { border: 0; }
+
+  .submit-blue .form :global(form input[type='submit']) { background-color: var(--blue-50); }
+  .submit-blue .form :global(form input[type='submit']:hover) { background-color: var(--blue-37); }
+  .submit-purple .form :global(form input[type='submit']) { background-color: var(--iris-50); }
+  .submit-purple .form :global(form input[type='submit']:hover) { background-color: var(--purple-60); }
+
+  .submit-width-full .form :global(form :is(.actions, input[type='submit'])) { width: 100%; }
+
+  .form :global(form :is(input, select, textarea, a):focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  /* Live, blue section: white lines under the fields. */
+  .bg-blue .form :global(.hs-custom-form :is(input:not([type='submit']), select):not(.error)) {
+    border-block-end-color: var(--neutral-white);
+  }
+
+  @media (max-width: 767.98px) {
+    .form :global(.hs-custom-form .form-columns-2) { display: block; }
+
+    .submit-width-phones .form :global(form :is(.actions, input[type='submit'])) { width: 100%; }
+
+    .form :global(form fieldset .hs-form-field) {
+      float: none;
+      width: 100% !important; /* the shared rule sets its width with !important */
+    }
+  }
+</style>

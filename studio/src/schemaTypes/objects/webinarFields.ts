@@ -1,4 +1,4 @@
-import {defineField} from 'sanity'
+import {defineField, type FieldDefinition, type ImageRule} from 'sanity'
 import {
   FORM_BUTTON_ACTIONS,
   FORM_BUTTON_STYLES,
@@ -16,10 +16,23 @@ export function imageWithAltField(options: {
   group?: string
   hidden?: (context: {parent?: {design?: string}}) => boolean
 }) {
+  const {hidden} = options
+  const altError = (image: {asset?: unknown; alt?: string} | undefined) =>
+    image?.asset && !image.alt?.trim() ? 'Add alt text for this image' : undefined
+
   return defineField({
     ...options,
     type: 'image',
     options: {hotspot: true},
+    // A field that can be hidden is checked here, where that is known: a hidden image must not block publishing.
+    ...(hidden && {
+      validation: (Rule: ImageRule) =>
+        Rule.custom((value, context) => {
+          if (hidden({parent: context.parent as {design?: string} | undefined})) return true
+          const message = altError(value)
+          return message ? {message, path: ['alt']} : true
+        }),
+    }),
     fields: [
       defineField({
         name: 'alt',
@@ -27,10 +40,9 @@ export function imageWithAltField(options: {
         type: 'string',
         description: 'Describe the image for people who cannot see it.',
         validation: (Rule) =>
-          Rule.custom((alt, context) => {
-            const parent = context.parent as {asset?: unknown} | undefined
-            return parent?.asset && !alt?.trim() ? 'Add alt text for this image' : true
-          }),
+          Rule.custom((_alt, context) =>
+            hidden ? true : (altError(context.parent as {asset?: unknown; alt?: string} | undefined) ?? true),
+          ),
       }),
     ],
   })
@@ -50,8 +62,20 @@ export function redirectToField(description: string) {
   })
 }
 
-/** A button that opens a HubSpot form in a popup, or a link. */
-export function formButtonField({group}: {group?: string} = {}) {
+/**
+ * A button that opens a HubSpot form in a popup, or a link. The report hero
+ * passes its own colours and "after the form is sent" field, which takes the
+ * place of the redirect page and the video.
+ */
+export function formButtonField({
+  group,
+  styles = FORM_BUTTON_STYLES,
+  afterSubmit,
+}: {
+  group?: string
+  styles?: readonly {title: string; value: string}[]
+  afterSubmit?: FieldDefinition
+} = {}) {
   return defineField({
     name: 'button',
     title: 'Button',
@@ -70,7 +94,7 @@ export function formButtonField({group}: {group?: string} = {}) {
         title: 'Colour',
         type: 'string',
         options: {
-          list: toSanityList(FORM_BUTTON_STYLES),
+          list: toSanityList(styles),
           layout: 'radio',
           direction: 'horizontal',
         },
@@ -111,20 +135,25 @@ export function formButtonField({group}: {group?: string} = {}) {
             return parent?.label && parent.action !== 'link' && !value ? 'Choose a form' : true
           }),
       }),
-      {
-        ...redirectToField(
-          'e.g. "/party-parent". Empty: the message set in HubSpot shows. Not used when a video is set below.',
-        ),
-        hidden: ({parent}: {parent?: {action?: string}}) => parent?.action === 'link',
-      },
-      defineField({
-        name: 'videoId',
-        title: 'Video after the form is sent',
-        type: 'string',
-        description: 'Optional Wistia video ID, e.g. "exx4m2hvh4". Plays in a popup on the same page.',
-        hidden: ({parent}) => parent?.action === 'link',
-        validation: (Rule) => Rule.regex(/^[a-z0-9]+$/i, {name: 'Wistia video ID'}),
-      }),
+      ...(afterSubmit
+        ? [afterSubmit]
+        : [
+            {
+              ...redirectToField(
+                'e.g. "/party-parent". Empty: the message set in HubSpot shows. Not used when a video is set below.',
+              ),
+              hidden: ({parent}: {parent?: {action?: string}}) => parent?.action === 'link',
+            },
+            defineField({
+              name: 'videoId',
+              title: 'Video after the form is sent',
+              type: 'string',
+              description:
+                'Optional Wistia video ID, e.g. "exx4m2hvh4". Plays in a popup on the same page.',
+              hidden: ({parent}) => parent?.action === 'link',
+              validation: (Rule) => Rule.regex(/^[a-z0-9]+$/i, {name: 'Wistia video ID'}),
+            }),
+          ]),
     ],
   })
 }

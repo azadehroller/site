@@ -7,8 +7,8 @@ import type {
   StandaloneTwoColumnBackgroundSize,
   StandaloneTwoColumnButtonAction,
   StandaloneTwoColumnBodySize,
-  StandaloneTwoColumnButtonStyle,
-  StandaloneTwoColumnEyebrowColor,
+  StandaloneTwoColumnBodySpacing,
+  StandaloneTwoColumnFigureStyle,
   StandaloneTwoColumnHeadingLevel,
   StandaloneTwoColumnHeadingSize,
   StandaloneTwoColumnHeadingWrap,
@@ -24,6 +24,8 @@ import type {
   StandaloneTwoColumnQuotePlacement,
   StandaloneTwoColumnQuoteSize,
   StandaloneTwoColumnRowMode,
+  StandaloneTwoColumnSectionButtonStyle,
+  StandaloneTwoColumnSectionEyebrowColor,
   StandaloneTwoColumnStatPlacement,
   StandaloneTwoColumnTextColor,
   StandaloneTwoColumnTheme,
@@ -63,7 +65,7 @@ export interface StandaloneTwoColumnButtonLink {
 export interface StandaloneTwoColumnButton {
   _key?: string;
   label?: string;
-  style?: StandaloneTwoColumnButtonStyle;
+  style?: StandaloneTwoColumnSectionButtonStyle;
   /** Unset means a normal link. `wistia` opens the video in a popover. */
   action?: StandaloneTwoColumnButtonAction;
   wistiaId?: string;
@@ -103,6 +105,13 @@ export interface StandaloneTwoColumnLoopItem {
   image?: StandaloneTwoColumnImage;
 }
 
+/** One of the "Two figures": a short number with a line of text. */
+export interface StandaloneTwoColumnFigure {
+  _key?: string;
+  value?: string;
+  label?: string;
+}
+
 export interface StandaloneTwoColumnProps {
   _type?: 'standaloneTwoColumnBlock';
   _key?: string;
@@ -136,6 +145,9 @@ export interface StandaloneTwoColumnProps {
   imageButton?: StandaloneTwoColumnImageButton;
   wistiaId?: string;
   posterImage?: StandaloneTwoColumnImage;
+  /** Media type "figures": the higher number is drawn larger. */
+  figureStyle?: StandaloneTwoColumnFigureStyle;
+  figures?: StandaloneTwoColumnFigure[];
   stat?: {
     number?: string;
     label?: string;
@@ -145,7 +157,7 @@ export interface StandaloneTwoColumnProps {
   };
   eyebrow?: {
     text?: string;
-    color?: StandaloneTwoColumnEyebrowColor;
+    color?: StandaloneTwoColumnSectionEyebrowColor;
   };
   heading?: {
     text?: string;
@@ -156,6 +168,8 @@ export interface StandaloneTwoColumnProps {
   };
   body?: PortableTextBlock[];
   bodySize?: StandaloneTwoColumnBodySize;
+  /** Live report-page line and list spacing. Unset keeps the usual spacing. */
+  bodySpacing?: StandaloneTwoColumnBodySpacing;
   quote?: {
     quoteText?: string;
     quoterName?: string;
@@ -205,11 +219,14 @@ export type StandaloneTwoColumnRow = Pick<
   | 'imageButton'
   | 'wistiaId'
   | 'posterImage'
+  | 'figureStyle'
+  | 'figures'
   | 'stat'
   | 'eyebrow'
   | 'heading'
   | 'body'
   | 'bodySize'
+  | 'bodySpacing'
   | 'quote'
   | 'textInset'
   | 'buttons'

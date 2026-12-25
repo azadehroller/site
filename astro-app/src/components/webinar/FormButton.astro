@@ -7,10 +7,11 @@ import Button from '@components/foundation/Button.astro';
 import { sitePath, toSiteRelativeHref } from '@utils/host';
 import { cleanStega } from '@utils/stega';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import { resolveAfterSubmit } from '../gatedContent/variants';
 import FormDialog from './FormDialog.astro';
 import {
   FORM_BUTTON_ACTIONS,
-  FORM_BUTTON_STYLES,
+  FORM_BUTTON_ALL_STYLES,
   WEBINAR_DEFAULTS,
   resolveOption,
   type FormButton,
@@ -29,10 +30,12 @@ const { button, dialogId, editInfo = null, floatingOnPhones = false } = Astro.pr
 
 const label = cleanStega(button?.label).trim();
 const action = resolveOption(FORM_BUTTON_ACTIONS, cleanStega(button?.action), WEBINAR_DEFAULTS.buttonAction);
-const tone = resolveOption(FORM_BUTTON_STYLES, cleanStega(button?.style), WEBINAR_DEFAULTS.buttonStyle);
+const tone = resolveOption(FORM_BUTTON_ALL_STYLES, cleanStega(button?.style), WEBINAR_DEFAULTS.buttonStyle);
 const portalId = cleanStega(button?.form?.portalId);
 const formId = cleanStega(button?.form?.formId);
 const opensForm = action === 'form' && Boolean(portalId && formId);
+// Only the report blocks set this; the webinar buttons use redirectTo and videoId.
+const afterSubmit = resolveAfterSubmit(button?.afterSubmit);
 const href = action === 'link' ? toSiteRelativeHref(cleanStega(button?.href)) : undefined;
 ---
 
@@ -55,8 +58,9 @@ const href = action === 'link' ? toSiteRelativeHref(cleanStega(button?.href)) : 
     formId={formId}
     region={cleanStega(button?.form?.region) || undefined}
     formName={cleanStega(button?.form?.name) || undefined}
-    redirectTo={sitePath(cleanStega(button?.redirectTo))}
+    redirectTo={afterSubmit.redirectUrl ?? sitePath(cleanStega(button?.redirectTo))}
     videoId={cleanStega(button?.videoId) || undefined}
+    thanks={afterSubmit.thanks}
     floatingOnPhones={floatingOnPhones}
   />
 )}

@@ -13,6 +13,9 @@ import type { CardGridProps } from "../components/cardGrid/variants";
 import type { StandaloneOneColumnProps } from "../components/standaloneOneColumn/variants";
 import type { ComparisonListProps } from "../components/comparisonList/variants";
 import type { LegalNoticeProps } from "../components/legalNotice/variants";
+import type { GatedContentProps } from "../components/gatedContent/variants";
+import type { ImageBandProps } from "../components/imageBand/variants";
+import type { ReportHeroProps } from "../components/reportHero/variants";
 import type { FormSectionProps, PeopleBlockProps, WebinarHeroProps } from "../components/webinar/variants";
 import type {
   LaunchFeatureProps,
@@ -558,7 +561,7 @@ export interface Divider {
   _type: "divider";
   _key?: string;
   showDivider?: boolean;
-  dividerType?: 'tall' | 'short';
+  dividerType?: 'tall' | 'short' | 'line';
   background?: 'light' | 'dark';
   darkBackgroundColor?: string;
 }
@@ -985,6 +988,17 @@ export interface WebinarPage extends SEOFields {
   title?: string;
   slug: Slug;
   sections?: (WebinarHeroBlock | PeopleBlock | FormSectionBlock | StandaloneTwoColumnBlock | StandaloneOneColumnBlock)[];
+  headerTheme?: HeaderTheme;
+  announcementBar?: AnnouncementBarSettings;
+}
+
+/** Report, ebook or guide page, at the root ("/2025-benchmark-report"). */
+export interface ReportPage extends SEOFields {
+  _type: "reportPage";
+  _id: string;
+  title?: string;
+  slug: Slug;
+  sections?: (ReportHeroBlock | GatedContentBlock | ImageBandBlock | BenefitListBlock | Divider | StandaloneTwoColumnBlock | StandaloneOneColumnBlock)[];
   headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1618,6 +1632,24 @@ export interface PeopleBlock
 export interface FormSectionBlock
   extends Omit<FormSectionProps, '_type' | 'documentId' | 'documentType'> {
   _type: 'formSectionBlock';
+}
+
+/** Report pages: centred intro with a button, a picture or moving cards. */
+export interface ReportHeroBlock
+  extends Omit<ReportHeroProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'reportHeroBlock';
+}
+
+/** Report pages: text about a report and the HubSpot form that unlocks it. */
+export interface GatedContentBlock
+  extends Omit<GatedContentProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'gatedContentBlock';
+}
+
+/** Report pages: one picture from edge to edge. */
+export interface ImageBandBlock
+  extends Omit<ImageBandProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'imageBandBlock';
 }
 
 /** Product launch pages: large title, two light lines, text and a video. */

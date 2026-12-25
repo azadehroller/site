@@ -1,0 +1,817 @@
+---
+/**
+ * Report Hero
+ * Centred intro of the long report pages: eyebrow, heading, text and a button
+ * that jumps to the form (or opens it in a popup), on one of live's six
+ * backgrounds. Optional picture under the button, or a moving row of cards.
+ *
+ * All motion is CSS and off for reduced motion. The endless card row stops on
+ * hover and with a Pause button that shows on keyboard focus (live has none).
+ */
+import { PortableText } from 'astro-portabletext';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import { stableId } from '@utils/stableId';
+import { cleanStega } from '@utils/stega';
+import { createBlockEditInfo, createDataSanityAttrs } from '@utils/visualEditing';
+import FormButton from './webinar/FormButton.astro';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import {
+  REPORT_EYEBROW_COLORS,
+  REPORT_H1,
+  REPORT_HERO_BACKGROUNDS,
+  REPORT_HERO_CARD,
+  REPORT_HERO_DEFAULTS,
+  REPORT_HERO_HEADING_SIZES,
+  REPORT_HERO_IMAGE_POSITIONS,
+  REPORT_HERO_LIMITS,
+  resolveOption,
+  type ReportHeroProps,
+} from './reportHero/variants';
+
+export type Props = ReportHeroProps;
+
+const props = Astro.props;
+const { _key, eyebrow, heading, body, image, backgroundImage, documentId, documentType } = props;
+const button = props.button ?? undefined;
+
+const background = resolveOption(
+  REPORT_HERO_BACKGROUNDS,
+  cleanStega(props.background),
+  REPORT_HERO_DEFAULTS.background,
+);
+const isDark = REPORT_HERO_BACKGROUNDS.some((option) => option.value === background && option.dark);
+const hasOrbs = background === 'risingGlow' || background === 'cardsGlow';
+const headingSize = resolveOption(
+  REPORT_HERO_HEADING_SIZES,
+  cleanStega(props.headingSize),
+  REPORT_HERO_DEFAULTS.headingSize,
+);
+const eyebrowColor = resolveOption(
+  REPORT_EYEBROW_COLORS,
+  cleanStega(props.eyebrowColor),
+  REPORT_HERO_DEFAULTS.eyebrowColor,
+);
+const h1 = resolveOption(REPORT_H1, cleanStega(props.h1), REPORT_HERO_DEFAULTS.h1);
+const imagePosition = resolveOption(
+  REPORT_HERO_IMAGE_POSITIONS,
+  cleanStega(props.imagePosition),
+  REPORT_HERO_DEFAULTS.imagePosition,
+);
+
+const EyebrowTag = h1 === 'eyebrow' ? 'h1' : 'p';
+const HeadingTag = h1 === 'heading' ? 'h1' : 'h2';
+const hasEyebrow = Boolean(cleanStega(eyebrow).trim());
+const hasHeading = Boolean(cleanStega(heading).trim());
+const bodyBlocks = Array.isArray(body) ? body : [];
+const hasButton = Boolean(cleanStega(button?.label).trim());
+
+const picture = buildResponsiveImage(image ?? undefined, [672, 1312, 1968, 2624]);
+const backdrop =
+  background === 'white' || background === 'darkBlue'
+    ? buildResponsiveImage(backgroundImage ?? undefined, [768, 1440, 1920, 2880])
+    : null;
+
+// ─── Card row ───────────────────────────────────────────────────────────────
+const { width: cardWidth, height: cardHeight, gap: cardGap } = REPORT_HERO_CARD;
+const cards =
+  background === 'cardsGlow'
+    ? (props.cards ?? []).slice(0, REPORT_HERO_LIMITS.cardsMax).flatMap((card) => {
+        const source = buildResponsiveImage(card, [cardWidth, cardWidth * 2]);
+        return source ? [{ ...source, alt: cleanStega(card.alt) }] : [];
+      })
+    : [];
+// Enough copies to fill a 3840px screen while one set scrolls out.
+const copies = cards.length > 0 ? 1 + Math.ceil(3840 / (cards.length * (cardWidth + cardGap))) : 0;
+// Cards rise and fall in a wave of about four cards; whole waves per loop keep the loop seamless.
+const cardsPerWave = cards.length / Math.max(1, Math.round(cards.length / 4));
+
+const sectionKey = cleanStega(_key);
+const idBase = stableId('report-hero', sectionKey || cleanStega(heading));
+const editInfo = (field?: string) =>
+  documentId && documentType && sectionKey ? createBlockEditInfo(documentId, documentType, sectionKey, field) : null;
+const edit = (field?: string) => createDataSanityAttrs(editInfo(field));
+---
+
+<section
+  class:list={[
+    'report-hero',
+    `bg-${background}`,
+    `heading-${headingSize}`,
+    { 'is-dark': isDark, 'image-flush': picture && imagePosition === 'flush', 'has-cards': cards.length > 0 },
+  ]}
+  aria-labelledby={hasHeading ? `${idBase}-heading` : undefined}
+  {...edit()}
+>
+  {backdrop && (
+    <img
+      class="backdrop"
+      src={backdrop.src}
+      srcset={backdrop.srcset}
+      sizes={backdrop.srcset ? '100vw' : undefined}
+      width={backdrop.width}
+      height={backdrop.height}
+      alt=""
+      fetchpriority="high"
+      {...edit('backgroundImage')}
+    />
+  )}
+
+  {hasOrbs && (
+    <div class="glow" aria-hidden="true">
+      <span class="orb orb-1"></span>
+      <span class="orb orb-2"></span>
+      <span class="orb orb-3"></span>
+    </div>
+  )}
+
+  <div class="inner">
+    <div class="copy">
+      {hasEyebrow && (
+        <EyebrowTag class={`eyebrow eyebrow--${eyebrowColor}`} {...edit('eyebrow')}>{eyebrow}</EyebrowTag>
+      )}
+      {hasHeading && (
+        <HeadingTag id={`${idBase}-heading`} class="heading" {...edit('heading')}>{heading}</HeadingTag>
+      )}
+      {bodyBlocks.length > 0 && (
+        <div class="body" {...edit('body')}>
+          <PortableText value={bodyBlocks} components={{ mark: { link: PortableTextLink } }} onMissingComponent={false} />
+        </div>
+      )}
+    </div>
+
+    {hasButton && (
+      <div class="action">
+        <FormButton button={button} dialogId={`${idBase}-form`} editInfo={editInfo('button')} />
+      </div>
+    )}
+
+    {picture && (
+      <img
+        class="picture"
+        src={picture.src}
+        srcset={picture.srcset}
+        sizes={picture.srcset ? '(min-width: 1408px) 1312px, calc(100vw - 64px)' : undefined}
+        width={picture.width}
+        height={picture.height}
+        alt={cleanStega(image?.alt)}
+        {...edit('image')}
+      />
+    )}
+  </div>
+
+  {cards.length > 0 && (
+    <div
+      class="cards"
+      style={`--card-count: ${cards.length}; --cards-per-wave: ${cardsPerWave}`}
+      data-report-cards
+      {...edit('cards')}
+    >
+      <button class="pause" type="button" data-report-cards-pause hidden>
+        Pause moving pictures
+      </button>
+      <button class="arrow arrow--prev" type="button" aria-label="Previous cards" data-report-cards-step="-1" hidden>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M14.5 6.5L9 12l5.5 5.5" /></svg>
+      </button>
+      <button class="arrow arrow--next" type="button" aria-label="Next cards" data-report-cards-step="1" hidden>
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M9.5 6.5L15 12l-5.5 5.5" /></svg>
+      </button>
+      <div class="viewport" role="group" aria-label="Pictures from the report" tabindex="0">
+        <div class="track">
+          {Array.from({ length: copies }, (_, copy) => (
+            <ul class:list={['set', { repeat: copy > 0 }]} role="list" aria-hidden={copy > 0 ? 'true' : undefined}>
+              {cards.map((card, index) => (
+                <li class="card" style={`--wave-offset: ${(index % cardsPerWave) - cardsPerWave}`}>
+                  <img
+                    src={card.src}
+                    srcset={card.srcset}
+                    sizes={card.srcset ? `${cardWidth}px` : undefined}
+                    width={cardWidth}
+                    height={cardHeight}
+                    alt={copy > 0 ? '' : card.alt}
+                    decoding="async"
+                  />
+                </li>
+              ))}
+            </ul>
+          ))}
+        </div>
+      </div>
+    </div>
+  )}
+</section>
+
+<script>
+  /** After an arrow the row rests this long, then moves on (live: 2.5s). */
+  const HOLD_MS = 2500;
+  /** Speed of the slide after an arrow: the smaller, the faster (live: 0.18s). */
+  const EASE_MS = 180;
+  /** Same condition as `.viewport { overflow: hidden }` below. */
+  const selfMoving = matchMedia('(prefers-reduced-motion: no-preference) and (min-width: 768px)');
+
+  /**
+   * Moves the row by one card per call. The row is a CSS animation, so a step is
+   * a jump in time, eased over a few frames; the up-and-down wave stays in step.
+   */
+  function createStepper(row: HTMLElement): (direction: number) => void {
+    const viewport = row.querySelector<HTMLElement>('.viewport');
+    const track = row.querySelector<HTMLElement>('.track');
+    let pending = 0;
+    let last = 0;
+    let frameId = 0;
+    let holdTimer = 0;
+
+    const shift = (ms: number) => {
+      for (const animation of track?.getAnimations({ subtree: true }) ?? []) {
+        if (typeof animation.currentTime === 'number') animation.currentTime += ms;
+      }
+    };
+
+    const frame = (now: number) => {
+      const eased = pending * (1 - Math.exp(-Math.min(now - last, 64) / EASE_MS));
+      const step = Math.abs(pending - eased) < 8 ? pending : eased;
+      last = now;
+      pending -= step;
+      shift(step);
+      frameId = pending === 0 ? 0 : requestAnimationFrame(frame);
+    };
+
+    return (direction) => {
+      if (!viewport || !track) return;
+
+      // Reduced motion: nothing moves by itself, the row is a plain scroller.
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        const card = track.querySelector<HTMLElement>('.card');
+        const next = card?.nextElementSibling;
+        if (card && next instanceof HTMLElement) {
+          viewport.scrollBy({ left: direction * (next.offsetLeft - card.offsetLeft) });
+        }
+        return;
+      }
+
+      const scroll = track.getAnimations()[0];
+      const loopMs = Number(scroll?.effect?.getTiming().duration);
+      const cardMs = loopMs / track.querySelectorAll('.set:first-child .card').length;
+      if (!scroll || !Number.isFinite(cardMs)) return;
+
+      // Going back must not run past the start of the animation. One loop is a
+      // whole number of waves too, so nothing jumps.
+      if (Number(scroll.currentTime) + pending + direction * cardMs < 0) shift(loopMs);
+
+      row.toggleAttribute('data-holding', true);
+      clearTimeout(holdTimer);
+      holdTimer = window.setTimeout(() => row.removeAttribute('data-holding'), HOLD_MS);
+
+      pending += direction * cardMs;
+      if (!frameId) {
+        last = performance.now();
+        frameId = requestAnimationFrame(frame);
+      }
+    };
+  }
+
+  /** Arrows and pause button of the card row. Without JS they stay hidden. */
+  function setupCardRows(): void {
+    for (const row of document.querySelectorAll<HTMLElement>('[data-report-cards]:not([data-ready])')) {
+      row.toggleAttribute('data-ready', true);
+
+      const pause = row.querySelector<HTMLButtonElement>('[data-report-cards-pause]');
+      if (pause) {
+        pause.hidden = false;
+        pause.addEventListener('click', () => {
+          const paused = row.toggleAttribute('data-paused');
+          pause.textContent = paused ? 'Play moving pictures' : 'Pause moving pictures';
+        });
+      }
+
+      // Where the row moves by itself from 768px it cannot be scrolled: no tab stop then.
+      const viewport = row.querySelector<HTMLElement>('.viewport');
+      const syncTabStop = () => {
+        if (viewport) viewport.tabIndex = selfMoving.matches ? -1 : 0;
+      };
+      syncTabStop();
+      selfMoving.addEventListener('change', syncTabStop);
+
+      const step = createStepper(row);
+      for (const arrow of row.querySelectorAll<HTMLButtonElement>('[data-report-cards-step]')) {
+        arrow.hidden = false;
+        arrow.addEventListener('click', () => step(Number(arrow.dataset.reportCardsStep)));
+      }
+    }
+  }
+
+  setupCardRows();
+  document.addEventListener('astro:page-load', setupCardRows);
+</script>
+
+<style>
+  /* Values are live's, measured at 390, 768 and 1440. */
+  .report-hero {
+    --gutter: var(--spacing-8);
+    --rem: var(--phone-rem-scale);
+    --pad-start: var(--spacing-12);
+    --pad-end: var(--spacing-12);
+    --action-gap: var(--spacing-12);
+    --copy-gap: calc(var(--spacing-6) * var(--rem));
+
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block: var(--pad-start) var(--pad-end);
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+    text-align: center;
+  }
+
+  .is-dark {
+    background-color: var(--blue-10);
+    color: var(--neutral-white);
+  }
+
+  .inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--gutter));
+  }
+
+  .copy {
+    display: grid;
+    gap: var(--copy-gap);
+    width: 100%;
+  }
+
+  .eyebrow,
+  .heading {
+    margin: 0;
+    font-family: var(--font-family-brand);
+    font-weight: var(--font-weight-800);
+    overflow-wrap: break-word;
+  }
+
+  .eyebrow {
+    text-wrap: wrap;
+    font-size: var(--font-size-18);
+    line-height: 1.375;
+    text-transform: uppercase;
+  }
+
+  .eyebrow--red { color: var(--secondary-50); }
+  .eyebrow--purple { color: var(--iris-50); }
+  .eyebrow--violet { color: var(--iris-60); }
+  .eyebrow--brightBlue { color: var(--blue-52); }
+  .eyebrow--sky { color: var(--primary-30); }
+  .eyebrow--paleBlue { color: var(--primary-20); }
+
+  .heading {
+    color: inherit;
+    font-size: 40px;
+    line-height: 1.25;
+    letter-spacing: var(--letter-spacing-snug);
+    text-wrap: wrap;
+  }
+
+  .heading-small .heading { font-size: calc(2rem * var(--rem)); }
+  .heading-medium .heading { text-wrap: balance; }
+  .heading-large .heading { font-size: calc(2.5rem * var(--rem)); }
+
+  .heading-large .eyebrow {
+    font-size: calc(var(--font-size-16) * var(--rem));
+    line-height: 1.25;
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .body {
+    display: grid;
+    gap: calc(var(--spacing-4) * var(--rem));
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  /* The site-wide paragraph rule sets its own size. */
+  .body :global(p) {
+    text-wrap: wrap;
+    margin: 0;
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+  }
+
+  .body :global(strong) { font-weight: var(--font-weight-700); }
+
+  .action {
+    width: 100%;
+    margin-block-start: var(--action-gap);
+  }
+
+  .picture {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-block-start: 28px;
+  }
+
+  .image-flush { --pad-end: 0px; }
+  .image-flush .picture { margin-block-start: 75px; }
+
+  .backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* ─── Backgrounds ───────────────────────────────────────────────────────── */
+  .bg-navyGradient { background-image: linear-gradient(180deg, var(--blue-10), var(--primary-50)); }
+
+  .bg-darkBlue {
+    --pad-start: 60px;
+    --pad-end: 166px;
+  }
+
+  .bg-darkBlue .body { margin-block-start: var(--spacing-4); }
+
+  .bg-darkBlue .backdrop {
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+
+  .bg-blueGlow {
+    background-image:
+      linear-gradient(var(--blue-10), rgb(9 96 246 / 28%) 69%),
+      radial-gradient(at 100% 100%, rgb(9 96 246 / 34%), rgb(9 96 246 / 0%) 70%),
+      linear-gradient(var(--blue-10) 9%, rgb(147 186 255 / 0%)),
+      radial-gradient(at 0% 0%, var(--blue-50), rgb(9 96 246 / 8%)),
+      linear-gradient(var(--blue-50), rgb(147 186 255 / 0%) 70%, rgb(147 186 255 / 59%)),
+      url('/images/report/report-smoke-still.webp');
+    background-size: auto, auto, auto, auto, auto, cover;
+  }
+
+  @media (max-width: 639.98px) {
+    .action :global(.btn) { width: 100%; }
+  }
+
+  @media (min-width: 768px) {
+    .report-hero {
+      --gutter: var(--spacing-12);
+      --pad-start: var(--spacing-20);
+      --pad-end: var(--spacing-20);
+      --action-gap: 56px;
+    }
+
+    .heading,
+    .heading-small .heading { font-size: var(--font-size-48); }
+    .heading-large .heading { font-size: clamp(2rem, 4vw, 3.6rem); }
+
+    .heading-xLarge .heading {
+      font-size: var(--font-size-64);
+      line-height: 1.125;
+    }
+
+    .heading-large .eyebrow { line-height: 1.12; }
+
+    .body {
+      font-size: var(--font-size-18);
+      line-height: 1.6875rem;
+    }
+
+    .picture { margin-block-start: var(--spacing-10); }
+    .image-flush { --pad-end: 0px; }
+    .image-flush .picture { margin-block-start: var(--spacing-20); }
+
+    .bg-darkBlue {
+      --pad-start: 60px;
+      --pad-end: 166px;
+    }
+  }
+
+  @media (min-width: 1408px) {
+    .report-hero { --gutter: 0px; }
+  }
+
+  /* ─── Glow made of three circles ────────────────────────────────────────── */
+  .glow {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+  }
+
+  .orb {
+    position: absolute;
+    inset-inline-start: 50%;
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+  }
+
+  /* Fine grain over the glow, under the text; it also darkens the glow a little. */
+  :is(.bg-risingGlow, .bg-cardsGlow)::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: url('/images/report/grain.svg');
+    mask-image: linear-gradient(transparent, #000 15%);
+    opacity: 0.25;
+    pointer-events: none;
+  }
+
+  .bg-risingGlow,
+  .bg-cardsGlow {
+    --action-gap: var(--spacing-8);
+    --copy-gap: var(--spacing-6);
+  }
+
+  .bg-risingGlow .eyebrow,
+  .bg-cardsGlow .eyebrow { line-height: 1.5; }
+
+  .bg-risingGlow .body,
+  .bg-cardsGlow .body { line-height: 1.6875rem; }
+
+  /* Live blurs plain discs with an SVG filter. The same soft edge as gradient
+     stops costs nothing to animate: the box is 3 blurs wider on each side. */
+  .bg-risingGlow .orb {
+    --box: calc(var(--orb-size) + 6 * var(--blur));
+
+    top: 568px;
+    width: var(--box);
+    height: var(--box);
+    background: radial-gradient(
+      circle closest-side,
+      var(--orb) calc(100% - 6 * var(--blur)),
+      color-mix(in srgb, var(--orb) 98%, transparent) calc(100% - 5 * var(--blur)),
+      color-mix(in srgb, var(--orb) 93%, transparent) calc(100% - 4.5 * var(--blur)),
+      color-mix(in srgb, var(--orb) 84%, transparent) calc(100% - 4 * var(--blur)),
+      color-mix(in srgb, var(--orb) 69%, transparent) calc(100% - 3.5 * var(--blur)),
+      color-mix(in srgb, var(--orb) 50%, transparent) calc(100% - 3 * var(--blur)),
+      color-mix(in srgb, var(--orb) 31%, transparent) calc(100% - 2.5 * var(--blur)),
+      color-mix(in srgb, var(--orb) 16%, transparent) calc(100% - 2 * var(--blur)),
+      color-mix(in srgb, var(--orb) 7%, transparent) calc(100% - 1.5 * var(--blur)),
+      color-mix(in srgb, var(--orb) 2%, transparent) calc(100% - 1 * var(--blur)),
+      transparent
+    );
+  }
+
+  .bg-risingGlow .orb-1 { --orb: var(--blue-50); --orb-size: 1040px; --blur: 70px; }
+  .bg-risingGlow .orb-2 { --orb: #c8bbff; --orb-size: 882px; --blur: 80px; }
+  .bg-risingGlow .orb-3 { --orb: var(--iris-50); --orb-size: 726px; --blur: 80px; }
+
+  @media (max-width: 767.98px) {
+    .bg-risingGlow .body { text-align: start; }
+
+    /* Live, 2027 on phones: one gradient instead of the circles. */
+    .bg-cardsGlow { background-image: radial-gradient(152.4% 127.1% at 50% 0, rgb(9 96 246 / 0%) 31.25%, var(--blue-50) 79.8%); }
+    .bg-cardsGlow .glow { display: none; }
+  }
+
+  @media (min-width: 768px) {
+    .bg-risingGlow,
+    .bg-cardsGlow { --action-gap: var(--spacing-12); }
+
+    .bg-risingGlow {
+      --pad-end: 0px;
+
+      display: grid;
+      align-items: center;
+      min-height: 751px;
+    }
+
+    .bg-risingGlow .orb { top: min(2100px, 145.833vw); }
+    .bg-risingGlow .orb-1 { --orb-size: min(3840px, 266.667vw); }
+    .bg-risingGlow .orb-2 { --orb-size: min(3264px, 226.667vw); }
+    .bg-risingGlow .orb-3 { --orb-size: min(2688px, 186.667vw); }
+  }
+
+  .bg-cardsGlow .orb {
+    top: -1820px;
+    width: var(--orb-size);
+    height: var(--orb-size);
+    background: radial-gradient(
+      circle closest-side,
+      var(--orb) 88%,
+      color-mix(in srgb, var(--orb) 90%, transparent) 90.4%,
+      color-mix(in srgb, var(--orb) 65%, transparent) 92.8%,
+      color-mix(in srgb, var(--orb) 35%, transparent) 95.2%,
+      color-mix(in srgb, var(--orb) 10%, transparent) 97.6%,
+      transparent
+    );
+  }
+
+  .bg-cardsGlow .orb-1 { --orb: var(--blue-52); --orb-size: 6340px; }
+  .bg-cardsGlow .orb-2 { --orb: var(--blue-50); --orb-size: 5600px; }
+  .bg-cardsGlow .orb-3 { --orb: var(--blue-10); --orb-size: 5000px; }
+
+  /* ─── Card row ──────────────────────────────────────────────────────────── */
+  .has-cards { --pad-end: 0px; }
+
+  .cards {
+    --card-step: 336px;
+    --card-time: 8s; /* live: 42px a second on phones, 60px from 768px */
+    --loop: calc(var(--card-count) * var(--card-time));
+
+    /* The moving row is wider than the page: never let it set the page width. */
+    contain: inline-size;
+    position: relative;
+    margin-block-start: var(--spacing-16);
+  }
+
+  .viewport {
+    height: 300px;
+    overflow: auto hidden;
+    scrollbar-width: none;
+  }
+
+  /* Inset: the row runs from edge to edge. */
+  .viewport:focus-visible {
+    outline: 2px solid var(--neutral-white);
+    outline-offset: -2px;
+  }
+
+  .track {
+    display: flex;
+    width: max-content;
+  }
+
+  .set {
+    display: flex;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .card {
+    flex: none;
+    margin: 0;
+    margin-inline-end: var(--spacing-8);
+  }
+
+  .card img {
+    display: block;
+    width: 304px;
+    height: 340px;
+    border-radius: 24px;
+    object-fit: cover;
+  }
+
+  .pause {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: var(--spacing-4);
+    inset-inline-start: 50%;
+    padding: var(--spacing-2) var(--spacing-4);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--neutral-white);
+    color: var(--blue-10);
+    font: var(--font-weight-600) var(--font-size-16) / var(--line-height-24) var(--font-family-brand);
+    transform: translateX(-50%);
+    cursor: pointer;
+  }
+
+  .pause:focus-visible {
+    outline: 2px solid var(--blue-10);
+    outline-offset: -4px;
+  }
+
+  /* Live has no pause control: it only shows for keyboard users. */
+  .pause:not(:focus-visible) {
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* Phones swipe the row instead. */
+  .arrow { display: none; }
+
+  @media (min-width: 768px) {
+    .cards {
+      --card-time: 5.6s;
+
+      margin-block-start: var(--spacing-12);
+    }
+
+    .arrow:not([hidden]) {
+      position: absolute;
+      z-index: 1;
+      inset-block-start: 130px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--spacing-10);
+      height: var(--spacing-10);
+      padding: 0;
+      border: 1px solid var(--neutral-white);
+      border-radius: var(--radius-pill);
+      background-color: transparent;
+      cursor: pointer;
+      transition: background-color 0.2s;
+    }
+
+    .arrow--prev { inset-inline-start: var(--spacing-8); }
+    .arrow--next { inset-inline-end: var(--spacing-8); }
+    .arrow:hover { background-color: rgb(255 255 255 / 14%); }
+
+    .arrow:focus-visible {
+      outline: 2px solid var(--neutral-white);
+      outline-offset: 2px;
+    }
+
+    .arrow path {
+      fill: none;
+      stroke: var(--neutral-white);
+      stroke-width: 1.75;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .viewport {
+      mask-image: linear-gradient(90deg, transparent 3%, rgb(0 0 0 / 22%) 5.1%, rgb(0 0 0 / 65%) 7.2%, #000 10%, #000 90%, rgb(0 0 0 / 65%) 92.8%, rgb(0 0 0 / 22%) 94.9%, transparent 97%);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .set.repeat,
+    .pause { display: none; }
+  }
+
+  /* ─── Motion ────────────────────────────────────────────────────────────── */
+  @media (prefers-reduced-motion: no-preference) {
+    .bg-blueGlow {
+      background-image:
+        linear-gradient(var(--blue-10), rgb(9 96 246 / 28%) 69%),
+        radial-gradient(at 100% 100%, rgb(9 96 246 / 34%), rgb(9 96 246 / 0%) 70%),
+        linear-gradient(var(--blue-10) 9%, rgb(147 186 255 / 0%)),
+        radial-gradient(at 0% 0%, var(--blue-50), rgb(9 96 246 / 8%)),
+        linear-gradient(var(--blue-50), rgb(147 186 255 / 0%) 70%, rgb(147 186 255 / 59%)),
+        url('/images/report/report-smoke.webp');
+    }
+
+    .bg-risingGlow .orb {
+      animation:
+        orb-grow var(--grow) cubic-bezier(0.22, 1, 0.36, 1) var(--grow-delay) backwards,
+        orb-breathe 4.3s ease-in-out 3.5s infinite;
+    }
+
+    .bg-risingGlow .orb-1 { --grow: 2.6s; --grow-delay: 0.1s; --breath: 0.98; }
+    .bg-risingGlow .orb-2 { --grow: 3s; --grow-delay: 0.3s; --breath: 0.96; }
+    .bg-risingGlow .orb-3 { --grow: 2.8s; --grow-delay: 0.5s; --breath: 0.96; }
+
+    .bg-cardsGlow .orb { animation: orb-breathe 4.3s ease-in-out var(--breath-delay, 0s) infinite both; }
+    .bg-cardsGlow .orb-1 { --breath: 0.98; }
+    .bg-cardsGlow .orb-2 { --breath: 0.97; --breath-delay: 0.4s; }
+    .bg-cardsGlow .orb-3 { --breath: 0.952; --breath-delay: 0.8s; }
+
+    /* Live fades the text in line by line, then the cards. */
+    :is(.bg-risingGlow, .bg-cardsGlow) :is(.eyebrow, .heading, .body, .action) {
+      animation: text-in 0.5s ease-out 0.9s backwards;
+    }
+
+    :is(.bg-risingGlow, .bg-cardsGlow) .heading { animation-delay: 1.05s; }
+    :is(.bg-risingGlow, .bg-cardsGlow) .body { animation-delay: 1.2s; }
+    :is(.bg-risingGlow, .bg-cardsGlow) .action { animation-delay: 1.35s; }
+    .viewport { animation: text-in 1s ease-out 2.2s backwards; }
+    .arrow { animation: arrow-in 1s ease-out 2.2s backwards; }
+
+    .track { animation: cards-scroll var(--loop) linear infinite; }
+
+    .viewport:hover .track,
+    .viewport:hover .card,
+    .cards[data-holding] .track,
+    .cards[data-holding] .card,
+    .cards[data-paused] .track,
+    .cards[data-paused] .card { animation-play-state: paused; }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    .viewport { overflow: hidden; }
+    .card { animation: card-wave calc(var(--cards-per-wave) / 2 * var(--card-time)) linear calc(var(--wave-offset) * var(--card-time)) infinite alternate; }
+  }
+
+  @keyframes text-in {
+    from { opacity: 0; transform: translateY(40px); }
+  }
+
+  @keyframes arrow-in {
+    from { opacity: 0; }
+  }
+
+  @keyframes orb-grow {
+    from { opacity: 0; transform: translate(-50%, -50%) scale(0); }
+    15% { opacity: 0.6; }
+  }
+
+  @keyframes orb-breathe {
+    0%, 100% { transform: translate(-50%, -50%); }
+    50% { transform: translate(-50%, -50%) scale(var(--breath)); }
+  }
+
+  @keyframes cards-scroll {
+    to { transform: translateX(calc(-1 * var(--card-count) * var(--card-step))); }
+  }
+
+  @keyframes card-wave {
+    to { transform: translateY(64px); }
+  }
+</style>

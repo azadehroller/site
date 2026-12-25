@@ -3,13 +3,16 @@
  * HubSpot form in a popup, opened by any `[data-form-dialog="<id>"]` button.
  * After the form is sent it goes to `redirectTo`, or plays `videoId` in a
  * second popup (live /from-airport-bowl-to-mega-city-webinar); the button then
- * opens the video directly until the page is left.
+ * opens the video directly until the page is left. `thanks` replaces the form
+ * with a message instead (live /chatgpt-ebook).
  *
  * Native <dialog>: Escape, focus containment and focus return come with it.
  * The form is created on the first open. Same rule as HubspotForm: production
  * hosts only, a placeholder elsewhere, so tests never reach the CRM.
  */
 import { isProductionHost } from '@utils/host';
+import ThanksMessageTemplate from '../gatedContent/ThanksMessage.astro';
+import type { ThanksMessage } from '../gatedContent/variants';
 import '../blocks/hubspot-form.css';
 
 interface Props {
@@ -19,12 +22,15 @@ interface Props {
   formId: string;
   region?: string;
   formName?: string;
+  /** A site path, or an http(s) URL checked by `resolveAfterSubmit`. */
   redirectTo?: string;
   videoId?: string;
+  /** Shown in place of the form when there is no video and no redirect. */
+  thanks?: ThanksMessage;
   floatingOnPhones?: boolean;
 }
 
-const { id, label, portalId, formId, region = 'na1', formName, redirectTo, videoId, floatingOnPhones } = Astro.props;
+const { id, label, portalId, formId, region = 'na1', formName, redirectTo, videoId, thanks, floatingOnPhones } = Astro.props;
 const isProdHost = isProductionHost(Astro.url.hostname);
 ---
 
@@ -49,6 +55,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
       {isProdHost ? (
         <>
           <div data-form-target></div>
+          {thanks && <ThanksMessageTemplate message={thanks} />}
           <p class="form-error" role="alert" data-form-error></p>
         </>
       ) : (
@@ -145,6 +152,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
     if (!target || !portalId || !formId) return;
     // An ad blocker can stop HubSpot's script: say so instead of staying empty.
     const error = dialog.querySelector('[data-form-error]');
+    const thanks = dialog.querySelector('template[data-thanks]')?.innerHTML;
     window.setTimeout(() => {
       if (error && target.childElementCount === 0) {
         error.textContent = 'The form could not load. Turn off any ad blocker, then reload the page.';
@@ -157,7 +165,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
       target,
       rawHtml: true,
       redirectUrl: !videoId && redirectTo ? new URL(redirectTo, window.location.origin).href : undefined,
-      inlineMessage: videoId ? 'Thanks for submitting the form.' : undefined,
+      inlineMessage: videoId ? 'Thanks for submitting the form.' : redirectTo ? undefined : thanks,
       onFormReady: () => {
         if (error) error.textContent = '';
         target.querySelector('form')?.classList.remove('hs-custom-style');

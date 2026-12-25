@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from 'astrobook';
 import BenefitListBlock from '@components/BenefitListBlock.astro';
+import { storyImage } from './standaloneTwoColumn/fixtures';
 import { adventureParksBenefitListProps, adventureParksBenefits, supportGridProps } from './benefitList/fixtures';
 
 const meta: Meta<typeof BenefitListBlock> = {
@@ -119,4 +120,20 @@ export const DarkWithImageAndLinks: Story = {
 /** No image, three benefits: three equal columns, no empty place. */
 export const NoImageThreeBenefits: Story = {
   args: { ...supportGridProps, _key: 'supportThree', items: supportGridProps.items?.slice(0, 3) },
+};
+
+/** Live /2027-benchmark-report "What you'll learn": centred, with a button and a picture along the bottom. */
+export const Centered: Story = {
+  args: {
+    ...supportGridProps,
+    _key: 'centered',
+    design: 'centered',
+    background: 'darkBlueGlow',
+    eyebrow: 'Inside the report',
+    heading: 'What you’ll learn',
+    intro: undefined,
+    items: supportGridProps.items?.slice(0, 3),
+    button: { label: 'Download the report', href: '#form' },
+    bandImage: storyImage,
+  },
 };

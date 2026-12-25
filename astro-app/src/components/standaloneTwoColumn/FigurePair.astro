@@ -1,0 +1,102 @@
+---
+/**
+ * Two figures side by side in the media column (live /2026-benchmark-report):
+ * bars that fade out downwards, or circles. The higher number is drawn larger.
+ * Made for dark blue sections. The text is always white, so both looks fade to
+ * --blue-10 (the section colour) and stay readable on a light background too.
+ */
+import { cleanStega } from '@utils/stega';
+import type { StandaloneTwoColumnFigure, StandaloneTwoColumnFigureStyle } from './variants';
+
+interface Props {
+  figures: StandaloneTwoColumnFigure[];
+  look: StandaloneTwoColumnFigureStyle;
+  editAttrs?: Record<string, string>;
+}
+
+const { figures, look, editAttrs = {} } = Astro.props;
+
+const numbers = figures.map((figure) => Number.parseFloat(cleanStega(figure.value)) || 0);
+const highest = Math.max(...numbers);
+---
+
+<ul class:list={['figures', look]} role="list" {...editAttrs}>
+  {figures.map((figure, index) => (
+    <li class:list={['figure', numbers[index] === highest && 'large']}>
+      <strong class="value">{figure.value}</strong>
+      {figure.label && <span class="label">{figure.label}</span>}
+    </li>
+  ))}
+</ul>
+
+<style>
+  .figures {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: end;
+    gap: calc(var(--spacing-4) * var(--phone-rem-scale));
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: var(--neutral-white);
+  }
+
+  .figure {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing-1) * var(--phone-rem-scale));
+    margin: 0;
+    padding: calc(var(--spacing-4) * var(--phone-rem-scale));
+  }
+
+  .value {
+    font-size: calc(2rem * var(--phone-rem-scale));
+    font-weight: var(--font-weight-700);
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .label {
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    line-height: var(--line-height-20);
+    letter-spacing: -0.02em;
+  }
+
+  .bars .figure {
+    min-height: 9.375rem;
+    background-image: linear-gradient(var(--blue-50), var(--blue-10));
+  }
+
+  .bars .large { min-height: 13.125rem; }
+
+  /* Flex so both circles shrink in proportion when the column is too narrow. */
+  .circles {
+    display: flex;
+    align-items: center;
+  }
+
+  .circles .figure {
+    align-items: center;
+    justify-content: center;
+    flex: 0 1 7.5rem;
+    min-width: 0;
+    aspect-ratio: 1;
+    padding: var(--spacing-1);
+    border-radius: 50%;
+    background-image: radial-gradient(closest-side, var(--blue-10) 50%, var(--blue-50));
+    text-align: center;
+  }
+
+  .circles .large { flex-basis: 11.25rem; }
+
+  @media (min-width: 48rem) {
+    .value { font-size: var(--font-size-48); }
+
+    .bars .figure { min-height: 16.6875rem; }
+    .bars .large { min-height: 23.4375rem; }
+
+    .circles .figure { flex-basis: 12.0625rem; }
+    .circles .large { flex-basis: 20rem; }
+  }
+</style>

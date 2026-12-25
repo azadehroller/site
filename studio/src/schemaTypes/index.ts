@@ -106,6 +106,9 @@ import comparisonListBlock from './objects/comparisonListBlock'
 import webinarHeroBlock from './objects/webinarHeroBlock'
 import peopleBlock from './objects/peopleBlock'
 import formSectionBlock from './objects/formSectionBlock'
+import reportHeroBlock from './objects/reportHeroBlock'
+import gatedContentBlock from './objects/gatedContentBlock'
+import imageBandBlock from './objects/imageBandBlock'
 import legalNoticeBlock from './objects/legalNoticeBlock'
 import legalTextBlock from './objects/legalTextBlock'
 import featureCategoriesBlock from './objects/featureCategoriesBlock'
@@ -300,6 +303,10 @@ export const schemaTypes = withCustomerCountCheck([
   webinarHeroBlock,
   peopleBlock,
   formSectionBlock,
+  // Report pages: hero, form that unlocks a report, picture across the page
+  reportHeroBlock,
+  gatedContentBlock,
+  imageBandBlock,
   legalTextBlock,
   // Features index: grouped feature cards with a phone "Show more"
   featureCategoriesBlock,

@@ -7,10 +7,12 @@ import {
   STANDALONE_TWO_COLUMN_BUTTON_ACTIONS,
   STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_BODY_SIZES,
+  STANDALONE_TWO_COLUMN_BODY_SPACINGS,
   STANDALONE_TWO_COLUMN_BUTTON_STYLES,
   STANDALONE_TWO_COLUMN_CUSTOM_BADGES_MAX,
   STANDALONE_TWO_COLUMN_DEFAULTS,
-  STANDALONE_TWO_COLUMN_EYEBROW_COLORS,
+  STANDALONE_TWO_COLUMN_FIGURES_MAX,
+  STANDALONE_TWO_COLUMN_FIGURE_STYLES,
   STANDALONE_TWO_COLUMN_HEADING_LEVELS,
   STANDALONE_TWO_COLUMN_HEADING_SIZES,
   STANDALONE_TWO_COLUMN_HEADING_WRAPS,
@@ -26,6 +28,8 @@ import {
   STANDALONE_TWO_COLUMN_QUOTE_PLACEMENTS,
   STANDALONE_TWO_COLUMN_QUOTE_SIZES,
   STANDALONE_TWO_COLUMN_ROW_MODES,
+  STANDALONE_TWO_COLUMN_SECTION_BUTTON_STYLES,
+  STANDALONE_TWO_COLUMN_SECTION_EYEBROW_COLORS,
   STANDALONE_TWO_COLUMN_STAT_PLACEMENTS,
   STANDALONE_TWO_COLUMN_TEXT_COLORS,
   STANDALONE_TWO_COLUMN_THEMES,
@@ -33,7 +37,7 @@ import {
 } from '../../../../astro-app/src/components/standaloneTwoColumn/options'
 import {
   ThemeAwareTwoColumnBackgroundInput,
-  ThemeAwareEyebrowColorInput,
+  ThemeAwareTwoColumnEyebrowColorInput,
   ThemeAwareTextColorInput,
 } from '../../components/ThemeAwareOptionsInput'
 import {reviewBadgeMember} from '../documents/reviewBadgesGlobal'
@@ -43,6 +47,7 @@ const LAYOUT_LABELS: Record<string, string> = {
   equal: 'equal',
   biggerLeft: 'bigger left',
   widerText: 'bigger text',
+  widestText: 'biggest text',
   widerMedia: 'bigger media',
 }
 
@@ -206,7 +211,12 @@ export function standaloneTwoColumnBodyMember({headings = true}: {headings?: boo
  * the Standalone One Column block, so both store the same `standaloneTwoColumnButton`
  * objects. Fresh object per call.
  */
-export function standaloneTwoColumnButtonMember() {
+export function standaloneTwoColumnButtonMember({
+  styles = STANDALONE_TWO_COLUMN_BUTTON_STYLES,
+}: {
+  /** Only pass more styles from a block that can render them. */
+  styles?: readonly {title: string; value: string}[]
+} = {}) {
   return defineArrayMember({
     type: 'object',
     name: 'standaloneTwoColumnButton',
@@ -256,7 +266,7 @@ export function standaloneTwoColumnButtonMember() {
         type: 'string',
         description: 'Choose the button look — not a free colour picker.',
         options: {
-          list: toSanityList(STANDALONE_TWO_COLUMN_BUTTON_STYLES),
+          list: toSanityList(styles),
           layout: 'dropdown',
         },
         initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.buttonStyle,
@@ -268,9 +278,7 @@ export function standaloneTwoColumnButtonMember() {
         style: 'style',
       },
       prepare({label, style}) {
-        const labels = Object.fromEntries(
-          STANDALONE_TWO_COLUMN_BUTTON_STYLES.map((option) => [option.value, option.title]),
-        )
+        const labels = Object.fromEntries(styles.map((option) => [option.value, option.title]))
         return {
           title: label || 'Button',
           subtitle: labels[style] || style,
@@ -462,6 +470,58 @@ function rowFields() {
       hidden: ({parent}) => isColumnLoop(parent) || parent?.mediaType !== 'wistia',
     }),
     defineField({
+      name: 'figureStyle',
+      title: 'Figure style',
+      type: 'string',
+      group: 'media',
+      description: 'The higher number is drawn larger. Made for the dark blue background, as on live.',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_FIGURE_STYLES),
+        layout: 'radio',
+      },
+      hidden: ({parent}) => isColumnLoop(parent) || parent?.mediaType !== 'figures',
+    }),
+    defineField({
+      name: 'figures',
+      title: 'Figures',
+      type: 'array',
+      group: 'media',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'figure',
+          fields: [
+            defineField({
+              name: 'value',
+              title: 'Number',
+              type: 'string',
+              description: 'Starts with the number, for example 45% or 4.9x.',
+            }),
+            defineField({name: 'label', title: 'Text', type: 'string'}),
+          ],
+          preview: {select: {title: 'value', subtitle: 'label'}},
+        }),
+      ],
+      hidden: ({parent}) => isColumnLoop(parent) || parent?.mediaType !== 'figures',
+      validation: (Rule) =>
+        // Checked here, not on the number: figures kept from another media type are hidden.
+        Rule.custom((value, context) => {
+          const parent = context.parent as {mediaType?: string; layout?: string} | undefined
+          if (parent?.mediaType !== 'figures' || isColumnLoop(parent)) return true
+          const figures = (Array.isArray(value) ? value : []) as {_key: string; value?: string}[]
+          if (figures.length !== STANDALONE_TWO_COLUMN_FIGURES_MAX) return 'Add two figures'
+          const errors = figures.flatMap((figure) => {
+            const message = !figure.value?.trim()
+              ? 'Add the number'
+              : figure.value.length > 8
+                ? 'Use 8 characters or fewer'
+                : null
+            return message ? [{message, path: [{_key: figure._key}, 'value']}] : []
+          })
+          return errors.length > 0 ? errors : true
+        }),
+    }),
+    defineField({
       name: 'stat',
       title: 'Stat',
       type: 'object',
@@ -516,11 +576,11 @@ function rowFields() {
           title: 'Color',
           type: 'string',
           options: {
-            list: toSanityList(STANDALONE_TWO_COLUMN_EYEBROW_COLORS),
+            list: toSanityList(STANDALONE_TWO_COLUMN_SECTION_EYEBROW_COLORS),
             layout: 'dropdown',
           },
           initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.eyebrowColor,
-          components: {input: ThemeAwareEyebrowColorInput},
+          components: {input: ThemeAwareTwoColumnEyebrowColorInput},
         }),
       ],
       hidden: ({parent}) => isColumnLoop(parent),
@@ -593,6 +653,18 @@ function rowFields() {
         layout: 'radio',
       },
       initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.bodySize,
+      hidden: ({parent}) => isColumnLoop(parent),
+    }),
+    defineField({
+      name: 'bodySpacing',
+      title: 'Text spacing',
+      type: 'string',
+      group: 'content',
+      description: 'Leave empty for the usual spacing. The report options match the live report pages.',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_BODY_SPACINGS),
+        layout: 'dropdown',
+      },
       hidden: ({parent}) => isColumnLoop(parent),
     }),
     defineField({
@@ -733,7 +805,7 @@ function rowFields() {
       group: 'content',
       description: 'Optional. Up to two buttons.',
       validation: (Rule) => Rule.max(2),
-      of: [standaloneTwoColumnButtonMember()],
+      of: [standaloneTwoColumnButtonMember({styles: STANDALONE_TWO_COLUMN_SECTION_BUTTON_STYLES})],
       hidden: ({parent}) => isColumnLoop(parent),
     }),
   ]

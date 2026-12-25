@@ -19,7 +19,8 @@ The groups used in the tables and batches: A company, service, conversion and to
 | Done | 1 | `/features` (published; SEO copy still open) |
 | Partly done | 3 | `/`, `/get-started`, `/industries` |
 | Done | 12 | Legal pages built 2026-12-25 |
-| To build | 48 | Groups A to E, without the 12 legal pages |
+| Done | 20 | Report pages built 2026-12-25 |
+| To build | 28 | Groups A to E, without the 12 legal and 20 report pages |
 | Redirect or 404 | 18 | 17 redirects, 1 404 |
 | Out of scope | 2 | `/partners`, `/integrations` |
 | Blog deferred | 1 | `/blog` |
@@ -27,11 +28,11 @@ The groups used in the tables and batches: A company, service, conversion and to
 
 | Work | Count |
 |---|---|
-| To build, by group | A company, service, conversion, topic: 14; B legal: 13; C reports, ebooks, gated: 21; D year in review: 3; E events: 4 (the 5 webinars are built) |
+| To build, by group | A company, service, conversion, topic: 14; B legal: 13; C loyalty-matters: 1 (the 20 reports are built); D year in review: 3; E events: 4 (the 5 webinars are built) |
 | New blocks | 9, plus 1 optional (section 3.3) |
 | Extensions to existing blocks and settings | 17 (section 3.2) |
 | Route and type groundwork | 4 (section 4) |
-| HubSpot form IDs used by these pages | 26 (20 group C, 6 group E). Published `hubspotForm` documents hold none of them |
+| HubSpot form IDs used by these pages | 26 (20 group C, 6 group E). The 20 report forms are published in Sanity |
 | Hub pages | 1 (`/product-launch`) |
 
 ### Status of every single-segment URL
@@ -43,27 +44,27 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/` | URL-0001 | Partly done | - | CO-00 | Already placed |
 | `/2023-rollup` | URL-0002 | To build | D | CO-22 | Landing Pages |
 | `/2024-rollup` | URL-0003 | To build | D | CO-22 | Landing Pages |
-| `/2025-benchmark-report` | URL-0004 | To build | C | CO-11 | Reports |
-| `/2025-pulse-report` | URL-0005 | To build | C | CO-11 | Reports |
+| `/2025-benchmark-report` | URL-0004 | Built 2026-12-25 | C | CO-11 | Reports |
+| `/2025-pulse-report` | URL-0005 | Built 2026-12-25 | C | CO-11 | Reports |
 | `/2025-pulse-report-webinar-registration` | URL-0006 | Built 2026-12-25 | E | CO-18 | Webinars |
 | `/2025-roll-up-year-in-review` | URL-0007 | To build | D | CO-22 | Landing Pages |
-| `/2025-roller-skating-trends-report` | URL-0008 | To build | C | CO-09 | Reports |
-| `/2025-water-park-trends-report` | URL-0009 | To build | C | CO-09 | Reports |
-| `/2026-benchmark-report` | URL-0010 | To build | C | CO-11 | Reports |
-| `/2026-bowling-trends` | URL-0011 | To build | C | CO-09 | Reports |
-| `/2026-industry-benchmark-report-pre-register` | URL-0012 | To build | C | CO-11 | Reports |
-| `/2026-pulse-report` | URL-0013 | To build | C | CO-11 | Reports |
+| `/2025-roller-skating-trends-report` | URL-0008 | Built 2026-12-25 | C | CO-09 | Reports |
+| `/2025-water-park-trends-report` | URL-0009 | Built 2026-12-25 | C | CO-09 | Reports |
+| `/2026-benchmark-report` | URL-0010 | Built 2026-12-25 | C | CO-11 | Reports |
+| `/2026-bowling-trends` | URL-0011 | Built 2026-12-25 | C | CO-09 | Reports |
+| `/2026-industry-benchmark-report-pre-register` | URL-0012 | Built 2026-12-25 | C | CO-11 | Reports |
+| `/2026-pulse-report` | URL-0013 | Built 2026-12-25 | C | CO-11 | Reports |
 | `/2026-wwa` | URL-0014 | To build | E | CO-20 | Events |
-| `/2027-benchmark-report` | URL-0015 | To build | C | CO-12b | Reports |
+| `/2027-benchmark-report` | URL-0015 | Built 2026-12-25 | C | CO-12b | Reports |
 | `/about-us` | URL-0016 | To build | A | CO-02 | Company |
 | `/advanced-channel-management-supplemental-terms` | URL-0018 | To build | B | CO-05 | Legals |
-| `/analytics-ebook` | URL-0019 | To build | C | CO-09 | Reports |
+| `/analytics-ebook` | URL-0019 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/api-terms-of-service` | URL-0020 | To build | B | CO-05 | Legals |
 | `/blog` | URL-0021 | Blog deferred | - | - | Already placed |
 | `/business-growth-webinar` | URL-0958 | Built 2026-12-25 | E | CO-18 | Webinars |
 | `/capital-terms-of-service` | URL-0959 | To build | B | CO-05 | Legals |
 | `/centeredge-software-alternative` | URL-0960 | To build | A | CO-02 | General Pages |
-| `/chatgpt-ebook` | URL-0961 | To build | C | CO-12b | Reports |
+| `/chatgpt-ebook` | URL-0961 | Built 2026-12-25 | C | CO-12b | Reports |
 | `/circustrix` | URL-0962 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/company-facts` | URL-0964 | To build | A | CO-02 | General Pages |
 | `/contact-us` | URL-0981 | Redirect or 404 | - | CO-23 | None (redirect) |
@@ -71,16 +72,16 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/customer-stories` | URL-0983 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/demo` | URL-0991 | To build | A | CO-16 | General Pages |
 | `/dpa` | URL-0992 | To build | B | CO-04 | Legals |
-| `/expanding-your-business-playbook` | URL-0995 | To build | C | CO-09 | Reports |
+| `/expanding-your-business-playbook` | URL-0995 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/features` | URL-0996 | Done | - | - | Already placed |
 | `/from-airport-bowl-to-mega-city-webinar` | URL-1033 | Built 2026-12-25 | E | CO-18 | Webinars |
 | `/get-started` | URL-1034 | Partly done | - | CO-00 | Already placed |
 | `/get-started-2023` | URL-1035 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/get-started-ab` | URL-1036 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/guest-experience` | URL-1037 | To build | A | CO-14 | General Pages |
-| `/guest-experience-playbook` | URL-1038 | To build | C | CO-09 | Reports |
+| `/guest-experience-playbook` | URL-1038 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/gx-score` | URL-1039 | Redirect or 404 | - | CO-23 | None (redirect) |
-| `/gx-show-ebook` | URL-1040 | To build | C | CO-09 | Reports |
+| `/gx-show-ebook` | URL-1040 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/hq-accounts` | URL-1041 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/iaapa-europe-2026` | URL-1042 | To build | E | CO-20 | Events |
 | `/iaapa-expo-orlando-2026` | URL-1043 | To build | E | CO-20 | Events |
@@ -92,13 +93,13 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/job-applicant-privacy-policy` | URL-1137 | To build | B | CO-05 | Legals |
 | `/loyalty-matters` | URL-1138 | To build | C | CO-12b | Landing Pages |
 | `/master-terms` | URL-1139 | To build | B | CO-04 | Legals |
-| `/membership-ebook` | URL-1140 | To build | C | CO-09 | Reports |
-| `/mystery-shopper-report` | URL-1141 | To build | C | CO-09 | Reports |
+| `/membership-ebook` | URL-1140 | Built 2026-12-25 | C | CO-09 | Reports |
+| `/mystery-shopper-report` | URL-1141 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/online-ticketing-and-bookings` | URL-1143 | Redirect or 404 | - | CO-23 | None (redirect) |
-| `/opening-your-first-attraction-playbook` | URL-1144 | To build | C | CO-09 | Reports |
+| `/opening-your-first-attraction-playbook` | URL-1144 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/partner-program` | URL-1145 | To build | A | CO-14 | Partners |
 | `/partners` | URL-1146 | Out of scope | - | - | Partners |
-| `/party-parent-report` | URL-1219 | To build | C | CO-09 | Reports |
+| `/party-parent-report` | URL-1219 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/party-parent-webinar` | URL-1220 | Built 2026-12-25 | E | CO-18 | Webinars |
 | `/paymenttos` | URL-1221 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/pricing` | URL-1223 | To build | A | CO-15 | General Pages |
@@ -114,14 +115,14 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/roller-reseller-terms-of-use` | URL-1247 | To build | B | CO-05 | Legals |
 | `/rpp-terms` | URL-1248 | To build | B | CO-05 | Legals |
 | `/sample-privacy-policy` | URL-1249 | To build | B | CO-05 | Legals |
-| `/school-vacation-optimization-guide` | URL-1250 | To build | C | CO-09 | Reports |
+| `/school-vacation-optimization-guide` | URL-1250 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/security` | URL-1251 | To build | A | CO-02 | Company |
 | `/self-service-experiences-webinar` | URL-1252 | Built 2026-12-25 | E | CO-18 | Webinars |
 | `/sub-processors` | URL-1256 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/support` | URL-1257 | To build | A | CO-14 | General Pages |
 | `/terms-of-service` | URL-1258 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/the-guest-experience-show` | URL-1259 | To build | A | CO-16 | General Pages |
-| `/venue-launch-checklist` | URL-1260 | To build | C | CO-09 | Reports |
+| `/venue-launch-checklist` | URL-1260 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/venue-management-software` | URL-1261 | To build | A | CO-14 | General Pages |
 | `/visitation-management-platform` | URL-1262 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/waiver-error` | URL-1263 | To build | A | CO-02 | General Pages |

@@ -1,9 +1,11 @@
 import {defineArrayMember, defineField, defineType, type PreviewValue} from 'sanity'
+import {imageWithAltField} from './webinarFields'
 import {CheckmarkCircleIcon} from '@sanity/icons/CheckmarkCircle'
 import {ThListIcon} from '@sanity/icons/ThList'
 import {
   BENEFIT_LIST_BACKGROUNDS,
   BENEFIT_LIST_DEFAULTS,
+  BENEFIT_LIST_DESIGNS,
   BENEFIT_LIST_HEADING_LEVELS,
   BENEFIT_LIST_IMAGE_HEIGHTS,
   BENEFIT_LIST_IMAGE_RATIO,
@@ -41,6 +43,10 @@ function croppedAspect(value: unknown): number | undefined {
 /** The block has a photo beside the benefits; without one they run across. */
 function hasImage(parent: unknown): boolean {
   return Boolean((parent as {image?: ImageValue} | undefined)?.image?.asset)
+}
+
+function isCentered(parent: unknown): boolean {
+  return (parent as {design?: string} | undefined)?.design === 'centered'
 }
 
 type BenefitItemValue = {icon?: {asset?: {_ref?: string}} | null}
@@ -233,6 +239,7 @@ export default defineType({
       group: 'content',
       description:
         'Optional. One photo beside the benefits on tablets and desktops (hidden on phones, as live). Without it the benefits run across the full width. Use a portrait photo (3:4 or taller): it is cut to a 3:4 crop around the hotspot, then to the height of the benefits, with rounded corners.',
+      hidden: ({parent}) => isCentered(parent),
       options: {hotspot: true},
       fields: [
         defineField({
@@ -240,21 +247,77 @@ export default defineType({
           title: 'Alt text',
           type: 'string',
           description: 'Describe the photo, e.g. "Child on a zipline". Required with an image.',
-          validation: (Rule) =>
-            Rule.custom((alt, context) => {
-              const parent = context.parent as ImageValue | undefined
-              if (!parent?.asset) return true
-              return typeof alt === 'string' && alt.trim() ? true : 'Add alt text: without it the photo does not show.'
-            }),
         }),
       ],
-      validation: (Rule) =>
-        Rule.custom((value) => {
+      // The centred layout hides the photo: nothing to check then.
+      validation: (Rule) => [
+        Rule.custom((value, context) => {
+          const image = value as (ImageValue & {alt?: string}) | undefined
+          if (!image?.asset || isCentered(context.parent) || image.alt?.trim()) return true
+          return {message: 'Add alt text: without it the photo does not show.', path: ['alt']}
+        }),
+        Rule.custom((value, context) => {
+          if (isCentered(context.parent)) return true
           const aspect = croppedAspect(value)
           return aspect !== undefined && aspect > PORTRAIT_ASPECT + 0.01
             ? 'This image (or its crop) is wider than 3:4. Only a narrow portrait slice around the hotspot will show; a portrait photo works better.'
             : true
         }).warning(),
+      ],
+    }),
+    // No initial value: unset is the usual list.
+    defineField({
+      name: 'design',
+      title: 'Layout',
+      type: 'string',
+      group: 'layout',
+      description:
+        'Leave empty for the usual list. Centred shows plain 40px icons and centred text in one row with lines between, as on the 2027 benchmark report. It has no image column and no links per benefit.',
+      options: {list: toSanityList(BENEFIT_LIST_DESIGNS), layout: 'dropdown'},
+    }),
+    defineField({
+      name: 'button',
+      title: 'Button',
+      type: 'object',
+      group: 'content',
+      description: 'Optional blue button under the benefits (centred layout only).',
+      options: {collapsible: true, collapsed: true},
+      hidden: ({parent}) => !isCentered(parent),
+      // On the object, so a button kept from the centred layout does not block publishing once hidden.
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          if (!isCentered(context.parent)) return true
+          const {label, href} = (value ?? {}) as {label?: string; href?: string}
+          const max = BENEFIT_LIST_LIMITS.linkLabelMax
+          if (href && !label) return {message: 'Add a label, or remove the link.', path: ['label']}
+          if (label && label.length > max) return {message: `Use ${max} characters or fewer.`, path: ['label']}
+          if (label && !href) return {message: 'Add a link, or remove the label.', path: ['href']}
+          if (href && !LINK_PATTERN.test(href)) {
+            return {message: 'Use #section-id, a path starting with /, https://…, mailto: or tel:.', path: ['href']}
+          }
+          return true
+        }),
+      fields: [
+        defineField({
+          name: 'label',
+          title: 'Label',
+          type: 'string',
+        }),
+        defineField({
+          name: 'href',
+          title: 'Link',
+          type: 'string',
+          description: 'A section on this page (#form), a path (/get-started, no trailing slash) or a full URL.',
+        }),
+      ],
+    }),
+    imageWithAltField({
+      name: 'bandImage',
+      title: 'Picture along the bottom',
+      description:
+        'Optional, centred layout only. Runs from edge to edge at the bottom of the section; the sides are cut on small screens.',
+      group: 'content',
+      hidden: ({parent}) => !isCentered(parent),
     }),
     defineField({
       name: 'imageSide',
@@ -268,7 +331,7 @@ export default defineType({
         direction: 'horizontal',
       },
       initialValue: BENEFIT_LIST_DEFAULTS.imageSide,
-      hidden: ({parent}) => !hasImage(parent),
+      hidden: ({parent}) => !hasImage(parent) || isCentered(parent),
     }),
     // No initial value: unset follows the text, as every block before this option.
     defineField({
@@ -281,7 +344,7 @@ export default defineType({
         list: toSanityList(BENEFIT_LIST_IMAGE_HEIGHTS),
         layout: 'dropdown',
       },
-      hidden: ({parent}) => !hasImage(parent),
+      hidden: ({parent}) => !hasImage(parent) || isCentered(parent),
     }),
     defineField({
       name: 'background',

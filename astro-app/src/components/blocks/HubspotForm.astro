@@ -9,6 +9,8 @@
 
 import { cleanStega } from "@utils/stega";
 import { isProductionHost, sitePath } from "@utils/host";
+import ThanksMessageTemplate from "@components/gatedContent/ThanksMessage.astro";
+import type { ThanksMessage } from "@components/gatedContent/variants";
 // Global HubSpot form rules, shared with BookingFormBlock (Vite bundles one copy per page).
 import './hubspot-form.css';
 
@@ -27,8 +29,15 @@ interface Props {
   siteStyles?: boolean;
   /** Page to open after the form is sent. Unset: as set in HubSpot. */
   redirectTo?: string;
+  /**
+   * File or page on any https site to open after the form is sent, already
+   * checked by `resolveAfterSubmit`. Wins over `redirectTo`.
+   */
+  redirectUrl?: string;
   /** Plain text shown in place of the form once it is sent. Unset: as set in HubSpot. */
   thanksMessage?: string;
+  /** Message with paragraphs and a link, shown once the form is sent. */
+  thanks?: ThanksMessage;
 }
 
 const {
@@ -39,7 +48,9 @@ const {
   theme = 'light',
   siteStyles = false,
   redirectTo,
+  redirectUrl,
   thanksMessage,
+  thanks,
 } = Astro.props;
 
 // Clean stega values
@@ -68,7 +79,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
       data-form-id={cleanFormId}
       data-region={cleanRegion}
       data-site-styles={siteStyles ? '' : undefined}
-      data-redirect-to={sitePath(cleanStega(redirectTo))}
+      data-redirect-to={redirectUrl ?? sitePath(cleanStega(redirectTo))}
       data-thanks-message={cleanStega(thanksMessage) || undefined}
     ></div>
   ) : (
@@ -78,6 +89,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
       </p>
     </div>
   )}
+  {isProdHost && thanks && <ThanksMessageTemplate message={thanks} />}
 </div>
 
 <style>

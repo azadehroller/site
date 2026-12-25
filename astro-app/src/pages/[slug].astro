@@ -11,11 +11,17 @@ import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
 import WebinarHeroBlock from "@components/WebinarHeroBlock.astro";
 import PeopleBlock from "@components/PeopleBlock.astro";
 import FormSectionBlock from "@components/FormSectionBlock.astro";
+import ReportHeroBlock from "@components/ReportHeroBlock.astro";
+import GatedContentBlock from "@components/GatedContentBlock.astro";
+import ImageBandBlock from "@components/ImageBandBlock.astro";
+import BenefitListBlock from "@components/BenefitListBlock.astro";
+import Divider from "@components/blocks/Divider.astro";
 import LegalTextBlock from "@components/LegalTextBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import Layout from "@layouts/Layout.astro";
 import { pageSeo } from "@utils/seo";
-import { getPage, getLandingPage, getLegalPage, getWebinarPage, getLayoutData, type ColumnsBlock, type Post } from "@utils/sanity";
+import { cleanStega } from "@utils/stega";
+import { getPage, getLandingPage, getLegalPage, getReportPage, getWebinarPage, getLayoutData, type ColumnsBlock, type Post } from "@utils/sanity";
 
 // SSR enabled for preview/draft mode
 export const prerender = false;
@@ -23,19 +29,21 @@ export const prerender = false;
 const { slug } = Astro.params;
 
 // Every type of this route in parallel; regular page only if none matches.
-// When a slug exists in more than one type: webinar, legal, landing, then page.
-const [{ data: webinarPage }, { data: legal }, { data: landing }, layoutSanity] = await Promise.all([
+// When a slug exists in more than one type: webinar, report, legal, landing, then page.
+const [{ data: webinarPage }, { data: report }, { data: legal }, { data: landing }, layoutSanity] = await Promise.all([
   getWebinarPage(slug as string, Astro.request),
+  getReportPage(slug as string, Astro.request),
   getLegalPage(slug as string, Astro.request),
   getLandingPage(slug as string, Astro.request),
   getLayoutData(Astro.request),
 ]);
-const legalPage = webinarPage ? null : legal;
-const landingPage = webinarPage || legalPage ? null : landing;
+const reportPage = webinarPage ? null : report;
+const legalPage = webinarPage || reportPage ? null : legal;
+const landingPage = webinarPage || reportPage || legalPage ? null : landing;
 const { data: regularPage } =
-  webinarPage || legalPage || landingPage ? { data: null } : await getPage(slug as string, Astro.request);
+  webinarPage || reportPage || legalPage || landingPage ? { data: null } : await getPage(slug as string, Astro.request);
 
-const page = webinarPage || legalPage || landingPage || regularPage;
+const page = webinarPage || reportPage || legalPage || landingPage || regularPage;
 
 if (!page) {
   // Return a real 404 status instead of redirecting to /404. A redirect would
@@ -46,12 +54,12 @@ if (!page) {
 
 // Document info for visual editing
 const documentId = page?._id || '';
-const documentType = webinarPage ? 'webinarPage' : legalPage ? 'legalPage' : landingPage ? 'landingPage' : 'page';
+const documentType = webinarPage ? 'webinarPage' : reportPage ? 'reportPage' : legalPage ? 'legalPage' : landingPage ? 'landingPage' : 'page';
 // Get header theme from page data (available on every page type of this route)
 const headerTheme = page.headerTheme || 'default';
 ---
 
-<Layout title={page?.title || "Page"} seo={pageSeo(page)} headerTheme={headerTheme} announcementBar={(webinarPage || legalPage || landingPage)?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={page?.title || "Page"} seo={pageSeo(page)} headerTheme={headerTheme} announcementBar={(webinarPage || reportPage || legalPage || landingPage)?.announcementBar} layoutSanity={layoutSanity}>
   {webinarPage?.sections?.map((section) => {
     if (section._type === "webinarHeroBlock") {
       return <WebinarHeroBlock {...section} documentId={documentId} documentType={documentType} />;
@@ -65,7 +73,39 @@ const headerTheme = page.headerTheme || 'default';
       return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
     }
   })}
-  {!webinarPage && (legalPage || landingPage || regularPage)?.sections?.map((section) => {
+  {reportPage?.sections?.map((section) => {
+    if (section._type === "reportHeroBlock") {
+      return <ReportHeroBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "gatedContentBlock") {
+      return <GatedContentBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "imageBandBlock") {
+      return <ImageBandBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "benefitListBlock") {
+      return <BenefitListBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "standaloneOneColumnBlock") {
+      return <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "standaloneTwoColumnBlock") {
+      return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "divider") {
+      const background = cleanStega(section.background) === "dark" ? "dark" : "light";
+      const isBlue30 = cleanStega(section.darkBackgroundColor) === "var(--blue-30)";
+      const bgClass = background === "light" ? "divider-bg-light" : isBlue30 ? "divider-bg-blue30" : "divider-bg-blue10";
+      return (
+        <div class={`dnd-section ${bgClass}`} data-sanity-edit-target>
+          <Divider
+            showDivider={section.showDivider}
+            dividerType={section.dividerType}
+            background={background}
+            inset
+            sectionKey={section._key}
+            documentId={documentId}
+            documentType={documentType}
+          />
+        </div>
+      );
+    }
+  })}
+  {!webinarPage && !reportPage && (legalPage || landingPage || regularPage)?.sections?.map((section) => {
     if (section._type === "columnsBlock") {
       const columnsBlock = section as ColumnsBlock;
       const sectionKey = columnsBlock._key;

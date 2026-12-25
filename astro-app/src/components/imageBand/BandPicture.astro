@@ -1,0 +1,63 @@
+---
+/** A picture from edge to edge, with an optional separate one for phones. */
+import { cleanStega } from '@utils/stega';
+import { buildResponsiveImage } from '../standaloneTwoColumn/image';
+import type { StandaloneTwoColumnImage } from '../standaloneTwoColumn/variants';
+import type { ImageBandFit } from './options';
+
+interface Props {
+  image?: StandaloneTwoColumnImage | null;
+  phoneImage?: StandaloneTwoColumnImage | null;
+  fit?: ImageBandFit;
+  editAttrs?: Record<string, string>;
+}
+
+const { image, phoneImage, fit = 'shrink', editAttrs = {} } = Astro.props;
+
+const wide = buildResponsiveImage(image ?? undefined, [768, 1440, 1920, 2880, 3840]);
+const phone = buildResponsiveImage(phoneImage ?? undefined, [432, 864, 1296]);
+const sizes = fit === 'crop' ? 'max(100vw, 1440px)' : '100vw';
+---
+
+{wide && (
+  <picture class:list={['band-picture', `fit-${fit}`]} {...editAttrs}>
+    {phone && (
+      <source
+        media="(max-width: 767.98px)"
+        srcset={phone.srcset ?? phone.src}
+        sizes="100vw"
+        width={phone.width}
+        height={phone.height}
+      />
+    )}
+    <img
+      src={wide.src}
+      srcset={wide.srcset}
+      sizes={wide.srcset ? sizes : undefined}
+      width={wide.width}
+      height={wide.height}
+      alt={cleanStega(image?.alt)}
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+)}
+
+<style>
+  .band-picture {
+    display: block;
+    overflow: hidden;
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .fit-crop img {
+    width: max(100%, 1440px);
+    max-width: none;
+    margin-inline-start: min(0px, (100% - 1440px) / 2);
+  }
+</style>

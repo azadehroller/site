@@ -1,0 +1,24 @@
+---
+/**
+ * The message shown in place of a HubSpot form once it is sent, as an inert
+ * <template>. Astro escapes the text, so the form scripts can hand its HTML to
+ * HubSpot's `inlineMessage` as it is.
+ */
+import type { ThanksMessage } from './variants';
+
+interface Props {
+  message: ThanksMessage;
+}
+
+const { message } = Astro.props;
+const { paragraphs, link } = message;
+---
+
+<template data-thanks>
+  {paragraphs.map((text) => <p>{text}</p>)}
+  {link && (
+    <p>
+      {link.intro}{' '}<a href={link.href} aria-label={[link.intro, link.label].filter(Boolean).join(' ')}>{link.label}</a>
+    </p>
+  )}
+</template>

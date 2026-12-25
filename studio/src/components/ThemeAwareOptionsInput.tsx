@@ -8,6 +8,7 @@ import {
   STANDALONE_TWO_COLUMN_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_EYEBROW_COLORS,
+  STANDALONE_TWO_COLUMN_SECTION_EYEBROW_COLORS,
   STANDALONE_TWO_COLUMN_TEXT_COLORS,
   standaloneTwoColumnOptionsForTheme,
   toSanityList,
@@ -101,4 +102,11 @@ export const ThemeAwareTwoColumnBackgroundInput = createThemeAwareOptionsInput(
 export const ThemeAwareOneColumnBackgroundInput = createThemeAwareOptionsInput(
   STANDALONE_ONE_COLUMN_BACKGROUNDS,
   defaultStandaloneTwoColumnBackground,
+)
+
+/** Two Column block only: adds the report-page colours. */
+export const ThemeAwareTwoColumnEyebrowColorInput = createThemeAwareOptionsInput(
+  STANDALONE_TWO_COLUMN_SECTION_EYEBROW_COLORS,
+  defaultStandaloneTwoColumnEyebrowColor,
+  2,
 )

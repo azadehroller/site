@@ -1,6 +1,7 @@
 export * from './options';
 
 import type { PortableTextBlock } from '@portabletext/types';
+import type { AfterSubmit } from '../gatedContent/variants';
 import type { StandaloneTwoColumnImage } from '../standaloneTwoColumn/variants';
 import type {
   FormButtonAction,
@@ -34,6 +35,8 @@ export interface FormButton {
   redirectTo?: string;
   /** Wistia video to play after the form is sent (wins over redirectTo). */
   videoId?: string;
+  /** Report pages: a file to open or a message to show. Wins over redirectTo. */
+  afterSubmit?: AfterSubmit | null;
 }
 
 interface EditableBlock {

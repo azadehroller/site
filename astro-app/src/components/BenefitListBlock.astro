@@ -27,6 +27,7 @@ import { urlFor } from '@utils/image';
 import { stableId } from '@utils/stableId';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
 import Button from '@components/foundation/Button.astro';
+import BandPicture from './imageBand/BandPicture.astro';
 import type { StandaloneTwoColumnImage } from './standaloneTwoColumn/variants';
 import type { BenefitListProps } from './benefitList/variants';
 import {
@@ -37,6 +38,7 @@ import {
   BENEFIT_LIST_IMAGE_WIDTHS,
   isBenefitListDarkBackground,
   resolveBenefitListBackground,
+  resolveBenefitListDesign,
   resolveBenefitListHeadingLevel,
   resolveBenefitListImageHeight,
   resolveBenefitListImageSide,
@@ -56,12 +58,16 @@ const {
   imageSide: rawImageSide,
   imageHeight: rawImageHeight,
   background: rawBackground,
+  design: rawDesign,
+  button,
+  bandImage,
   paddingTop: rawPaddingTop,
   paddingBottom: rawPaddingBottom,
   documentId,
   documentType,
 } = Astro.props;
 
+const isCentered = resolveBenefitListDesign(cleanStega(rawDesign)) === 'centered';
 const headingLevel = resolveBenefitListHeadingLevel(cleanStega(rawHeadingLevel));
 const Heading = headingLevel;
 const ItemHeading = headingLevel === 'h2' ? 'h3' : 'h4';
@@ -102,7 +108,7 @@ const benefits = (Array.isArray(items) ? items : [])
       icon: iconSrc(item.icon),
       hasText: Boolean(cleanStega(item.text)),
       href,
-      hasLink: Boolean(href) && Boolean(cleanStega(item.linkLabel)),
+      hasLink: !isCentered && Boolean(href) && Boolean(cleanStega(item.linkLabel)),
     };
   });
 
@@ -155,7 +161,10 @@ function portraitImage(
 
 // The image only renders with alt text (the schema requires it).
 const imageAlt = cleanStega(image?.alt);
-const media = imageAlt ? portraitImage(image) : null;
+const media = imageAlt && !isCentered ? portraitImage(image) : null;
+
+const buttonHref = isCentered && cleanStega(button?.label) ? safeHref(cleanStega(button?.href)) : undefined;
+const hasBand = isCentered && Boolean(bandImage?.asset);
 
 const hasHeading = Boolean(cleanStega(heading));
 const hasEyebrow = Boolean(cleanStega(eyebrow));
@@ -180,6 +189,8 @@ function itemInfo(itemKey: string | undefined, field?: string): SanityEditInfo |
 const sectionClass = [
   'benefit-list',
   isDark && 'benefit-list--dark',
+  isCentered && 'benefit-list--centered',
+  hasBand && 'benefit-list--band',
   `bg-${background}`,
   `pt-${paddingTop}`,
   `pb-${paddingBottom}`,
@@ -273,6 +284,26 @@ const sectionClass = [
         </div>
       )}
     </div>
+
+    {buttonHref && (
+      <p class="benefit-list__button">
+        <Button
+          label={button?.label}
+          href={buttonHref}
+          kind="primary"
+          tone="blue"
+          icon="none"
+          stretch
+          editAttrs={createDataSanityAttrs(fieldInfo('button'))}
+        />
+      </p>
+    )}
+
+    {hasBand && (
+      <div class="benefit-list__band">
+        <BandPicture image={bandImage} fit="crop" editAttrs={createDataSanityAttrs(fieldInfo('bandImage'))} />
+      </div>
+    )}
   </section>
 )}
 
@@ -310,6 +341,18 @@ const sectionClass = [
   .benefit-list.bg-navyGradient {
     background-color: var(--primary-50);
     background-image: var(--gradient-navy-to-dark-blue);
+  }
+
+  /* Live /2027-benchmark-report: three huge circles whose top edges reach
+     into the bottom of the section. */
+  .benefit-list.bg-darkBlueGlow {
+    --glow-at: 50% calc(100% + 1750px);
+
+    background-color: var(--blue-10);
+    background-image:
+      radial-gradient(circle 2150px at var(--glow-at), var(--blue-52) 88%, color-mix(in srgb, var(--blue-52) 90%, transparent) 90.4%, color-mix(in srgb, var(--blue-52) 65%, transparent) 92.8%, color-mix(in srgb, var(--blue-52) 35%, transparent) 95.2%, color-mix(in srgb, var(--blue-52) 10%, transparent) 97.6%, transparent 100%),
+      radial-gradient(circle 2250px at var(--glow-at), var(--blue-50) 88%, color-mix(in srgb, var(--blue-50) 90%, transparent) 90.4%, color-mix(in srgb, var(--blue-50) 65%, transparent) 92.8%, color-mix(in srgb, var(--blue-50) 35%, transparent) 95.2%, color-mix(in srgb, var(--blue-50) 10%, transparent) 97.6%, transparent 100%),
+      radial-gradient(circle 2500px at var(--glow-at), var(--primary-50) 88%, color-mix(in srgb, var(--primary-50) 90%, transparent) 90.4%, color-mix(in srgb, var(--primary-50) 65%, transparent) 92.8%, color-mix(in srgb, var(--primary-50) 35%, transparent) 95.2%, color-mix(in srgb, var(--primary-50) 10%, transparent) 97.6%, transparent 100%);
   }
 
   /* Live's eyebrow is red here (3.2:1 on navy); light blue passes AA (DQ-4). */
@@ -538,6 +581,107 @@ const sectionClass = [
     inline-size: 100%;
     block-size: 100%;
     object-fit: cover;
+  }
+
+  /* ─── Centred design (live /2027-benchmark-report) ────────────────────────
+     The gutter moves to the children, so the band can run edge to edge. */
+  .benefit-list--centered {
+    gap: 0;
+    padding-inline: 0;
+    text-align: center;
+  }
+
+  .benefit-list--centered.benefit-list--dark {
+    --benefit-list-eyebrow: var(--primary-30);
+  }
+
+  .benefit-list--centered > :is(.benefit-list__header, .benefit-list__body, .benefit-list__button) {
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--benefit-list-gutter));
+  }
+
+  .benefit-list--centered .benefit-list__header {
+    gap: 1.75rem;
+    max-inline-size: none;
+    padding-block: var(--spacing-5) var(--spacing-2);
+  }
+
+  .benefit-list--centered .benefit-list__eyebrow { line-height: 1.5; }
+  .benefit-list--centered .benefit-list__heading { font-size: var(--font-size-32); }
+
+  .benefit-list--centered:not(.pb-small, .pb-none) .benefit-list__body { margin-block-end: 0; }
+
+  .benefit-list--centered .benefit-list__items { gap: var(--spacing-12); }
+
+  .benefit-list--centered .benefit-list__item {
+    position: relative;
+    align-items: center;
+    gap: var(--spacing-3);
+  }
+
+  .benefit-list--centered .benefit-list__item + .benefit-list__item::before {
+    content: '';
+    position: absolute;
+    inset-block-start: calc(var(--spacing-12) / -2);
+    inset-inline: 0;
+    border-block-start: 1px solid currentColor;
+    opacity: 0.4;
+  }
+
+  .benefit-list--centered .benefit-list__tile {
+    inline-size: var(--spacing-10);
+    block-size: var(--spacing-10);
+    border-radius: 0;
+    background: none;
+  }
+
+  .benefit-list--centered .benefit-list__content {
+    align-items: center;
+    gap: var(--spacing-2);
+  }
+
+  .benefit-list--centered .benefit-list__title {
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-600);
+    line-height: 1.5;
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .benefit-list--centered .benefit-list__text {
+    line-height: var(--line-height-24);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .benefit-list__button {
+    display: grid;
+    margin: 0;
+    padding-block-start: 3.25rem;
+  }
+
+  .benefit-list__band { margin-block-start: 1.75rem; }
+  .benefit-list--band { padding-block-end: 0; }
+
+  @media (min-width: 768px) {
+    .benefit-list--centered .benefit-list__heading { font-size: var(--font-size-fluid-48); }
+
+    .benefit-list--centered .benefit-list__items {
+      grid-column: 1 / -1;
+      grid-template-columns: repeat(var(--benefit-list-columns, 3), minmax(0, 1fr));
+      gap: var(--spacing-6);
+    }
+
+    .benefit-list--centered .benefit-list__item + .benefit-list__item::before {
+      inset-block: 0;
+      inset-inline: calc(var(--spacing-6) / -2) auto;
+      border-block-start: 0;
+      border-inline-start: 1px solid currentColor;
+    }
+
+    .benefit-list__button {
+      justify-content: center;
+      padding-block-start: 4.25rem;
+    }
+
+    .benefit-list__band { margin-block-start: 3.75rem; }
   }
 
   /* ─── Focus ───────────────────────────────────────────────────────────────

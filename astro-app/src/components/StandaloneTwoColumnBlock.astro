@@ -9,6 +9,7 @@ import { urlFor } from '@utils/image';
 import { cleanStega } from '@utils/stega';
 import { safeHref, WEB_LINK_PROTOCOLS } from '@utils/safeHref';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import FigurePair from './standaloneTwoColumn/FigurePair.astro';
 import MediaVideo from '@components/ui/MediaVideo.astro';
 import WistiaTrigger from '@components/ui/WistiaTrigger.astro';
 import Button from '@components/foundation/Button.astro';
@@ -21,15 +22,18 @@ import type {
   StandaloneTwoColumnReviewBadge,
 } from './standaloneTwoColumn/variants';
 import {
+  STANDALONE_TWO_COLUMN_FIGURES_MAX,
   isStandaloneTwoColumnDarkTheme,
   isStandaloneTwoColumnLoop,
   resolveStandaloneTwoColumnSectionBackground,
   resolveStandaloneTwoColumnBackgroundPosition,
   resolveStandaloneTwoColumnBackgroundSize,
   resolveStandaloneTwoColumnBodySize,
+  resolveStandaloneTwoColumnBodySpacing,
   resolveStandaloneTwoColumnButtonAction,
-  resolveStandaloneTwoColumnButtonStyle,
-  resolveStandaloneTwoColumnEyebrowColor,
+  resolveStandaloneTwoColumnSectionButtonStyle,
+  resolveStandaloneTwoColumnSectionEyebrowColor,
+  resolveStandaloneTwoColumnFigureStyle,
   resolveStandaloneTwoColumnHeadingLevel,
   resolveStandaloneTwoColumnHeadingSize,
   resolveStandaloneTwoColumnHeadingWrap,
@@ -47,7 +51,7 @@ import {
   resolveStandaloneTwoColumnRowMode,
   resolveStandaloneTwoColumnStatPlacement,
   resolveStandaloneTwoColumnTextColor,
-  standaloneTwoColumnButtonAppearance,
+  standaloneTwoColumnSectionButtonAppearance,
   resolveStandaloneTwoColumnTheme,
 } from './standaloneTwoColumn/variants';
 
@@ -79,11 +83,14 @@ const {
   imageButton,
   wistiaId,
   posterImage,
+  figureStyle: rawFigureStyle,
+  figures: rawFigures,
   stat,
   eyebrow,
   heading,
   body,
   bodySize: rawBodySize,
+  bodySpacing: rawBodySpacing,
   quote,
   textInset,
   buttons = [],
@@ -116,7 +123,9 @@ const HeadingTag = resolveStandaloneTwoColumnHeadingLevel(cleanStega(heading?.le
 const paddingTop = resolveStandaloneTwoColumnPadding(cleanStega(rawPaddingTop));
 const paddingBottom = resolveStandaloneTwoColumnPadding(cleanStega(rawPaddingBottom));
 const bodySize = resolveStandaloneTwoColumnBodySize(cleanStega(rawBodySize));
-const eyebrowColor = resolveStandaloneTwoColumnEyebrowColor(cleanStega(eyebrow?.color), theme);
+const bodySpacing = resolveStandaloneTwoColumnBodySpacing(cleanStega(rawBodySpacing));
+const figures = (rawFigures ?? []).filter((figure) => figure?.value).slice(0, STANDALONE_TWO_COLUMN_FIGURES_MAX);
+const eyebrowColor = resolveStandaloneTwoColumnSectionEyebrowColor(cleanStega(eyebrow?.color), theme);
 // Media hidden on phones: keep the image lazy, so phones never download it
 // (a hidden eager image is still fetched).
 const imageLoading = hideMediaOnPhones === true
@@ -154,6 +163,7 @@ const imageAlt = cleanStega(image?.alt) || '';
 //   - equal: (container - gap) / 2; biggerLeft: min(26rem = 416px, 38% of container)
 //   - widerText / widerMedia: 12 columns with 28px gutters (--spacing-7), the
 //     media taking 5 or 7; `medium` stops the image at 640px
+//   - widestText: the media takes 3 of the 12 columns
 //   - roomy hero spacing: edge to edge below 768px
 // The same list serves the phone <img> and the desktop <source>: each only uses
 // the part of the range where it applies. Inside narrower parents these are
@@ -162,6 +172,7 @@ const DESKTOP_IMAGE_SIZES = {
   equal: '(min-width: 1440px) 640px, (min-width: 768px) calc(50vw - 80px)',
   biggerLeft: '(min-width: 1223px) 416px, (min-width: 768px) calc(38vw - 48px)',
   widerText: '(min-width: 1440px) 530px, (min-width: 768px) calc(41.67vw - 70px)',
+  widestText: '(min-width: 1440px) 307px, (min-width: 768px) calc(25vw - 53px)',
   widerMedia:
     imageWidth === 'medium'
       ? '(min-width: 1245px) 640px, (min-width: 768px) calc(58.33vw - 86px)'
@@ -250,11 +261,11 @@ function badgeSetEditAttrs(path: string): Record<string, string> {
 // Decorative background image (CSS only, no alt text). The block stays two columns on top of it.
 const backgroundImageSrc = buildResponsiveImage(backgroundImage, [2000])?.src || '';
 const hasQuote = Boolean(quote?.quoteText);
-const hasMedia = (mediaType === 'image' && imageSrc) || (mediaType === 'wistia' && wistiaId);
+const hasMedia = (mediaType === 'image' && imageSrc) || (mediaType === 'wistia' && wistiaId) || (mediaType === 'figures' && figures.length > 0);
 // "More rows": each continues this block on its background, theme, text colour and layout.
 const extraRows = embedded || isColumnLoop
   ? []
-  : (moreRows || []).filter((row) => row && (row.heading?.text || row.eyebrow?.text || row.body?.length || row.image?.asset || row.wistiaId));
+  : (moreRows || []).filter((row) => row && (row.heading?.text || row.eyebrow?.text || row.body?.length || row.image?.asset || row.wistiaId || row.figures?.length));
 // Quote in the other column: only when that column is free and there is copy beside it.
 const quoteBeside =
   hasQuote &&
@@ -345,7 +356,7 @@ const sectionClass = [
           )}
 
           {body && body.length > 0 && (
-            <div class={`body body--${bodySize}`} {...createDataSanityAttrs(fieldInfo('body'))}>
+            <div class:list={['body', `body--${bodySize}`, bodySpacing && `body--${bodySpacing}`]} {...createDataSanityAttrs(fieldInfo('body'))}>
               <PortableText value={body} />
             </div>
           )}
@@ -428,11 +439,11 @@ const sectionClass = [
       {visibleButtons.length > 0 && (
         <div class="actions">
           {visibleButtons.map((btn) => {
-            const style = resolveStandaloneTwoColumnButtonStyle(cleanStega(btn.style));
+            const style = resolveStandaloneTwoColumnSectionButtonStyle(cleanStega(btn.style));
             const action = resolveStandaloneTwoColumnButtonAction(cleanStega(btn.action));
             const videoId = action === 'wistia' ? cleanStega(btn.wistiaId) : '';
             const href = videoId ? undefined : buttonHref(btn);
-            const appearance = standaloneTwoColumnButtonAppearance(style, theme);
+            const appearance = standaloneTwoColumnSectionButtonAppearance(style, theme);
             const btnEdit = fieldInfo('buttons') && btn._key
               ? { id: documentId!, type: documentType!, path: `${blockPath}.buttons[_key=="${btn._key}"]` }
               : null;
@@ -546,6 +557,13 @@ const sectionClass = [
         )}
         {mediaType === 'wistia' && (
           <MediaVideo wistiaId={wistiaId} posterImage={posterImage} editInfo={fieldInfo('wistiaId')} />
+        )}
+        {mediaType === 'figures' && (
+          <FigurePair
+            figures={figures}
+            look={resolveStandaloneTwoColumnFigureStyle(cleanStega(rawFigureStyle))}
+            editAttrs={createDataSanityAttrs(fieldInfo('figures'))}
+          />
         )}
         {showMediaStat && (
           <aside class="media-stat" {...createDataSanityAttrs(fieldInfo('stat'))}>
@@ -748,6 +766,20 @@ const sectionClass = [
       section.widerText.media-left > .stack > .layout,
       section.widerMedia.media-right > .stack > .layout {
         grid-template-columns: minmax(0, var(--s2c-five-columns)) minmax(0, 1fr);
+      }
+
+      section.widestText > .stack > .layout {
+        --s2c-three-columns: calc((100% - 11 * var(--spacing-7)) / 12 * 3 + 2 * var(--spacing-7));
+
+        gap: var(--spacing-7);
+      }
+
+      section.widestText.media-right > .stack > .layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, var(--s2c-three-columns));
+      }
+
+      section.widestText.media-left > .stack > .layout {
+        grid-template-columns: minmax(0, var(--s2c-three-columns)) minmax(0, 1fr);
       }
 
       section.media-left > .stack > .layout > .media    { order: 1; }
@@ -1062,6 +1094,10 @@ const sectionClass = [
   .eyebrow--dark      { color: var(--blue-10); }
   .eyebrow--lightBlue { color: var(--primary-20); }
   .eyebrow--white     { color: var(--neutral-white); }
+  .eyebrow--purple     { color: var(--iris-50); }
+  .eyebrow--violet     { color: var(--iris-60); }
+  .eyebrow--brightBlue { color: var(--blue-52); }
+  .eyebrow--sky        { color: var(--primary-30); }
   /* As live (and heading composition): the gradient sits on an inline span
      inside the block eyebrow, so it runs from the first letter to the last
      across the text as one line and wraps as slices of it, not as a block.
@@ -1214,6 +1250,34 @@ const sectionClass = [
 
   .body :global(li + li) {
     padding-block-start: var(--spacing-2);
+  }
+
+  /* Live report pages: 1.5 lines, and a list set tight at 27px a line (on
+     phones too), with nothing between the list and the text after it.
+     Lists are indented 50px, or 34px where they take the text size. */
+  .body--report :global(p),
+  .body--reportLargeList :global(p) {
+    line-height: 1.5;
+  }
+
+  :is(.body--report, .body--reportLargeList) :global(:is(li + li, ul + p, ol + p)) { padding-block-start: 0; }
+
+  :is(.body--report, .body--reportLargeList) :global(li) {
+    line-height: calc(27rem / 16);
+  }
+
+  :is(.body--report, .body--reportLargeList) :global(:is(ul, ol)) {
+    padding-inline-start: calc(50rem / 16);
+  }
+
+  /* The large list starts right under its intro and has a blank line after it. */
+  .body--reportLargeList :global(:is(ul, ol)) { padding-inline-start: calc(34rem / 16); }
+  .body--reportLargeList :global(:is(p + ul, p + ol)) { padding-block-start: 0; }
+
+  .body--reportLargeList :global(:is(ul + p, ol + p)) { padding-block-start: 1.5em; }
+
+  .body--report :global(li) {
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
   }
 
   .body :global(strong) { font-weight: var(--font-weight-700); }
@@ -1435,6 +1499,17 @@ const sectionClass = [
   .image--small {
     max-width: min(100%, 18.75rem);
     margin-inline: auto;
+  }
+
+  /* Live /2026-benchmark-report, the logo beside the webinar text. */
+  section.widestText > .stack > .layout > .media .image--small {
+    max-width: min(100%, 15rem);
+  }
+
+  @media (min-width: 48rem) {
+    section.widestText > .stack > .layout > .media .image--small {
+      max-width: min(100%, calc(267rem / 16));
+    }
   }
 
   /* Transparent product shots (live homepage) carry their own depth. */
