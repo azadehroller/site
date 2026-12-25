@@ -110,6 +110,15 @@ export default defineType({
           type: 'cardGridBlock',
         },
         {
+          type: 'statsRowBlock',
+        },
+        {
+          type: 'benefitListBlock',
+        },
+        {
+          type: 'partnerDirectoryBlock',
+        },
+        {
           type: 'globalStatsBlock',
         },
       ],

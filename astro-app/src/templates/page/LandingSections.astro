@@ -14,6 +14,9 @@ import FaqBlock from "@components/FaqBlock.astro";
 import CtaBandBlock from "@components/CtaBandBlock.astro";
 import CardGridBlock from "@components/CardGridBlock.astro";
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
+import StatsRowBlock from "@components/StatsRowBlock.astro";
+import BenefitListBlock from "@components/BenefitListBlock.astro";
+import PartnerDirectoryBlock from "@components/PartnerDirectoryBlock.astro";
 import type { LandingPage } from "@utils/sanity";
 
 interface Props {
@@ -46,6 +49,12 @@ const documentType = 'landingPage';
     return <CtaBandBlock {...section} documentId={documentId} documentType={documentType} />;
   } else if (section._type === "cardGridBlock") {
     return <CardGridBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "statsRowBlock") {
+    return <StatsRowBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "benefitListBlock") {
+    return <BenefitListBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "partnerDirectoryBlock") {
+    return <PartnerDirectoryBlock {...section} documentId={documentId} documentType={documentType} />;
   } else if (section._type === "globalStatsBlock") {
     return <GlobalStatsBlock language={section.language} design={section.design} paddingTop={section.paddingTop} background={section.background} backgroundImage={section.backgroundImage} />;
   }

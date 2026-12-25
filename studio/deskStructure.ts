@@ -27,6 +27,7 @@ import {CalendarIcon} from '@sanity/icons/Calendar'
 import {PlayIcon} from '@sanity/icons/Play'
 import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {DocumentVideoIcon} from '@sanity/icons/DocumentVideo'
+import {PlugIcon} from '@sanity/icons/Plug'
 
 export const deskStructure: StructureResolver = (S) =>
   S.list()
@@ -134,6 +135,18 @@ export const deskStructure: StructureResolver = (S) =>
         .child(
           S.documentTypeList('landingPage')
             .title('Landing Pages')
+        ),
+
+      // ==========================================
+      // INTEGRATION PARTNERS - The cards of /integrations (Partner Directory block)
+      // ==========================================
+      S.listItem()
+        .title('Integration Partners')
+        .icon(PlugIcon)
+        .child(
+          S.documentTypeList('integrationPartner')
+            .title('Integration Partners')
+            .defaultOrdering([{field: 'name', direction: 'asc'}])
         ),
 
       // ==========================================

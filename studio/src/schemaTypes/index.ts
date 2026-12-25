@@ -42,6 +42,7 @@ import competitor from './documents/competitor'
 import solution from './documents/solution'
 import roller from './documents/roller'
 import landingPage from './documents/landingPage'
+import integrationPartner from './documents/integrationPartner'
 import customerStory from './documents/customerStory'
 import customerStoriesLandingPage from './documents/customerStoriesLandingPage'
 import solutionsLandingPage from './documents/solutionsLandingPage'
@@ -135,6 +136,7 @@ import videoHero from './objects/videoHero'
 import pictureCardsBlock from './objects/pictureCardsBlock'
 import metricCardsBlock from './objects/metricCardsBlock'
 import eventsListBlock from './objects/eventsListBlock'
+import partnerDirectoryBlock from './objects/partnerDirectoryBlock'
 import itemListBlock from './objects/itemListBlock'
 import serviceTableBlock from './objects/serviceTableBlock'
 import pricingPlansBlock from './objects/pricingPlansBlock'
@@ -170,6 +172,7 @@ export const schemaTypes = withCustomerCountCheck([
   solution,
   roller,
   landingPage,
+  integrationPartner,
   post,
   page,
   customerStory,
@@ -343,6 +346,7 @@ export const schemaTypes = withCustomerCountCheck([
   pictureCardsBlock,
   metricCardsBlock,
   eventsListBlock,
+  partnerDirectoryBlock,
   itemListBlock,
   serviceTableBlock,
   // Pricing page: plan cards and the comparison table

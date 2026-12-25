@@ -12,6 +12,7 @@ import { benefitListFields } from "./benefitList";
 import { logoCarouselFields } from "./logoCarousel";
 import { itemListFields } from "./itemList";
 import { serviceTableFields } from "./serviceTable";
+import { partnerDirectoryFields } from "./partnerDirectory";
 import { statsRowFields } from "./statsRow";
 import { pricingPlansFields } from "./pricingPlans";
 import { guideGroupsFields } from "./guideGroups";
@@ -1040,6 +1041,15 @@ export async function getLandingPage(slug: string, request?: Request) {
         },
         _type == 'standaloneOneColumnBlock' => {
           ${standaloneOneColumnFields}
+        },
+        _type == 'statsRowBlock' => {
+          ${statsRowFields}
+        },
+        _type == 'benefitListBlock' => {
+          ${benefitListFields}
+        },
+        _type == 'partnerDirectoryBlock' => {
+          ${partnerDirectoryFields}
         },
         _type == 'logoCarousel' => {
           ${logoCarouselFields}

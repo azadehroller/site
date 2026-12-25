@@ -281,6 +281,10 @@ export const locations = {
       }
     },
   }),
+  integrationPartner: defineLocations({
+    select: {name: 'name'},
+    resolve: () => ({locations: [{title: 'Integrations', href: '/integrations'}]}),
+  }),
   systemPage: defineLocations({
     select: {code: 'code'},
     resolve: (doc) => ({

@@ -28,7 +28,7 @@ import {
  * 2. Create a webhook for EACH platform you want to keep fresh:
  *    - URL: https://<host>/api/revalidate
  *    - Trigger on: Create, Update, Delete
- *    - Filter: _type in ["post", "blogTopic", "blogAuthor", "blogLandingPage", "page", "landingPage", "legalPage", "webinarPage", "reportPage", "customerStory", "homepage", "industry", "industriesLandingPage", "feature", "featuresLandingPage", "featureIndustryList", "solution", "partner", "competitor", "globalStats", "productPage", "productLandingPage", "systemPage", "header", "footer", "siteSettings"]
+ *    - Filter: _type in ["post", "blogTopic", "blogAuthor", "blogLandingPage", "page", "landingPage", "integrationPartner", "legalPage", "webinarPage", "reportPage", "customerStory", "homepage", "industry", "industriesLandingPage", "feature", "featuresLandingPage", "featureIndustryList", "solution", "partner", "competitor", "globalStats", "productPage", "productLandingPage", "systemPage", "header", "footer", "siteSettings"]
  *    - Secret: (generate a secure random string)
  *
  * Required env vars per platform:
@@ -159,6 +159,10 @@ function getUrlsForDocument(doc: any): string[] {
       }
       break;
       
+    case 'integrationPartner': // a card of the Partner Directory block
+      urls.push(`${baseUrl}/integrations`);
+      break;
+
     case 'systemPage':
       // "systemPage-404" -> /404. Vercel purges by tag, so cached 404s of any address refresh too.
       urls.push(`${baseUrl}/${String(doc._id).replace(/^systemPage-/, '')}`);

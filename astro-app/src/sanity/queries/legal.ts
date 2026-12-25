@@ -2,6 +2,9 @@ import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
 import type { LegalPage } from "../types";
 import { standaloneOneColumnFields } from "./standaloneOneColumn";
+import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
+import { cardGridFields } from "./cardGrid";
+import { ctaBandFields } from "./ctaBand";
 import { seoFields } from "./seo";
 
 /** Links in the body are stored in full (typed addresses), so nothing needs resolving. */
@@ -32,6 +35,15 @@ export async function getLegalPage(slug: string, request?: Request) {
         },
         _type == 'legalTextBlock' => {
           ${legalTextFields}
+        },
+        _type == 'standaloneTwoColumnBlock' => {
+          ${standaloneTwoColumnFields}
+        },
+        _type == 'cardGridBlock' => {
+          ${cardGridFields}
+        },
+        _type == 'ctaBandBlock' => {
+          ${ctaBandFields}
         }
       },
       headerTheme,

@@ -1,0 +1,655 @@
+---
+/**
+ * Partner Directory
+ * Optional tab links, an H2, filters, search, sort and a grid of partner
+ * cards, 30 per page. Live /integrations (PartnerPage). Partners are
+ * `integrationPartner` documents; cards link to their profile on PartnerPage.
+ *
+ * Every card is in the HTML. partnerDirectory/client.ts filters, sorts and
+ * pages them and keeps the choice in the address, with live's parameter names
+ * (?f_categories=channel-management&page=2). Without JS the controls are
+ * hidden and all cards show.
+ *
+ * A filter only offers options that at least one partner has, and is left out
+ * when it has none.
+ */
+import { cleanStega } from '@utils/stega';
+import { safeHref } from '@utils/safeHref';
+import { toSiteRelativeHref } from '@utils/host';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import { resolveAnchorId } from '@components/foundation/blockLink';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import { resolveStandaloneTwoColumnPadding } from './standaloneTwoColumn/options';
+import type { PartnerDirectoryProps } from './partnerDirectory/variants';
+import {
+  PARTNER_DIRECTORY_LIMITS,
+  PARTNER_DIRECTORY_PAGE_SIZE,
+  PARTNER_FILTERS,
+  PARTNER_SORTS,
+} from './partnerDirectory/variants';
+import { buildPartnerCards, filterToken } from './partnerDirectory/partners';
+
+export type Props = PartnerDirectoryProps;
+
+const props = Astro.props;
+const { heading } = props;
+const paddingTop = resolveStandaloneTwoColumnPadding(cleanStega(props.paddingTop));
+const paddingBottom = resolveStandaloneTwoColumnPadding(cleanStega(props.paddingBottom));
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const idBase = stableId('partner-directory', cleanStega(props._key) || cleanStega(heading));
+const headingId = `${idBase}-heading`;
+const listId = `${idBase}-list`;
+
+const trimSlash = (path: string) => path.replace(/\/+$/, '') || '/';
+const tabs = (props.tabs ?? []).flatMap((tab) => {
+  const href = safeHref(toSiteRelativeHref(cleanStega(tab?.href)));
+  if (!href || !cleanStega(tab.label)) return [];
+  return [{
+    ...tab,
+    href,
+    icon: cleanStega(tab.icon),
+    current: trimSlash(href) === trimSlash(Astro.url.pathname),
+  }];
+});
+
+const cards = buildPartnerCards(props.partners ?? []).map((card) => ({
+  ...card,
+  // The logo box is 160 x 64.
+  image: buildResponsiveImage(card.logo ?? undefined, [160, 320, 480]),
+}));
+
+const usedTokens = new Set(cards.flatMap((card) => card.tokens));
+const filters = PARTNER_FILTERS
+  .map((filter) => ({
+    ...filter,
+    id: `${idBase}-${filter.param}`,
+    options: filter.options.filter((option) => usedTokens.has(filterToken(filter.param, option.value))),
+  }))
+  .filter((filter) => filter.options.length > 0);
+---
+
+{cards.length > 0 && (
+  <section
+    id={resolveAnchorId(props.anchorId)}
+    class={`partner-directory pt-${paddingTop} pb-${paddingBottom}`}
+    aria-labelledby={cleanStega(heading) ? headingId : undefined}
+    aria-label={cleanStega(heading) ? undefined : 'Partner directory'}
+    {...createDataSanityAttrs(edit.block)}
+  >
+    {tabs.length > 0 && (
+      <nav class="partner-directory__tabs" aria-label="Partner directories">
+        <ul class="partner-directory__tab-list" role="list">
+          {tabs.map((tab) => (
+            <li>
+              <a
+                class="partner-directory__tab"
+                href={tab.href}
+                aria-current={tab.current ? 'page' : undefined}
+                {...createDataSanityAttrs(edit.item('tabs', tab._key, 'label'))}
+              >
+                {tab.icon === 'person' && (
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+                    <circle cx="6" cy="3.2" r="2.4" />
+                    <path d="M1.7 11.2V9.6c0-1.2 1-2.2 2.2-2.2h4.2c1.2 0 2.2 1 2.2 2.2v1.6Z" />
+                  </svg>
+                )}
+                {tab.icon === 'grid' && (
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor" aria-hidden="true">
+                    <path d="M0 0h5v5H0zM7 0h5v5H7zM0 7h5v5H0zM7 7h5v5H7z" />
+                  </svg>
+                )}
+                <span>{tab.label}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    )}
+
+    <div class="partner-directory__main">
+      {cleanStega(heading) && (
+        <h2 id={headingId} class="partner-directory__heading" {...createDataSanityAttrs(edit.field('heading'))}>{heading}</h2>
+      )}
+
+      <div
+        class:list={['partner-directory__layout', { 'has-filters': filters.length > 0 }]}
+        data-partner-directory
+        data-page-size={PARTNER_DIRECTORY_PAGE_SIZE}
+      >
+        {filters.length > 0 && (
+          <div class="partner-directory__filters" role="group" aria-label="Filter partners">
+            {filters.map((filter) => (
+              <div class="partner-directory__filter" data-filter={filter.param}>
+                {filter.multiple ? (
+                  <>
+                    <span id={`${filter.id}-label`} class="partner-directory__label">{filter.title}</span>
+                    <details class="partner-directory__menu">
+                      <summary class="partner-directory__control" aria-labelledby={`${filter.id}-label ${filter.id}-value`}>
+                        <span id={`${filter.id}-value`} class="partner-directory__value" data-filter-value data-empty="Select options">Select options</span>
+                      </summary>
+                      <div class="partner-directory__options" role="group" aria-labelledby={`${filter.id}-label`}>
+                        {filter.options.map((option) => (
+                          <label class="partner-directory__option">
+                            <input type="checkbox" value={option.value} autocomplete="off" />
+                            <span>{option.title}</span>
+                          </label>
+                        ))}
+                      </div>
+                    </details>
+                  </>
+                ) : (
+                  <>
+                    <label class="partner-directory__label" for={filter.id}>{filter.title}</label>
+                    <select id={filter.id} class="partner-directory__control" autocomplete="off">
+                      <option value="">Select an option</option>
+                      {filter.options.map((option) => <option value={option.value}>{option.title}</option>)}
+                    </select>
+                  </>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+
+        <div class="partner-directory__results">
+          <div class="partner-directory__toolbar">
+            <div class="partner-directory__search">
+              <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
+                <circle cx="9" cy="9" r="6.25" />
+                <path d="m13.5 13.5 4 4" />
+              </svg>
+              <input
+                type="search"
+                class="partner-directory__control"
+                aria-label="Search partners or keywords"
+                placeholder="Search partners or keywords"
+                maxlength={PARTNER_DIRECTORY_LIMITS.searchMax}
+                autocomplete="off"
+                aria-controls={listId}
+                data-search
+              />
+            </div>
+            <div class="partner-directory__sort">
+              <label for={`${idBase}-sort`}>Sort by</label>
+              <select id={`${idBase}-sort`} class="partner-directory__control" autocomplete="off" data-sort>
+                {PARTNER_SORTS.map((sort) => <option value={sort.value}>{sort.title}</option>)}
+              </select>
+            </div>
+          </div>
+
+          <ul id={listId} class="partner-directory__list" role="list" tabindex="-1" aria-label="Partners" data-list>
+            {cards.map((card, index) => (
+              <li
+                class:list={['partner-directory__card', { 'is-next-page': index >= PARTNER_DIRECTORY_PAGE_SIZE }]}
+                data-name={card.cleanName}
+                data-search={card.search}
+                data-tokens={card.tokens.join(' ')}
+              >
+                <div class="partner-directory__card-top">
+                  <p class="partner-directory__tier">{card.tier}</p>
+                  <div class="partner-directory__logo">
+                    {card.image && (
+                      <img
+                        src={card.image.src}
+                        srcset={card.image.srcset}
+                        sizes={card.image.srcset ? '160px' : undefined}
+                        width={card.image.width}
+                        height={card.image.height}
+                        alt=""
+                        loading={index < 3 ? 'eager' : 'lazy'}
+                        decoding="async"
+                      />
+                    )}
+                  </div>
+                </div>
+                <div class="partner-directory__card-body">
+                  <h3 class="partner-directory__name">
+                    <a href={card.href}>{card.name}</a>
+                    {card.verified && (
+                      <svg width="16" height="16" viewBox="0 0 16 16" role="img" aria-label="Verified partner">
+                        <circle cx="8" cy="8" r="7" fill="var(--blue-grey-20)" />
+                        <path d="m5.2 8.2 2 2 3.6-4" fill="none" stroke="var(--primary-50)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                      </svg>
+                    )}
+                  </h3>
+                  {cleanStega(card.text) && <p class="partner-directory__text">{card.text}</p>}
+                  {card.tag && <p class="partner-directory__tag">{card.tag}</p>}
+                </div>
+              </li>
+            ))}
+          </ul>
+
+          <div class="partner-directory__footer">
+            <div class="partner-directory__pager" data-pager hidden>
+              <button type="button" class="partner-directory__page-button" aria-label="Previous page" data-step="-1">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 5-5 5 5 5" /></svg>
+              </button>
+              <button type="button" class="partner-directory__page-button" aria-label="Next page" data-step="1">
+                <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 5 5 5-5 5" /></svg>
+              </button>
+            </div>
+            <p class="partner-directory__status" role="status" data-status></p>
+            <button type="button" class="partner-directory__clear" data-clear hidden>Clear search and filters</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  import { initPartnerDirectories } from './partnerDirectory/client';
+
+  import { onEachPage } from '@utils/onEachPage';
+
+  // Runs on first load and after every client-side navigation.
+  onEachPage('[data-partner-directory]', initPartnerDirectories);
+</script>
+
+<style>
+  /* Sizes are live's (PartnerPage theme); its greys map to the nearest tokens. */
+  .partner-directory {
+    --partner-directory-gutter: max(var(--spacing-8), (100% - 1216px) / 2);
+
+    scroll-margin-block-start: var(--content-offset-sm);
+    background-color: var(--gray-100);
+    color: var(--neutral-75);
+    font-family: var(--font-family-brand);
+    font-size: var(--font-size-14);
+    line-height: calc(20 / 14);
+  }
+
+  .partner-directory :is(h2, h3, p, ul) {
+    margin: 0;
+  }
+
+  .partner-directory ul { padding: 0; }
+
+  .partner-directory :where(a, button, summary, select, input, ul):focus-visible {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  .partner-directory [hidden] { display: none; }
+
+  .partner-directory__tabs {
+    padding-block-start: var(--spacing-12);
+    padding-inline: var(--partner-directory-gutter);
+    background-color: var(--neutral-white);
+  }
+
+  .partner-directory__tab-list {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: var(--spacing-5);
+    border-block-end: 2px solid var(--neutral-10);
+    list-style: none;
+  }
+
+  .partner-directory__tab {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-3);
+    padding-block: var(--spacing-4);
+    border-block-end: 4px solid transparent;
+    color: var(--neutral-70);
+    text-decoration: none;
+  }
+
+  .partner-directory__tab:hover { color: var(--neutral-60); }
+  .partner-directory__tab[aria-current='page'] { border-block-end-color: currentColor; }
+
+  .partner-directory__main {
+    display: grid;
+    gap: var(--spacing-12);
+    padding-block: var(--spacing-12);
+    padding-inline: var(--partner-directory-gutter);
+  }
+
+  .pt-small .partner-directory__main { padding-block-start: var(--spacing-8); }
+  .pt-none .partner-directory__main  { padding-block-start: 0; }
+  .pb-small .partner-directory__main { padding-block-end: var(--spacing-8); }
+  .pb-none .partner-directory__main  { padding-block-end: 0; }
+
+  .partner-directory__heading {
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-21);
+  }
+
+  .partner-directory__layout,
+  .partner-directory__filters {
+    display: grid;
+    gap: var(--spacing-5);
+    align-content: start;
+  }
+
+  .partner-directory__filter {
+    position: relative;
+    display: grid;
+    gap: var(--spacing-1);
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  /* One look for selects, the options menu and the search field. */
+  .partner-directory__control {
+    box-sizing: border-box;
+    inline-size: 100%;
+    /* 36px high with the border and one line of text. */
+    padding: 7px var(--spacing-3);
+    border: 1px solid var(--neutral-50);
+    border-radius: var(--radius-xs);
+    background-color: var(--neutral-white);
+    color: inherit;
+    font: inherit;
+  }
+
+  .partner-directory__control:hover { border-color: var(--neutral-58); }
+
+  select.partner-directory__control,
+  summary.partner-directory__control {
+    padding-inline-end: var(--spacing-10);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%232a2a2a' stroke-width='1.75' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E");
+    background-position: right var(--spacing-2) center;
+    background-repeat: no-repeat;
+    appearance: none;
+    cursor: pointer;
+    text-overflow: ellipsis;
+  }
+
+  summary.partner-directory__control { list-style: none; }
+  summary.partner-directory__control::-webkit-details-marker { display: none; }
+
+  .partner-directory__value {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* Nothing chosen yet. */
+  .partner-directory__filter select:has(option[value='']:checked),
+  .partner-directory__menu:not(:has(:checked)) .partner-directory__value { color: var(--neutral-58); }
+
+  .partner-directory__options {
+    position: absolute;
+    inset-block-start: calc(100% + var(--spacing-1));
+    inset-inline: 0;
+    z-index: 2;
+    max-block-size: 320px;
+    padding: var(--spacing-2);
+    overflow-y: auto;
+    border-radius: var(--radius-base);
+    background-color: var(--neutral-white);
+    box-shadow: var(--shadow-large);
+  }
+
+  .partner-directory__option {
+    display: flex;
+    gap: var(--spacing-2);
+    align-items: flex-start;
+    padding: var(--spacing-2);
+    border-radius: var(--radius-xs);
+    cursor: pointer;
+  }
+
+  .partner-directory__option:hover { background-color: var(--neutral-10); }
+
+  .partner-directory__option input {
+    flex: none;
+    inline-size: 16px;
+    block-size: 16px;
+    margin: 2px 0 0;
+    accent-color: var(--primary-50);
+  }
+
+  .partner-directory__results {
+    display: grid;
+    gap: var(--spacing-8);
+    align-content: start;
+    min-inline-size: 0;
+  }
+
+  .partner-directory__toolbar {
+    display: grid;
+    gap: var(--spacing-4) var(--spacing-2);
+  }
+
+  .partner-directory__search,
+  .partner-directory__sort { position: relative; }
+
+  .partner-directory__search svg {
+    position: absolute;
+    inset-block-start: var(--spacing-2);
+    inset-inline-start: var(--spacing-3);
+    pointer-events: none;
+  }
+
+  .partner-directory__search .partner-directory__control { padding-inline-start: 44px; }
+
+  .partner-directory__search input::placeholder {
+    color: var(--neutral-58);
+    opacity: 1;
+  }
+
+  .partner-directory__sort label {
+    position: absolute;
+    inset-block-start: 9px;
+    inset-inline-start: 13px;
+    color: var(--neutral-58);
+    pointer-events: none;
+  }
+
+  /* Room for the "Sort by" label inside the field. */
+  .partner-directory__sort .partner-directory__control {
+    padding-inline: 62px var(--spacing-8);
+    field-sizing: content;
+  }
+
+  .partner-directory__list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-6) var(--spacing-4);
+    list-style: none;
+    scroll-margin-block-start: calc(var(--content-offset-sm) + var(--spacing-4));
+  }
+
+  .partner-directory__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: var(--radius-base);
+    background-color: var(--neutral-white);
+    box-shadow: 0 0 0 1px var(--gray-300), var(--shadow-small);
+    transition: box-shadow 0.15s ease;
+  }
+
+  .partner-directory__card:hover { box-shadow: 0 0 0 1px var(--gray-400), var(--shadow-medium); }
+
+  .partner-directory__card-top {
+    display: grid;
+    gap: var(--spacing-6);
+    justify-items: center;
+    padding: var(--spacing-4) var(--spacing-4) var(--spacing-6);
+    border-block-end: 1px solid var(--gray-300);
+  }
+
+  .partner-directory__tier {
+    justify-self: start;
+    min-block-size: 24px;
+    color: var(--neutral-58);
+    font-size: var(--font-size-12);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-32);
+    text-transform: uppercase;
+  }
+
+  .partner-directory__logo {
+    inline-size: 160px;
+    block-size: 64px;
+  }
+
+  .partner-directory__logo img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+  }
+
+  /* The height leaves room for the tag on every card, as on live. */
+  .partner-directory__card-body {
+    min-block-size: 216px;
+    box-sizing: border-box;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--spacing-2);
+    padding: var(--spacing-4);
+  }
+
+  .partner-directory__name {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-700);
+    line-height: var(--line-height-24);
+  }
+
+  .partner-directory__name svg { flex: none; }
+
+  .partner-directory__name a {
+    min-inline-size: 0;
+    color: inherit;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  /* The whole card is the link. */
+  .partner-directory__name a::after {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--radius-base);
+    content: '';
+  }
+
+  .partner-directory .partner-directory__name a:focus-visible { outline: none; }
+
+  .partner-directory__name a:focus-visible::after {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  .partner-directory__text {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--neutral-58);
+    font-size: var(--font-size-14);
+    line-height: calc(20 / 14);
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 4;
+    line-clamp: 4;
+  }
+
+  .partner-directory .partner-directory__tag { margin-block-start: auto; }
+
+  .partner-directory__tag {
+    align-self: flex-start;
+    padding: 2px var(--spacing-2);
+    border-radius: var(--radius-xs);
+    background-color: var(--neutral-20);
+    color: var(--neutral-75);
+    font-size: var(--font-size-14);
+    line-height: calc(20 / 14);
+  }
+
+  .partner-directory__status {
+    color: var(--neutral-75);
+    font-size: var(--font-size-14);
+    line-height: calc(20 / 14);
+  }
+
+  .partner-directory__footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-2) var(--spacing-4);
+    align-items: center;
+  }
+
+  .partner-directory__pager {
+    display: inline-flex;
+    gap: var(--spacing-1);
+  }
+
+  .partner-directory__page-button {
+    display: grid;
+    place-items: center;
+    inline-size: 36px;
+    block-size: 36px;
+    padding: 0;
+    border: 1px solid var(--gray-300);
+    border-radius: var(--radius-xs);
+    background-color: var(--neutral-white);
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .partner-directory__page-button:hover { background-color: var(--neutral-10); }
+
+  .partner-directory__page-button[aria-disabled='true'] {
+    background-color: transparent;
+    color: var(--neutral-40);
+    cursor: default;
+  }
+
+  .partner-directory__clear {
+    min-block-size: 24px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--primary-50);
+    font: inherit;
+    font-weight: var(--font-weight-600);
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  /* Before the script runs: only the first page, so the page does not jump. */
+  @media (scripting: enabled) {
+    .partner-directory__card.is-next-page { display: none; }
+  }
+
+  @media (scripting: none) {
+    .partner-directory__filters,
+    .partner-directory__toolbar,
+    .partner-directory__footer { display: none; }
+  }
+
+  @media (min-width: 640px) {
+    .partner-directory__filters,
+    .partner-directory__list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 768px) {
+    .partner-directory__toolbar { grid-template-columns: minmax(0, 1fr) auto; }
+  }
+
+  @media (min-width: 1024px) {
+    .partner-directory__filters,
+    .partner-directory__list { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 1280px) {
+    .partner-directory__layout.has-filters { grid-template-columns: 289px minmax(0, 1fr); }
+    .partner-directory__filters { grid-template-columns: minmax(0, 1fr); }
+    /* The search field lines up with the first filter, under its label. */
+    .has-filters .partner-directory__results { padding-block-start: var(--spacing-6); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .partner-directory__card { transition: none; }
+  }
+</style>

@@ -57,8 +57,15 @@ export default defineType({
       type: 'array',
       group: 'content',
       description: 'Add and arrange sections for this legal page',
-      // First the page title (one column block, H1), then the legal text.
-      of: [{type: 'standaloneOneColumnBlock'}, {type: 'legalTextBlock'}],
+      // Legal texts: the page title (one column block, H1), then the legal text.
+      // The other blocks are for /security, which is laid out like a marketing page.
+      of: [
+        {type: 'standaloneOneColumnBlock'},
+        {type: 'legalTextBlock'},
+        {type: 'standaloneTwoColumnBlock'},
+        {type: 'cardGridBlock'},
+        {type: 'ctaBandBlock'},
+      ],
     }),
     // Settings
     headerThemeField(),

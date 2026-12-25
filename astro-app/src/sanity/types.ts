@@ -39,6 +39,7 @@ import type {
 import type { PictureCardsProps } from '../components/pictureCards/variants';
 import type { MetricCardsProps } from '../components/metricCards/variants';
 import type { EventsListProps } from '../components/eventsList/variants';
+import type { PartnerDirectoryProps } from '../components/partnerDirectory/variants';
 import type { ItemListProps } from '../components/itemList/variants';
 import type { ServiceTableProps } from '../components/serviceTable/variants';
 import type { PricingPlansProps } from '../components/pricingPlans/variants';
@@ -1366,7 +1367,7 @@ export interface LandingPage extends SEOFields {
   title: string;
   slug: { current: string };
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | ItemListBlock | ServiceTableBlock | GuideGroupsBlock | TestimonialCarouselReference)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | ItemListBlock | ServiceTableBlock | GuideGroupsBlock | TestimonialCarouselReference | StatsRowBlock | BenefitListBlock | PartnerDirectoryBlock)[];
   headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1385,7 +1386,7 @@ export interface LegalPage extends SEOFields {
   _id: string;
   title: string;
   slug: { current: string };
-  sections?: (StandaloneOneColumnBlock | LegalTextBlock)[];
+  sections?: (StandaloneOneColumnBlock | LegalTextBlock | StandaloneTwoColumnBlock | CardGridBlock | CtaBandBlock)[];
   headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1757,6 +1758,12 @@ export interface PictureCardsBlock
 export interface MetricCardsBlock
   extends Omit<MetricCardsProps, 'documentId' | 'documentType'> {
   _type: 'metricCardsBlock';
+}
+
+/** Searchable, filterable grid of integration partners. */
+export interface PartnerDirectoryBlock
+  extends Omit<PartnerDirectoryProps, 'documentId' | 'documentType'> {
+  _type: 'partnerDirectoryBlock';
 }
 
 /** Dark list of events with a region filter. */
