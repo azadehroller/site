@@ -22,7 +22,9 @@ import {
   STANDALONE_TWO_COLUMN_LAYOUTS,
   STANDALONE_TWO_COLUMN_MEDIA_SIDES,
   STANDALONE_TWO_COLUMN_MEDIA_TYPES,
-  STANDALONE_TWO_COLUMN_PADDINGS,
+  STANDALONE_TWO_COLUMN_PHONE_MEDIA,
+  STANDALONE_TWO_COLUMN_ROW_GAPS,
+  STANDALONE_TWO_COLUMN_SECTION_PADDINGS,
   STANDALONE_TWO_COLUMN_QUOTE_IMAGE_STYLES,
   STANDALONE_TWO_COLUMN_QUOTE_LINE_COLORS,
   STANDALONE_TWO_COLUMN_QUOTE_PLACEMENTS,
@@ -47,6 +49,7 @@ const LAYOUT_LABELS: Record<string, string> = {
   equal: 'equal',
   biggerLeft: 'bigger left',
   widerText: 'bigger text',
+  wideText: 'wide text',
   widestText: 'biggest text',
   widerMedia: 'bigger media',
 }
@@ -416,6 +419,15 @@ function rowFields() {
         list: toSanityList(STANDALONE_TWO_COLUMN_IMAGE_WIDTHS),
         layout: 'dropdown',
       },
+      hidden: ({parent}) => isColumnLoop(parent) || parent?.mediaType !== 'image',
+    }),
+    defineField({
+      name: 'squareImage',
+      title: 'Square image box',
+      type: 'boolean',
+      group: 'media',
+      description:
+        'Off by default. Shows the whole image centred in a square, without a shadow. Use it for a tall or wide image next to text (live competitor-page heroes).',
       hidden: ({parent}) => isColumnLoop(parent) || parent?.mediaType !== 'image',
     }),
     defineField({
@@ -921,12 +933,33 @@ export default defineType({
       type: 'string',
       group: 'layout',
       description:
-        'For the page hero (H1). Leave empty for the usual spacing. Roomy and Compact match the live industry sub-page heroes.',
+        'For the page hero (H1). Leave empty for the usual spacing. Roomy and Compact match the live industry sub-page heroes. Open leaves more space above the button (some live competitor pages).',
       options: {
         list: toSanityList(STANDALONE_TWO_COLUMN_HERO_SPACINGS),
         layout: 'dropdown',
       },
       hidden: ({parent}) => hidesHeroSpacing(parent),
+    }),
+    defineField({
+      name: 'phoneMedia',
+      title: 'Media on phones',
+      type: 'string',
+      group: 'layout',
+      description:
+        'Leave empty to keep the media within the side padding. Edge to edge lets it fill the width of the phone screen.',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_PHONE_MEDIA),
+        layout: 'dropdown',
+      },
+      hidden: ({parent}) => isColumnLoop(parent) || parent?.hideMediaOnPhones === true,
+    }),
+    defineField({
+      name: 'fullWidthButtonsOnPhones',
+      title: 'Full-width buttons on phones',
+      type: 'boolean',
+      group: 'layout',
+      description: 'Off by default. Makes the buttons as wide as the text on phones. Does not apply to "More rows".',
+      hidden: ({parent}) => isColumnLoop(parent),
     }),
     defineField({
       name: 'rowMode',
@@ -949,7 +982,7 @@ export default defineType({
       description:
         'Default suits a standalone section. Small or None lets this row sit close to the section above (for example, stacked feature rows on the same background).',
       options: {
-        list: toSanityList(STANDALONE_TWO_COLUMN_PADDINGS),
+        list: toSanityList(STANDALONE_TWO_COLUMN_SECTION_PADDINGS),
         layout: 'radio',
         direction: 'horizontal',
       },
@@ -963,11 +996,23 @@ export default defineType({
       description:
         'Use None when the next section continues the same background (for example, a hero followed by the logo wall).',
       options: {
-        list: toSanityList(STANDALONE_TWO_COLUMN_PADDINGS),
+        list: toSanityList(STANDALONE_TWO_COLUMN_SECTION_PADDINGS),
         layout: 'radio',
         direction: 'horizontal',
       },
       initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.padding,
+    }),
+    defineField({
+      name: 'rowGap',
+      title: 'Space between rows',
+      type: 'string',
+      group: 'layout',
+      description: 'Only for a block with "More rows". Leave empty for the usual space (80px).',
+      options: {
+        list: toSanityList(STANDALONE_TWO_COLUMN_ROW_GAPS),
+        layout: 'dropdown',
+      },
+      hidden: ({parent}) => isColumnLoop(parent) || !parent?.moreRows?.length,
     }),
     ...rowFields(),
     defineField({

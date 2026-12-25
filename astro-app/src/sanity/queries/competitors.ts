@@ -6,8 +6,11 @@ import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
 import { cardGridFields } from "./cardGrid";
 import { standaloneOneColumnFields } from "./standaloneOneColumn";
+import { logoCarouselFields } from "./logoCarousel";
+import { benefitListFields } from "./benefitList";
 import { seoFields } from "./seo";
 
+/** Fetch a competitor comparison page (/competitor/<slug>). */
 export async function getCompetitor(slug: string, request?: Request) {
   return await loadQuery<Competitor | null>({
     query: groq`*[_type == "competitor" && slug.current == $slug][0]{
@@ -33,220 +36,13 @@ export async function getCompetitor(slug: string, request?: Request) {
         _type == 'standaloneOneColumnBlock' => {
           ${standaloneOneColumnFields}
         },
-        _type == 'columnsBlock' => {
-          _type,
-          _key,
-          layout,
-          backgroundColor,
-          customBackgroundColor,
-          backgroundImage{ asset-> },
-          backgroundPosition,
-          backgroundSize,
-          backgroundGradient,
-          gradientColorStart,
-          gradientColorEnd,
-          paddingTop,
-          paddingTopMobile,
-          paddingBottom,
-          paddingBottomMobile,
-          paddingLeft,
-          paddingLeftMobile,
-          paddingRight,
-          paddingRightMobile,
-          column1[]{
-            ...,
-            _type == 'image' => { ..., asset-> },
-            _type == 'imageVideoModal' => { ..., thumbnail{ ..., asset-> } },
-            _type == 'advancedImage' => {
-              _type,
-              _key,
-              image{ asset->{ _ref, url, metadata{ dimensions } } },
-              alt,
-              caption,
-              loading,
-              fetchpriority,
-              responsiveBehavior,
-              maxWidth,
-              customWidth,
-              customHeight,
-              aspectRatio,
-              showButton,
-              buttonLink,
-              buttonText,
-              buttonOpenInNewTab,
-              alignment,
-              borderRadius,
-              shadow,
-              objectFit
-            },
-            _type == 'headingComposition' => {
-              _type,
-              _key,
-              eyebrow,
-              title,
-              text,
-              theme,
-              textAlignment,
-              eyebrowType,
-              eyebrowStyle,
-              headingType,
-              displayType,
-              textType
-            }
-          },
-          column2[]{
-            ...,
-            _type == 'image' => { ..., asset-> },
-            _type == 'imageVideoModal' => { ..., thumbnail{ ..., asset-> } },
-            _type == 'advancedImage' => {
-              _type,
-              _key,
-              image{ asset->{ _ref, url, metadata{ dimensions } } },
-              alt,
-              caption,
-              loading,
-              fetchpriority,
-              responsiveBehavior,
-              maxWidth,
-              customWidth,
-              customHeight,
-              aspectRatio,
-              showButton,
-              buttonLink,
-              buttonText,
-              buttonOpenInNewTab,
-              alignment,
-              borderRadius,
-              shadow,
-              objectFit
-            },
-            _type == 'headingComposition' => {
-              _type,
-              _key,
-              eyebrow,
-              title,
-              text,
-              theme,
-              textAlignment,
-              eyebrowType,
-              eyebrowStyle,
-              headingType,
-              displayType,
-              textType
-            }
-          },
-          column3[]{
-            ...,
-            _type == 'image' => { ..., asset-> },
-            _type == 'advancedImage' => {
-              _type,
-              _key,
-              image{ asset->{ _ref, url, metadata{ dimensions } } },
-              alt,
-              caption,
-              loading,
-              fetchpriority,
-              responsiveBehavior,
-              maxWidth,
-              customWidth,
-              customHeight,
-              aspectRatio,
-              showButton,
-              buttonLink,
-              buttonText,
-              buttonOpenInNewTab,
-              alignment,
-              borderRadius,
-              shadow,
-              objectFit
-            },
-            _type == 'headingComposition' => {
-              _type,
-              _key,
-              eyebrow,
-              title,
-              text,
-              theme,
-              textAlignment,
-              eyebrowType,
-              eyebrowStyle,
-              headingType,
-              displayType,
-              textType
-            }
-          },
-          column4[]{
-            ...,
-            _type == 'image' => { ..., asset-> },
-            _type == 'advancedImage' => {
-              _type,
-              _key,
-              image{ asset->{ _ref, url, metadata{ dimensions } } },
-              alt,
-              caption,
-              loading,
-              fetchpriority,
-              responsiveBehavior,
-              maxWidth,
-              customWidth,
-              customHeight,
-              aspectRatio,
-              showButton,
-              buttonLink,
-              buttonText,
-              buttonOpenInNewTab,
-              alignment,
-              borderRadius,
-              shadow,
-              objectFit
-            },
-            _type == 'headingComposition' => {
-              _type,
-              _key,
-              eyebrow,
-              title,
-              text,
-              theme,
-              textAlignment,
-              eyebrowType,
-              eyebrowStyle,
-              headingType,
-              displayType,
-              textType
-            }
-          }
+        _type == 'logoCarousel' => {
+          ${logoCarouselFields}
+        },
+        _type == 'benefitListBlock' => {
+          ${benefitListFields}
         }
       },
-        _type == 'twoColumnSection' => {
-          _type, _key, theme, columnLayout,
-          background { type, colourOptionLight, colourOptionDark, imageOption },
-          cards[] {
-            _key, mediaSide, mediaOnTopMobile,
-            media {
-              mediaType,
-              image { asset->{ _id, url }, alt },
-              wistiaId,
-              posterImage { asset->{ _id, url }, alt }
-            },
-            richTextBlock {
-              eyebrow { text, colourStyleLight, colourStyleDark },
-              title { text, headingSize },
-              body[]{ ..., markDefs[]{ ..., _type == 'link' => { href, openInNewTab } } }
-            },
-            stats { number, label },
-            quote {
-              quoteText, quoterName, quoterPosition,
-              quoterLogo { asset->{ _id, url }, alt }
-            },
-            buttons[] {
-              _key, label, hasIcon, iconType, styleDefault, styleWithIcon,
-              link {
-                urlType, href, openInNewTab, noFollow,
-                contentReference->{ _type, title, slug{ current } }
-              }
-            }
-          }
-        },
       headerTheme,
       announcementBar
     }`,

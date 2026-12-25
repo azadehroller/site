@@ -43,7 +43,9 @@ import {
   resolveStandaloneTwoColumnLayout,
   resolveStandaloneTwoColumnMediaSide,
   resolveStandaloneTwoColumnMediaType,
-  resolveStandaloneTwoColumnPadding,
+  resolveStandaloneTwoColumnPhoneMedia,
+  resolveStandaloneTwoColumnRowGap,
+  resolveStandaloneTwoColumnSectionPadding,
   resolveStandaloneTwoColumnQuoteImageStyle,
   resolveStandaloneTwoColumnQuoteLineColor,
   resolveStandaloneTwoColumnQuotePlacement,
@@ -70,6 +72,9 @@ const {
   rowMode: rawRowMode,
   paddingTop: rawPaddingTop,
   paddingBottom: rawPaddingBottom,
+  rowGap: rawRowGap,
+  phoneMedia: rawPhoneMedia,
+  fullWidthButtonsOnPhones,
   columnLoop = [],
   mediaSide: rawMediaSide,
   mediaOnTopMobile: rawMediaOnTopMobile,
@@ -80,6 +85,7 @@ const {
   imageLoading: rawImageLoading,
   imageShadow,
   imageWidth: rawImageWidth,
+  squareImage,
   imageButton,
   wistiaId,
   posterImage,
@@ -120,8 +126,10 @@ const imageWidth = resolveStandaloneTwoColumnImageWidth(cleanStega(rawImageWidth
 const heroSpacing = resolveStandaloneTwoColumnHeroSpacing(cleanStega(rawHeroSpacing));
 // Outline level is independent of visual size (hero can be an H1 styled like an H2).
 const HeadingTag = resolveStandaloneTwoColumnHeadingLevel(cleanStega(heading?.level));
-const paddingTop = resolveStandaloneTwoColumnPadding(cleanStega(rawPaddingTop));
-const paddingBottom = resolveStandaloneTwoColumnPadding(cleanStega(rawPaddingBottom));
+const paddingTop = resolveStandaloneTwoColumnSectionPadding(cleanStega(rawPaddingTop));
+const paddingBottom = resolveStandaloneTwoColumnSectionPadding(cleanStega(rawPaddingBottom));
+const rowGap = resolveStandaloneTwoColumnRowGap(cleanStega(rawRowGap));
+const phoneMedia = resolveStandaloneTwoColumnPhoneMedia(cleanStega(rawPhoneMedia));
 const bodySize = resolveStandaloneTwoColumnBodySize(cleanStega(rawBodySize));
 const bodySpacing = resolveStandaloneTwoColumnBodySpacing(cleanStega(rawBodySpacing));
 const figures = (rawFigures ?? []).filter((figure) => figure?.value).slice(0, STANDALONE_TWO_COLUMN_FIGURES_MAX);
@@ -163,8 +171,8 @@ const imageAlt = cleanStega(image?.alt) || '';
 //   - equal: (container - gap) / 2; biggerLeft: min(26rem = 416px, 38% of container)
 //   - widerText / widerMedia: 12 columns with 28px gutters (--spacing-7), the
 //     media taking 5 or 7; `medium` stops the image at 640px
-//   - widestText: the media takes 3 of the 12 columns
-//   - roomy hero spacing: edge to edge below 768px
+//   - wideText / widestText: the media takes 4 / 3 of the 12 columns
+//   - roomy hero spacing, phoneMedia: edge to edge below 768px
 // The same list serves the phone <img> and the desktop <source>: each only uses
 // the part of the range where it applies. Inside narrower parents these are
 // upper bounds, which is safe.
@@ -172,6 +180,7 @@ const DESKTOP_IMAGE_SIZES = {
   equal: '(min-width: 1440px) 640px, (min-width: 768px) calc(50vw - 80px)',
   biggerLeft: '(min-width: 1223px) 416px, (min-width: 768px) calc(38vw - 48px)',
   widerText: '(min-width: 1440px) 530px, (min-width: 768px) calc(41.67vw - 70px)',
+  wideText: '(min-width: 1440px) 419px, (min-width: 768px) calc(33.33vw - 62px)',
   widestText: '(min-width: 1440px) 307px, (min-width: 768px) calc(25vw - 53px)',
   widerMedia:
     imageWidth === 'medium'
@@ -179,7 +188,7 @@ const DESKTOP_IMAGE_SIZES = {
       : '(min-width: 1440px) 754px, (min-width: 768px) calc(58.33vw - 86px)',
 } as const;
 const phoneImageSizes =
-  heroSpacing === 'roomy' ? '100vw' : '(min-width: 721px) calc(100vw - 96px), calc(100vw - 64px)';
+  heroSpacing === 'roomy' || phoneMedia ? '100vw' : '(min-width: 721px) calc(100vw - 96px), calc(100vw - 64px)';
 const imageSizes = `${DESKTOP_IMAGE_SIZES[layout]}, ${phoneImageSizes}`;
 
 // Logo renders at its own size, capped at 130px wide (live quote signature).
@@ -299,6 +308,10 @@ const sectionClass = [
   isColumnLoop ? 'loop' : layout,
   !isColumnLoop && `media-${mediaSide}`,
   !isColumnLoop && heroSpacing && `hero-${heroSpacing}`,
+  !isColumnLoop && phoneMedia && `phone-media-${phoneMedia}`,
+  // GROQ returns null for unset fields: only an explicit `true` turns these on.
+  !isColumnLoop && squareImage === true && 'square-image',
+  !isColumnLoop && fullWidthButtonsOnPhones === true && 'phone-wide-buttons',
   !isColumnLoop && (mediaOnTopMobile ? 'media-top' : 'content-top'),
   // GROQ returns null for unset fields: only an explicit `true` hides the media.
   !isColumnLoop && hideMediaOnPhones === true && 'media-hide-phone',
@@ -338,7 +351,7 @@ const sectionClass = [
       })}
     </div>
   ) : (
-  <div class:list={['stack', extraRows.length > 0 && 'stack--rows']}>
+  <div class:list={['stack', extraRows.length > 0 && 'stack--rows', extraRows.length > 0 && rowGap && `stack--rows-${rowGap}`]}>
   <div class:list={['layout', quoteBeside && 'layout--single']}>
     <div class:list={['content', quoteBeside && 'content--quote-beside']}>
       {(eyebrow?.text || heading?.text || (body && body.length > 0)) && (
@@ -625,12 +638,14 @@ const sectionClass = [
     }
   }
 
-  /* Padding steps (default = 48px / 80px above; Small and None keep their
+  /* Padding steps (default = 48px / 80px above; the others keep their
      size on phones, as live). Lets stacked rows sit close
      together and lets a hero run straight into the next section. */
   section.pt-small { padding-block-start: var(--spacing-10); }
+  section.pt-medium { padding-block-start: var(--spacing-12); }
   section.pt-none  { padding-block-start: 0; }
   section.pb-small { padding-block-end: var(--spacing-10); }
+  section.pb-medium { padding-block-end: var(--spacing-12); }
   section.pb-none  { padding-block-end: 0; }
 
   /* "More rows": one section, one background. The rows stack inside it and
@@ -647,6 +662,10 @@ const sectionClass = [
     width: 100%;
     max-width: var(--container-xl, 1312px);
     min-width: 0;
+  }
+
+  .stack--rows-close {
+    gap: var(--spacing-16);
   }
 
   /* Doubled class: must beat the section.bg-* surface rules further down. */
@@ -768,6 +787,20 @@ const sectionClass = [
         grid-template-columns: minmax(0, var(--s2c-five-columns)) minmax(0, 1fr);
       }
 
+      section.wideText > .stack > .layout {
+        --s2c-four-columns: calc((100% - 11 * var(--spacing-7)) / 12 * 4 + 3 * var(--spacing-7));
+
+        gap: var(--spacing-7);
+      }
+
+      section.wideText.media-right > .stack > .layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, var(--s2c-four-columns));
+      }
+
+      section.wideText.media-left > .stack > .layout {
+        grid-template-columns: minmax(0, var(--s2c-four-columns)) minmax(0, 1fr);
+      }
+
       section.widestText > .stack > .layout {
         --s2c-three-columns: calc((100% - 11 * var(--spacing-7)) / 12 * 3 + 2 * var(--spacing-7));
 
@@ -830,7 +863,7 @@ const sectionClass = [
      Body copy keeps the 1.5 line height of its size class; the base p rule
      (typography.css) would set 1.4. Child combinators: "More rows" keep their
      own line height. */
-  section:is(.hero-roomy, .hero-compact, .hero-compactLowImage) > .stack > .layout > .content .body :global(p) {
+  section:is(.hero-roomy, .hero-compact, .hero-compactLowImage, .hero-open, .hero-openLowImage) > .stack > .layout > .content .body :global(p) {
     line-height: inherit;
   }
 
@@ -839,19 +872,25 @@ const sectionClass = [
     gap: calc(var(--spacing-6) * var(--phone-rem-scale));
   }
 
-  section.hero-compactLowImage > .stack > .layout > .media {
+  /* Open: 40px (35.6px on phones) between text and button. */
+  section:is(.hero-open, .hero-openLowImage) > .stack > .layout > .content {
+    gap: calc(var(--spacing-10) * var(--phone-rem-scale));
+  }
+
+  section:is(.hero-compactLowImage, .hero-openLowImage) > .stack > .layout > .media {
     padding-block-start: var(--spacing-8);
   }
 
   @media (max-width: 767.98px) {
     /* Image tight to the text above or below it. */
-    section:is(.hero-compact, .hero-compactLowImage) > .stack > .layout {
+    section:is(.hero-compact, .hero-compactLowImage, .hero-open, .hero-openLowImage) > .stack > .layout {
       gap: 0;
     }
 
     /* Roomy: image edge to edge (100vw would include the scrollbar, so the
-       side padding is undone instead) and 85px around the text. */
-    section.hero-roomy {
+       side padding is undone instead) and 85px around the text. The phone
+       media option is edge to edge only. */
+    section:is(.hero-roomy, .phone-media-edge, .phone-media-edgeSpaced) {
       --s2c-gutter: var(--spacing-8);
     }
 
@@ -864,14 +903,34 @@ const sectionClass = [
       padding-block-end: calc(var(--size-9) * var(--phone-rem-scale));
     }
 
-    section.hero-roomy > .stack > .layout > .media {
+    section:is(.hero-roomy, .phone-media-edge, .phone-media-edgeSpaced) > .stack > .layout > .media {
       width: auto;
       margin-inline: calc(-1 * var(--s2c-gutter));
+    }
+
+    section.phone-media-edge > .stack > .layout {
+      gap: 0;
+    }
+
+    section.phone-media-edgeSpaced > .stack > .layout {
+      gap: var(--spacing-8);
+    }
+
+    /* Text first: the gap above is the only space above the media. With the
+       media on top, the "lower image" space stays, as live. */
+    section:is(.phone-media-edge, .phone-media-edgeSpaced).content-top > .stack > .layout > .media {
+      padding-block-start: 0;
+    }
+
+    /* Optional: buttons as wide as the text (live competitor-page heroes). */
+    section.phone-wide-buttons > .stack > .layout > .content > .actions > :global(*) {
+      flex: 1 0 100%;
+      justify-content: center;
     }
   }
 
   @media (min-width: 721px) and (max-width: 767.98px) {
-    section.hero-roomy {
+    section:is(.hero-roomy, .phone-media-edge, .phone-media-edgeSpaced) {
       --s2c-gutter: var(--spacing-12);
     }
   }
@@ -1510,6 +1569,14 @@ const sectionClass = [
     section.widestText > .stack > .layout > .media .image--small {
       max-width: min(100%, calc(267rem / 16));
     }
+  }
+
+  /* Optional: the whole image centred in a square (live competitor heroes).
+     No shadow: it would outline the empty parts of the square. */
+  section.square-image > .stack > .layout > .media .image {
+    aspect-ratio: 1;
+    object-fit: contain;
+    box-shadow: none;
   }
 
   /* Transparent product shots (live homepage) carry their own depth. */

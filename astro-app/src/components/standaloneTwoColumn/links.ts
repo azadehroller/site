@@ -32,7 +32,7 @@ export function resolveStandaloneContentRef(ref: StandaloneTwoColumnContentRefer
     post: '/blog',
     solution: '/solutions',
     partner: '/partners',
-    competitor: '/competitors',
+    competitor: '/competitor',
     landingPage: '',
     rawHtmlPage: '',
   };

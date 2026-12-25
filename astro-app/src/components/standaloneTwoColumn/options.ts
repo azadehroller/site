@@ -152,6 +152,21 @@ export const STANDALONE_TWO_COLUMN_PADDINGS = [
   { title: 'None', value: 'none' },
 ] as const;
 
+/**
+ * Paddings of the Two Column block itself: the shared list plus 48px, the
+ * space below the live competitor-page heroes. Kept separate so the blocks
+ * that share the list above do not gain an option they have no CSS for.
+ */
+export const STANDALONE_TWO_COLUMN_SECTION_PADDINGS = [
+  ...STANDALONE_TWO_COLUMN_PADDINGS,
+  { title: 'Medium (48px)', value: 'medium' },
+] as const;
+
+/** Space between "More rows". Unset keeps the usual 80px. */
+export const STANDALONE_TWO_COLUMN_ROW_GAPS = [
+  { title: 'Close (64px)', value: 'close' },
+] as const;
+
 export const STANDALONE_TWO_COLUMN_BODY_SIZES = [
   { title: 'Small', value: 'small' },
   { title: 'Normal', value: 'normal' },
@@ -171,21 +186,38 @@ export const STANDALONE_TWO_COLUMN_LAYOUTS = [
   { title: 'Equal columns', value: 'equal' },
   { title: 'Bigger left column', value: 'biggerLeft' },
   { title: 'Bigger text column (7 of 12 columns)', value: 'widerText' },
+  { title: 'Wide text column (8 of 12 columns)', value: 'wideText' },
   { title: 'Biggest text column (9 of 12 columns, for a logo beside the text)', value: 'widestText' },
   { title: 'Bigger media column (7 of 12 columns)', value: 'widerMedia' },
 ] as const;
 
 /**
- * Hero spacing of the live industry sub-pages. Unset keeps the block's usual
+ * Hero spacing of the live industry sub-pages and competitor pages. Unset keeps the block's usual
  * spacing. Roomy: text starts 32px further in on desktop; on phones the
  * image runs edge to edge with more space around the text. Compact: 24px
  * between text and button, image tight to the text on phones. Compact, lower
- * image: the same with 32px above the image.
+ * image: the same with 32px above the image, on phones too. Open and Open,
+ * lower image: the same pair with 40px between text and button (36px on
+ * phones).
  */
 export const STANDALONE_TWO_COLUMN_HERO_SPACINGS = [
   { title: 'Roomy (image edge to edge on phones)', value: 'roomy' },
   { title: 'Compact', value: 'compact' },
   { title: 'Compact, image 32px lower', value: 'compactLowImage' },
+  { title: 'Open (40px above the button)', value: 'open' },
+  { title: 'Open, image 32px lower', value: 'openLowImage' },
+] as const;
+
+/**
+ * Media edge to edge below 768px (live competitor-page heroes). The value also
+ * sets the space between text and media on phones, whichever comes first: none
+ * or 32px. It replaces the space the hero spacing would give there; with the
+ * media on top, a "lower image" still keeps its 32px above the media. Unset
+ * keeps the media within the side padding.
+ */
+export const STANDALONE_TWO_COLUMN_PHONE_MEDIA = [
+  { title: 'Edge to edge, tight to the text', value: 'edge' },
+  { title: 'Edge to edge, 32px from the text', value: 'edgeSpaced' },
 ] as const;
 
 /** Largest width of the image inside its column. */
@@ -315,6 +347,9 @@ export type StandaloneTwoColumnEyebrowColor = OptionValue<typeof STANDALONE_TWO_
 export type StandaloneTwoColumnHeadingSize = OptionValue<typeof STANDALONE_TWO_COLUMN_HEADING_SIZES>;
 export type StandaloneTwoColumnHeadingLevel = OptionValue<typeof STANDALONE_TWO_COLUMN_HEADING_LEVELS>;
 export type StandaloneTwoColumnPadding = OptionValue<typeof STANDALONE_TWO_COLUMN_PADDINGS>;
+export type StandaloneTwoColumnSectionPadding = OptionValue<typeof STANDALONE_TWO_COLUMN_SECTION_PADDINGS>;
+export type StandaloneTwoColumnRowGap = OptionValue<typeof STANDALONE_TWO_COLUMN_ROW_GAPS>;
+export type StandaloneTwoColumnPhoneMedia = OptionValue<typeof STANDALONE_TWO_COLUMN_PHONE_MEDIA>;
 export type StandaloneTwoColumnBodySize = OptionValue<typeof STANDALONE_TWO_COLUMN_BODY_SIZES>;
 export type StandaloneTwoColumnButtonStyle = OptionValue<typeof STANDALONE_TWO_COLUMN_BUTTON_STYLES>;
 export type StandaloneTwoColumnHeroSpacing = OptionValue<typeof STANDALONE_TWO_COLUMN_HERO_SPACINGS>;
@@ -639,6 +674,30 @@ export function resolveStandaloneTwoColumnPadding(
     raw,
     STANDALONE_TWO_COLUMN_DEFAULTS.padding,
   );
+}
+
+export function resolveStandaloneTwoColumnSectionPadding(
+  raw: string | undefined,
+): StandaloneTwoColumnSectionPadding {
+  return resolveOption(
+    STANDALONE_TWO_COLUMN_SECTION_PADDINGS,
+    raw,
+    STANDALONE_TWO_COLUMN_DEFAULTS.padding,
+  );
+}
+
+/** Undefined when unset or unknown, so existing blocks keep their spacing. */
+export function resolveStandaloneTwoColumnRowGap(
+  raw: string | undefined,
+): StandaloneTwoColumnRowGap | undefined {
+  return STANDALONE_TWO_COLUMN_ROW_GAPS.find((option) => option.value === raw)?.value;
+}
+
+/** Undefined when unset or unknown, so existing blocks keep their side padding. */
+export function resolveStandaloneTwoColumnPhoneMedia(
+  raw: string | undefined,
+): StandaloneTwoColumnPhoneMedia | undefined {
+  return STANDALONE_TWO_COLUMN_PHONE_MEDIA.find((option) => option.value === raw)?.value;
 }
 
 export function resolveStandaloneTwoColumnBodySize(

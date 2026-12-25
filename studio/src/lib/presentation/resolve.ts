@@ -175,6 +175,15 @@ export const locations = {
       return {locations: [{title: doc?.title || 'Partner', href}]}
     },
   }),
+  competitor: defineLocations({
+    select: {title: 'title', slug: 'slug.current'},
+    resolve: (doc) => {
+      const slug = presentationSlug(doc)
+      return {
+        locations: slug ? [{title: doc?.title || 'Competitor', href: `/competitor/${slug}`}] : [],
+      }
+    },
+  }),
   testPage: defineLocations({
     select: {title: 'title'},
     resolve: (doc) => ({
@@ -326,6 +335,10 @@ export const resolve: DocumentResolver = {
     {
       route: '/partners/:slug',
       filter: `_type == "partner" && slug.current == $slug`,
+    },
+    {
+      route: '/competitor/:slug',
+      filter: `_type == "competitor" && slug.current == $slug`,
     },
     // New hubs and customer stories. Kept above the '/:slug' catch-all so single-segment hub routes resolve first.
     {

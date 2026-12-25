@@ -28,7 +28,7 @@ import {
  * 2. Create a webhook for EACH platform you want to keep fresh:
  *    - URL: https://<host>/api/revalidate
  *    - Trigger on: Create, Update, Delete
- *    - Filter: _type in ["post", "page", "landingPage", "legalPage", "webinarPage", "reportPage", "customerStory", "homepage", "industry", "industriesLandingPage", "feature", "featuresLandingPage", "featureIndustryList", "solution", "partner", "globalStats", "productPage", "productLandingPage", "header", "footer", "siteSettings"]
+ *    - Filter: _type in ["post", "page", "landingPage", "legalPage", "webinarPage", "reportPage", "customerStory", "homepage", "industry", "industriesLandingPage", "feature", "featuresLandingPage", "featureIndustryList", "solution", "partner", "competitor", "globalStats", "productPage", "productLandingPage", "header", "footer", "siteSettings"]
  *    - Secret: (generate a secure random string)
  *
  * Required env vars per platform:
@@ -123,6 +123,12 @@ function getUrlsForDocument(doc: any): string[] {
             ? `${baseUrl}/partner-program`
             : `${baseUrl}/partners/${doc.slug.current}`,
         );
+      }
+      break;
+
+    case 'competitor':
+      if (doc.slug?.current) {
+        urls.push(`${baseUrl}/competitor/${doc.slug.current}`);
       }
       break;
 

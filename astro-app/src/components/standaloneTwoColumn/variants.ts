@@ -18,14 +18,16 @@ import type {
   StandaloneTwoColumnLayout,
   StandaloneTwoColumnMediaSide,
   StandaloneTwoColumnMediaType,
-  StandaloneTwoColumnPadding,
+  StandaloneTwoColumnPhoneMedia,
   StandaloneTwoColumnQuoteImageStyle,
   StandaloneTwoColumnQuoteLineColor,
   StandaloneTwoColumnQuotePlacement,
   StandaloneTwoColumnQuoteSize,
+  StandaloneTwoColumnRowGap,
   StandaloneTwoColumnRowMode,
   StandaloneTwoColumnSectionButtonStyle,
   StandaloneTwoColumnSectionEyebrowColor,
+  StandaloneTwoColumnSectionPadding,
   StandaloneTwoColumnStatPlacement,
   StandaloneTwoColumnTextColor,
   StandaloneTwoColumnTheme,
@@ -126,8 +128,14 @@ export interface StandaloneTwoColumnProps {
   /** Live industry sub-page hero spacing. Unset keeps the usual spacing. */
   heroSpacing?: StandaloneTwoColumnHeroSpacing;
   rowMode?: StandaloneTwoColumnRowMode;
-  paddingTop?: StandaloneTwoColumnPadding;
-  paddingBottom?: StandaloneTwoColumnPadding;
+  paddingTop?: StandaloneTwoColumnSectionPadding;
+  paddingBottom?: StandaloneTwoColumnSectionPadding;
+  /** Space between "More rows". Unset keeps the usual 80px. */
+  rowGap?: StandaloneTwoColumnRowGap;
+  /** Media edge to edge below 768px. Unset keeps it within the side padding. */
+  phoneMedia?: StandaloneTwoColumnPhoneMedia;
+  /** Buttons as wide as the text below 768px. Off by default. */
+  fullWidthButtonsOnPhones?: boolean;
   columnLoop?: StandaloneTwoColumnLoopItem[];
   mediaSide?: StandaloneTwoColumnMediaSide;
   mediaOnTopMobile?: boolean;
@@ -140,6 +148,8 @@ export interface StandaloneTwoColumnProps {
   imageLoading?: StandaloneTwoColumnImageLoading;
   /** Fill the media column (default) or stop at 640px, centred. */
   imageWidth?: StandaloneTwoColumnImageWidth;
+  /** Show the whole image centred in a square box. Off by default. */
+  squareImage?: boolean;
   /** Soft drop shadow behind the image. Defaults to on (original block look). */
   imageShadow?: boolean;
   imageButton?: StandaloneTwoColumnImageButton;
@@ -216,6 +226,7 @@ export type StandaloneTwoColumnRow = Pick<
   | 'imageLoading'
   | 'imageShadow'
   | 'imageWidth'
+  | 'squareImage'
   | 'imageButton'
   | 'wistiaId'
   | 'posterImage'

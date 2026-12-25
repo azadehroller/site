@@ -20,6 +20,7 @@ export const standaloneTwoColumnRowFields = groq`
   imageLoading,
   imageShadow,
   imageWidth,
+  squareImage,
   imageButton {
     label,
     link {
@@ -154,6 +155,9 @@ export const standaloneTwoColumnFields = groq`
   rowMode,
   paddingTop,
   paddingBottom,
+  rowGap,
+  phoneMedia,
+  fullWidthButtonsOnPhones,
   columnLoop[] {
     _key,
     heading,

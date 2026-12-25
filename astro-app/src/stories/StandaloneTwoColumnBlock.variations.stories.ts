@@ -10,7 +10,8 @@ import {
   STANDALONE_TWO_COLUMN_HERO_SPACINGS,
   STANDALONE_TWO_COLUMN_LAYOUTS,
   STANDALONE_TWO_COLUMN_MEDIA_SIDES,
-  STANDALONE_TWO_COLUMN_PADDINGS,
+  STANDALONE_TWO_COLUMN_PHONE_MEDIA,
+  STANDALONE_TWO_COLUMN_SECTION_PADDINGS,
   STANDALONE_TWO_COLUMN_SECTION_BUTTON_STYLES,
   STANDALONE_TWO_COLUMN_SECTION_EYEBROW_COLORS,
   STANDALONE_TWO_COLUMN_TEXT_COLORS,
@@ -208,7 +209,7 @@ export const HeadingLevels: Story = {
 
 export const Paddings: Story = {
   args: {
-    items: itemsFrom(STANDALONE_TWO_COLUMN_PADDINGS, (padding) => ({
+    items: itemsFrom(STANDALONE_TWO_COLUMN_SECTION_PADDINGS, (padding) => ({
       ...baseStandaloneTwoColumnProps,
       background: 'lightBlue',
       paddingTop: padding.value,
@@ -229,6 +230,54 @@ export const HeroSpacings: Story = {
       mediaOnTopMobile: true,
       heading: { text: `Hero spacing: ${spacing.title}`, size: 'title', level: 'h1' },
     })),
+  },
+};
+
+/**
+ * Live competitor-page heroes: wide text column, square image box, media edge
+ * to edge and full-width buttons on phones (view below 768px to compare).
+ */
+export const CompetitorHeroes: Story = {
+  args: {
+    items: itemsFrom(STANDALONE_TWO_COLUMN_PHONE_MEDIA, (phoneMedia) => ({
+      ...baseStandaloneTwoColumnProps,
+      layout: 'wideText',
+      heroSpacing: 'compactLowImage',
+      paddingBottom: 'medium',
+      phoneMedia: phoneMedia.value,
+      fullWidthButtonsOnPhones: true,
+      squareImage: true,
+      mediaSide: 'right',
+      mediaOnTopMobile: false,
+      heading: { text: `Media on phones: ${phoneMedia.title}`, size: 'large', level: 'h1', wrap: 'fill' },
+    })),
+  },
+};
+
+/** Live competitor pages: 64px between rows instead of 80px. */
+export const CloseRows: Story = {
+  args: {
+    items: [
+      {
+        label: 'Close rows (64px)',
+        props: {
+          ...baseStandaloneTwoColumnProps,
+          background: 'softBlue',
+          rowGap: 'close',
+          mediaSide: 'left',
+          heading: { text: 'First row', size: 'normal' },
+          moreRows: [
+            {
+              _key: 'second',
+              mediaSide: 'right',
+              image: baseStandaloneTwoColumnProps.image,
+              heading: { text: 'Second row', size: 'normal' },
+              body: baseStandaloneTwoColumnProps.body,
+            },
+          ],
+        },
+      },
+    ],
   },
 };
 

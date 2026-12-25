@@ -106,7 +106,7 @@ const ALL_CONTENT_QUERY = groq`{
   "competitors": *[_type == "competitor" && defined(slug.current)] {
     "type": "competitor comparison",
     "title": title,
-    "url": "/competitors/" + slug.current,
+    "url": "/competitor/" + slug.current,
     "description": coalesce(description, "")
   },
   "partners": *[_type == "partner" && defined(slug.current)] {
