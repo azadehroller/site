@@ -64,14 +64,13 @@ const posterAlt = cleanStega(posterImage?.alt) || '';
       <div
         class="mv-play-overlay"
         id={`wistia-${wistiaId}-`}
-        role="button"
-        tabindex={0}
-        aria-label={playLabel}
         data-video={wistiaId}
       >
         {/* Stega span: Sanity VE scanner detects encoded wistiaId for click-to-edit */}
         <span class="mv-stega">{rawWistiaId}</span>
-        <button class="media-frame-play-button" aria-label={playLabel} type="button" tabindex="-1">
+        {/* The focusable control: Enter and Space click it, and the click
+            bubbles to the [data-video] overlay that opens the video. */}
+        <button class="media-frame-play-button" aria-label={playLabel} aria-haspopup="dialog" type="button">
           <span class="mv-play-icon" aria-hidden="true">
             {/* Live play triangle (image-video-modal module), rounded corners. */}
             <svg viewBox="0 0 44 55" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">
@@ -166,17 +165,17 @@ const posterAlt = cleanStega(posterImage?.alt) || '';
      translucent frosted circle (white at 40%, blurred) with the bright blue
      triangle; 80px up to 768px, 60px up to 480px. Hover grows it 10%. */
   .mv-play-overlay:hover .media-frame-play-button,
-  .mv-play-overlay:focus-visible .media-frame-play-button {
+  .media-frame-play-button:focus-visible {
     transform: scale(1.1);
   }
 
   /* No ring on mouse click; keyboard focus keeps the outline below. */
-  .mv-play-overlay:focus:not(:focus-visible),
-  .mv-play-overlay .media-frame-play-button:focus {
+  .media-frame-play-button:focus {
     outline: none;
   }
 
-  .mv-play-overlay:focus-visible {
+  /* Ring around the whole frame: it shows better than one on the circle. */
+  .mv-play-overlay:has(.media-frame-play-button:focus-visible) {
     outline: 2px solid var(--blue-50);
     outline-offset: -4px;
   }
