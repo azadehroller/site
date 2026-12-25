@@ -1,4 +1,5 @@
 import {defineType, defineField} from 'sanity'
+import {blogRichText} from './blogRichText'
 
 /**
  * Blog Text Block - rich text content block for blog posts
@@ -23,68 +24,7 @@ export default defineType({
       title: 'Content',
       type: 'array',
       of: [
-        {
-          type: 'block',
-          styles: [
-            {title: 'Normal', value: 'normal'},
-            {title: 'H2', value: 'h2'},
-            {title: 'H3', value: 'h3'},
-            {title: 'H4', value: 'h4'},
-            {title: 'H5', value: 'h5'},
-            {title: 'H6', value: 'h6'},
-            {title: 'Quote', value: 'blockquote'},
-          ],
-          lists: [
-            {title: 'Bullet', value: 'bullet'},
-            {title: 'Numbered', value: 'number'},
-          ],
-          marks: {
-            decorators: [
-              {title: 'Bold', value: 'strong'},
-              {title: 'Italic', value: 'em'},
-              {title: 'Underline', value: 'underline'},
-              {title: 'Strike', value: 'strike-through'},
-            ],
-            annotations: [
-              {
-                name: 'link',
-                type: 'object',
-                title: 'Link',
-                fields: [
-                  {
-                    name: 'href',
-                    type: 'url',
-                    title: 'URL',
-                    validation: (rule) =>
-                      rule.uri({
-                        scheme: ['http', 'https', 'mailto', 'tel'],
-                        allowRelative: true,
-                      }),
-                  },
-                  {
-                    name: 'openInNewTab',
-                    type: 'boolean',
-                    title: 'Open in new tab',
-                    initialValue: false,
-                  },
-                ],
-              },
-              // Inline style annotation for preserving HubSpot inline styles
-              {
-                name: 'inlineStyle',
-                type: 'object',
-                title: 'Inline Style',
-                fields: [
-                  {
-                    name: 'style',
-                    type: 'string',
-                    title: 'CSS Style',
-                  },
-                ],
-              },
-            ],
-          },
-        },
+        blogRichText({headings: ['h2', 'h3', 'h4', 'h5', 'h6'], quote: true}),
         // Inline images (for floated images within text paragraphs)
         {
           type: 'object',
@@ -93,10 +33,10 @@ export default defineType({
           icon: () => '📷',
           fields: [
             {
-              name: 'url',
-              type: 'url',
-              title: 'Image URL',
-              validation: (rule) => rule.required(),
+              name: 'image',
+              type: 'image',
+              title: 'Image',
+              options: {hotspot: true},
             },
             {
               name: 'alt',
@@ -107,30 +47,32 @@ export default defineType({
               name: 'width',
               type: 'number',
               title: 'Width',
+              description: 'Shown width in pixels. Empty shows the full size, up to the text width.',
             },
             {
-              name: 'height',
-              type: 'number',
-              title: 'Height',
-            },
-            {
-              name: 'style',
+              name: 'position',
               type: 'string',
-              title: 'Inline Style',
-              description: 'CSS style (e.g., float: right; margin-left: 10px;)',
+              title: 'Position',
+              options: {
+                list: [
+                  {title: 'On its own line', value: 'none'},
+                  {title: 'Left, text beside it', value: 'left'},
+                  {title: 'Right, text beside it', value: 'right'},
+                ],
+                layout: 'radio',
+              },
+              initialValue: 'none',
+            },
+            {
+              name: 'link',
+              type: 'string',
+              title: 'Link',
+              description: 'Optional. A page address such as "/pricing", or a full https:// link. Needs alt text.',
             },
           ],
           preview: {
-            select: {
-              url: 'url',
-              alt: 'alt',
-            },
-            prepare({url, alt}) {
-              return {
-                title: alt || 'Inline Image',
-                subtitle: url?.substring(0, 50),
-              }
-            },
+            select: {alt: 'alt', media: 'image'},
+            prepare: ({alt, media}) => ({title: alt || 'Inline Image', media}),
           },
         },
       ],

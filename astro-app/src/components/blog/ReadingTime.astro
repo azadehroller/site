@@ -1,0 +1,36 @@
+---
+/** Clock icon and reading time. Shows nothing for a post of a few lines. */
+import { readingMinutes } from '@utils/blog';
+
+interface Props {
+  wordCount?: number;
+  /** "3 mins" (cards), "3 min. read" (main editor pick) or "3 minute read" (post). */
+  format?: 'short' | 'medium' | 'long';
+}
+
+const { wordCount, format = 'short' } = Astro.props;
+const minutes = readingMinutes(wordCount);
+const label = {
+  short: `${minutes} ${minutes === 1 ? 'min' : 'mins'}`,
+  medium: `${minutes} min. read`,
+  long: `${minutes} minute read`,
+}[format];
+---
+
+{minutes > 0 && (
+  <span class="reading-time">
+    <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path fill-rule="evenodd" clip-rule="evenodd" d="M6 .667h4V2H6V.667Zm1.333 8.666v-4h1.334v4H7.333Zm5.354-4.406.946-.947c-.286-.34-.6-.66-.94-.94l-.946.947A5.975 5.975 0 0 0 8 2.667a6 6 0 1 0 6 6 5.975 5.975 0 0 0-1.313-3.74Zm-9.354 3.74A4.663 4.663 0 0 0 8 13.333a4.663 4.663 0 0 0 4.667-4.666A4.663 4.663 0 0 0 8 4a4.663 4.663 0 0 0-4.667 4.667Z" fill="currentColor"></path>
+    </svg>
+    <span class="sr-only">Reading time: </span>{label}
+  </span>
+)}
+
+<style>
+  .reading-time {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    white-space: nowrap;
+  }
+</style>

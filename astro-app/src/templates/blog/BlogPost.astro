@@ -1,625 +1,95 @@
 ---
-import { PortableText } from "astro-portabletext";
-import Layout from "@layouts/Layout.astro";
-import { formatDate } from "@utils/index";
-import type { Post, LayoutSanityResult } from "@utils/sanity";
-import { cleanStega } from "@utils/stega";
-import { pageSeo } from "@utils/seo";
-import BlogTextBlock from "@components/blog/BlogTextBlock.astro";
-import BlogVideoBlock from "@components/blog/BlogVideoBlock.astro";
-import BlogImageBlock from "@components/blog/BlogImageBlock.astro";
-import BlogTableBlock from "@components/blog/BlogTableBlock.astro";
-import BlogTableData from "@components/blog/BlogTableData.astro";
-import BlogFAQBlock from "@components/blog/BlogFAQBlock.astro";
-import BlogQuoteBlock from "@components/blog/BlogQuoteBlock.astro";
-import BlogRawHtmlBlock from "@components/blog/BlogRawHtmlBlock.astro";
-import BlogPostSidebar from "@components/blog/BlogPostSidebar.astro";
-import BlogRelatedPosts from "@components/blog/BlogRelatedPosts.astro";
-import BlogPostSubscribe from "@components/blog/BlogPostSubscribe.astro";
+/** One blog post. */
+import Layout from '@layouts/Layout.astro';
+import BlogBody from '@components/blog/BlogBody.astro';
+import BlogPostHeader from '@components/blog/BlogPostHeader.astro';
+import BlogPostRow from '@components/blog/BlogPostRow.astro';
+import BlogPostSidebar from '@components/blog/BlogPostSidebar.astro';
+import BlogProgressBar from '@components/blog/BlogProgressBar.astro';
+import BlogSubscribe from '@components/blog/BlogSubscribe.astro';
+import { authorHref, mainTopic, postDate, postHref } from '@utils/blog';
+import { urlFor } from '@utils/image';
+import { pageSeo } from '@utils/seo';
+import { cleanStega } from '@utils/stega';
+import type { LayoutSanityResult, Post, PostCard } from '@utils/sanity';
 
 interface Props {
   post: Post;
-  relatedPosts: Post[];
+  relatedPosts: PostCard[];
+  popularPosts: PostCard[];
   layoutSanity?: LayoutSanityResult;
 }
 
-const { post, relatedPosts, layoutSanity } = Astro.props;
-
-function cleanText(text: string | undefined): string {
-  if (!text) return '';
-  return text.replace(/[\u200B-\u200D\uFEFF\u2060\u180E\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180D\u2000-\u200F\u202A-\u202F\u205F-\u2064\u206A-\u206F\u3000\u3164\uFE00-\uFE0F\uFFA0]/g, '');
-}
-
-function estimateReadingTime(body: any[]): number {
-  let textContent = '';
-  for (const block of body || []) {
-    if (block._type === 'block' && block.children) {
-      textContent += block.children.map((c: any) => c.text || '').join(' ');
-    } else if (block._type === 'rawHtml' && block.html) {
-      textContent += block.html.replace(/<[^>]*>/g, ' ');
-    }
-  }
-  const wordCount = textContent.split(/\s+/).filter(Boolean).length;
-  return Math.max(1, Math.ceil(wordCount / 200));
-}
-
-const cleanTitle = cleanText(post.title);
-const cleanAlt = cleanText(post.featuredImage?.alt) || cleanTitle;
-
-const lastUpdated = post.updatedAt && post.publishedAt && new Date(post.updatedAt) > new Date(post.publishedAt)
-  ? post.updatedAt
-  : post.publishedAt || post._createdAt;
-
-const pageUrl = Astro.url.href;
-const encodedUrl = encodeURIComponent(pageUrl);
-
-const readingTime = estimateReadingTime(post.body || []);
-const firstTopic = post.topics?.filter(t => t != null)?.[0];
-
-const author = post.author || {
-  name: 'ROLLER Software',
-  bio: 'The team at ROLLER collaborates with venue management experts, marketers, and customer experience professionals to bring you insights that help grow and optimize your attraction business.',
-  slug: { current: 'roller-software' },
-};
-
-const seoProps = pageSeo(post, {
-  description: cleanStega(post.metaDescription) || post.excerpt,
-  image: { url: post.featuredImage?.asset?.url, alt: cleanAlt },
+const { post, relatedPosts, popularPosts, layoutSanity } = Astro.props;
+const title = cleanStega(post.title) || 'Blog post';
+const url = new URL(postHref(post), Astro.url.origin).href;
+const image = post.featuredImage?.asset?._ref
+  ? urlFor(post.featuredImage).width(1200).fit('max').auto('format').url()
+  : undefined;
+const seo = pageSeo(post, {
+  description: post.metaDescription || post.excerpt,
+  image: { url: image, alt: cleanStega(post.featuredImage?.alt) },
 });
+
+const article = {
+  '@context': 'https://schema.org',
+  '@type': 'BlogPosting',
+  headline: title,
+  description: seo.seoDescription ?? seo.fallbackDescription,
+  image,
+  datePublished: postDate(post),
+  dateModified: post.updatedAt || postDate(post),
+  wordCount: post.wordCount,
+  articleSection: cleanStega(mainTopic(post)?.name) || undefined,
+  mainEntityOfPage: url,
+  author: post.author?.name
+    ? { '@type': 'Person', name: cleanStega(post.author.name), url: new URL(authorHref(post.author), Astro.url.origin).href }
+    : undefined,
+  publisher: { '@type': 'Organization', name: 'ROLLER Software' },
+};
 ---
 
-<Layout title={cleanTitle || "Blog Post"} seo={seoProps} headerTheme={post.headerTheme} lcpImage={post.featuredImage?.asset?.url} layoutSanity={layoutSanity}>
-  <article class="body-container-wrapper">
-    <div class="blog-post__wrapper">
-
-      <!-- Header: breadcrumbs, title, metadata, featured image -->
-      <div class="blog-post__section">
-        <div class="blog-post__header flex flex-col-reverse">
-          <div class="blog-post__header-content stack justify-center">
-            <div class="blog-post__breadcrumbs flex items-center">
-              <a class="blog-header__tag" href="/blog">Blog</a>
-              <span>/</span>
-              {firstTopic ? (
-                <a class="blog-header__tag" href={`/blog/topic/${firstTopic.slug?.current}`}>{firstTopic.name}</a>
-              ) : (
-                <a class="blog-header__tag" href="/blog">Posts</a>
-              )}
-            </div>
-            <h1 class="blog-post__title h2">{cleanTitle}</h1>
-            <div class="blog-post__metadata flex items-center">
-              {author.avatar?.url && (
-                <div class="blog-post__meta-avatar">
-                  <img src={author.avatar.url} alt={author.name} />
-                </div>
-              )}
-              <div class="blog-post__meta-name">
-                <a href={`/blog/author/${author.slug?.current || 'roller-software'}`}>{author.name}</a>
-              </div>
-              <div class="blog-post__readingtime flex items-center">
-                <span class="blog-post__readingtime-icon flex items-center">
-                  <svg width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M6 .667h4V2H6V.667Zm1.333 8.666v-4h1.334v4H7.333Zm5.354-4.406.946-.947c-.286-.34-.6-.66-.94-.94l-.946.947A5.975 5.975 0 0 0 8 2.667a6 6 0 1 0 6 6 5.975 5.975 0 0 0-1.313-3.74Zm-9.354 3.74A4.663 4.663 0 0 0 8 13.333a4.663 4.663 0 0 0 4.667-4.666A4.663 4.663 0 0 0 8 4a4.663 4.663 0 0 0-4.667 4.667Z" fill="var(--blue-30)"></path>
-                  </svg>
-                </span>
-                {readingTime} minute read
-              </div>
-              <div class="blog-post__date stack">
-                <div>
-                  Last updated:
-                  <time datetime={lastUpdated}>
-                    {formatDate(lastUpdated)}
-                  </time>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="blog-post__header-image flex items-center">
-          {post.featuredImage?.asset?.url && (
-            <figure class="blog-post__header-img flex">
-              <img
-                src={post.featuredImage.asset.url}
-                class="hs-image-widget"
-                style="width:820px;border-width:0px;border:0px;"
-                width="820"
-                alt={cleanAlt}
-                title={cleanTitle}
-                loading="eager"
-                fetchpriority="high"
-              />
-            </figure>
-          )}
-        </div>
-      </div>
-
-      <!-- Article body + sidebar -->
-      <div class="blog-post__section">
-        <div class="blog-post">
-          <article class="blog-post__article">
-            <div class="blog-post__body">
-              {post.body && <PortableText
-                value={post.body}
-                onMissingComponent={false}
-                components={{
-                  type: {
-                    blogTextBlock: BlogTextBlock,
-                    blogVideoBlock: BlogVideoBlock,
-                    blogImageBlock: BlogImageBlock,
-                    blogTableBlock: BlogTableBlock,
-                    blogTableData: BlogTableData,
-                    blogFAQBlock: BlogFAQBlock,
-                    blogQuoteBlock: BlogQuoteBlock,
-                    blogRawHtmlBlock: BlogRawHtmlBlock,
-                  }
-                }}
-              />}
-            </div>
-          </article>
-
-          <BlogPostSidebar author={author} encodedUrl={encodedUrl} />
-        </div>
-      </div>
-
-      <BlogRelatedPosts relatedPosts={relatedPosts} />
-      <BlogPostSubscribe />
-
+<Layout title={title} seo={seo} headerTheme={post.headerTheme} layoutSanity={layoutSanity}>
+  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(article).replace(/</g, '\\u003c')} />
+  <BlogProgressBar />
+  <article class="post">
+    <BlogPostHeader post={post} />
+    <div class="post__columns">
+      <BlogBody body={post.body} />
+      <BlogPostSidebar author={post.author} url={url} />
     </div>
   </article>
+  <div class="post-more">
+    <div class="post-more__inner">
+      <BlogPostRow title="Related articles" posts={relatedPosts} />
+      <BlogPostRow title="Most popular" posts={popularPosts} label="Trending" />
+      <BlogSubscribe />
+    </div>
+  </div>
 </Layout>
 
 <style>
-  /* CSS Variables */
-  :root {
-    --primary-50: var(--blue-45);
-    --iris-50: #6366f1;
-    --neutral-50: var(--neutral-55);
-    --white: var(--neutral-white);
-    --gray: var(--neutral-10);
-    --cyan: var(--cyan-50);
-    --dark-gray: var(--neutral-65);
-    --shadow-medium: 0 24px 40px 0 rgba(7, 77, 197, 0.1), 0 8px 16px 0 rgba(7, 77, 197, 0.05);
-    --shadow-large: 0 24px 60px 0 rgba(7, 77, 197, 0.2), 0 8px 24px 0 rgba(7, 77, 197, 0.15);
-    --shadow-hover: 0 10px 30px var(--black-alpha-15);
-    --heading-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    --body-font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-  }
-
-  .body-container-wrapper {
-    background-color: var(--white);
-  }
-
-  .blog-post__wrapper {
-    background-color: var(--white);
-    margin: 0 auto;
+  .post,
+  .post-more__inner {
     max-width: 1200px;
-    padding: 0 20px;
+    margin-inline: auto;
+    padding-inline: var(--spacing-5);
   }
 
-  .blog-post__section {
-    margin: 0 auto;
-    padding: 0;
-    margin-block-end: 60px;
-  }
-
-  .blog-post__wrapper > .blog-post__section:first-child {
+  .post__columns {
     display: grid;
-    grid-template-columns: 1fr;
-    border-bottom: 1px solid rgba(2, 49, 128, 0.1);
-    padding-block-end: var(--spacing-8);
-    margin-block-end: var(--spacing-8);
+    gap: var(--spacing-10) var(--spacing-8);
+    padding-block: var(--spacing-8) var(--spacing-20);
   }
 
-  @media (min-width: 1312px) {
-    .blog-post__section {
-      max-width: 1312px;
-    }
-
-    .blog-post__wrapper > .blog-post__section:first-child {
-      grid-template-columns: 1fr 1fr;
-      padding: var(--spacing-12) 0 32px;
-      gap: 1.6rem;
-    }
-  }
-
-  .blog-post__header {
-    gap: var(--spacing-4);
-    padding: var(--spacing-10) 0 0;
-  }
-
-  @media (min-width: 992px) {
-    .blog-post__header {
-      align-items: center;
-      display: grid;
-      grid-template-columns: 1fr;
-    }
-  }
-
-  .blog-post__breadcrumbs {
-    color: var(--red-57);
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-700);
-    gap: var(--spacing-2);
-    letter-spacing: var(--letter-spacing-1px);
-    margin-block-end: var(--spacing-5);
-    padding: var(--spacing-2) 0;
-    text-transform: uppercase;
-  }
-
-  .blog-post__breadcrumbs a,
-  .blog-post__breadcrumbs span {
-    color: var(--secondary-50);
-  }
-
-  .blog-post__breadcrumbs span {
-    padding: 0 0.5em;
-  }
-
-  .blog-header__tag {
-    color: var(--secondary-50);
-    text-decoration: none;
-    font-weight: var(--font-weight-800);
-    font-size: var(--font-size-14);
-  }
-
-  .blog-header__tag:hover {
-    text-decoration: underline;
-  }
-
-  .blog-post__title {
-    color: var(--blue-30);
-    font-size: var(--font-size-40);
-    font-weight: var(--font-weight-700);
-    line-height: var(--line-height-19);
-    margin-block-end: 1.6rem;
-  }
-
-  @media (min-width: 992px) {
-    .blog-post__title {
-      font-size: var(--font-size-48);
-    }
-  }
-
-  .blog-post__metadata {
-    gap: 15px;
-  }
-
-  .blog-post__metadata .blog-post__meta-avatar,
-  .blog-post__metadata .blog-post__meta-name {
-    display: none;
-  }
-
-  .blog-post__date,
-  .blog-post__readingtime {
-    color: var(--blue-30);
-    font-size: var(--font-size-14);
-  }
-
-  .blog-post__readingtime-icon {
-    padding: 0 4px 0 0;
-  }
-
-  .blog-post__date {
-    gap: 0.3rem;
-  }
-
-  .blog-post__header-img {
-    border-radius: 12px;
-    overflow: hidden;
-    margin-inline-start: 0;
-    margin-inline-end: 0;
-  }
-
-  .blog-post__header-img img {
-    border-radius: 4px;
-    height: auto;
-    max-width: 100%;
-    object-fit: contain;
-    object-position: 100% 0;
-  }
-
-  .blog-post__meta-name a {
-    color: var(--blue-30);
-    text-decoration: none;
-    font-size: var(--font-size-14);
-    font-weight: var(--font-weight-400);
-    padding: 0;
-  }
-
-  /* Main article layout */
-  .blog-post {
-    color: var(--blue-30);
-    display: grid;
-    font-size: var(--font-size-18);
-    gap: 60px;
-    grid-template-columns: 1fr;
-    padding: 0 0 32px;
+  .post-more {
+    padding-block: var(--spacing-20) 1px;
+    background: var(--blue-95);
   }
 
   @media (min-width: 1200px) {
-    .blog-post {
-      grid-template-columns: 3fr 1fr;
+    .post__columns {
+      grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
     }
-  }
-
-  @media (max-width: 1200px) {
-    .blog-post {
-      display: flex;
-      flex-direction: column;
-      padding: 0;
-    }
-  }
-
-  .blog-post__article {
-    background: transparent;
-    border-radius: 0;
-    box-shadow: none;
-    padding: 0;
-    border-bottom: 1px solid rgba(2, 49, 128, 0.1);
-  }
-
-  @media (min-width: 1200px) {
-    .blog-post__article {
-      width: 100%;
-    }
-  }
-
-  /* Article body content */
-  .blog-post__body {
-    color: var(--blue-30);
-    line-height: var(--line-height-26);
-    padding: 0;
-  }
-
-  .blog-post__body :global(*),
-  .blog-post__body :global(p),
-  .blog-post__body :global(*:not(a)) {
-    color: var(--blue-30);
-  }
-
-  .blog-post__body :global(a *) {
-    color: inherit;
-  }
-
-  .blog-post__body :global(p) {
-    margin-block-end: var(--spacing-6);
-    font-size: var(--font-size-18);
-  }
-
-  @media (max-width: 768px) {
-    .blog-post__body :global(p) {
-      font-size: var(--font-size-18);
-    }
-  }
-
-  .blog-post__body :global(h2) {
-    font-size: var(--font-size-32);
-    font-weight: var(--font-weight-700);
-    line-height: var(--line-height-19);
-    margin-block-end: 1.6rem;
-    margin-block-start: var(--spacing-12);
-    color: var(--blue-30);
-  }
-
-  @media (min-width: 992px) {
-    .blog-post__body :global(h2) {
-      font-size: var(--font-size-40);
-    }
-  }
-
-  @media (min-width: 1200px) {
-    .blog-post__body :global(h2) {
-      font-size: var(--font-size-32);
-    }
-  }
-
-  .blog-post__body :global(h3) {
-    font-size: var(--font-size-29);
-    line-height: var(--line-height-19);
-    margin-block-end: 1.6rem;
-    margin-block-start: var(--spacing-8);
-    color: var(--blue-30);
-  }
-
-  @media (min-width: 992px) {
-    .blog-post__body :global(h3) {
-      font-size: var(--font-size-18);
-    }
-  }
-
-  @media (min-width: 1200px) {
-    .blog-post__body :global(h3) {
-      font-size: var(--font-size-24);
-    }
-  }
-
-  .blog-post__body :global(h4),
-  .blog-post__body :global(h5) {
-    font-weight: var(--font-weight-600);
-    font-size: var(--font-size-20);
-    color: var(--blue-30);
-  }
-
-  .blog-post__body :global(h4),
-  .blog-post__body :global(h6) {
-    font-weight: var(--font-weight-700);
-  }
-
-  .blog-post__body :global(h4),
-  .blog-post__body :global(h5),
-  .blog-post__body :global(h6) {
-    margin-block-end: var(--spacing-6);
-  }
-
-  .blog-post__body :global(h6) {
-    font-size: var(--font-size-18);
-  }
-
-  .blog-post__body :global(a) {
-    color: var(--cyan-50);
-    transition: all 0.3s ease-in-out;
-  }
-
-  .blog-post__body :global(a:hover) {
-    text-decoration: underline;
-  }
-
-  .blog-post__body :global(ul),
-  .blog-post__body :global(ol) {
-    font-size: var(--font-size-18);
-    line-height: var(--line-height-32);
-    margin: 0 0 1.5rem 1.5rem;
-  }
-
-  .blog-post__body :global(ol) {
-    list-style: auto;
-  }
-
-  .blog-post__body :global(ol li),
-  .blog-post__body :global(ul li) {
-    padding: var(--spacing-2) 0;
-    font-size: var(--font-size-18);
-  }
-
-  @media (max-width: 768px) {
-    .blog-post__body :global(ol),
-    .blog-post__body :global(ul) {
-      font-size: var(--font-size-18);
-    }
-  }
-
-  .blog-post__body :global(img) {
-    border-radius: 4px;
-    height: auto;
-    margin: var(--spacing-5) 0;
-    max-width: 100%;
-  }
-
-  .blog-post__body :global(blockquote) {
-    border-left: 4px solid var(--blue-30);
-    font-style: italic;
-    margin: var(--spacing-5) 0;
-    padding-inline-start: var(--spacing-5);
-    font-size: var(--font-size-18);
-  }
-
-  .blog-post__body :global(strong),
-  .blog-post__body :global(b) {
-    font-weight: var(--font-weight-600);
-  }
-
-  /* Tables */
-  .blog-post :global(table) {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: var(--font-size-15);
-    background-color: var(--neutral-white);
-    border: 0 !important;
-    display: block;
-    overflow-x: auto;
-    margin-block-end: var(--spacing-8);
-  }
-
-  .blog-post :global(table thead) {
-    background-color: var(--bg-blue-95);
-    font-weight: var(--font-weight-700);
-  }
-
-  .blog-post :global(table th),
-  .blog-post :global(table td) {
-    border: 1px solid var(--blue-grey-40);
-    padding: var(--spacing-3) 1rem;
-    text-align: left;
-    vertical-align: top;
-  }
-
-  .blog-post :global(table th p),
-  .blog-post :global(table td p) {
-    margin-block-end: 0;
-  }
-
-  .blog-post :global(table tbody tr:nth-child(even)) {
-    background-color: var(--bg-blue-98);
-  }
-
-  @media (max-width: 600px) {
-    .blog-post :global(table) {
-      font-size: var(--font-size-14);
-    }
-
-    .blog-post :global(table th),
-    .blog-post :global(table td) {
-      padding: var(--spacing-2);
-    }
-  }
-
-  @media (max-width: 768px) {
-    .blog-post :global(table) {
-      display: block;
-      overflow-x: scroll;
-      white-space: nowrap;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: auto;
-    }
-
-    .blog-post :global(table::-webkit-scrollbar) {
-      height: 8px;
-    }
-
-    .blog-post :global(table::-webkit-scrollbar-track) {
-      background: var(--neutral-08);
-    }
-
-    .blog-post :global(table::-webkit-scrollbar-thumb) {
-      background-color: var(--blue-grey-40);
-      border-radius: 4px;
-    }
-  }
-
-  /* HubSpot Video Widget */
-  .blog-post__body :global(.hs-video-widget) {
-    margin: var(--spacing-8) 0;
-  }
-
-  .blog-post__body :global(.hs-video-container) {
-    max-width: 100% !important;
-  }
-
-  .blog-post__body :global(.hs-video-wrapper) {
-    border-radius: 8px;
-    overflow: hidden;
-  }
-
-  /* Body content image/figure styles */
-  .blog-post__body :global(.margin-block-8) {
-    margin-block-start: var(--spacing-8);
-    margin-block-end: var(--spacing-8);
-  }
-
-  .blog-post__body :global(.w-full) {
-    width: 100%;
-  }
-
-  .blog-post__body :global(.h-auto) {
-    height: auto;
-  }
-
-  .blog-post__body :global(.object-cover) {
-    object-fit: cover;
-  }
-
-  .blog-post__body :global(.rounded-lg) {
-    border-radius: 8px;
-  }
-
-  .blog-post__body :global(figure) {
-    margin: var(--spacing-8) 0;
-  }
-
-  .blog-post__body :global(figcaption) {
-    font-size: var(--font-size-14);
-    color: var(--neutral-55);
-    text-align: center;
-    margin-block-start: var(--spacing-2);
   }
 </style>

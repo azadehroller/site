@@ -82,24 +82,6 @@ export default defineType({
       },
       initialValue: 'large',
     }),
-    defineField({
-      name: 'inlineStyle',
-      title: 'Inline Style',
-      type: 'string',
-      description: 'CSS inline styles (e.g., "float: right; margin-left: 10px;")',
-    }),
-    defineField({
-      name: 'width',
-      title: 'Width',
-      type: 'number',
-      description: 'Image width in pixels',
-    }),
-    defineField({
-      name: 'height',
-      title: 'Height',
-      type: 'number',
-      description: 'Image height in pixels',
-    }),
   ],
   preview: {
     select: {

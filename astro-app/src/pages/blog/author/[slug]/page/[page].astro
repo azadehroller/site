@@ -1,0 +1,18 @@
+---
+import BlogAuthor from '@templates/blog/BlogAuthor.astro';
+import { getAuthorPage, getLayoutData } from '@utils/sanity';
+import { lastPage, notFound, parsePageParam, POSTS_PER_PAGE } from '@utils/blog';
+
+const slug = Astro.params.slug ?? '';
+const page = parsePageParam(Astro.params.page);
+if (!page) return notFound();
+if (page === 1) return Astro.redirect(`/blog/author/${slug}`, 301);
+
+const [{ data }, layoutSanity] = await Promise.all([
+  getAuthorPage(slug, page, POSTS_PER_PAGE, Astro.request),
+  getLayoutData(Astro.request),
+]);
+if (!data.author || page > lastPage(data.total)) return notFound();
+---
+
+<BlogAuthor page={page} author={data.author} posts={data.posts} total={data.total} topics={data.topics} layoutSanity={layoutSanity} />

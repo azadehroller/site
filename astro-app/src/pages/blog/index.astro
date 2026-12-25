@@ -1,6 +1,12 @@
 ---
-import BlogLanding from "@templates/blog/BlogLanding.astro";
+import BlogIndex from '@templates/blog/BlogIndex.astro';
+import { getBlogLandingData, getLayoutData } from '@utils/sanity';
+import { POSTS_PER_PAGE } from '@utils/blog';
+
+const [{ data }, layoutSanity] = await Promise.all([
+  getBlogLandingData(1, POSTS_PER_PAGE, Astro.request),
+  getLayoutData(Astro.request),
+]);
 ---
 
-<BlogLanding title="Blog" currentPage={1} postsPerPage={9} useLandingSeo />
-
+<BlogIndex page={1} data={data} layoutSanity={layoutSanity} />

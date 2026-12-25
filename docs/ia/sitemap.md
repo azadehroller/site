@@ -173,7 +173,7 @@ Dispositions: **Keep** (URL and purpose stay), **Merge**, **Split**, **Retire**,
 | DSP-16 | Partner detail (HubSpot) | `/partners/<slug>` | 10 | GRP-08 | Keep | In scope. Three also appear in the directory under other slugs (AN-06): Amusement Connect, Yellow Dog, XEUS. | Overlap with directory |
 | DSP-17 | Blog index and posts | `/blog`, `/blog/<slug>` | 745 | GRP-09 | Keep | | |
 | DSP-18 | Blog posts at tag paths | `/blog/tag/<tag>/<slug>` | 5 | GRP-09 | Keep | Slash-canonical today. | Move to `/blog/<slug>` |
-| DSP-19 | Blog tags | `/blog/tag/<tag>` | 49 | GRP-09 | Keep | Missing from the sitemap today; add. Repo route uses `topic` (section 8). | Thin tags (Q-05) |
+| DSP-19 | Blog tags | `/blog/tag/<tag>` | 49 | GRP-09 | Keep | Missing from the sitemap today; add. | Thin tags (Q-05) |
 | DSP-20 | Blog authors | `/blog/author/<name>` | 26 | GRP-09 | Keep | Missing from the sitemap today; add. | Thin authors (Q-05) |
 | DSP-21 | Blog content hubs | `/blog/industries/<slug>` | 2 | GRP-09 | Keep | Resolved by rule (Q-06 earlier). Curated cards, not posts. | Revisit placement |
 | DSP-22 | Blog pagination | `/blog/page/<n>`, tag and author pages | 92 (not fetched) | GRP-09 | Keep | `/blog/page/2` canonicalises to `/blog` today; review in `page-types.md`. | |
@@ -338,7 +338,7 @@ Order is by conversion path first, then evaluation, then proof. It is an inferen
 |---|---|---|---|
 | RP-01 | `/competitor/<slug>` | `/competitors/[slug]` | Route renamed to the live pattern |
 | RP-02 | `/product-launch/<slug>` | `/product/[slug]` | Route renamed |
-| RP-03 | `/blog/tag/<tag>` | `/blog/topic/[slug]` | Route renamed |
+| RP-03 | `/blog/tag/<tag>` | `/blog/tag/[slug]` | Done; `/blog/topic/*` redirects |
 | RP-04 | `/industries/<industry>/<product>`, `/professional-services/<slug>`, `/about-us/values`, `/people-and-culture/careers-jobs`, `/customers/stories/<slug>`, `/events/<slug>`, `/resources/featured`, `/products/rfid`, `/blog/industries/<slug>`, `/blog/tag/<tag>/<slug>` | Two-part Landing Page addresses work since 2026-12-25 (`pages/[section]/[slug].astro`) | Nested routes for the other page types |
 | RP-05 | Root-level pages (about 60) | `[slug]` serves them | Fine; grouping is in the content model, not the route |
 | RP-06 | Hubs `/solutions`, `/customers/stories`, `/competitor` | `competitors/index` at the wrong path only | New index routes |

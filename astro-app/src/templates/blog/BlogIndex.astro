@@ -1,0 +1,34 @@
+---
+/** /blog and /blog/page/<n>. */
+import BlogListing from './BlogListing.astro';
+import BlogEditorPicks from '@components/blog/BlogEditorPicks.astro';
+import BlogHero from '@components/blog/BlogHero.astro';
+import { BLOG_INTRO, BLOG_TITLE } from '@utils/blog';
+import type { getBlogLandingData, LayoutSanityResult } from '@utils/sanity';
+
+interface Props {
+  page: number;
+  data: Awaited<ReturnType<typeof getBlogLandingData>>['data'];
+  layoutSanity: LayoutSanityResult;
+}
+
+const { page, data, layoutSanity } = Astro.props;
+const { settings, posts, total, topics, editorPicks } = data;
+const intro = settings?.description || BLOG_INTRO;
+---
+
+<BlogListing
+  title={BLOG_TITLE}
+  description={intro}
+  base="/blog"
+  page={page}
+  posts={posts}
+  total={total}
+  topics={topics}
+  seo={settings}
+  headerTheme={settings?.headerTheme}
+  layoutSanity={layoutSanity}
+>
+  <BlogHero slot="hero" title={settings?.title || 'Blog'} text={intro} search />
+  <BlogEditorPicks slot="top" posts={editorPicks} />
+</BlogListing>

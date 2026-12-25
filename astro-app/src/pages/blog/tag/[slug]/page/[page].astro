@@ -1,0 +1,18 @@
+---
+import BlogTag from '@templates/blog/BlogTag.astro';
+import { getTopicPage, getLayoutData } from '@utils/sanity';
+import { lastPage, notFound, parsePageParam, POSTS_PER_PAGE } from '@utils/blog';
+
+const slug = Astro.params.slug ?? '';
+const page = parsePageParam(Astro.params.page);
+if (!page) return notFound();
+if (page === 1) return Astro.redirect(`/blog/tag/${slug}`, 301);
+
+const [{ data }, layoutSanity] = await Promise.all([
+  getTopicPage(slug, page, POSTS_PER_PAGE, Astro.request),
+  getLayoutData(Astro.request),
+]);
+if (!data.topic || page > lastPage(data.total)) return notFound();
+---
+
+<BlogTag page={page} topic={data.topic} posts={data.posts} total={data.total} layoutSanity={layoutSanity} />

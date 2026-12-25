@@ -1,0 +1,188 @@
+---
+/**
+ * Row above the cards. The tabs filter the cards of this page and show from
+ * 992px; "Browse categories" links to every tag page and shows at all sizes.
+ * It is a <details>, so it opens without JavaScript.
+ */
+import { cleanStega } from '@utils/stega';
+import { mainTopic, topicHref } from '@utils/blog';
+import type { BlogTopic, PostCard } from '@utils/sanity';
+
+interface Props {
+  posts: PostCard[];
+  topics: BlogTopic[];
+}
+
+const { posts, topics } = Astro.props;
+const tabs = new Map(
+  posts.map(mainTopic).filter((topic) => topic !== undefined).map((topic) => [cleanStega(topic.slug.current), topic.name]),
+);
+---
+
+<div class="filter" data-blog-filter>
+  <div class="filter__tabs" role="group" aria-label="Filter the articles on this page">
+    <button type="button" class="pill" aria-pressed="true" data-topic="">All articles</button>
+    {[...tabs].map(([slug, name]) => (
+      <button type="button" class="pill" aria-pressed="false" data-topic={slug}>{name}</button>
+    ))}
+  </div>
+  {topics.length > 0 && (
+    <details class="filter__browse" name="blog-categories">
+      <summary class="pill">Browse categories</summary>
+      <nav class="filter__menu" aria-label="Blog categories">
+        <ul>
+          {topics.map((topic) => (
+            <li><a href={topicHref(topic)}>{topic.name}{topic.postCount ? ` (${topic.postCount})` : ''}</a></li>
+          ))}
+        </ul>
+      </nav>
+    </details>
+  )}
+</div>
+
+<style>
+  .filter {
+    position: relative;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-3);
+    margin-block: var(--spacing-6) var(--spacing-8);
+  }
+
+  .filter__tabs {
+    display: none;
+  }
+
+  .pill {
+    padding: var(--spacing-2) var(--spacing-3);
+    border: 0;
+    border-radius: 100px;
+    background: var(--neutral-white);
+    box-shadow: 0 0 0 1px var(--blue-grey-20);
+    color: var(--blue-30);
+    font-family: inherit;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-700);
+    line-height: 1.4;
+    cursor: pointer;
+  }
+
+  .pill:hover,
+  .pill[aria-pressed='true'],
+  .filter__browse[open] > .pill {
+    background: var(--blue-30);
+    color: var(--neutral-white);
+  }
+
+  .pill:focus-visible {
+    outline: 2px solid var(--blue-50);
+    outline-offset: 3px;
+  }
+
+  summary.pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    padding: 11px var(--spacing-4);
+    list-style: none;
+  }
+
+  summary.pill::-webkit-details-marker {
+    display: none;
+  }
+
+  summary.pill::after {
+    content: '';
+    border: 5px solid transparent;
+    border-block: 5px solid currentColor;
+    border-block-end: 0;
+  }
+
+  .filter__browse[open] > summary::after {
+    rotate: 180deg;
+  }
+
+  /* As wide as the row on phones, so long names fit and nothing leaves the screen. */
+  .filter__menu {
+    position: absolute;
+    z-index: 10;
+    inset: calc(100% + var(--spacing-2)) 0 auto;
+    max-height: min(420px, 70vh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    border: 1px solid rgb(2 49 128 / 0.1);
+    border-radius: 4px;
+    background: var(--neutral-white);
+    box-shadow: 0 8px 24px 0 rgb(7 77 197 / 0.15);
+  }
+
+  .filter__menu ul {
+    margin: 0;
+    padding: var(--spacing-3);
+    list-style: none;
+  }
+
+  .filter__menu a {
+    display: block;
+    padding: 10px var(--spacing-3);
+    border-radius: 4px;
+    color: var(--blue-30);
+    font-size: var(--font-size-16);
+    line-height: 1.5;
+    text-decoration: none;
+  }
+
+  .filter__menu a:hover,
+  .filter__menu a:focus-visible {
+    background: var(--bg-blue-95);
+  }
+
+  @media (min-width: 768px) {
+    .filter__menu ul {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 992px) {
+    .filter__tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--spacing-3);
+    }
+
+    summary.pill { padding: var(--spacing-2) var(--spacing-3); }
+  }
+</style>
+
+<script>
+  import { onEachPage } from '@utils/onEachPage';
+
+  onEachPage('[data-blog-filter]', (filter, leaving) => {
+    const buttons = filter.querySelectorAll<HTMLButtonElement>('button[data-topic]');
+    const cards = document.querySelectorAll<HTMLElement>('[data-blog-cards] .blog-card');
+    buttons.forEach((button) =>
+      button.addEventListener('click', () => {
+        const { topic } = button.dataset;
+        buttons.forEach((other) => other.setAttribute('aria-pressed', String(other === button)));
+        cards.forEach((card) => { card.hidden = Boolean(topic) && card.dataset.topic !== topic; });
+      }),
+    );
+
+    const menu = filter.querySelector('details');
+    if (!menu) return;
+    document.addEventListener('click', (event) => {
+      if (!menu.contains(event.target as Node)) menu.open = false;
+    }, { signal: leaving });
+    menu.addEventListener('focusout', (event) => {
+      const next = event.relatedTarget as Node | null;
+      if (next && !menu.contains(next)) menu.open = false;
+    });
+    menu.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.open) return;
+      menu.open = false;
+      menu.querySelector('summary')?.focus();
+    });
+  });
+</script>

@@ -73,11 +73,11 @@ import industrySelectorGlobalReference from './objects/industrySelectorGlobalRef
 import statsSetStackedGlobalReference from './objects/statsSetStackedGlobalReference'
 import widgetUserReviewCard from './objects/widgetUserReviewCard'
 import testimonialSlider from './objects/testimonialSlider'
+import blogButtonBlock from './objects/blogButtonBlock'
+import blogKeyTakeawaysBlock from './objects/blogKeyTakeawaysBlock'
 import blogTextBlock from './objects/blogTextBlock'
 import blogVideoBlock from './objects/blogVideoBlock'
 import blogImageBlock from './objects/blogImageBlock'
-import blogRawHtmlBlock from './objects/blogRawHtmlBlock'
-import blogTableBlock from './objects/blogTableBlock'
 import blogTableData from './objects/blogTableData'
 import blogFAQBlock from './objects/blogFAQBlock'
 import blogQuoteBlock from './objects/blogQuoteBlock'
@@ -252,11 +252,11 @@ export const schemaTypes = withCustomerCountCheck([
   // Testimonial Slider
   testimonialSlider,
   // Blog content blocks (standalone page sections)
+  blogButtonBlock,
+  blogKeyTakeawaysBlock,
   blogTextBlock,
   blogVideoBlock,
   blogImageBlock,
-  blogRawHtmlBlock,
-  blogTableBlock,
   blogTableData,
   blogFAQBlock,
   blogQuoteBlock,

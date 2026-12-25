@@ -1,0 +1,22 @@
+---
+/** Thin line, or just space, between two parts of a post. */
+interface Props {
+  node?: { showDivider?: boolean; dividerType?: string };
+}
+
+const { node } = Astro.props;
+---
+
+<hr class:list={['blog-divider', { 'blog-divider--space': node?.showDivider === false }]} />
+
+<style>
+  .blog-divider {
+    margin-block: var(--spacing-8);
+    border: 0;
+    border-block-start: 1px solid var(--blue-grey-20);
+  }
+
+  .blog-divider--space {
+    border-color: transparent;
+  }
+</style>

@@ -1,0 +1,141 @@
+---
+/**
+ * Post card used by every blog listing, "Related articles" and "Most popular".
+ * The title link covers the whole card; the tag stays its own link.
+ */
+import { formatDate } from '@utils/index';
+import { urlFor } from '@utils/image';
+import { cleanStega } from '@utils/stega';
+import { mainTopic, postDate, postHref, topicHref } from '@utils/blog';
+import type { PostCard } from '@utils/sanity';
+import ReadingTime from './ReadingTime.astro';
+
+interface Props {
+  post: PostCard;
+  /** Replaces the tag's name, e.g. "Trending". It still links to the tag. */
+  label?: string;
+  /** Load the image at once, for cards at the top of a page. */
+  eager?: boolean;
+}
+
+const { post, label, eager = false } = Astro.props;
+const topic = mainTopic(post);
+const image = post.featuredImage?.asset?._ref ? post.featuredImage : undefined;
+const src = (width: number) => urlFor(image!).width(width).height(Math.round((width * 9) / 16)).auto('format').url();
+---
+
+<article class="blog-card" data-topic={cleanStega(topic?.slug?.current) || undefined}>
+  <div class="blog-card__media">
+    {image && (
+      <img
+        src={src(800)}
+        srcset={`${src(400)} 400w, ${src(800)} 800w`}
+        sizes="(min-width: 992px) 400px, (min-width: 768px) 50vw, 100vw"
+        width="800"
+        height="450"
+        alt=""
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
+    )}
+  </div>
+  <div class="blog-card__content">
+    {(topic || label) && (
+      topic
+        ? <a class="blog-card__topic" href={topicHref(topic)}>{label || topic.name}</a>
+        : <span class="blog-card__topic">{label}</span>
+    )}
+    <h3 class="blog-card__title"><a href={postHref(post)}>{post.title}</a></h3>
+    <p class="blog-card__meta">
+      <time datetime={postDate(post)}>{formatDate(postDate(post))}</time>
+      <ReadingTime wordCount={post.wordCount} />
+    </p>
+  </div>
+</article>
+
+<style>
+  .blog-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: 10px;
+    background: var(--neutral-white);
+    color: var(--blue-30);
+    box-shadow: 0 24px 40px 0 rgb(7 77 197 / 0.1), 0 8px 16px 0 rgb(7 77 197 / 0.05);
+    transition: box-shadow 0.2s ease;
+  }
+
+  .blog-card:hover {
+    box-shadow: 0 24px 60px 0 rgb(7 77 197 / 0.2), 0 8px 24px 0 rgb(7 77 197 / 0.15);
+  }
+
+  .blog-card[hidden] {
+    display: none;
+  }
+
+  .blog-card__media {
+    aspect-ratio: 16 / 9;
+    background: var(--bg-blue-95);
+  }
+
+  .blog-card__media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .blog-card__content {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-2);
+    padding: var(--spacing-5) var(--spacing-6) var(--spacing-8);
+  }
+
+  /* Above the title link that covers the card. */
+  .blog-card__topic {
+    position: relative;
+    z-index: 1;
+    color: var(--red-50);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-700);
+    text-decoration: none;
+  }
+
+  a.blog-card__topic:hover,
+  .blog-card__title a:hover {
+    text-decoration: underline;
+  }
+
+  .blog-card__title {
+    margin: 0;
+    color: inherit;
+    font-size: var(--font-size-18);
+    line-height: 1.3;
+  }
+
+  .blog-card__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .blog-card__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .blog-card__meta {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
+    font-size: var(--font-size-14);
+  }
+
+  .blog-card__meta > :global(.reading-time)::before {
+    content: '|';
+    margin-inline: var(--spacing-2) var(--spacing-1);
+  }
+</style>

@@ -1,0 +1,98 @@
+---
+/** "1 2 3 4 5 … 85" on the left, previous and next on the right. */
+import ArrowIcon from '@components/foundation/ArrowIcon.astro';
+
+interface Props {
+  page: number;
+  lastPage: number;
+  /** Address of page 1. Later pages are `<base>/page/<n>`. */
+  base: string;
+}
+
+const { page, lastPage, base } = Astro.props;
+const WINDOW = 5;
+const start = Math.max(1, Math.min(page - Math.floor(WINDOW / 2), lastPage - WINDOW + 1));
+const pages = Array.from({ length: Math.min(WINDOW, lastPage) }, (_, index) => start + index);
+const hiddenAfter = lastPage - pages[pages.length - 1];
+const href = (n: number) => (n === 1 ? base : `${base}/page/${n}`);
+---
+
+{lastPage > 1 && (
+  <nav class="pagination" aria-label="Pages">
+    <ul class="pagination__numbers">
+      {pages.map((n) => (
+        <li><a href={href(n)} aria-label={`Page ${n}`} aria-current={n === page ? 'page' : undefined}>{n}</a></li>
+      ))}
+      {hiddenAfter > 1 && <li aria-hidden="true">…</li>}
+      {hiddenAfter > 0 && <li><a href={href(lastPage)} aria-label={`Page ${lastPage}`}>{lastPage}</a></li>}
+    </ul>
+    <div class="pagination__steps">
+      {page > 1 && <a href={href(page - 1)} rel="prev"><ArrowIcon /><span>Previous page</span></a>}
+      {page < lastPage && <a href={href(page + 1)} rel="next"><span>Next page</span><ArrowIcon /></a>}
+    </div>
+  </nav>
+)}
+
+<style>
+  .pagination {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-6);
+    padding-block-start: var(--spacing-20);
+    color: var(--blue-30);
+    font-size: var(--font-size-16);
+  }
+
+  .pagination__numbers,
+  .pagination__steps {
+    display: flex;
+    align-items: center;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .pagination__steps {
+    gap: var(--spacing-6);
+  }
+
+  .pagination a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .pagination a:hover {
+    text-decoration: underline;
+  }
+
+  .pagination__numbers a {
+    display: grid;
+    place-items: center;
+    min-width: 34px;
+    min-height: 44px;
+  }
+
+  .pagination__numbers a[aria-current] {
+    font-weight: var(--font-weight-800);
+  }
+
+  .pagination__steps a {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    min-height: 44px;
+    font-weight: var(--font-weight-700);
+  }
+
+  .pagination__steps a[rel='prev'] :global(svg) {
+    rotate: 180deg;
+  }
+
+  @media (min-width: 992px) {
+    .pagination {
+      flex-direction: row;
+      justify-content: space-between;
+    }
+  }
+</style>

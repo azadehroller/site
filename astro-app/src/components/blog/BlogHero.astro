@@ -1,0 +1,76 @@
+---
+/** Navy band at the top of the blog index, tag and author pages. */
+import BlogSearch from './BlogSearch.astro';
+
+interface Props {
+  title: string;
+  text?: string;
+  /** The index: larger title, smaller text, search field. */
+  search?: boolean;
+  /** Small "Blog" link above the title. */
+  backToBlog?: boolean;
+}
+
+const { title, text, search = false, backToBlog = false } = Astro.props;
+---
+
+<header class:list={['blog-hero', { 'blog-hero--index': search }]}>
+  <div class="blog-hero__inner">
+    {backToBlog && <a class="blog-hero__back" href="/blog">Blog</a>}
+    <h1 class="blog-hero__title">{title}</h1>
+    {text && <p class="blog-hero__text">{text}</p>}
+    {search && <BlogSearch />}
+  </div>
+</header>
+
+<style>
+  .blog-hero {
+    background: var(--blue-30);
+    color: var(--neutral-white);
+  }
+
+  .blog-hero__inner {
+    max-width: 1300px;
+    margin-inline: auto;
+    padding: var(--spacing-12) var(--spacing-5) 60px;
+  }
+
+  .blog-hero__back {
+    display: inline-block;
+    margin-block-end: var(--spacing-3);
+    color: inherit;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-700);
+    text-decoration: none;
+  }
+
+  .blog-hero__back:hover {
+    text-decoration: underline;
+  }
+
+  .blog-hero__title {
+    margin: 0;
+    color: inherit;
+    font-size: var(--font-size-28);
+    line-height: var(--line-height-19);
+  }
+
+  .blog-hero--index .blog-hero__title {
+    font-size: var(--font-size-32);
+  }
+
+  .blog-hero__text {
+    margin: var(--spacing-3) 0 0;
+    font-size: var(--font-size-16);
+    line-height: 1.6;
+  }
+
+  .blog-hero--index .blog-hero__text {
+    font-size: var(--font-size-14);
+  }
+
+  @media (min-width: 992px) {
+    .blog-hero--index .blog-hero__title { font-size: 3.5rem; }
+    .blog-hero__text { font-size: var(--font-size-18); line-height: 1.75; }
+  }
+</style>

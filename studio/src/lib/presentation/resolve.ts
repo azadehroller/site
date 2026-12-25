@@ -49,6 +49,21 @@ export const locations = {
       }
     },
   }),
+  blogTopic: defineLocations({
+    select: {title: 'name', slug: 'slug.current'},
+    resolve: (doc) => ({
+      locations: doc?.slug ? [{title: doc.title || 'Untitled', href: `/blog/tag/${doc.slug}`}] : [],
+    }),
+  }),
+  blogAuthor: defineLocations({
+    select: {title: 'name', slug: 'slug.current'},
+    resolve: (doc) => ({
+      locations: doc?.slug ? [{title: doc.title || 'Untitled', href: `/blog/author/${doc.slug}`}] : [],
+    }),
+  }),
+  blogLandingPage: defineLocations({
+    locations: [{title: 'Blog Index', href: '/blog'}],
+  }),
   page: defineLocations({
     select: {title: 'title', slug: 'slug.current'},
     resolve: (doc) => {
@@ -319,8 +334,29 @@ export const resolve: DocumentResolver = {
       filter: `_type == "productLandingPage"`,
     },
     {
+      route: '/blog',
+      filter: `_type == "blogLandingPage"`,
+    },
+    {
+      route: '/blog/tag/:slug',
+      filter: `_type == "blogTopic" && slug.current == $slug`,
+    },
+    {
+      route: '/blog/author/:slug',
+      filter: `_type == "blogAuthor" && slug.current == $slug`,
+    },
+    {
       route: '/blog/:slug',
       filter: `_type == "post" && slug.current == $slug`,
+    },
+    {
+      // A few old posts have a longer address, e.g. "customer-stories/prison-island".
+      route: '/blog/:folder/:slug',
+      filter: `_type == "post" && slug.current == $folder + "/" + $slug`,
+    },
+    {
+      route: '/blog/tag/:tag/:slug',
+      filter: `_type == "post" && slug.current == "tag/" + $tag + "/" + $slug`,
     },
     {
       route: '/features/:slug',

@@ -1,354 +1,182 @@
 ---
-import { formatDate } from "@utils/index";
-import type { Post } from "@utils/sanity";
+/** "Editor Picks": the newest pick large on the left, the next three as a list. */
+import { formatDate } from '@utils/index';
+import { urlFor } from '@utils/image';
+import { mainTopic, postDate, postHref, topicHref } from '@utils/blog';
+import type { PostCard } from '@utils/sanity';
+import ArrowIcon from '@components/foundation/ArrowIcon.astro';
+import ReadingTime from './ReadingTime.astro';
 
 interface Props {
-  picks: Post[];
-  estimateReadingTime: (charCount: number | undefined) => number;
+  posts: PostCard[];
 }
 
-const { picks, estimateReadingTime } = Astro.props;
+const { posts } = Astro.props;
+const lead = posts[0]?.featuredImage?.asset?._ref ? posts[0].featuredImage : undefined;
+const src = (width: number) => urlFor(lead!).width(width).auto('format').url();
 ---
 
-<div class="blog-index__section-header flex-between">
-  <h2 class="h2">Editor Picks</h2>
-  <span class="flex justify-end">
-    <a href="/blog/topic/editor-picks" class="flex items-center">
-      View all
-      <svg width="14" height="14" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M7 .333 5.825 1.508l4.65 4.659H.333v1.666h10.142l-4.65 4.659L7 13.667 13.667 7 7 .333Z" fill="var(--blue-35)"/>
-      </svg>
-    </a>
-  </span>
-</div>
-
-<section class="blog-index blog-index-picks">
-  {picks.length > 0 && (() => {
-    const mainPick = picks[0];
-    const displayDate = mainPick.publishedAt || mainPick._createdAt;
-    const firstTopic = mainPick.topics?.filter(t => t != null)?.[0];
-    const readingTime = estimateReadingTime((mainPick as any).wordCount);
-
-    return (
-      <article class="blog-index__post">
-        {mainPick.featuredImage?.asset?.url && (
-          <a href={`/blog/${mainPick.slug.current}`} class="blog-index__post-image blog-index__post-image-featured">
-            <img
-              src={mainPick.featuredImage.asset.url}
-              alt={mainPick.featuredImage.alt || mainPick.title || ""}
-              width="703"
-              height="380"
-              loading="eager"
-              fetchpriority="high"
-            />
-          </a>
-        )}
-        <div class="blog-index__post-content">
-          {firstTopic && (
-            <a class="blog-header__tag" href={`/blog/topic/${firstTopic.slug?.current}`}>
-              {firstTopic.name}
-            </a>
-          )}
-          <h3 class="blog-index__main-editor-pick-title">
-            <a href={`/blog/${mainPick.slug.current}`}>{mainPick.title}</a>
-          </h3>
-          <p class="blog-index__post-date text-secondary">
-            <time datetime={displayDate}>
-              Published: {formatDate(displayDate)}
-            </time>
-            <span> | </span>
-            <span class="blog-post__readingtime">
-              <span class="blog-post__readingtime-icon">
-                <svg width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path fill-rule="evenodd" clip-rule="evenodd" d="M6 .667h4V2H6V.667Zm1.333 8.666v-4h1.334v4H7.333Zm5.354-4.406.946-.947c-.286-.34-.6-.66-.94-.94l-.946.947A5.975 5.975 0 0 0 8 2.667a6 6 0 1 0 6 6 5.975 5.975 0 0 0-1.313-3.74Zm-9.354 3.74A4.663 4.663 0 0 0 8 13.333a4.663 4.663 0 0 0 4.667-4.666A4.663 4.663 0 0 0 8 4a4.663 4.663 0 0 0-4.667 4.667Z" fill="var(--blue-30)"/>
-                </svg>
-              </span>
-              {readingTime} min. read
-            </span>
-          </p>
-        </div>
-      </article>
-    );
-  })()}
-
-  <div class="blog-index-picks__sidebar">
-    {picks.slice(1, 4).map((pick) => {
-      const displayDate = pick.publishedAt || pick._createdAt;
-      const firstTopic = pick.topics?.filter(t => t != null)?.[0];
-      const readingTime = estimateReadingTime((pick as any).wordCount);
-
-      return (
-        <article class="blog-index__post blog-index__summary flex flex-row-reverse">
-          <section class="blog-index__post-content">
-            {firstTopic && (
-              <a class="blog-header__tag" href={`/blog/topic/${firstTopic.slug?.current}`}>
-                {firstTopic.name}
-              </a>
+{posts.length > 0 && (
+  <section class="picks" aria-labelledby="editor-picks">
+    <div class="picks__heading">
+      <h2 id="editor-picks">Editor Picks</h2>
+      <a class="picks__all" href="/blog/tag/editor-picks"><span>View all<span class="sr-only"> editor picks</span></span><ArrowIcon /></a>
+    </div>
+    <div class="picks__grid">
+      {posts.map((post, index) => {
+        const topic = mainTopic(post);
+        return (
+          <article class:list={['pick', { 'pick--lead': index === 0 }]}>
+            {index === 0 && lead && (
+              <img
+                src={src(1200)}
+                srcset={`${src(600)} 600w, ${src(1200)} 1200w`}
+                sizes="(min-width: 992px) 58vw, 100vw"
+                width="1200"
+                height="675"
+                alt=""
+                loading="eager"
+                fetchpriority="high"
+              />
             )}
-            <h3 class="blog-index__summary-title">
-              <a href={`/blog/${pick.slug.current}`}>{pick.title}</a>
-            </h3>
-            <p class="blog-index__post-date text-secondary">
-              <time datetime={displayDate}>
-                Published: {formatDate(displayDate)}
-              </time>
-              <span> | </span>
-              <span class="blog-post__readingtime">
-                <span class="blog-post__readingtime-icon">
-                  <svg width="16" height="16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path fill-rule="evenodd" clip-rule="evenodd" d="M6 .667h4V2H6V.667Zm1.333 8.666v-4h1.334v4H7.333Zm5.354-4.406.946-.947c-.286-.34-.6-.66-.94-.94l-.946.947A5.975 5.975 0 0 0 8 2.667a6 6 0 1 0 6 6 5.975 5.975 0 0 0-1.313-3.74Zm-9.354 3.74A4.663 4.663 0 0 0 8 13.333a4.663 4.663 0 0 0 4.667-4.666A4.663 4.663 0 0 0 8 4a4.663 4.663 0 0 0-4.667 4.667Z" fill="var(--blue-30)"/>
-                  </svg>
-                </span>
-                {readingTime} mins
-              </span>
+            {topic && <a class="pick__topic" href={topicHref(topic)}>{topic.name}</a>}
+            <h3 class="pick__title"><a href={postHref(post)}>{post.title}</a></h3>
+            <p class="pick__meta">
+              <span>Published: <time datetime={postDate(post)}>{formatDate(postDate(post))}</time></span>
+              <ReadingTime wordCount={post.wordCount} format={index === 0 ? 'medium' : 'short'} />
             </p>
-            <div class="blog-index__post-content-meta"></div>
-          </section>
-        </article>
-      );
-    })}
-  </div>
-</section>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+)}
 
 <style>
-  .blog-index__section-header {
-    border-bottom: 1px solid var(--blue-grey-20);
-    margin-block-end: 30px;
-    padding-block-end: 15px;
-  }
-
-  .blog-index__section-header h2 {
-    font-size: var(--font-size-32);
+  .picks {
+    padding-block: var(--spacing-10) var(--spacing-10);
     color: var(--blue-30);
-    margin: 0;
   }
 
-  .blog-index__section-header h4 {
-    color: var(--blue-30);
-    font-size: var(--font-size-24);
-    font-weight: var(--font-weight-600);
-  }
-
-
-  .blog-index__section-header span a {
-    color: var(--blue-30);
-    text-decoration: none;
-    font-size: var(--font-size-16);
-    font-weight: var(--font-weight-700);
-  }
-
-  .blog-index__section-header span a:hover {
-    color: var(--blue-45);
-  }
-
-  .blog-index__section-header span a svg {
-    margin: 0 10px;
-  }
-
-  .blog-index.blog-index-picks {
+  .picks__heading {
     display: flex;
-    flex-direction: column;
-    gap: 0 54px;
-    grid-auto-columns: 1fr;
-    grid-template-columns: 1.4fr 1fr;
-    padding: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    padding-block-end: var(--spacing-4);
+    border-block-end: 1px solid var(--blue-grey-20);
   }
 
-  @media (min-width: 992px) {
-    .blog-index.blog-index-picks {
-      display: grid;
-    }
+  .picks__heading h2 {
+    margin: 0;
+    color: inherit;
+    font-size: var(--font-size-28);
   }
 
-  .blog-index.blog-index-picks .blog-index__post {
-    border-radius: 0;
-    box-shadow: none;
-  }
-
-  .blog-index.blog-index-picks > .blog-index__post {
-    border-bottom: 1px solid var(--blue-grey-20);
-  }
-
-  .blog-index.blog-index-picks > .blog-index__post:hover {
-    transform: none;
-  }
-
-  @media (min-width: 992px) {
-    .blog-index.blog-index-picks .blog-index__post {
-      border-bottom: 0;
-    }
-  }
-
-  .blog-index.blog-index-picks .blog-index__main-editor-pick-title {
-    font-size: var(--size-4, var(--font-size-24));
-  }
-
-  @media (min-width: 768px) {
-    .blog-index.blog-index-picks .blog-index__main-editor-pick-title {
-      font-size: var(--font-size-32);
-    }
-  }
-
-  .blog-index.blog-index-picks .blog-index__summary-title {
-    font-size: var(--font-size-18);
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    line-clamp: 2;
-    -webkit-line-clamp: 2;
-  }
-
-  .blog-index.blog-index-picks .blog-index__summary-title a {
-    color: var(--blue-30);
+  .picks__all {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    color: inherit;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-700);
     text-decoration: none;
   }
 
-  .blog-index.blog-index-picks .blog-index__summary-title a:hover {
+  .picks__all:hover,
+  .pick__topic:hover,
+  .pick__title a:hover {
     text-decoration: underline;
   }
 
-  .blog-index.blog-index-picks > .blog-index__post .blog-index__post-content {
-    padding: var(--spacing-6) 0;
+  .picks__grid {
+    padding-block-start: var(--spacing-6);
   }
 
-  .blog-index-picks__sidebar {
-    padding: 0;
-  }
-
-  .blog-index-picks__sidebar h3 {
-    padding: var(--spacing-2) 0;
-  }
-
-  .blog-index-picks .blog-index__summary {
-    padding: 0;
-    padding-block-end: 14px;
-  }
-
-  .blog-index-picks .blog-index__summary:not(:first-child) {
-    padding: var(--spacing-7) 0 14px;
-  }
-
-  @media (max-width: 1080px) {
-    .blog-index-picks .blog-index__summary:first-child {
-      padding: var(--spacing-7) 0 0;
-    }
-  }
-
-  .blog-index-picks .blog-index__summary:not(:last-child) {
-    border-bottom: 1px solid var(--blue-grey-20);
-  }
-
-  .blog-index-picks .blog-index__summary .blog-index__post-content {
-    flex: auto;
-    padding: 0 16px 0 0;
-  }
-
-  @media (max-width: 768px) {
-    .blog-index-picks .blog-index__summary .blog-index__post-content {
-      padding: 0;
-    }
-  }
-
-  .blog-index-picks .blog-index__summary .blog-index__post-image {
-    display: flex;
-  }
-
-  @media (max-width: 1080px) {
-    .blog-index-picks .blog-index__summary .blog-index__post-image {
-      display: none;
-    }
-  }
-
-  @media (min-width: 992px) {
-    .blog-index-picks .blog-index__summary .blog-index__post-image,
-    .blog-index-picks .blog-index__summary .blog-index__post-image img {
-      height: 80px;
-      width: 130px;
-    }
-  }
-
-  .blog-index-picks .blog-index__summary .blog-index__post-content-meta .blog-post__meta-name span {
-    color: var(--blue-30);
-    font-size: var(--font-size-16);
-  }
-
-  @media (max-width: 768px) {
-    .blog-index-picks .blog-index-picks__sidebar .blog-index__summary {
-      display: flex;
-    }
-
-    .blog-index-picks .blog-index-picks__sidebar .blog-index__summary .blog-index__post-image img {
-      height: 54px;
-      width: 85px;
-    }
-
-    .blog-index-picks .blog-index-picks__sidebar .blog-index__summary .blog-index__post-content-meta .blog-post__meta-name {
-      font-size: var(--font-size-14);
-      padding: 0 8px 0 0;
-    }
-
-    .blog-index-picks .blog-index-picks__sidebar .blog-index__summary .blog-index__post-content-meta .blog-post__meta-name span {
-      font-size: var(--font-size-14);
-    }
-
-    .blog-index-picks .blog-index-picks__sidebar .blog-index__summary .blog-index__post-content-meta .blog-post__meta-name .blog-post__readingtime {
-      font-size: var(--font-size-14);
-      padding: 0 8px;
-    }
-  }
-
-  @media (min-width: 992px) {
-    .blog-index.blog-index-picks .blog-index-picks__sidebar .blog-index__post {
-      display: grid;
-      grid-template-columns: 1fr;
-      grid-template-rows: auto;
-      justify-content: right;
-      justify-items: baseline;
-    }
-  }
-
-  .blog-index-picks h2 {
-    font-size: var(--font-size-32);
-    padding: var(--spacing-2) 0 0;
-  }
-
-  @media (min-width: 992px) {
-    .blog-index-picks h2 {
-      font-size: var(--font-size-42);
-      padding: var(--spacing-2) 0 0;
-    }
-  }
-
-  .blog-index-picks .blog-post__meta-avatar {
-    display: flex;
-    align-items: center;
-  }
-
-  .blog-index-picks .blog-post__meta-avatar img {
-    height: 38px;
-    width: 38px;
-  }
-
-  .blog-index-picks .blog-post__meta-name {
-    display: flex;
-    flex-direction: column;
-    padding: 0;
+  .pick {
     position: relative;
+    padding-block: var(--spacing-6);
+    border-block-start: 1px solid var(--blue-grey-20);
   }
 
-  .blog-index-picks .blog-post__meta-name span {
-    color: var(--neutral-55);
+  .pick--lead {
+    padding-block-start: 0;
+    border: 0;
+  }
+
+  .pick img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 4px;
+    margin-block-end: var(--spacing-5);
+  }
+
+  .pick__topic {
+    position: relative;
+    z-index: 1;
+    color: var(--red-50);
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-700);
+    text-decoration: none;
+  }
+
+  .pick__title {
+    margin: var(--spacing-2) 0;
+    color: inherit;
+    font-size: var(--font-size-18);
+    line-height: 1.3;
+  }
+
+  .pick--lead .pick__title {
+    font-size: var(--font-size-20);
+  }
+
+  .pick__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .pick__title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .pick__meta {
+    display: flex;
+    flex-wrap: wrap;
+    margin: 0;
     font-size: var(--font-size-14);
   }
 
-  .blog-index-picks .blog-post__readingtime {
-    position: relative;
+  .pick__meta > :global(.reading-time)::before {
+    content: '|';
+    margin-inline: var(--spacing-2) var(--spacing-1);
   }
 
-  .blog-index-picks .blog-post__separator {
-    background: var(--neutral-07);
-    height: 31px;
-    width: 1px;
+  @media (min-width: 992px) {
+    .picks__heading h2 { font-size: var(--font-size-32); }
+
+    .picks__grid {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      grid-template-rows: repeat(3, auto) 1fr;
+      column-gap: 54px;
+    }
+
+    .pick--lead {
+      grid-row: 1 / -1;
+      padding-block-end: 0;
+    }
+
+    .pick--lead .pick__title { font-size: var(--font-size-32); }
+
+    .pick:nth-child(2) {
+      padding-block-start: 0;
+      border: 0;
+    }
   }
 </style>

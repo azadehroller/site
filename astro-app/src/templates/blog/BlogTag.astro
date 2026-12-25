@@ -1,0 +1,32 @@
+---
+/** /blog/tag/<tag> and its later pages. */
+import BlogListing from './BlogListing.astro';
+import BlogHero from '@components/blog/BlogHero.astro';
+import { BLOG_INTRO, BLOG_TITLE, topicHref } from '@utils/blog';
+import { cleanStega } from '@utils/stega';
+import type { BlogTopic, LayoutSanityResult, PostCard } from '@utils/sanity';
+
+interface Props {
+  page: number;
+  topic: BlogTopic;
+  posts: PostCard[];
+  total: number;
+  layoutSanity: LayoutSanityResult;
+}
+
+const { page, topic, posts, total, layoutSanity } = Astro.props;
+const name = cleanStega(topic.name);
+---
+
+<BlogListing
+  title={`${BLOG_TITLE} | ${name}`}
+  description={`${name} | ${BLOG_INTRO}`}
+  base={topicHref(topic)}
+  page={page}
+  posts={posts}
+  total={total}
+  headerTheme={topic.headerTheme}
+  layoutSanity={layoutSanity}
+>
+  <BlogHero slot="hero" title={topic.name} backToBlog />
+</BlogListing>

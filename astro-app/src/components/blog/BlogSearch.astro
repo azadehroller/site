@@ -1,0 +1,183 @@
+---
+/** Search field of the blog index. Matching posts appear in a list under it while typing. */
+---
+
+<form class="blog-search" role="search" data-blog-search>
+  <label class="sr-only" for="blog-search-input">Search the blog</label>
+  <input id="blog-search-input" type="search" name="q" placeholder="Search" autocomplete="off" />
+  <button type="submit" aria-label="Search">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd" d="M14.71 14h.79l4.99 5L19 20.49l-5-4.99v-.79l-.27-.28A6.471 6.471 0 0 1 9.5 16 6.5 6.5 0 1 1 16 9.5c0 1.61-.59 3.09-1.57 4.23l.28.27ZM5 9.5C5 11.99 7.01 14 9.5 14S14 11.99 14 9.5 11.99 5 9.5 5 5 7.01 5 9.5Z"></path>
+    </svg>
+  </button>
+  <div class="blog-search__panel" data-panel hidden>
+    <p class="blog-search__status" role="status" data-status></p>
+    <ul data-results></ul>
+  </div>
+</form>
+
+<style>
+  .blog-search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    max-width: 560px;
+    margin-block-start: var(--spacing-4);
+  }
+
+  .blog-search input[type='search'] {
+    flex: 1;
+    min-width: 0;
+    height: 48px;
+    padding: 0 var(--spacing-3);
+    border: 0;
+    border-radius: 4px;
+    background: var(--neutral-white);
+    color: var(--blue-30);
+    font-size: var(--font-size-16);
+  }
+
+  .blog-search input::placeholder {
+    color: var(--blue-30);
+    opacity: 0.75;
+  }
+
+  .blog-search input:focus-visible,
+  .blog-search button:focus-visible {
+    outline: 2px solid var(--cyan-50);
+    outline-offset: 2px;
+  }
+
+  .blog-search button {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .blog-search__panel {
+    position: absolute;
+    z-index: 10;
+    inset: calc(100% + var(--spacing-1)) 52px auto 0;
+    max-height: 360px;
+    overflow-y: auto;
+    border-radius: 4px;
+    background: var(--neutral-white);
+    color: var(--blue-30);
+    box-shadow: 0 8px 24px 0 rgb(7 77 197 / 0.2);
+  }
+
+  .blog-search__panel[hidden] {
+    display: none;
+  }
+
+  .blog-search__status {
+    margin: 0;
+    padding: var(--spacing-3) var(--spacing-4);
+    font-size: var(--font-size-14);
+  }
+
+  .blog-search__panel ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The links are added by the script below. */
+  .blog-search__panel :global(li a) {
+    display: block;
+    padding: var(--spacing-3) var(--spacing-4);
+    color: inherit;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-600);
+    line-height: 1.4;
+    text-decoration: none;
+  }
+
+  .blog-search__panel :global(li a:hover),
+  .blog-search__panel :global(li a:focus-visible) {
+    background: var(--bg-blue-95);
+  }
+</style>
+
+<script>
+  import { onEachPage } from '@utils/onEachPage';
+
+  const MIN_LENGTH = 2;
+
+  function setup(form: HTMLFormElement, leaving: AbortSignal) {
+    const input = form.querySelector<HTMLInputElement>('input')!;
+    const panel = form.querySelector<HTMLElement>('[data-panel]')!;
+    const status = form.querySelector<HTMLElement>('[data-status]')!;
+    const list = form.querySelector<HTMLElement>('[data-results]')!;
+    let timer: number | undefined;
+    let request: AbortController | undefined;
+
+    /** Hide the panel and forget any search still on its way. */
+    const close = () => {
+      window.clearTimeout(timer);
+      request?.abort();
+      panel.hidden = true;
+    };
+    const show = (message: string, items: HTMLElement[] = []) => {
+      status.textContent = message;
+      list.replaceChildren(...items);
+      panel.hidden = false;
+    };
+
+    async function search() {
+      window.clearTimeout(timer);
+      request?.abort();
+      const query = input.value.trim();
+      if (query.length < MIN_LENGTH) {
+        list.replaceChildren();
+        return close();
+      }
+
+      request = new AbortController();
+      const { signal } = request;
+      try {
+        const response = await fetch(`/api/blog/search?q=${encodeURIComponent(query)}`, { signal });
+        if (!response.ok) throw new Error(String(response.status));
+        const { results } = (await response.json()) as { results: { title: string; slug: string }[] };
+        const items = results.map(({ title, slug }) => {
+          const link = document.createElement('a');
+          link.href = `/blog/${slug}`;
+          link.textContent = title;
+          const item = document.createElement('li');
+          item.append(link);
+          return item;
+        });
+        show(items.length ? `Results for “${query}”` : `No articles found for “${query}”`, items);
+      } catch {
+        if (!signal.aborted) show('Search is not available right now. Please try again.');
+      }
+    }
+
+    input.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(search, 250);
+    });
+    form.addEventListener('submit', (event) => { event.preventDefault(); search(); });
+    form.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && !panel.hidden) { close(); input.focus(); }
+    });
+    form.addEventListener('focusout', (event) => {
+      // Safari does not focus a clicked link, so an unknown target must not close the panel.
+      const next = event.relatedTarget as Node | null;
+      if (next && !form.contains(next)) close();
+    });
+    document.addEventListener('pointerdown', (event) => {
+      if (!form.contains(event.target as Node)) close();
+    }, { signal: leaving });
+    input.addEventListener('focus', () => { if (list.childElementCount) panel.hidden = false; });
+  }
+
+  onEachPage('[data-blog-search]', setup);
+</script>

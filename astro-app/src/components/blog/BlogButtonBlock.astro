@@ -1,0 +1,23 @@
+---
+/** One link shown as a button. */
+import Button from '@components/foundation/Button.astro';
+import { safeHref } from '@utils/safeHref';
+import { cleanStega } from '@utils/stega';
+
+interface Props {
+  node?: { text?: string; url?: string; openInNewTab?: boolean };
+}
+
+const { node } = Astro.props;
+const href = safeHref(cleanStega(node?.url));
+---
+
+{node?.text && href && (
+  <p class="blog-button"><Button label={node.text} href={href} openInNewTab={node.openInNewTab} /></p>
+)}
+
+<style>
+  .blog-button {
+    margin-block: var(--spacing-8);
+  }
+</style>

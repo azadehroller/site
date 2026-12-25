@@ -1,0 +1,20 @@
+---
+/** One column on phones, two from 768px, three from 992px. */
+---
+
+<div class="blog-grid" {...Astro.props}><slot /></div>
+
+<style>
+  .blog-grid {
+    display: grid;
+    gap: 30px;
+  }
+
+  @media (min-width: 768px) {
+    .blog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 992px) {
+    .blog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+</style>

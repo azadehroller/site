@@ -32,33 +32,15 @@ export default defineType({
       description: 'A short description for the blog landing page',
       group: 'content',
     }),
-    // Settings
     headerThemeField(),
     defineField({
-      name: 'postsPerPage',
-      title: 'Posts Per Page',
-      type: 'number',
-      initialValue: 9,
-      validation: (Rule) => Rule.min(1).max(50),
-      group: 'settings',
-    }),
-    defineField({
-      name: 'sections',
-      title: 'Page Sections',
+      name: 'popularPosts',
+      title: 'Most popular posts',
       type: 'array',
-      description: 'Add and arrange sections for the blog landing page',
+      description: 'Shown under "Most popular" at the end of every blog post.',
       group: 'content',
-      of: [
-        {
-          type: 'standaloneTwoColumnBlock',
-        },
-        {
-          type: 'globalStatsBlock',
-        },
-        {
-          type: 'divider',
-        },
-      ],
+      of: [{type: 'reference', to: [{type: 'post'}]}],
+      validation: (Rule) => Rule.max(3).unique(),
     }),
     // SEO
     ...seoFields,

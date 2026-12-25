@@ -1,0 +1,39 @@
+---
+/** Bar at the top of the screen that fills while the post is read. */
+---
+
+<div class="progress" aria-hidden="true" data-reading-progress><div></div></div>
+
+<style>
+  .progress {
+    position: fixed;
+    z-index: 1001;
+    inset: 0 0 auto;
+    height: 4px;
+    background: var(--gray-300);
+  }
+
+  .progress div {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blue-30), var(--blue-50));
+    transform: scaleX(var(--progress, 0));
+    transform-origin: left;
+  }
+</style>
+
+<script>
+  import { onEachPage } from '@utils/onEachPage';
+
+  onEachPage('[data-reading-progress]', (bar, signal) => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const distance = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.setProperty('--progress', String(distance > 0 ? Math.min(1, window.scrollY / distance) : 0));
+    };
+    const schedule = () => { frame ||= requestAnimationFrame(update); };
+    window.addEventListener('scroll', schedule, { passive: true, signal });
+    window.addEventListener('resize', schedule, { signal });
+    update();
+  });
+</script>

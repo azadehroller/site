@@ -1,4 +1,5 @@
 import {defineType, defineField} from 'sanity'
+import {blogRichText, richTextPreview} from './blogRichText'
 
 /**
  * Blog Table Data - User-friendly structured table for blog posts
@@ -15,15 +16,14 @@ export default defineType({
       name: 'label',
       title: 'Label',
       type: 'string',
-      description: 'Give this table a name (only visible in the editor)',
+      description: 'Name of this table. Shown in the editor and read out by screen readers.',
     }),
     defineField({
       name: 'headers',
       title: 'Column Headers',
       type: 'array',
       of: [{type: 'string'}],
-      description: 'Column header names (e.g., "Metric", "Definition", "Why it matters")',
-      validation: (Rule) => Rule.required().min(1),
+      description: 'Column header names (e.g., "Metric", "Definition", "Why it matters"). Leave empty for a table without a heading row.',
     }),
     defineField({
       name: 'rows',
@@ -39,7 +39,18 @@ export default defineType({
               name: 'cells',
               title: 'Cells',
               type: 'array',
-              of: [{type: 'text', rows: 3}],
+              of: [
+                {
+                  type: 'object',
+                  name: 'tableCell',
+                  title: 'Cell',
+                  fields: [{name: 'content', title: 'Content', type: 'array', of: [blogRichText()]}],
+                  preview: {
+                    select: {content: 'content'},
+                    prepare: ({content}) => ({title: richTextPreview(content) || 'Empty cell'}),
+                  },
+                },
+              ],
               description: 'Cell values for this row (match column count)',
             },
           ],
@@ -48,7 +59,7 @@ export default defineType({
               cells: 'cells',
             },
             prepare({cells}) {
-              const firstCell = cells?.[0] || 'Empty row'
+              const firstCell = richTextPreview(cells?.[0]?.content) || 'Empty row'
               return {
                 title: firstCell.length > 50 ? firstCell.substring(0, 50) + '...' : firstCell,
                 subtitle: `${cells?.length || 0} cells`,
@@ -77,11 +88,10 @@ export default defineType({
   preview: {
     select: {
       label: 'label',
-      headers: 'headers',
       rows: 'rows',
     },
-    prepare({label, headers, rows}) {
-      const headerCount = headers?.length || 0
+    prepare({label, rows}) {
+      const headerCount = rows?.[0]?.cells?.length || 0
       const rowCount = rows?.length || 0
       return {
         title: label || '📊 Table',

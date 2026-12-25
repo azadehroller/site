@@ -1,0 +1,18 @@
+---
+/** Rich text inside a blog block. Also takes the plain strings older content holds. */
+import { PortableText } from 'astro-portabletext';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import BlogInlineImage from './BlogInlineImage.astro';
+
+interface Props {
+  value?: unknown;
+}
+
+const { value } = Astro.props;
+const components = { type: { inlineImage: BlogInlineImage }, mark: { link: PortableTextLink } };
+---
+
+{typeof value === 'string' && value && <p>{value}</p>}
+{Array.isArray(value) && value.length > 0 && (
+  <PortableText value={value} components={components} onMissingComponent={false} />
+)}

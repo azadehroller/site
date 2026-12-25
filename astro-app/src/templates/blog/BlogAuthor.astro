@@ -1,0 +1,33 @@
+---
+/** /blog/author/<author> and its later pages. */
+import BlogListing from './BlogListing.astro';
+import BlogHero from '@components/blog/BlogHero.astro';
+import { authorHref, BLOG_TITLE } from '@utils/blog';
+import { cleanStega } from '@utils/stega';
+import type { BlogAuthor, BlogTopic, LayoutSanityResult, PostCard } from '@utils/sanity';
+
+interface Props {
+  page: number;
+  author: BlogAuthor;
+  posts: PostCard[];
+  total: number;
+  topics: BlogTopic[];
+  layoutSanity: LayoutSanityResult;
+}
+
+const { page, author, posts, total, topics, layoutSanity } = Astro.props;
+---
+
+<BlogListing
+  title={`${BLOG_TITLE} | ${cleanStega(author.name)}`}
+  description={author.bio}
+  base={authorHref(author)}
+  page={page}
+  posts={posts}
+  total={total}
+  topics={topics}
+  headerTheme={author.headerTheme}
+  layoutSanity={layoutSanity}
+>
+  <BlogHero slot="hero" title={`Posts by ${author.name}`} text={author.bio} />
+</BlogListing>

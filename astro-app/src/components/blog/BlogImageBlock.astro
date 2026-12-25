@@ -1,201 +1,60 @@
 ---
-/**
- * BlogImageBlock - STANDALONE image section for blog posts
- * Renders Sanity CDN images or external URL images
- */
-import { urlFor } from '@utils/image';
-import type { Image } from '@sanity/types';
-
-interface BlogImageData {
-  _type: 'blogImageBlock';
-  _key: string;
-  label?: string;
-  image?: {
-    asset?: { _ref: string };
-    alt?: string;
-  };
-  externalUrl?: string;
-  alt?: string;
-  caption?: string;
-  alignment?: 'left' | 'center' | 'right';
-  size?: 'small' | 'medium' | 'large' | 'full';
-  inlineStyle?: string;
-  width?: number;
-  height?: number;
-}
+/** Image between text blocks, with an optional caption. Never shown larger than the file. */
+import { imageSize, urlFor } from '@utils/image';
+import { safeHref } from '@utils/safeHref';
+import { cleanStega } from '@utils/stega';
 
 interface Props {
-  node?: BlogImageData;
-  value?: BlogImageData;
+  node?: {
+    image?: { asset?: { _ref?: string }; alt?: string };
+    externalUrl?: string;
+    alt?: string;
+    caption?: string;
+    alignment?: 'left' | 'center' | 'right';
+    size?: 'small' | 'medium' | 'large' | 'full';
+  };
 }
 
-// Clean stega encoding (invisible Unicode characters from Sanity visual editing)
-function cleanStega(text: string | undefined): string {
-  if (!text) return '';
-  return text.replace(/[\u200B-\u200D\uFEFF\u2060\u180E\u00AD\u034F\u061C\u115F\u1160\u17B4\u17B5\u180B-\u180D\u2000-\u200F\u202A-\u202F\u205F-\u2064\u206A-\u206F\u3000\u3164\uFE00-\uFE0F\uFFA0]/g, '');
-}
+const WIDTHS = { small: 400, medium: 600, large: 800, full: 1200 };
 
-const { node, value } = Astro.props;
-const blockData = node || value;
-
-// Determine image source
-let imageUrl = '';
-const externalUrl = blockData?.externalUrl ? cleanStega(blockData.externalUrl) : '';
-const sanityImage = blockData?.image;
-
-if (externalUrl) {
-  imageUrl = externalUrl;
-} else if (sanityImage?.asset?._ref) {
-  try {
-    const sizeValue = cleanStega(blockData?.size);
-    const width = sizeValue === 'small' ? 400 :
-                  sizeValue === 'medium' ? 600 :
-                  sizeValue === 'large' ? 800 : 1200;
-    imageUrl = urlFor(sanityImage as Image).width(width).auto('format').url();
-  } catch (e) {
-    console.error('Failed to generate Sanity image URL:', e);
-  }
-}
-
-const alt = cleanStega(sanityImage?.alt || blockData?.alt || '');
-const caption = cleanStega(blockData?.caption || '');
-const alignmentRaw = cleanStega(blockData?.alignment || 'center');
-const sizeRaw = cleanStega(blockData?.size || 'large');
-const inlineStyle = cleanStega(blockData?.inlineStyle || '');
-
-// Validate alignment value
-const alignment = ['left', 'center', 'right'].includes(alignmentRaw) ? alignmentRaw : 'center';
-// Validate size value
-const size = ['small', 'medium', 'large', 'full'].includes(sizeRaw) ? sizeRaw : 'large';
-
-const alignmentClass = alignment === 'left' 
-  ? 'blog-image-block--left' 
-  : alignment === 'right' 
-    ? 'blog-image-block--right' 
-    : 'blog-image-block--center';
-
-const sizeClass = `blog-image-block--${size}`;
-
-// Handle inline styles (float, margins from HubSpot)
-const hasFloatStyle = inlineStyle.includes('float:') || inlineStyle.includes('float :');
-const imgStyle = inlineStyle || undefined;
+const { node } = Astro.props;
+const image = node?.image?.asset?._ref ? node.image : undefined;
+const size = (cleanStega(node?.size) || 'large') as keyof typeof WIDTHS;
+const width = WIDTHS[size] ?? WIDTHS.large;
+const alignment = cleanStega(node?.alignment) || 'center';
+const src = image
+  ? urlFor(image).width(Math.min(width * 2, 1800)).fit('max').auto('format').url()
+  : safeHref(cleanStega(node?.externalUrl));
 ---
 
-{imageUrl && (
-  hasFloatStyle ? (
-    <span class="blog-image-inline inline-block" style={imgStyle}>
-      <img 
-        src={imageUrl} 
-        alt={alt} 
-        loading="lazy"
-        width={blockData?.width}
-        height={blockData?.height}
-      />
-      {caption && <span class="blog-image-caption block">{caption}</span>}
-    </span>
-  ) : (
-    <figure class={`blog-image-block ${alignmentClass} ${sizeClass}`}>
-      <img
-        class="block"
-        src={imageUrl}
-        alt={alt}
-        loading="lazy"
-        style={imgStyle}
-        width={blockData?.width}
-        height={blockData?.height}
-      />
-      {caption && <figcaption>{caption}</figcaption>}
-    </figure>
-  )
+{src && (
+  <figure class:list={['blog-image', `blog-image--${alignment}`]} style={`--image-width:${width}px`}>
+    <img src={src} alt={cleanStega(node?.image?.alt || node?.alt)} {...imageSize(image?.asset?._ref)} loading="lazy" decoding="async" />
+    {node?.caption && <figcaption>{node.caption}</figcaption>}
+  </figure>
 )}
 
 <style>
-  .blog-image-block {
-    margin: var(--spacing-8) 0;
+  .blog-image {
+    width: fit-content;
+    max-width: min(100%, var(--image-width));
+    margin: var(--spacing-8) auto;
   }
-  
-  .blog-image-block img {
-    /* width: 100%; */
+
+  .blog-image--left { margin-inline-start: 0; }
+  .blog-image--right { margin-inline-end: 0; }
+
+  .blog-image img {
+    display: block;
+    max-width: 100%;
     height: auto;
-    border-radius: 8px;
+    border-radius: 4px;
   }
-  
-  .blog-image-block figcaption {
+
+  .blog-image figcaption {
     margin-block-start: var(--spacing-2);
     font-size: var(--font-size-14);
-    color: var(--neutral-58);
-    font-style: italic;
-  }
-  
-  /* Alignment */
-  .blog-image-block--center {
+    line-height: 1.5;
     text-align: center;
   }
-  
-  .blog-image-block--center img {
-    margin: 0 auto;
-  }
-  
-  .blog-image-block--left {
-    text-align: left;
-  }
-  
-  .blog-image-block--right {
-    text-align: right;
-  }
-  
-  .blog-image-block--right img {
-    margin-inline-start: auto;
-  }
-  
-  /* Sizes */
-  .blog-image-block--small {
-    max-width: 400px;
-    margin-inline-start: auto;
-    margin-inline-end: auto;
-  }
-
-  .blog-image-block--medium {
-    max-width: 600px;
-    margin-inline-start: auto;
-    margin-inline-end: auto;
-  }
-
-  .blog-image-block--large {
-    max-width: 800px;
-    margin-inline-start: auto;
-    margin-inline-end: auto;
-  }
-
-  .blog-image-block--full {
-    max-width: 100%;
-  }
-
-  .blog-image-block--full img {
-    max-width: none;
-  }
-
-  /* Responsive adjustments for mobile */
-  @media (max-width: 768px) {
-    .blog-image-block--small,
-    .blog-image-block--medium,
-    .blog-image-block--large {
-      max-width: 100%;
-    }
-  }
-  
-  /* Inline floated images (inside text blocks) */
-  .blog-image-inline img {
-    height: auto;
-    max-width: 100%;
-    border-radius: 8px;
-  }
-  
-  .blog-image-caption {
-    font-size: var(--font-size-14);
-    color: var(--neutral-58);
-    font-style: italic;
-    margin-block-start: var(--spacing-2);
-  }
 </style>
-

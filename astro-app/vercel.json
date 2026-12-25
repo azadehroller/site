@@ -20,7 +20,7 @@
     },
     {
       "source": "/customer-stories{/}?",
-      "destination": "/blog/topic/customer-stories",
+      "destination": "/blog/tag/customer-stories",
       "statusCode": 301
     },
     {
@@ -191,6 +191,111 @@
     {
       "source": "/visitation-management-platform{/}?",
       "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/topic/:path*",
+      "destination": "/blog/tag/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/3-steps-to-find-and-destroy-friction{/}?",
+      "destination": "/blog/5-steps-to-innovating-new-wow-moments",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/4-ways-self-serve-kiosks-can-help-your-business{/}?",
+      "destination": "/features/self-service-ticketing-kiosk",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/4-ways-technology-can-improve-the-guest-experience-at-trampoline-parks{/}?",
+      "destination": "/blog/6-ways-to-improve-the-trampoline-park-guest-experience-with-technology",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/6-critical-guest-experience-considerations-when-implementing-new-technology{/}?",
+      "destination": "/blog/10-free-ways-to-improve-your-guest-experience",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/6-ways-to-recognize-and-reward-loyalty{/}?",
+      "destination": "/blog/loyalty-programs",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/braintree-alternatives{/}?",
+      "destination": "/blog/how-to-choose-a-payment-processing-solution",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/business-analytics-software-for-attractions-turn-data-into-revenue-roller{/}?",
+      "destination": "/blog/guide-to-business-analytics-software-for-attractions",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/client-interviews-adventure-air-sports-supatramp-iaapa-orlando-2018{/}?",
+      "destination": "/blog/airhop-selects-roller-to-deliver-on-guest-experience-vision",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/covid-19-community-response{/}?",
+      "destination": "/blog/four-phases-covid-19",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/global-payments-alternatives{/}?",
+      "destination": "/blog/how-to-choose-a-payment-processing-solution",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/guide-to-cashless-payments{/}?",
+      "destination": "/blog/cashless-payments",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/guide-to-visitor-segmentation{/}?",
+      "destination": "/blog/customer-segmentation-guide",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/how-to-open-a-mini-golf-venue{/}?",
+      "destination": "/blog/how-to-start-a-mini-golf-business",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/lancaster-on-ice-skates-to-success-with-roller{/}?",
+      "destination": "/blog/tag/customer-stories",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/online-ticket-systems{/}?",
+      "destination": "/features/online-ticket-system",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/step-into-the-arena-when-complaint-resolution-goes-public{/}?",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/stop-treating-service-recovery-like-a-vending-machine{/}?",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/summit-ropes-limits-negative-reviews-from-going-public-with-the-guest-experience-score{/}?",
+      "destination": "/blog/tag/customer-stories",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/the-ultimate-guide-to-launching-a-laser-tag-business{/}?",
+      "destination": "/blog/start-laser-tag-business",
+      "statusCode": 301
+    },
+    {
+      "source": "/blog/volare-integration{/}?",
+      "destination": "/blog/our-commitment-to-the-karting-industry",
       "statusCode": 301
     }
   ],

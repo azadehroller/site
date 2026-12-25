@@ -1,321 +1,150 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
-import type { Post, BlogTopic, BlogAuthor, HeaderTheme, SEOFields } from "../types";
+import type { BlogAuthor, BlogLandingSettings, BlogTopic, Post, PostCard } from "../types";
 import { seoFields } from "./seo";
 
-export async function getPosts(request?: Request) {
-  return await loadQuery<Post[]>({
-    query: groq`*[_type == "post" && defined(slug.current)] | order(coalesce(publishedAt, _createdAt) desc) {
-      _type,
-      _id,
-      _createdAt,
-      title,
-      slug,
-      excerpt,
-      featuredImage{
-        asset->{
-          _id,
-          url
-        },
-        alt
-      },
-      publishedAt,
-      updatedAt,
-      metaDescription,
-      tags,
-      hubspotId,
-      "topics": topics[]->{ _id, name, slug, hubspotId },
-      "author": author->{ _id, name, slug, bio, avatar, hubspotId }
-    }`,
-    request,
-  });
+/** Every published post, newest first. */
+const ALL_POSTS = `_type == "post" && defined(slug.current)`;
+const NEWEST_FIRST = `order(coalesce(publishedAt, _createdAt) desc, _id)`;
+const EDITOR_PICKS_SLUG = "editor-picks";
+
+/**
+ * Words in a post, counted across every block that holds text. Used for the
+ * reading time, so the cards never have to load whole posts.
+ */
+const wordCount = `"wordCount": length(string::split(array::join([
+  coalesce(pt::text(body[].content[]), ""),
+  coalesce(pt::text(body[].items[].answer[]), ""),
+  coalesce(pt::text(body[].rows[].cells[].content[]), ""),
+  coalesce(array::join(body[defined(items)].items[defined(question)].question, " "), ""),
+  coalesce(array::join(body[defined(quote)].quote, " "), "")
+], " "), " "))`;
+
+/** What a post card needs. */
+const postCard = `
+  _type,
+  _id,
+  _createdAt,
+  title,
+  slug,
+  featuredImage{ asset, alt, hotspot, crop },
+  publishedAt,
+  "topics": topics[]->{ _id, name, slug },
+  ${wordCount}
+`;
+
+/** Tags for "Browse categories": most used first, without the internal Editor Picks tag. */
+const browseTopics = `*[_type == "blogTopic" && defined(slug.current) && slug.current != "${EDITOR_PICKS_SLUG}"]{
+  _id,
+  _type,
+  name,
+  slug,
+  "postCount": count(*[${ALL_POSTS} && references(^._id)])
+}[postCount > 0] | order(postCount desc, name asc)`;
+
+function pageRange(page: number, perPage: number) {
+  const start = (page - 1) * perPage;
+  return { start, end: start + perPage };
 }
 
-// Optimized: Get blog landing page data in a single query
-// This fetches posts (paginated), total count, topics, and editor picks all at once
-export async function getBlogLandingData(page: number = 1, perPage: number = 9, request?: Request) {
-  const start = (page - 1) * perPage;
-  const end = start + perPage;
-  
+/** Everything the blog index needs, in one request. */
+export async function getBlogLandingData(page: number, perPage: number, request?: Request) {
   return await loadQuery<{
-    posts: Post[],
-    total: number,
-    topics: BlogTopic[],
-    editorPicks: Post[],
-    settings: ({ headerTheme?: HeaderTheme } & SEOFields) | null
+    settings: BlogLandingSettings | null;
+    posts: PostCard[];
+    total: number;
+    topics: BlogTopic[];
+    editorPicks: PostCard[];
   }>({
     query: groq`{
-      "settings": *[_type == "blogLandingPage"][0]{ headerTheme, ${seoFields} },
-      "posts": *[_type == "post" && defined(slug.current)] | order(coalesce(publishedAt, _createdAt) desc) [$start...$end] {
-        _type,
-        _id,
-        _createdAt,
-        title,
-        slug,
-        excerpt,
-        featuredImage{
-          asset->{
-            _id,
-            url
-          },
-          alt
-        },
-        publishedAt,
-        "topics": topics[]->{ _id, name, slug },
-        "wordCount": length(pt::text(body))
-      },
-      "total": count(*[_type == "post" && defined(slug.current)]),
-      "topics": *[_type == "blogTopic"] | order(name asc) {
-        _id,
-        _type,
-        name,
-        slug,
-        description,
-        "postCount": count(*[_type == "post" && references(^._id)])
-      },
-      "editorPicks": *[_type == "post" && defined(slug.current) && "editor-picks" in topics[]->slug.current] | order(coalesce(publishedAt, _createdAt) desc) [0...4] {
-        _type,
-        _id,
-        _createdAt,
-        title,
-        slug,
-        excerpt,
-        featuredImage{
-          asset->{
-            _id,
-            url
-          },
-          alt
-        },
-        publishedAt,
-        "topics": topics[]->{ _id, name, slug },
-        "wordCount": length(pt::text(body))
-      }
+      "settings": *[_type == "blogLandingPage"][0]{ title, description, headerTheme, ${seoFields} },
+      "posts": *[${ALL_POSTS}] | ${NEWEST_FIRST} [$start...$end] { ${postCard} },
+      "total": count(*[${ALL_POSTS}]),
+      "topics": ${browseTopics},
+      "editorPicks": *[${ALL_POSTS} && $page == 1 && "${EDITOR_PICKS_SLUG}" in topics[]->slug.current] | ${NEWEST_FIRST} [0...4] { ${postCard} }
     }`,
-    params: { start, end },
+    params: { page, ...pageRange(page, perPage) },
     request,
   });
 }
 
+/** One tag and a page of its posts. */
+export async function getTopicPage(slug: string, page: number, perPage: number, request?: Request) {
+  return await loadQuery<{ topic: BlogTopic | null; posts: PostCard[]; total: number }>({
+    query: groq`{
+      "topic": *[_type == "blogTopic" && slug.current == $slug][0]{ _id, _type, name, slug, description, headerTheme },
+      "posts": *[${ALL_POSTS} && $slug in topics[]->slug.current] | ${NEWEST_FIRST} [$start...$end] { ${postCard} },
+      "total": count(*[${ALL_POSTS} && $slug in topics[]->slug.current])
+    }`,
+    params: { slug, ...pageRange(page, perPage) },
+    request,
+  });
+}
+
+/** One author and a page of their posts. */
+export async function getAuthorPage(slug: string, page: number, perPage: number, request?: Request) {
+  return await loadQuery<{ author: BlogAuthor | null; posts: PostCard[]; total: number; topics: BlogTopic[] }>({
+    query: groq`{
+      "author": *[_type == "blogAuthor" && slug.current == $slug][0]{ _id, _type, name, slug, bio, avatar, headerTheme },
+      "posts": *[${ALL_POSTS} && author->slug.current == $slug] | ${NEWEST_FIRST} [$start...$end] { ${postCard} },
+      "total": count(*[${ALL_POSTS} && author->slug.current == $slug]),
+      "topics": ${browseTopics}
+    }`,
+    params: { slug, ...pageRange(page, perPage) },
+    request,
+  });
+}
+
+/** One post, plus the site-wide "Most popular" posts shown under it. */
 export async function getPost(slug: string, request?: Request) {
-  return await loadQuery<Post>({
-    query: groq`*[_type == "post" && slug.current == $slug][0]{
-      _type,
-      _id,
-      _createdAt,
-      title,
-      slug,
-      excerpt,
-      featuredImage{
-        asset->{
-          _id,
-          url
-        },
-        alt
+  return await loadQuery<{ post: Post | null; popularPosts: PostCard[] | null }>({
+    query: groq`{
+      "post": *[_type == "post" && slug.current == $slug][0]{
+        _type,
+        _id,
+        _createdAt,
+        title,
+        slug,
+        excerpt,
+        featuredImage{ asset, alt, hotspot, crop },
+        publishedAt,
+        updatedAt,
+        body,
+        metaDescription,
+        headerTheme,
+        ${seoFields}
+        ${wordCount},
+        "topics": topics[]->{ _id, name, slug },
+        "author": author->{ _id, name, slug, bio, avatar }
       },
-      publishedAt,
-      updatedAt,
-      body,
-      metaDescription,
-      tags,
-      hubspotId,
-      hubspotUrl,
-      // SEO fields
-      seoTitle,
-      seoDescription,
-      seoImage{
-        asset->{
-          _id,
-          url
-        },
-        alt
-      },
-      noIndex,
-      canonicalUrl,
-      headerTheme,
-      "topics": topics[]->{ _id, name, slug, hubspotId },
-      "author": author->{ _id, name, slug, bio, avatar, email, website, twitter, linkedin, facebook, hubspotId }
+      "popularPosts": *[_type == "blogLandingPage"][0].popularPosts[]->{ ${postCard} }
     }`,
     params: { slug },
     request,
   });
 }
 
-// Get related posts by topics
-export async function getRelatedPosts(topicIds: string[], currentPostId: string, limit: number = 3, request?: Request) {
-  return await loadQuery<Post[]>({
+/** The newest other posts that carry this tag. */
+export async function getRelatedPosts(topicId: string, currentPostId: string, limit = 3, request?: Request) {
+  return await loadQuery<PostCard[]>({
     query: groq`*[
-      _type == "post"
-      && defined(slug.current)
+      ${ALL_POSTS}
       && !(_id in [$currentPostId, "drafts." + $currentPostId])
-      && count((topics[]._ref)[@ in $topicIds]) > 0
-    ] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] {
-      _type,
-      _id,
-      _createdAt,
-      title,
-      slug,
-      excerpt,
-      featuredImage{
-        asset->{
-          _id,
-          url
-        },
-        alt
-      },
-      publishedAt,
-      "topics": topics[]->{ _id, name, slug },
-      "wordCount": length(pt::text(body))
-    }`,
-    params: { topicIds, currentPostId, limit },
+      && $topicId in topics[]._ref
+    ] | ${NEWEST_FIRST} [0...$limit] { ${postCard} }`,
+    params: { topicId, currentPostId, limit },
     request,
   });
 }
 
-// Get all blog topics
-export async function getBlogTopics(request?: Request) {
-  return await loadQuery<BlogTopic[]>({
-    query: groq`*[_type == "blogTopic"] | order(name asc) {
-      _id,
-      _type,
-      name,
-      slug,
-      description,
-      hubspotId,
-      "postCount": count(*[_type == "post" && references(^._id)])
-    }`,
-    request,
-  });
-}
-
-// Get posts by topic slug
-export async function getPostsByTopic(topicSlug: string, request?: Request) {
-  return await loadQuery<Post[]>({
+/** Posts whose title or excerpt matches the search text. */
+export async function searchPosts(searchQuery: string, limit = 10, request?: Request) {
+  return await loadQuery<Pick<Post, "title" | "slug">[]>({
     query: groq`*[
-      _type == "post" 
-      && defined(slug.current)
-      && $topicSlug in topics[]->slug.current
-    ] | order(coalesce(publishedAt, _createdAt) desc) {
-      _type,
-      _id,
-      _createdAt,
-      title,
-      slug,
-      excerpt,
-      featuredImage{
-        asset->{
-          _id,
-          url
-        },
-        alt
-      },
-      publishedAt,
-      "topics": topics[]->{ _id, name, slug }
-    }`,
-    params: { topicSlug },
-    request,
-  });
-}
-
-// Get a single topic by slug
-export async function getTopic(slug: string, request?: Request) {
-  return await loadQuery<{ _id: string; name: string; slug: { current: string }; description?: string; headerTheme?: HeaderTheme }>({
-    query: groq`*[_type == "blogTopic" && slug.current == $slug][0]{
-      _id,
-      name,
-      slug,
-      description,
-      headerTheme
-    }`,
-    params: { slug },
-    request,
-  });
-}
-
-// Search posts by query string
-export async function searchPosts(searchQuery: string, limit: number = 10, request?: Request) {
-  return await loadQuery<Post[]>({
-    query: groq`*[
-      _type == "post"
-      && defined(slug.current)
+      ${ALL_POSTS}
       && (title match $searchQuery || excerpt match $searchQuery)
-    ] | order(coalesce(publishedAt, _createdAt) desc)[0...$limit] {
-      _type,
-      _id,
-      _createdAt,
-      title,
-      slug,
-      excerpt,
-      featuredImage{
-        asset->{
-          _id,
-          url
-        },
-        alt
-      },
-      publishedAt,
-      "topics": topics[]->{ _id, name, slug }
-    }`,
+    ] | ${NEWEST_FIRST} [0...$limit] { title, slug }`,
     params: { searchQuery: `*${searchQuery}*`, limit },
     request,
   });
 }
-
-// Get a single author by slug
-export async function getAuthor(slug: string, request?: Request) {
-  return await loadQuery<{
-    _id: string;
-    name: string;
-    slug: { current: string };
-    bio?: string;
-    avatar?: { url: string; alt?: string };
-    website?: string;
-    twitter?: string;
-    linkedin?: string;
-    headerTheme?: HeaderTheme;
-  }>({
-    query: groq`*[_type == "blogAuthor" && slug.current == $slug][0]{
-      _id,
-      name,
-      slug,
-      bio,
-      avatar,
-      website,
-      twitter,
-      linkedin,
-      headerTheme
-    }`,
-    params: { slug },
-    request,
-  });
-}
-
-// Get posts by author ID
-export async function getPostsByAuthor(authorId: string, request?: Request) {
-  return await loadQuery<Post[]>({
-    query: groq`*[
-      _type == "post" 
-      && defined(slug.current)
-      && author._ref == $authorId
-    ] | order(coalesce(publishedAt, _createdAt) desc) {
-      _type,
-      _id,
-      _createdAt,
-      title,
-      slug,
-      excerpt,
-      featuredImage{
-        asset->{
-          _id,
-          url
-        },
-        alt
-      },
-      publishedAt,
-      "topics": topics[]->{ _id, name, slug }
-    }`,
-    params: { authorId },
-    request,
-  });
-}
-

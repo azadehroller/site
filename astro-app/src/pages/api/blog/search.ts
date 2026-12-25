@@ -1,46 +1,24 @@
 import type { APIRoute } from 'astro';
 import { searchPosts } from '@utils/sanity';
+import { cleanStega } from '@utils/stega';
 
+const MIN_LENGTH = 2;
+const MAX_LENGTH = 100;
+
+const json = (body: unknown, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json' } });
+
+/** Search behind the field on /blog: the ten newest posts whose title or excerpt matches. */
 export const GET: APIRoute = async ({ request, url }) => {
-  const query = url.searchParams.get('q') || '';
-  const limit = parseInt(url.searchParams.get('limit') || '10', 10);
-
-  // Require at least 2 characters for search
-  if (query.length < 2) {
-    return new Response(JSON.stringify({ results: [], error: 'Query too short' }), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
-  }
+  // `*` is GROQ's wildcard; a search for it would match everything.
+  const query = (url.searchParams.get('q') ?? '').replaceAll('*', '').trim().slice(0, MAX_LENGTH);
+  if (query.length < MIN_LENGTH) return json({ results: [] });
 
   try {
-    const { data: posts } = await searchPosts(query, limit, request);
-    
-    // Transform posts to a simpler format for the search results
-    const results = posts.map(post => ({
-      title: post.title,
-      slug: post.slug?.current,
-      excerpt: post.excerpt,
-      image: post.featuredImage?.asset?.url,
-      publishedAt: post.publishedAt,
-      topics: post.topics?.map(t => t?.name).filter(Boolean),
-    }));
-
-    return new Response(JSON.stringify({ results }), {
-      status: 200,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
+    const { data } = await searchPosts(query, 10, request);
+    return json({ results: data.map(({ title, slug }) => ({ title: cleanStega(title), slug: cleanStega(slug?.current) })) });
   } catch (error) {
-    console.error('Search error:', error);
-    return new Response(JSON.stringify({ results: [], error: 'Search failed' }), {
-      status: 500,
-      headers: {
-        'Content-Type': 'application/json',
-      },
-    });
+    console.error('Blog search failed:', error);
+    return json({ results: [] }, 500);
   }
 };

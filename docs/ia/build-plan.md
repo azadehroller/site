@@ -6,7 +6,7 @@
 - **Status:** Planned. The Legals section (`legalPage`) is built in the Studio code since 2026-12-25; no pages built.
 - **Rules applied:** like-for-like (same sections, order, copy, visuals and behaviour as live). Nothing is retired. No trailing slash. All live slugs kept. /fr and /de not worked on. Partner directory (/partners, /integrations) was out of scope; since 2026-12-25 it is confirmed that both stay on PartnerPage (`partner-pages.md`). Blog ignored for now. Old legacy blocks are not used. Numbers are text fields. Drafts only when building; nothing published or committed without your go-ahead. Header theme comes from the per-page Header Theme field, never hard-coded.
 
-**Summary.** 85 single-segment URLs: 21 to build, 43 done, 18 redirects, 2 out of scope, 1 blog (deferred). They need 9 new blocks (plus 1 optional), 17 extensions, and route support for `page`, `reportPage`, `eventPage` and `landingPage`. Build the solutions batches S0 to S2 first: several extensions sit on the same blocks.
+**Summary.** 85 single-segment URLs: 21 to build, 43 done, 18 redirects, 2 out of scope, 1 blog. They need 9 new blocks (plus 1 optional), 17 extensions, and route support for `page`, `reportPage`, `eventPage` and `landingPage`. Build the solutions batches S0 to S2 first: several extensions sit on the same blocks.
 
 Section documents: [company](company-pages.md), [reports](report-pages.md), [legals](legal-pages.md), [general](general-pages.md), [product](product-pages.md), [partners](partner-pages.md), [webinars](webinar-pages.md), [events](event-pages.md), [landing](landing-pages.md), [competitors](competitor.md), [system](system-pages.md), [others](others.md).
 
@@ -23,7 +23,7 @@ The groups used in the tables and batches: A company, service, conversion and to
 | To build | 21 | 11 general, 4 landing, 4 event pages, `/about-us`, `/security` |
 | Redirect | 18 | Not built; listed in `others.md` |
 | Out of scope | 2 | `/partners`, `/integrations` |
-| Blog deferred | 1 | `/blog` |
+| Blog | 1 | `/blog`, see [blog-pages.md](blog-pages.md) |
 | **Total** | **85** | All single-segment rows of `crawl-inventory.csv`, `/` included |
 
 | Work | Count |
@@ -60,7 +60,7 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/advanced-channel-management-supplemental-terms` | URL-0018 | To build | B | CO-05 | Legals |
 | `/analytics-ebook` | URL-0019 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/api-terms-of-service` | URL-0020 | To build | B | CO-05 | Legals |
-| `/blog` | URL-0021 | Blog deferred | - | - | Already placed |
+| `/blog` | URL-0021 | Blog | - | - | Already placed |
 | `/business-growth-webinar` | URL-0958 | Built 2026-12-25 | E | CO-18 | Webinars |
 | `/capital-terms-of-service` | URL-0959 | To build | B | CO-05 | Legals |
 | `/centeredge-software-alternative` | URL-0960 | To build | A | CO-02 | General Pages |
@@ -214,7 +214,7 @@ One name per block across the section documents and `solutions-pages.md`. "S0 to
 
 ### 3.4 Not used
 
-`columnsBlock` and every legacy block, `resultsList`, `featuresStackedContent`, `featuresHorizontalSlider`, `quote`, `comparisonTable`, `featuresPricingCard`, `widgetStats`, `trustedPartner`, `blogTableBlock` (blog only), `rawHtmlPage` (no route, unfiltered HTML). Rejected: a form media type on `standaloneTwoColumnBlock`; one block per legal clause; a whole-page HTML field for legal text.
+`columnsBlock` and every legacy block, `resultsList`, `featuresStackedContent`, `featuresHorizontalSlider`, `quote`, `comparisonTable`, `featuresPricingCard`, `widgetStats`, `trustedPartner`, `rawHtmlPage` (no route, unfiltered HTML). Rejected: a form media type on `standaloneTwoColumnBlock`; one block per legal clause; a whole-page HTML field for legal text.
 
 ## 4. What the code and Sanity have today (the gaps)
 

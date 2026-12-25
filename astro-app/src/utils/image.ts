@@ -22,6 +22,12 @@ export function isImageReady(source: any): source is Image {
   return !!(source.asset || source._ref);
 }
 
+/** Pixel size of an uploaded image, read from its id (`image-<hash>-1600x900-png`). */
+export function imageSize(ref: string | undefined): { width: number; height: number } | undefined {
+  const match = /-(\d+)x(\d+)-\w+$/.exec(ref ?? '');
+  return match ? { width: Number(match[1]), height: Number(match[2]) } : undefined;
+}
+
 // Accepts any source the builder understands (Sanity image objects, plain
 // asset stubs with only a `url`), so callers don't need casts.
 export function urlFor(source: SanityImageSource) {

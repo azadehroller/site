@@ -1,0 +1,130 @@
+---
+/** The article itself: every block an editor can add to a post, and the text styles they share. */
+import { PortableText } from 'astro-portabletext';
+import type { PortableTextBlock } from '@portabletext/types';
+import BlogButtonBlock from './BlogButtonBlock.astro';
+import BlogDivider from './BlogDivider.astro';
+import BlogFAQBlock from './BlogFAQBlock.astro';
+import BlogImageBlock from './BlogImageBlock.astro';
+import BlogKeyTakeawaysBlock from './BlogKeyTakeawaysBlock.astro';
+import BlogQuoteBlock from './BlogQuoteBlock.astro';
+import BlogTableData from './BlogTableData.astro';
+import BlogTextBlock from './BlogTextBlock.astro';
+import BlogVideoBlock from './BlogVideoBlock.astro';
+
+interface Props {
+  body?: PortableTextBlock[];
+}
+
+const { body } = Astro.props;
+const components = {
+  type: {
+    blogTextBlock: BlogTextBlock,
+    blogKeyTakeawaysBlock: BlogKeyTakeawaysBlock,
+    blogQuoteBlock: BlogQuoteBlock,
+    blogImageBlock: BlogImageBlock,
+    blogVideoBlock: BlogVideoBlock,
+    blogTableData: BlogTableData,
+    blogFAQBlock: BlogFAQBlock,
+    blogButtonBlock: BlogButtonBlock,
+    divider: BlogDivider,
+  },
+};
+---
+
+<div class="blog-body">
+  {body && <PortableText value={body} components={components} onMissingComponent={false} />}
+</div>
+
+<style>
+  .blog-body {
+    min-width: 0;
+    color: var(--blue-30);
+    font-size: var(--font-size-18);
+    line-height: 1.5;
+    overflow-wrap: break-word;
+  }
+
+  /* Clears a floated image at the end of a post. */
+  .blog-body::after {
+    content: '';
+    display: block;
+    clear: both;
+  }
+
+  .blog-body > :global(:first-child) {
+    margin-block-start: 0;
+  }
+
+  .blog-body :global(p) {
+    margin: 0 0 var(--spacing-2);
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .blog-body :global(:is(h2, h3, h4, h5, h6)) {
+    color: inherit;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+
+  .blog-body :global(h2) {
+    margin: var(--spacing-12) 0 var(--spacing-4);
+    font-size: var(--font-size-24);
+  }
+
+  .blog-body :global(h3) {
+    margin: var(--spacing-8) 0 var(--spacing-4);
+    font-size: var(--font-size-20);
+  }
+
+  .blog-body :global(:is(h4, h5, h6)) {
+    margin: var(--spacing-6) 0 var(--spacing-4);
+    font-size: var(--font-size-18);
+  }
+
+  .blog-body :global(:is(ul, ol)) {
+    margin: 0 0 var(--spacing-6);
+    padding-inline-start: var(--spacing-8);
+  }
+
+  .blog-body :global(ul) { list-style: disc; }
+  .blog-body :global(ol) { list-style: decimal; }
+
+  .blog-body :global(li) {
+    padding-block: var(--spacing-1);
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .blog-body :global(li > :is(ul, ol)) {
+    margin-block-end: 0;
+  }
+
+  .blog-body :global(a:not(.btn)) {
+    color: var(--blue-50);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .blog-body :global(a:not(.btn):hover) {
+    color: var(--blue-30);
+  }
+
+  .blog-body :global(blockquote) {
+    margin: var(--spacing-6) 0;
+    padding-inline-start: var(--spacing-5);
+    border-inline-start: 4px solid var(--blue-30);
+    font-style: italic;
+  }
+
+  .blog-body :global(strong) {
+    font-weight: var(--font-weight-700);
+  }
+
+  @media (min-width: 992px) {
+    .blog-body :global(h2) { margin-block-end: var(--spacing-6); font-size: 1.875rem; }
+    .blog-body :global(h3) { margin-block-end: var(--spacing-6); font-size: var(--font-size-24); }
+    .blog-body :global(:is(h4, h5, h6)) { font-size: var(--font-size-20); }
+  }
+</style>

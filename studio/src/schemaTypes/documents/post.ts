@@ -89,6 +89,8 @@ export default defineType({
       name: 'slug',
       title: 'Slug',
       type: 'slug',
+      description:
+        'The address after /blog/. A few older posts hold a longer path, such as "tag/company-updates/iaapa-2023".',
       validation: (rule) => rule.required(),
       options: {
         source: 'title',
@@ -189,7 +191,7 @@ export default defineType({
     // SEO (custom for blog posts - inherits featured image)
     ...blogSeoFields,
 
-    // Body content - STANDALONE modular blocks (not nested)
+    // Body content: a plain list of simple blocks, never columns or raw HTML
     defineField({
       name: 'body',
       title: 'Body Content',
@@ -197,29 +199,15 @@ export default defineType({
       group: 'content',
       description: 'Add content sections. Each block is standalone.',
       of: [
-        // Text Block - rich text section with inline images (standalone)
         {type: 'blogTextBlock'},
-
-        // Video Block - embedded video (standalone)
-        {type: 'blogVideoBlock'},
-
-        // Image Block - image section (standalone)
-        {type: 'blogImageBlock'},
-
-        // Table Block - HTML table (standalone)
-        {type: 'blogTableBlock'},
-
-        // Table Data - Structured table (user-friendly, standalone)
-        {type: 'blogTableData'},
-
-        // FAQ Block - Accordion-style FAQs (standalone)
-        {type: 'blogFAQBlock'},
-
-        // Quote Block - Customer testimonials/quotes (standalone)
+        {type: 'blogKeyTakeawaysBlock'},
         {type: 'blogQuoteBlock'},
-
-        // Raw HTML Block - for complex content (standalone)
-        {type: 'blogRawHtmlBlock'},
+        {type: 'blogImageBlock'},
+        {type: 'blogVideoBlock'},
+        {type: 'blogTableData'},
+        {type: 'blogFAQBlock'},
+        {type: 'blogButtonBlock'},
+        {type: 'divider'},
       ],
     }),
 

@@ -26,7 +26,6 @@ export default defineType({
       name: 'personName',
       title: 'Person Name',
       type: 'string',
-      validation: (Rule) => Rule.required(),
     }),
     defineField({
       name: 'personTitle',

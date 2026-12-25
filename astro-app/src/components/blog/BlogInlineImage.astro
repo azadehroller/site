@@ -1,0 +1,67 @@
+---
+/** Image inside a text block; the text can run around it from 768px. */
+import { imageSize, urlFor } from '@utils/image';
+import { safeHref } from '@utils/safeHref';
+import { cleanStega } from '@utils/stega';
+
+interface Props {
+  node?: {
+    image?: { asset?: { _ref?: string } };
+    alt?: string;
+    width?: number;
+    position?: 'none' | 'left' | 'right';
+    link?: string;
+  };
+}
+
+const { node } = Astro.props;
+const image = node?.image?.asset?._ref ? node.image : undefined;
+const width = Math.min(node?.width || 860, 860);
+const position = cleanStega(node?.position);
+const alt = cleanStega(node?.alt);
+// A linked image needs a text alternative: it is the name of the link.
+const href = alt ? safeHref(cleanStega(node?.link)) : undefined;
+const imageProps = image && {
+  src: urlFor(image).width(width * 2).fit('max').auto('format').url(),
+  alt: alt ?? '',
+  ...imageSize(image.asset?._ref),
+  loading: 'lazy' as const,
+  decoding: 'async' as const,
+};
+const classes = ['inline-image', (position === 'left' || position === 'right') && `inline-image--${position}`];
+const style = `--image-width:${width}px`;
+---
+
+{imageProps && (href
+  ? <a class:list={classes} style={style} href={href}><img class="inline-image__picture" {...imageProps} /></a>
+  : <img class:list={classes} style={style} {...imageProps} />
+)}
+
+<style>
+  .inline-image {
+    display: block;
+    width: var(--image-width);
+    max-width: 100%;
+    height: auto;
+    margin-block: var(--spacing-6);
+    border-radius: 4px;
+  }
+
+  .inline-image__picture {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: inherit;
+  }
+
+  @media (min-width: 768px) {
+    .inline-image--left,
+    .inline-image--right {
+      max-width: 50%;
+      margin-block: var(--spacing-2) var(--spacing-4);
+    }
+
+    .inline-image--left { float: left; margin-inline-end: var(--spacing-6); }
+    .inline-image--right { float: right; margin-inline-start: var(--spacing-6); }
+  }
+</style>

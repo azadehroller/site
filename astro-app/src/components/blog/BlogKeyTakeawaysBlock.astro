@@ -1,0 +1,31 @@
+---
+/** "Key takeaways": a short summary list beside a blue line. */
+import BlogRichText from './BlogRichText.astro';
+
+interface Props {
+  node?: { title?: string; content?: unknown };
+}
+
+const { node } = Astro.props;
+---
+
+<section class="takeaways">
+  {node?.title && <h2>{node.title}</h2>}
+  <BlogRichText value={node?.content} />
+</section>
+
+<style>
+  .takeaways {
+    margin-block-end: var(--spacing-8);
+    padding-inline-start: 1.6rem;
+    border-inline-start: 4px solid var(--blue-50);
+  }
+
+  .takeaways h2 {
+    margin-block: 0 var(--spacing-6);
+  }
+
+  .takeaways > :global(:last-child) {
+    margin-block-end: 0;
+  }
+</style>

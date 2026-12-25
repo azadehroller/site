@@ -2,7 +2,7 @@ import {defineType, defineField} from 'sanity'
 
 /**
  * Blog Video Block - inline video embed for blog posts
- * Supports Wistia, YouTube, and Vimeo
+ * Supports Wistia, YouTube, Vimeo and HubSpot-hosted videos
  */
 
 export default defineType({
@@ -26,6 +26,7 @@ export default defineType({
           {title: 'Wistia', value: 'wistia'},
           {title: 'YouTube', value: 'youtube'},
           {title: 'Vimeo', value: 'vimeo'},
+          {title: 'HubSpot', value: 'hubspot'},
         ],
         layout: 'radio',
       },
@@ -36,7 +37,8 @@ export default defineType({
       name: 'videoId',
       title: 'Video ID',
       type: 'string',
-      description: 'The video ID (e.g., "9r44t44kxz" for Wistia, "dQw4w9WgXcQ" for YouTube)',
+      description:
+        'The video ID (e.g., "9r44t44kxz" for Wistia, "dQw4w9WgXcQ" for YouTube, "212658605588" for HubSpot)',
       validation: (Rule) => Rule.required(),
     }),
     defineField({
@@ -49,14 +51,8 @@ export default defineType({
       name: 'aspectRatio',
       title: 'Aspect Ratio',
       type: 'string',
-      options: {
-        list: [
-          {title: '16:9 (Widescreen)', value: '16:9'},
-          {title: '4:3 (Standard)', value: '4:3'},
-          {title: '1:1 (Square)', value: '1:1'},
-        ],
-        layout: 'dropdown',
-      },
+      description: 'Width and height as two numbers, for example "16:9", "4:3" or "1:1".',
+      validation: (Rule) => Rule.regex(/^\d+:\d+$/, {name: 'width:height'}),
       initialValue: '16:9',
     }),
     defineField({
@@ -84,7 +80,8 @@ export default defineType({
     prepare({label, videoType, videoId, title}) {
       const platform = videoType === 'wistia' ? '🎬 Wistia' : 
                        videoType === 'youtube' ? '▶️ YouTube' : 
-                       videoType === 'vimeo' ? '🎥 Vimeo' : '📹 Video'
+                       videoType === 'vimeo' ? '🎥 Vimeo' :
+                       videoType === 'hubspot' ? '🎬 HubSpot' : '📹 Video'
       return {
         title: label || title || `${platform} Video`,
         subtitle: videoId ? `${platform}: ${videoId}` : 'No video ID set',

@@ -1,0 +1,101 @@
+---
+/**
+ * A page of post cards: the blog index, a tag or an author.
+ * `hero` slot: the navy band. `top` slot: anything above the cards.
+ */
+import Layout from '@layouts/Layout.astro';
+import BlogCard from '@components/blog/BlogCard.astro';
+import BlogCardGrid from '@components/blog/BlogCardGrid.astro';
+import BlogCategoryFilter from '@components/blog/BlogCategoryFilter.astro';
+import BlogPagination from '@components/blog/BlogPagination.astro';
+import BlogSubscribe from '@components/blog/BlogSubscribe.astro';
+import { lastPage } from '@utils/blog';
+import { pageSeo } from '@utils/seo';
+import type { BlogTopic, HeaderTheme, LayoutSanityResult, PostCard, SEOFields } from '@utils/sanity';
+
+interface Props {
+  /** Browser title. Page 2 and later get " (2)" behind it, as live does. */
+  title: string;
+  description?: string;
+  /** Address of page 1, also the canonical address of the later pages. */
+  base: string;
+  page: number;
+  posts: PostCard[];
+  total: number;
+  /** Shows "Latest Articles" with the tabs and "Browse categories". */
+  topics?: BlogTopic[];
+  seo?: Partial<SEOFields> | null;
+  headerTheme?: HeaderTheme;
+  layoutSanity?: LayoutSanityResult;
+}
+
+const { title, description, base, page, posts, total, topics, seo, headerTheme, layoutSanity } = Astro.props;
+const suffix = page > 1 ? ` (${page})` : '';
+const pageTitle = `${seo?.seoTitle || title}${suffix}`;
+const seoProps = pageSeo(
+  { ...seo, seoTitle: pageTitle, canonicalUrl: seo?.canonicalUrl || new URL(base, 'https://www.roller.software').href },
+  { description },
+);
+---
+
+<Layout title={pageTitle} seo={seoProps} headerTheme={headerTheme || 'dark'} layoutSanity={layoutSanity}>
+  <slot name="hero" />
+  <div class="listing">
+    <slot name="top" />
+    {topics ? (
+      <div class="listing__latest">
+        <h2>Latest Articles</h2>
+        <BlogCategoryFilter posts={posts} topics={topics} />
+      </div>
+    ) : (
+      <h2 class="sr-only">Articles</h2>
+    )}
+    {posts.length > 0 ? (
+      <BlogCardGrid data-blog-cards>
+        {posts.map((post, index) => <BlogCard post={post} eager={index < 3 && !topics} />)}
+      </BlogCardGrid>
+    ) : (
+      <p>No articles yet.</p>
+    )}
+    <BlogPagination page={page} lastPage={lastPage(total)} base={base} />
+    <BlogSubscribe />
+  </div>
+</Layout>
+
+<style>
+  .listing {
+    max-width: 1300px;
+    margin-inline: auto;
+    padding: 1px var(--spacing-5);
+    color: var(--blue-30);
+  }
+
+  .listing > :global(.blog-grid) {
+    margin-block-start: var(--spacing-10);
+  }
+
+  .listing__latest {
+    margin-block-start: var(--spacing-10);
+    padding-block-start: var(--spacing-12);
+    border-block-start: 1px solid var(--blue-grey-20);
+  }
+
+  .listing__latest h2 {
+    margin: 0;
+    color: inherit;
+    font-size: var(--font-size-28);
+  }
+
+  .listing__latest + :global(.blog-grid) {
+    margin-block-start: 0;
+  }
+
+  .listing > :global(.picks) + .listing__latest {
+    margin-block-start: 0;
+  }
+
+  @media (min-width: 992px) {
+    .listing > :not(.listing__latest) + :global(.blog-grid) { margin-block-start: 100px; }
+    .listing__latest h2 { font-size: var(--font-size-32); }
+  }
+</style>

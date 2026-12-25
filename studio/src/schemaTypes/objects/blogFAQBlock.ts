@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {blogRichText, richTextPreview} from './blogRichText'
 
 /**
  * FAQ Block Schema - For blog posts
@@ -40,16 +41,17 @@ export default defineType({
             defineField({
               name: 'answer',
               title: 'Answer',
-              type: 'text',
-              rows: 4,
+              type: 'array',
+              of: [blogRichText()],
               validation: (Rule) => Rule.required(),
             }),
           ],
           preview: {
             select: {
               title: 'question',
-              subtitle: 'answer',
+              answer: 'answer',
             },
+            prepare: ({title, answer}) => ({title, subtitle: richTextPreview(answer)}),
           },
         },
       ],

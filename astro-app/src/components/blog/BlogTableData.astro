@@ -1,55 +1,36 @@
 ---
-/**
- * BlogTableData - Renders a structured, user-friendly table from Sanity data
- * No HTML needed - uses structured headers and rows
- */
-
-interface TableRow {
-  _key: string;
-  _type: 'object';
-  cells: string[];
-}
-
-interface BlogTableDataType {
-  _type: 'blogTableData';
-  _key: string;
-  label?: string;
-  headers: string[];
-  rows: TableRow[];
-  showStripes?: boolean;
-  responsive?: boolean;
-}
+/** Table with an optional heading row. Wide tables scroll sideways inside their frame. */
+import { cleanStega } from '@utils/stega';
+import BlogRichText from './BlogRichText.astro';
 
 interface Props {
-  node?: BlogTableDataType;
-  value?: BlogTableDataType;
+  node?: {
+    label?: string;
+    headers?: string[];
+    /** Older content holds plain strings as cells. */
+    rows?: { cells?: ({ content?: unknown } | string)[] }[];
+    showStripes?: boolean;
+  };
 }
 
-const { node, value } = Astro.props;
-const blockData = node || value;
-
-const headers = blockData?.headers || [];
-const rows = blockData?.rows || [];
-const showStripes = blockData?.showStripes !== false; // default true
-const responsive = blockData?.responsive !== false; // default true
+const { node } = Astro.props;
+const headers = node?.headers ?? [];
+const rows = (node?.rows ?? []).filter((row) => row?.cells?.length);
+const columns = Math.max(headers.length, ...rows.map((row) => row.cells!.length));
 ---
 
-{headers.length > 0 && rows.length > 0 && (
-  <div class="blog-table-wrapper" data-responsive={responsive}>
-    <table class:list={["blog-table", { "striped": showStripes }]}>
-      <thead>
-        <tr>
-          {headers.map((header) => (
-            <th>{header}</th>
-          ))}
-        </tr>
-      </thead>
+{rows.length > 0 && (
+  <div class="blog-table" role="region" aria-label={cleanStega(node?.label) || 'Table'} tabindex="0" style={`--columns:${columns}`}>
+    <table class:list={[{ striped: node?.showStripes !== false }]}>
+      {headers.length > 0 && (
+        <thead>
+          <tr>{headers.map((header) => <th scope="col">{header}</th>)}</tr>
+        </thead>
+      )}
       <tbody>
         {rows.map((row) => (
           <tr>
-            {row.cells.map((cell) => (
-              <td>{cell}</td>
-            ))}
+            {row.cells!.map((cell) => <td><BlogRichText value={typeof cell === 'string' ? cell : cell?.content} /></td>)}
           </tr>
         ))}
       </tbody>
@@ -58,84 +39,51 @@ const responsive = blockData?.responsive !== false; // default true
 )}
 
 <style>
-  .blog-table-wrapper {
-    margin: var(--spacing-8) 0;
-    width: 100%;
+  .blog-table {
+    margin-block: var(--spacing-6) var(--spacing-8);
+    overflow-x: auto;
   }
 
-  .blog-table {
+  .blog-table:focus-visible {
+    outline: 2px solid var(--blue-50);
+    outline-offset: 2px;
+  }
+
+  table {
     width: 100%;
+    min-width: calc(var(--columns) * 9rem);
     border-collapse: collapse;
     font-size: var(--font-size-15);
-    background-color: var(--neutral-white);
-    border: 0 !important;
+    line-height: 1.5;
   }
 
-  .blog-table thead {
-    background-color: var(--bg-blue-95);
-    font-weight: var(--font-weight-700);
-  }
-
-  .blog-table th,
-  .blog-table td {
+  th,
+  td {
+    padding: var(--spacing-3) var(--spacing-4);
     border: 1px solid var(--blue-grey-40);
-    padding: var(--spacing-3) 1rem;
-    text-align: left;
+    text-align: start;
     vertical-align: top;
   }
 
-  .blog-table th {
+  th {
+    background: var(--bg-blue-95);
     font-weight: var(--font-weight-700);
-    color: var(--blue-30);
   }
 
-  .blog-table td {
-    color: var(--blue-30);
+  .striped tbody tr:nth-child(even) {
+    background: var(--bg-blue-98);
   }
 
-  .blog-table.striped tbody tr:nth-child(even) {
-    background-color: var(--bg-blue-98);
+  td :global(:is(p, ul, ol, li)) {
+    font-size: inherit;
+    line-height: inherit;
   }
 
-  .blog-table thead th p,
-  .blog-table tbody td p {
+  td > :global(:last-child) {
     margin-block-end: 0;
   }
 
-  /* Responsive table for mobile */
-  @media (max-width: 768px) {
-    .blog-table-wrapper[data-responsive="true"] {
-      overflow-x: auto;
-      -webkit-overflow-scrolling: touch;
-    }
-
-    .blog-table-wrapper[data-responsive="true"] .blog-table {
-      display: block;
-      white-space: nowrap;
-    }
-
-    .blog-table-wrapper::-webkit-scrollbar {
-      height: 8px;
-    }
-
-    .blog-table-wrapper::-webkit-scrollbar-track {
-      background: var(--neutral-08);
-    }
-
-    .blog-table-wrapper::-webkit-scrollbar-thumb {
-      background-color: var(--blue-grey-40);
-      border-radius: 4px;
-    }
-  }
-
-  @media (max-width: 600px) {
-    .blog-table {
-      font-size: var(--font-size-14);
-    }
-
-    .blog-table th,
-    .blog-table td {
-      padding: var(--spacing-2);
-    }
+  td :global(li) {
+    padding-block: var(--spacing-1);
   }
 </style>

@@ -34,7 +34,7 @@ The document `noIndex` toggle is the later, per-page switch (a page that should 
 | `/blog/<slug>` | all five, plus `metaDescription`, excerpt, featured image | `seo` object in `BlogPost.astro`. Description falls back to the legacy meta description, then the excerpt. Image falls back to the featured image. |
 | `/industries` | `seoTitle`, `seoDescription` only | `seoTitle` is used as the title prop. The description is fetched and dropped. No image, no `noIndex`, no `canonicalUrl`. |
 | `/<slug>` landing page | `seoTitle`, `seoDescription` only (`getLandingPage`) | Neither. The route uses the document `title`. |
-| Home, features index, feature, industry, solution, product index, product, partners index, partner, competitors index, competitor, blog index, blog topic, blog author, blog pagination | none of the five | Document `title` only (blog index is the literal `"Blog"`). |
+| Home, features index, feature, industry, solution, product index, product, partners index, partner, competitors index, competitor | none of the five | Document `title` only (blog index is the literal `"Blog"`). |
 
 `getPage` (the non-landing half of `/<slug>`) does not fetch the fields. `FeaturesLandingPage` and `ProductLandingPage` in `types.ts` do not include `SEOFields`; the other page interfaces that were checked do (`Homepage`, `Feature`, `Industry`, `LandingPage`, `Solution`, and the partner and competitor types).
 
@@ -64,7 +64,7 @@ Add it to every page query in section 2 that does not already return all five. G
 
 **Copy is a later pass.** The helper does not write titles or descriptions. An empty `seoDescription` means the layout emits no description tag, which is what it does today. Fill the SEO group in Sanity per section, from the live head, the same way feature copy was read page by page. Features is the first section with samples already written down (`features-pages.md`, the 2026-12-18 SEO note). The other 27 feature heads were not fetched.
 
-Blog index, topic, author and pagination have no SEO document of their own in the route today. `/blog` can use `blogLandingPage` (the schema already has `seoFields`; the landing query does not fetch them). A topic or author page can use the topic or author name as the title until those types grow the same fields. Pagination keeps the listing title.
+The blog index reads its SEO fields from `blogLandingPage`. Tag, author and pagination pages build their title and description from the tag or author name, as on live.
 
 ## 4. What the head contains once a route passes `seo`
 

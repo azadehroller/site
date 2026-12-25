@@ -1,5 +1,4 @@
 ---
-import Card from "@components/ui/Card.astro";
 import Columns from "@components/blocks/Columns.astro";
 import TwoColumnSection from "@components/blocks/TwoColumnSection.astro";
 import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro";
@@ -28,7 +27,7 @@ import { pageSeo } from "@utils/seo";
 import { cleanStega } from "@utils/stega";
 import { markResponseVariesByGeo } from "@utils/geo";
 import { logoCarouselUsesVisitorRegion } from "@components/logoCarousel/options";
-import { getPage, getLandingPage, getLegalPage, getReportPage, getWebinarPage, getLayoutData, type ColumnsBlock, type Post } from "@utils/sanity";
+import { getPage, getLandingPage, getLegalPage, getReportPage, getWebinarPage, getLayoutData, type ColumnsBlock } from "@utils/sanity";
 
 // SSR enabled for preview/draft mode
 export const prerender = false;
@@ -199,9 +198,6 @@ const headerTheme = page.headerTheme || 'default';
         return <GlobalStatsBlock language={section.language} design={section.design} paddingTop={section.paddingTop} background={section.background} backgroundImage={section.backgroundImage} />;
     } else if (section._type === "twoColumnSection") {
       return <TwoColumnSection {...section} documentId={documentId} documentType={documentType} />;
-    } else if (section._type === "post") {
-      const post = section as Post;
-      return <Card post={post} />;
     }
   })}
 </Layout>

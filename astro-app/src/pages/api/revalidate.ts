@@ -28,7 +28,7 @@ import {
  * 2. Create a webhook for EACH platform you want to keep fresh:
  *    - URL: https://<host>/api/revalidate
  *    - Trigger on: Create, Update, Delete
- *    - Filter: _type in ["post", "page", "landingPage", "legalPage", "webinarPage", "reportPage", "customerStory", "homepage", "industry", "industriesLandingPage", "feature", "featuresLandingPage", "featureIndustryList", "solution", "partner", "competitor", "globalStats", "productPage", "productLandingPage", "systemPage", "header", "footer", "siteSettings"]
+ *    - Filter: _type in ["post", "blogTopic", "blogAuthor", "blogLandingPage", "page", "landingPage", "legalPage", "webinarPage", "reportPage", "customerStory", "homepage", "industry", "industriesLandingPage", "feature", "featuresLandingPage", "featureIndustryList", "solution", "partner", "competitor", "globalStats", "productPage", "productLandingPage", "systemPage", "header", "footer", "siteSettings"]
  *    - Secret: (generate a secure random string)
  *
  * Required env vars per platform:
@@ -59,11 +59,17 @@ function getUrlsForDocument(doc: any): string[] {
         // Also invalidate blog listing pages
         urls.push(`${baseUrl}/blog`);
         urls.push(`${baseUrl}/blog/page/*`);
-        // Topic pages if post has topics
-        if (doc.topics?.length) {
-          urls.push(`${baseUrl}/blog/topic/*`);
-        }
+        urls.push(`${baseUrl}/blog/tag/*`);
+        urls.push(`${baseUrl}/blog/author/*`);
       }
+      break;
+
+    // A tag, an author or the blog settings show on the listing pages and on every post.
+    case 'blogTopic':
+    case 'blogAuthor':
+    case 'blogLandingPage':
+      urls.push(`${baseUrl}/blog`);
+      urls.push(`${baseUrl}/blog/*`);
       break;
       
     case 'page':

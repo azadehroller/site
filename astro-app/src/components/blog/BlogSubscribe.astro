@@ -1,0 +1,147 @@
+---
+/** Newsletter band under every blog page. */
+import { isProductionHost } from '@utils/host';
+
+// Test entries from staging would land in the live HubSpot account.
+const showForm = isProductionHost(Astro.url.hostname);
+---
+
+<section class="subscribe" aria-labelledby="blog-subscribe">
+  <div class="subscribe__content">
+    <h2 id="blog-subscribe">Enhance your guest experience</h2>
+    <p>Get free education, tips and inspiration to help you run a successful venue.</p>
+    {showForm
+      ? <div class="subscribe__form" data-blog-subscribe></div>
+      : <p class="subscribe__note">The newsletter form only shows on the live site.</p>}
+  </div>
+  <img
+    src="/images/blog-subscribe.svg"
+    alt=""
+    width="450"
+    height="450"
+    loading="lazy"
+  />
+</section>
+
+<style>
+  .subscribe {
+    position: relative;
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    gap: var(--spacing-8);
+    margin-block: 60px;
+    padding: var(--spacing-10) var(--spacing-6);
+    border-radius: 20px;
+    background: var(--blue-30);
+    color: var(--neutral-white);
+  }
+
+  .subscribe__content {
+    width: 100%;
+  }
+
+  .subscribe h2 {
+    margin: 0 0 var(--spacing-3);
+    color: inherit;
+    font-size: var(--font-size-32);
+  }
+
+  .subscribe p {
+    margin: 0 0 var(--spacing-5);
+    font-size: var(--font-size-16);
+    line-height: 1.6;
+  }
+
+  .subscribe .subscribe__note {
+    margin: 0;
+    font-size: var(--font-size-14);
+  }
+
+  .subscribe img {
+    width: 100%;
+    max-width: 300px;
+    height: auto;
+  }
+
+  /* HubSpot adds the form in the browser. */
+  .subscribe__form :global(form) {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-3) var(--spacing-5);
+    margin: 0;
+  }
+
+  .subscribe__form :global(.hs-form-field) {
+    flex: 1 1 240px;
+    max-width: 440px;
+    margin: 0;
+  }
+
+  .subscribe__form :global(.hs-form-field > label:not(.hs-error-msg)) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .subscribe__form :global(input[type='email']) {
+    height: 40px;
+    padding: 0 var(--spacing-4);
+    border: 0;
+    border-radius: 4px;
+    background: var(--neutral-white);
+  }
+
+  .subscribe__form :global(input[type='email']:focus-visible) {
+    outline: 2px solid var(--cyan-50);
+    outline-offset: 2px;
+  }
+
+  .subscribe__form :global(input[type='submit']) {
+    height: 40px;
+    border: 0;
+    border-radius: 4px;
+  }
+
+  .subscribe__form :global(.hs-error-msg),
+  .subscribe__form :global(.submitted-message) {
+    color: inherit;
+  }
+
+  @media (min-width: 992px) {
+    .subscribe {
+      min-height: 280px;
+      margin-block: 100px 60px;
+      padding: 60px;
+      align-items: flex-start;
+      justify-content: center;
+    }
+
+    .subscribe__content { max-width: 60%; }
+    .subscribe h2 { font-size: var(--font-size-42); }
+
+    .subscribe img {
+      position: absolute;
+      inset: 50% 40px auto auto;
+      width: 425px;
+      max-width: 36%;
+      translate: 0 -54%;
+    }
+  }
+</style>
+
+<script>
+  import { onEachPage } from '@utils/onEachPage';
+  import { initHubSpotForm } from '@utils/hubspot-loader';
+
+  onEachPage('[data-blog-subscribe]', (target) => {
+    initHubSpotForm({
+      portalId: '22392890',
+      formId: 'efa7bd0a-929a-4ea4-8480-1c6f77843cf2',
+      region: 'na1',
+      target,
+    });
+  });
+</script>

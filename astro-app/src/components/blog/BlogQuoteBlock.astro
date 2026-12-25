@@ -1,151 +1,83 @@
 ---
-/**
- * BlogQuoteBlock - Customer testimonial/quote with company logo
- * Matches HubSpot blockquote-wrapper structure
- */
-import { cleanStega } from '@utils/stega';
+/** Customer quote with an optional figure, logo, name and role. */
 import { urlFor } from '@utils/image';
 
 interface Props {
   node?: {
-    _type: 'blogQuoteBlock';
-    _key: string;
-    label?: string;
     quote?: string;
     personName?: string;
     personTitle?: string;
-    companyLogo?: any;
-    stats?: string;
-  };
-  value?: {
-    _type: 'blogQuoteBlock';
-    _key: string;
-    label?: string;
-    quote?: string;
-    personName?: string;
-    personTitle?: string;
-    companyLogo?: any;
+    companyLogo?: { asset?: { _ref?: string } };
     stats?: string;
   };
 }
 
-const { node, value } = Astro.props;
-const blockData = node || value;
-
-// Clean Sanity stega encoding
-const quote = cleanStega(blockData?.quote || '');
-const personName = cleanStega(blockData?.personName || '');
-const personTitle = cleanStega(blockData?.personTitle || '');
-const stats = cleanStega(blockData?.stats || '');
-const companyLogo = blockData?.companyLogo;
-
-const logoUrl = companyLogo ? urlFor(companyLogo).width(56).url() : null;
-const logoAlt = companyLogo?.alt || personName || 'Company logo';
+const { node } = Astro.props;
+const { quote, personName, personTitle, stats } = node ?? {};
+const logo = node?.companyLogo?.asset?._ref ? node.companyLogo : undefined;
 ---
 
-<div class="blockquote-wrapper">
-  {stats && (
-    <div class="blockquote__data">
-      <div class="blockquote__stat flex items-end">
-        <span class="blockquote__stat--text">{stats}</span>
-      </div>
-    </div>
-  )}
-
-  <blockquote>
-    {quote}
-  </blockquote>
-
-  <div class="blockquote__profile flex items-center">
-    {logoUrl && (
-      <div class="blockquote__profile--logo flex-center">
-        <img src={logoUrl} alt={logoAlt} loading="lazy" />
-      </div>
+{quote && (
+  <figure class="blog-quote">
+    {stats && <p class="blog-quote__stat">{stats}</p>}
+    <blockquote>{quote}</blockquote>
+    {(personName || personTitle || logo) && (
+      <figcaption>
+        {logo && <img src={urlFor(logo).width(112).auto('format').url()} alt="" width="56" loading="lazy" decoding="async" />}
+        <span>
+          {personName && <strong>{personName}</strong>}
+          {personTitle && <span>{personTitle}</span>}
+        </span>
+      </figcaption>
     )}
-
-    <div class="blockquote__profile--content">
-      {personName && (
-        <div class="blockquote__profile--content__title">
-          {personName}
-        </div>
-      )}
-      {personTitle && (
-        <div>{personTitle}</div>
-      )}
-    </div>
-  </div>
-</div>
+  </figure>
+)}
 
 <style>
-  .blockquote-wrapper {
-    border-left: 4px solid var(--cyan-50);
+  .blog-quote {
     margin: var(--spacing-8) 0;
-    padding: 10px 0 10px 15px;
+    padding: var(--spacing-3) 0 var(--spacing-3) var(--spacing-4);
+    border-inline-start: 4px solid var(--cyan-50);
   }
 
-  .blockquote-wrapper blockquote {
-    border-left: 0;
-    font-weight: var(--font-weight-800);
-    font-size: var(--h4, var(--font-size-24));
-    padding: var(--spacing-4) 0;
+  .blog-quote__stat {
     margin: 0;
-    font-style: normal;
-    color: var(--blue-30);
-  }
-
-  .blockquote__stat {
-    margin-block-end: var(--spacing-2);
-  }
-
-  .blockquote__stat .blockquote__stat--text {
     font-size: var(--font-size-40);
     font-weight: var(--font-weight-800);
-    color: var(--blue-30);
+    line-height: 1.2;
   }
 
-  .blockquote__data {
-    font-size: var(--font-size-14);
-    color: var(--blue-30);
+  .blog-quote blockquote {
+    margin: 0;
+    padding: var(--spacing-2) 0;
+    border: 0;
+    font-size: var(--font-size-20);
+    font-style: normal;
+    font-weight: var(--font-weight-800);
+    line-height: 1.4;
+    white-space: pre-line;
   }
 
-  .blockquote__profile {
-    gap: var(--spacing-2);
+  .blog-quote figcaption {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-4);
     margin-block-start: var(--spacing-4);
+    font-size: var(--font-size-16);
+    line-height: 1.5;
   }
 
-  .blockquote__profile .blockquote__profile--logo {
-    background: var(--neutral-white);
+  .blog-quote figcaption img {
+    flex: none;
     width: 56px;
     height: auto;
   }
 
-  .blockquote__profile .blockquote__profile--logo img {
-    object-fit: contain;
-    object-position: center;
-    max-width: 100%;
-    height: auto;
-  }
-
-  .blockquote__profile .blockquote__profile--content {
-    font-size: var(--font-size-14);
-    color: var(--blue-30);
-  }
-
-  .blockquote__profile .blockquote__profile--content__title {
-    font-weight: var(--font-weight-800);
+  .blog-quote figcaption :is(strong, span) {
+    display: block;
   }
 
   @media (min-width: 768px) {
-    .blockquote__profile {
-      gap: var(--spacing-4);
-    }
-
-    .blockquote__data {
-      font-size: var(--font-size-16);
-    }
-
-    .blockquote__profile .blockquote__profile--content {
-      font-size: var(--font-size-16);
-    }
+    .blog-quote blockquote { font-size: var(--font-size-24); }
   }
 </style>

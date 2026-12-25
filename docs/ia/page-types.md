@@ -74,8 +74,8 @@ The user asked for page types "as they are". This document therefore keeps the 2
 | PT-17 | Year in review | root level | 3 | yes | `[slug]` | `landingPage` (generic) | not planned |
 | PT-18 | Event or webinar | root level, `/events/<slug>` | 12 | yes (2 `/fr` ones noindex, counted in PT-31) | `[slug]`; `/events/*` none | `landingPage` (generic) | 4 |
 | PT-19 | Legal or policy | root level | 13 live, 12 kept | yes (1 noindex test page retired) | `[slug]` | `page` | 1 for privacy and master terms only; others not planned |
-| PT-20 | Blog post | `/blog/<slug>` | 750 | yes | `blog/[slug]` (744); 5 tag-path posts none | `post` | not planned |
-| PT-22 | Blog listing | `/blog`, `/blog/tag/<tag>`, `/blog/author/<name>`, pagination, legacy listings | 81 fetched (+92 pagination) | yes (page 2 canonicalises to `/blog`) | index, `blog/author`, `blog/page`; tags at `blog/topic` (wrong path) | `blogLandingPage`, `blogTopic`, `blogAuthor` | not planned |
+| PT-20 | Blog post | `/blog/<slug>` | 750 | yes | `blog/[...slug]` | `post` | not planned |
+| PT-22 | Blog listing | `/blog`, `/blog/tag/<tag>`, `/blog/author/<name>`, pagination, legacy listings | 81 fetched (+92 pagination) | yes (page 2 canonicalises to `/blog`) | index, `blog/page`, `blog/tag`, `blog/author` | `blogLandingPage`, `blogTopic`, `blogAuthor` | not planned |
 | PT-23 | Company | `/about-us`, `/about-us/values`, `/company-facts`, `/security`, `/people-and-culture/careers-jobs` | 5 | yes | `[slug]` (single segment only) | `page` | not planned (inferred) |
 | PT-24 | Services and support | `/support`, `/professional-services`, `/professional-services/<slug>` | 4 | yes | `[slug]`; nested none | `page` | not planned (inferred) |
 | PT-25 | Utility | `/waiver-error` | 1 | noindex by decision (see assumption A-05) | none | none | not planned |
@@ -537,7 +537,7 @@ Two shapes exist: a short gate (one section) and a long benchmark page (up to 23
 | Primary task | Read and find the next step. |
 | URL, example | `/blog/<slug>` (744), `/blog/tag/<tag>/<slug>` (5) |
 | Live count | 750 (36 posts have 2 to 10 H1s). 233 are only in the sitemap. |
-| Route, schema | `blog/[slug]`, `post` (744). The 5 tag-path posts have no route. |
+| Route, schema | `blog/[...slug]`, `post`. Includes the posts at tag paths. |
 | Localisation, indexability | Not planned. Indexable. Four posts have slash canonicals plus the five tag-path posts. |
 | JSON-LD | BlogPosting (live), FAQPage when present |
 | Required metadata | META-A, META-B, META-C (group: Blog), META-E (published, updated), author, topics and tags, featured image with alt, excerpt |
@@ -561,7 +561,7 @@ Two shapes exist: a short gate (one section) and a long benchmark page (up to 23
 | Primary task | Find the post I want. |
 | URL, example | `/blog`, `/blog/tag/trampoline-parks`, `/blog/author/roller-software`, `/blog/page/2` |
 | Live count | 81 fetched: index 1, tags 49, authors 26, `/blog/page/2` and others; 92 pagination URLs not fetched (LIM-01). Legacy `/customer-stories/tag/*`, `/customer-stories/author/*` and `/circustrix/blog` belong to this type (the last is retired, EX-01). Template `blog-index`. |
-| Route, schema | Index: `blog/index`, `blogLandingPage` (only `headerTheme` today). Tags: route at `blog/topic/[slug]` (wrong path), `blogTopic`. Authors: `blog/author/[slug]`, `blogAuthor`. Pagination: `blog/page/[page]`. |
+| Route, schema | Index: `blog/index`, `blogLandingPage`. Tags: `blog/tag/[slug]`, `blogTopic`. Authors: `blog/author/[slug]`, `blogAuthor`. Pagination: `blog/page/[page]`. |
 | Localisation, indexability | Not planned. Indexable; page 2 and later canonicalise to `/blog` today (review pending, assumption A-08). |
 | JSON-LD | CollectionPage |
 | Required metadata | META-A, META-B, META-C; for tags: description (editor text above the grid); for authors: bio, photo with alt |

@@ -65,7 +65,7 @@ export default defineType({
     prepare({ title, slug }) {
       return {
         title: title || 'Untitled Topic',
-        subtitle: slug ? `/blog/topic/${slug}` : 'No slug',
+        subtitle: slug ? `/blog/tag/${slug}` : 'No slug',
       }
     },
   },

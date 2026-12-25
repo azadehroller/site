@@ -7,7 +7,7 @@ Live addresses that sit outside the page sections. Checked on 2026-12-25 against
 | Pages with their own place | 4 | No, all built |
 | Pages for the Landing Pages section | 4 | No, all built |
 | Redirects | 37 | No, never |
-| Blog and French pages | 9 | No, disregarded for now |
+| Old blog listings and French pages | 8 | No, disregarded for now |
 
 ## Pages with their own place (4)
 
@@ -39,7 +39,7 @@ None of these pages will be built. All 37 are in `astro-app/vercel.json` as perm
 |---|---|---|
 | URL-0962 | `/circustrix` | `/` |
 | URL-0981 | `/contact-us` | `https://mysupport.roller.software/` |
-| URL-0983 | `/customer-stories` | `/blog/topic/customer-stories` |
+| URL-0983 | `/customer-stories` | `/blog/tag/customer-stories` |
 | URL-1006 | `/features/discount-codes` | `/features/pricing-strategy` |
 | URL-1009 | `/features/guest-experience-score` | `/features/guest-feedback-software` |
 | URL-1012 | `/features/hq-add-on` | `/features/multi-venue-management` |
@@ -78,7 +78,7 @@ None of these pages will be built. All 37 are in `astro-app/vercel.json` as perm
 Three targets differ from live on purpose:
 
 - **`/contact-us`** goes to the support site's home page, because the live target returns a 404.
-- **`/customer-stories`** goes to `/blog/topic/customer-stories`, the new address of that blog listing.
+- **`/customer-stories`** goes to `/blog/tag/customer-stories`.
 - **`/integration-partners`** uses the full live address, so it reaches the partner directory on PartnerPage.
 
 To check after the deploy:
@@ -86,13 +86,12 @@ To check after the deploy:
 - **`/pro-service-request`** goes to `/professional-services`, which is not built yet.
 - **`/industries/mini-golf%20`** has a space at the end of the address, so it needs a test on the deployed site.
 
-## Blog and French pages, disregarded for now (9)
+## Old blog listings and French pages, disregarded for now (8)
 
 A 404 on the new site is fine for these.
 
 | URL | Why |
 |---|---|
-| `/blog` | Blog |
 | `/circustrix/blog` | Empty blog listing |
 | `/customer-stories/rockstar-climbing-increases-online-sales-by-over-25-after-switching-to-roller` | Blog post |
 | `/customer-stories/rolling-on-over-to-jump-giants` | Blog post |

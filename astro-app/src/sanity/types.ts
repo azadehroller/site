@@ -1143,6 +1143,8 @@ export interface BlogTopic {
   description?: string;
   hubspotId?: string;
   headerTheme?: HeaderTheme;
+  /** Published posts with this tag. Only set by the "Browse categories" queries. */
+  postCount?: number;
 }
 
 // Blog Author interface
@@ -1162,42 +1164,39 @@ export interface BlogAuthor {
   headerTheme?: HeaderTheme;
 }
 
-export interface Post {
+/** A Sanity image as the blog queries return it: a reference, sized with `urlFor`. */
+export interface BlogImage {
+  asset?: { _ref?: string };
+  alt?: string;
+}
+
+/** What a blog card shows (`postCard` in `queries/blog.ts`). */
+export interface PostCard {
   _type: "post";
   _id: string;
   _createdAt: string;
   title?: string;
   slug: Slug;
-  excerpt?: string;
-  featuredImage?: {
-    asset?: {
-      _id?: string;
-      url?: string;
-    };
-    alt?: string;
-  };
+  featuredImage?: BlogImage | null;
   publishedAt?: string;
+  /** The first topic is the one shown. A deleted topic comes back as null. */
+  topics?: (BlogTopic | null)[] | null;
+  wordCount?: number;
+}
+
+export interface Post extends PostCard, Partial<SEOFields> {
+  excerpt?: string;
   updatedAt?: string;
   body?: PortableTextBlock[];
-  // New fields for HubSpot compatibility
-  topics?: BlogTopic[];
-  author?: BlogAuthor;
-  tags?: string[];
+  author?: BlogAuthor | null;
   metaDescription?: string;
-  hubspotId?: string;
-  hubspotUrl?: string;
-  // SEO fields
-  seoTitle?: string;
-  seoDescription?: string;
-  seoImage?: {
-    asset?: {
-      _id?: string;
-      url?: string;
-    };
-    alt?: string;
-  };
-  noIndex?: boolean;
-  canonicalUrl?: string;
+  headerTheme?: HeaderTheme;
+}
+
+/** The `blogLandingPage` document: settings of /blog. */
+export interface BlogLandingSettings extends Partial<SEOFields> {
+  title?: string;
+  description?: string;
   headerTheme?: HeaderTheme;
 }
 

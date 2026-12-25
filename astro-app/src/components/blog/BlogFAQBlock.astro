@@ -1,172 +1,79 @@
 ---
-/**
- * BlogFAQBlock - FAQ accordion using <details> and <summary> HTML tags
- * Follows HubSpot FAQ structure with matching styles
- */
-import { cleanStega } from '@utils/stega';
-
-interface FaqItem {
-  _key?: string;
-  question?: string;
-  answer?: string;
-}
+/** Questions that open to show their answer. */
+import { stegaClean } from '@sanity/client/stega';
+import BlogRichText from './BlogRichText.astro';
 
 interface Props {
   node?: {
-    _type: 'blogFAQBlock';
-    _key: string;
-    label?: string;
     title?: string;
-    items?: FaqItem[];
-    expandFirst?: boolean;
-  };
-  value?: {
-    _type: 'blogFAQBlock';
-    _key: string;
-    label?: string;
-    title?: string;
-    items?: FaqItem[];
+    items?: { _key?: string; question?: string; answer?: unknown }[];
     expandFirst?: boolean;
   };
 }
 
-const { node, value } = Astro.props;
-const blockData = node || value;
-
-// Clean Sanity stega encoding
-const title = cleanStega(blockData?.title || '');
-const items = blockData?.items || [];
-const expandFirst = blockData?.expandFirst || false;
+const { node } = Astro.props;
+const items = (node?.items ?? []).filter((item) => stegaClean(item?.question));
 ---
 
 {items.length > 0 && (
-  <section class="blog-faq-section">
-    {title && (
-      <h2 class="a-faq__title">{title}</h2>
-    )}
-
-    <div class="m-faq__items">
-      {items.map((item, index) => {
-        const question = cleanStega(item.question || '');
-        const answer = cleanStega(item.answer || '');
-        const isFirst = index === 0 && expandFirst;
-
-        return (
-          <details class="m-faq__item relative" open={isFirst}>
-            <summary class="a-faq__heading">
-              {question}
-            </summary>
-            <div class="a-faq__body">
-              <p>{answer}</p>
-            </div>
-          </details>
-        );
-      })}
-    </div>
+  <section class="blog-faq">
+    {node?.title && <h2>{node.title}</h2>}
+    {items.map((item, index) => (
+      <details open={index === 0 && node?.expandFirst}>
+        <summary>{item.question}</summary>
+        <div class="blog-faq__answer"><BlogRichText value={item.answer} /></div>
+      </details>
+    ))}
   </section>
 )}
 
 <style>
-  .blog-faq-section {
-    margin: var(--spacing-8) 0;
+  .blog-faq {
+    margin-block-end: var(--spacing-8);
   }
 
-  .a-faq__title {
-    margin-block-end: 33px;
+  .blog-faq details {
+    border-block-end: 1px solid var(--blue-30);
   }
 
-  .m-faq__items {
-    max-width: 856px;
-    margin: 0 auto;
-  }
-
-  .m-faq__item {
-    padding: var(--spacing-4) 0 var(--spacing-4) 0;
-    background: var(--neutral-white);
-    border-bottom: 1px solid var(--blue-30);
-    text-align: left;
-    cursor: pointer;
-  }
-
-  .m-faq__item:not(:last-child) {
-    margin-block-end: var(--spacing-4);
-  }
-
-  /* Minus icon (open state) - hidden by default */
-  .m-faq__item::before {
-    content: '';
-    width: 24px;
-    height: 24px;
-    background-image: url('/images/icons/minus.png');
-    background-size: 24px 24px;
-    background-position: center;
-    background-repeat: no-repeat;
-    position: absolute;
-    right: 21px;
-    top: 21px;
-    opacity: 0;
-    pointer-events: none;
-  }
-
-  /* Plus icon (closed state) - visible by default */
-  .m-faq__item::after {
-    content: '';
-    width: 24px;
-    height: 24px;
-    background-image: url('/images/icons/plus.png');
-    background-size: 24px 24px;
-    background-position: center;
-    background-repeat: no-repeat;
-    position: absolute;
-    right: 21px;
-    top: 21px;
-    pointer-events: none;
-  }
-
-  /* When open: show minus, hide plus, add bottom padding */
-  .m-faq__item[open] {
-    padding-block-end: var(--spacing-4);
-  }
-
-  .m-faq__item[open]::before {
-    opacity: 1;
-  }
-
-  .m-faq__item[open]::after {
-    opacity: 0;
-  }
-
-  .a-faq__heading {
-    font-size: var(--font-size-18);
-    font-weight: var(--font-weight-700);
-    margin-block-end: var(--spacing-2);
-    cursor: pointer;
+  .blog-faq summary {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    padding-block: var(--spacing-5);
+    font-weight: var(--font-weight-600);
+    line-height: 1.5;
     list-style: none;
-    user-select: none;
+    cursor: pointer;
   }
 
-  /* Remove default marker */
-  .a-faq__heading::-webkit-details-marker {
+  .blog-faq summary::-webkit-details-marker {
     display: none;
   }
 
-  .a-faq__heading::marker {
-    display: none;
+  /* A plus that loses its upright line when open. */
+  .blog-faq summary::after {
+    content: '';
+    flex: none;
+    width: 24px;
+    height: 24px;
+    margin-block-start: 2px;
+    background:
+      linear-gradient(currentColor 0 0) center / 14px 2px no-repeat,
+      linear-gradient(currentColor 0 0) center / 2px 14px no-repeat;
   }
 
-  .a-faq__body {
-    margin-block-end: 0;
+  .blog-faq details[open] > summary::after {
+    background: linear-gradient(currentColor 0 0) center / 14px 2px no-repeat;
   }
 
-  /* Desktop styles */
-  @media (min-width: 1024px) {
-    .a-faq__title {
-      margin-block-end: var(--spacing-10);
-      text-align: center;
-    }
+  .blog-faq summary:focus-visible {
+    outline: 2px solid var(--blue-50);
+    outline-offset: 2px;
+  }
 
-    .m-faq__item {
-      padding-inline-end: 0;
-    }
+  .blog-faq__answer {
+    padding: 0 var(--spacing-10) var(--spacing-2) 0;
   }
 </style>

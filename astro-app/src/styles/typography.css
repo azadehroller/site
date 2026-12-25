@@ -41,7 +41,7 @@
   --font-size-12: 0.75rem;     /* 12px — text-xs                            */
   --font-size-13: 0.8125rem;   /* 13px — AdvancedImage, ChatWidget          */
   --font-size-14: 0.875rem;    /* 14px — text-sm                            */
-  --font-size-15: 0.9375rem;   /* 15px — ChatWidget, BlogTableBlock         */
+  --font-size-15: 0.9375rem;   /* 15px — ChatWidget                         */
   --font-size-16: 1rem;        /* 16px — text-base, body default            */
   --font-size-18: 1.125rem;    /* 18px — text-lg                            */
   --font-size-20: 1.25rem;     /* 20px — text-xl                            */
@@ -53,7 +53,7 @@
   --font-size-32: 2rem;        /* 32px — h2, blog headings                  */
   --font-size-36: 2.25rem;     /* 36px — text-4xl                           */
   --font-size-40: 2.5rem;      /* 40px — h1 mobile, StatsSet                */
-  --font-size-42: 2.625rem;    /* 42px — BlogEditorPicks, BlogPostSubscribe */
+  --font-size-42: 2.625rem;    /* 42px — BlogEditorPicks */
   --font-size-48: 3rem;        /* 48px — text-5xl                           */
   --font-size-64: 4rem;        /* 64px — StatsSet desktop, --size-7         */
 
