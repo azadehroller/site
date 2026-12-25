@@ -22,9 +22,8 @@ const newTab = Boolean(node?.markDef?.openInNewTab) && Boolean(href);
 ---
 
 {href ? (
-  <a href={href} target={newTab ? "_blank" : undefined} rel={newTab ? "noopener noreferrer" : undefined}>
-    <slot />{newTab && <span class="sr-only"> (opens in a new tab)</span>}
-  </a>
+  /* Kept on one line: the Astro 7 compiler turns indentation inside <a> into a visible space. */
+  <a href={href} target={newTab ? "_blank" : undefined} rel={newTab ? "noopener noreferrer" : undefined}><slot />{newTab && <span class="sr-only"> (opens in a new tab)</span>}</a>
 ) : (
   <slot />
 )}

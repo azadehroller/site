@@ -45,7 +45,7 @@ const imageStyle = isFloated ? undefined : imgStyle;
 ---
 
 {url && isFloated ? (
-  <!-- Floated images: apply style directly to a span wrapper to preserve float behavior -->
+  /* Floated images: apply style directly to a span wrapper to preserve float behavior */
   <span class={`image-block-inline inline-block ${alignmentClass}`} style={containerStyle}>
     <img 
       src={url} 

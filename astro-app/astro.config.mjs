@@ -1,6 +1,7 @@
 // Loading environment variables from .env files
 // https://docs.astro.build/en/guides/configuring-astro/#environment-variables
 import { loadEnv } from "vite";
+import { Features } from "lightningcss";
 import { fileURLToPath } from 'url';
 import { dirname } from 'path';
 import astrobook from 'astrobook';
@@ -59,6 +60,12 @@ export default defineConfig({
   // not also set trailingSlash in vercel.json.
   trailingSlash: 'never',
   adapter: selectAdapter(),
+  // Astro 7 defaults to 'jsx' whitespace rules, which drop spaces between
+  // elements on separate lines and visibly join inline text across many existing
+  // components. `true` is the closer match to the Astro 6 output, but not exact:
+  // it can keep indentation inside or beside an inline element as a visible space
+  // (e.g. inside a text link). Where that shows, write the markup on one line.
+  compressHTML: true,
   // Passthrough image service: don't bundle `sharp`. Avoids the Vercel adapter's
   // esbuild step choking on Sharp's `node:` prefix imports, and matches our
   // decision to skip platform image optimisation during the comparison phase.
@@ -101,10 +108,20 @@ export default defineConfig({
   },
   vite: {
     plugins: [],
-    // Production build: minify JS/CSS (default true; set explicitly so it's guaranteed)
+    // Lightning CSS rewrites `@container (min-width: …)` to range syntax even
+    // with the cssTarget below; this makes it lower range syntax instead.
+    css: {
+      lightningcss: { include: Features.MediaRangeSyntax },
+    },
+    // Production build: minify JS/CSS (default true; set explicitly so it's guaranteed).
+    // Vite 8 minifies with Oxc by default; 'esbuild' would need esbuild as a direct dependency.
     build: {
-      minify: 'esbuild', // fast; use true for default (esbuild)
+      minify: true,
       cssMinify: true,
+      // Keep the CSS browser support the Astro 6 (Vite 7) build had. With Vite 8's
+      // newer default, Lightning CSS rewrites `(min-width: …)` to `(width>=…)`,
+      // which Safari before 16.4 ignores, dropping every responsive rule.
+      cssTarget: ['chrome107', 'edge107', 'firefox104', 'safari16'],
     },
   },
   integrations: [
