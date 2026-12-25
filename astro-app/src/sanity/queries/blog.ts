@@ -1,6 +1,7 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
-import type { Post, BlogTopic, BlogAuthor, HeaderTheme } from "../types";
+import type { Post, BlogTopic, BlogAuthor, HeaderTheme, SEOFields } from "../types";
+import { seoFields } from "./seo";
 
 export async function getPosts(request?: Request) {
   return await loadQuery<Post[]>({
@@ -41,10 +42,10 @@ export async function getBlogLandingData(page: number = 1, perPage: number = 9, 
     total: number,
     topics: BlogTopic[],
     editorPicks: Post[],
-    settings: { headerTheme?: HeaderTheme } | null
+    settings: ({ headerTheme?: HeaderTheme } & SEOFields) | null
   }>({
     query: groq`{
-      "settings": *[_type == "blogLandingPage"][0]{ headerTheme },
+      "settings": *[_type == "blogLandingPage"][0]{ headerTheme, ${seoFields} },
       "posts": *[_type == "post" && defined(slug.current)] | order(coalesce(publishedAt, _createdAt) desc) [$start...$end] {
         _type,
         _id,
