@@ -1,0 +1,213 @@
+---
+/**
+ * Story Closing
+ * Bright blue band that ends a customer story: eyebrow, heading and text, with
+ * a HubSpot form under it (live /customers/stories/area-51) or a white button
+ * beside it (live /customers/stories/we-rock-the-spectrum).
+ *
+ * The form's blue button on blue and its faint placeholders are live's.
+ */
+import { cleanStega } from '@utils/stega';
+import { stableId } from '@utils/stableId';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import Button from '@components/foundation/Button.astro';
+import { resolveBlockLink } from '@components/foundation/blockLink';
+import HubspotForm from './blocks/HubspotForm.astro';
+import type { StoryClosingProps } from './customerStory/variants';
+
+export type Props = StoryClosingProps;
+
+const props = Astro.props;
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const headingId = `${stableId('story-closing', cleanStega(props._key) || cleanStega(props.heading))}-heading`;
+const has = (value: string | undefined) => Boolean(cleanStega(value).trim());
+
+const showForm = cleanStega(props.action) === 'form';
+const { portalId, formId, region, name } = props.form ?? {};
+const button = showForm ? null : resolveBlockLink(props.button);
+---
+
+{has(props.heading) && (
+  <section
+    class:list={['story-closing', showForm && 'story-closing--form']}
+    aria-labelledby={headingId}
+    {...createDataSanityAttrs(edit.block)}
+  >
+    <div class="story-closing__copy">
+      {has(props.eyebrow) && <p class="story-closing__eyebrow" {...createDataSanityAttrs(edit.field('eyebrow'))}>{props.eyebrow}</p>}
+      <h2 id={headingId} class="story-closing__heading" {...createDataSanityAttrs(edit.field('heading'))}>{props.heading}</h2>
+      {has(props.text) && <p class="story-closing__text" {...createDataSanityAttrs(edit.field('text'))}>{props.text}</p>}
+    </div>
+
+    {button && (
+      <div class="story-closing__action">
+        <Button
+          label={button.label}
+          href={button.href}
+          tone="white"
+          openInNewTab={button.openInNewTab}
+          editAttrs={createDataSanityAttrs(edit.field('button'))}
+        />
+      </div>
+    )}
+
+    {showForm && portalId && formId && (
+      <div class="story-closing__form">
+        <HubspotForm
+          portalId={portalId}
+          formId={formId}
+          region={region}
+          formName={name}
+          theme="dark"
+          siteStyles
+          thanksMessage={props.thanksMessage}
+        />
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  /* Values are live's, measured at 390 and 1440. */
+  .story-closing {
+    --story-closing-gutter: var(--spacing-8);
+
+    display: grid;
+    gap: var(--spacing-8);
+    padding-block: var(--spacing-16);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--story-closing-gutter));
+    background-color: var(--blue-50);
+    color: var(--neutral-white);
+    font-family: var(--font-family-brand);
+  }
+
+  .story-closing--form { gap: 61px; }
+
+  .story-closing__copy {
+    display: grid;
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+    min-inline-size: 0;
+  }
+
+  .story-closing__eyebrow,
+  .story-closing__heading,
+  .story-closing__text {
+    margin: 0;
+    color: inherit;
+    letter-spacing: normal;
+    overflow-wrap: break-word;
+  }
+
+  .story-closing__eyebrow {
+    color: var(--primary-20);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-snug);
+    text-transform: uppercase;
+  }
+
+  .story-closing__heading {
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .story-closing__text {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .story-closing__action { display: grid; }
+  .story-closing__action :global(.btn) { --btn-label: var(--blue-50); }
+
+  .story-closing :global(a:focus-visible) {
+    outline: 2px solid var(--neutral-white);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 721px) {
+    .story-closing { --story-closing-gutter: var(--spacing-12); }
+  }
+
+  @media (min-width: 768px) {
+    .story-closing {
+      grid-template-columns: minmax(0, 10fr) auto;
+      align-items: center;
+      justify-content: space-between;
+      padding-block: var(--spacing-20) var(--spacing-16);
+    }
+
+    .story-closing--form {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--spacing-12);
+      padding-block-end: var(--spacing-20);
+    }
+
+    .story-closing:not(.story-closing--form) .story-closing__copy { max-inline-size: 1089px; }
+
+    .story-closing__text { font-size: var(--font-size-18); }
+  }
+
+  @media (min-width: 1440px) {
+    .story-closing { --story-closing-gutter: 0px; }
+  }
+
+  /* ─── Form (HubSpot writes the markup at runtime) ───────────────────────── */
+  .story-closing__form :global(form) { margin-block: 0; }
+
+  /* .form-wrapper.dark-mode outranks the shared dark form rules (blue lines and placeholders). */
+  .story-closing__form :global(.form-wrapper.dark-mode form.hs-custom-form :is(input:not([type='checkbox'], [type='radio'], [type='submit']), select)) {
+    block-size: var(--spacing-10);
+    border: 0;
+    border-block-end: 1px solid var(--neutral-white);
+    caret-color: var(--neutral-white);
+  }
+
+  .story-closing__form :global(.form-wrapper.dark-mode form.hs-custom-form input[type]::placeholder) { color: var(--blue-52); }
+
+  .story-closing__form :global(form.hs-custom-form select) {
+    background-image: url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' viewBox='0 0 20 20'%3E%3Cpath fill='%23fff' d='M13.825 6.913 10 10.729 6.175 6.913 5 8.088l5 5 5-5z'/%3E%3C/svg%3E");
+    background-size: 16px;
+  }
+
+  .story-closing__form :global(form.hs-custom-form select option) { color: var(--blue-10); }
+
+  .story-closing__form :global(form label) {
+    font-size: calc(var(--font-size-14) * var(--phone-rem-scale));
+    line-height: calc(18 / 14);
+  }
+
+  .story-closing__form :global(.hs-form-field) { margin-block-end: calc(var(--spacing-6) * var(--phone-rem-scale)); }
+  .story-closing__form :global(form .hs_recaptcha) { margin-block: var(--spacing-6) var(--spacing-12); }
+
+  .story-closing__form :global(form input[type='submit']) {
+    min-block-size: var(--spacing-10);
+    margin-block-start: var(--spacing-4);
+    border: 0;
+    background-color: var(--blue-50);
+  }
+
+  .story-closing__form :global(form input[type='submit']:hover) { background-color: #053d9e; }
+  .story-closing__form :global(.actions) { text-align: start; }
+
+  .story-closing__form :global(form :is(input, select, textarea, a):focus-visible) {
+    outline: 2px solid var(--neutral-white);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 767.98px) {
+    .story-closing__form :global(.hs-custom-form .form-columns-2) { display: block; }
+    .story-closing__form :global(form :is(.actions, input[type='submit'])) { width: 100%; }
+
+    .story-closing__form :global(form fieldset .hs-form-field) {
+      float: none;
+      width: 100% !important; /* the shared rule sets its width with !important */
+    }
+  }
+
+  @media (min-width: 768px) {
+    .story-closing__form :global(form input[type='submit']) { margin-block-start: var(--spacing-8); }
+  }
+</style>

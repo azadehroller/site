@@ -1,0 +1,59 @@
+---
+/**
+ * Story Hero
+ * Hero of a customer story: the Video Hero with a white "Watch their story"
+ * button, whose popup ends on a "Get started" message. Live video-hero module
+ * on /customers/stories/area-51 and /customers/stories/we-rock-the-spectrum.
+ */
+import type { PortableTextBlock } from '@portabletext/types';
+import { cleanStega } from '@utils/stega';
+import { stableId } from '@utils/stableId';
+import { isVisualEditingEnabled } from '@utils/visualEditing';
+import VideoHeroBlock from './VideoHeroBlock.astro';
+import StoryVideoDialog from './customerStory/StoryVideoDialog.astro';
+import type { StoryHeroProps } from './customerStory/variants';
+
+export type Props = StoryHeroProps;
+
+const props = Astro.props;
+const dialogId = `${stableId('story-hero', cleanStega(props._key) || cleanStega(props.heading))}-video`;
+const videoId = cleanStega(props.videoId).trim();
+const watchLabel = cleanStega(props.watchLabel).trim();
+const hasVideo = /^[a-z0-9]+$/i.test(videoId) && Boolean(watchLabel);
+
+const text: PortableTextBlock[] = cleanStega(props.text).trim()
+  ? [{ _type: 'block', _key: 'text', style: 'normal', markDefs: [], children: [{ _type: 'span', _key: 'span', text: props.text ?? '', marks: [] }] }]
+  : [];
+
+// The poster's hotspot also keeps the background video in view.
+const hotspot = props.posterImage?.hotspot;
+const percent = (value: number | undefined) =>
+  typeof value === 'number' ? String(Math.round(Math.min(1, Math.max(0, value)) * 100)) : undefined;
+---
+
+<VideoHeroBlock
+  _key={props._key}
+  heading={{ title: props.heading, text }}
+  showWatchButton={hasVideo}
+  watchLabel={props.watchLabel}
+  watchKind="primary"
+  watchDialogId={dialogId}
+  videoId={videoId}
+  posterImage={props.posterImage}
+  decorative
+  backgroundVideoUrl={props.backgroundVideoUrl}
+  backgroundVideoWebmUrl={props.backgroundVideoWebmUrl}
+  focalPoint={{ x: percent(hotspot?.x), y: percent(hotspot?.y) }}
+  documentId={props.documentId}
+  documentType={props.documentType}
+/>
+
+{hasVideo && !isVisualEditingEnabled() && (
+  <StoryVideoDialog
+    id={dialogId}
+    label={watchLabel}
+    videoId={videoId}
+    endMessage={cleanStega(props.endMessage)}
+    endButton={props.endButton}
+  />
+)}

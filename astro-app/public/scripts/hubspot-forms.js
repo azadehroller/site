@@ -158,6 +158,13 @@
             // Page to open after the submission; unset, HubSpot's own setting applies.
             var redirectTo = target.getAttribute('data-redirect-to');
             if (redirectTo) options.redirectUrl = new URL(redirectTo, window.location.origin).href;
+            // Message shown in place of the form; HubSpot expects HTML, so escape it.
+            var thanksMessage = target.getAttribute('data-thanks-message');
+            if (thanksMessage && !redirectTo) {
+              var message = document.createElement('p');
+              message.textContent = thanksMessage;
+              options.inlineMessage = message.outerHTML;
+            }
             window.hbspt.forms.create(options);
           } catch (error) {
             console.log('[HubSpot] Form creation error:', error);

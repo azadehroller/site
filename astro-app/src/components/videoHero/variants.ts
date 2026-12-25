@@ -19,6 +19,10 @@ export interface VideoHeroProps {
   posterAlt?: string;
   decorative?: boolean;
   focalPoint?: { x?: string; y?: string } | null;
+  /** Set in code, not in Sanity: look of the watch button. Default: outlined. */
+  watchKind?: 'primary' | 'tertiary';
+  /** Set in code: id of a <dialog> the watch button opens instead of the Wistia popover. */
+  watchDialogId?: string;
   documentId?: string;
   documentType?: string;
 }

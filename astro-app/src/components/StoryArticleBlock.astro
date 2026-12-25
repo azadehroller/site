@@ -1,0 +1,224 @@
+---
+/**
+ * Story Article
+ * The customer story in chapters (label, heading, text, quotes), with a "The
+ * results" card that stays in view beside it. On phones the card comes first.
+ * Live case-study module on /customers/stories/*.
+ */
+import { PortableText } from 'astro-portabletext';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import { cleanStega } from '@utils/stega';
+import { stableId } from '@utils/stableId';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { resolveAnchorId } from '@components/foundation/blockLink';
+import StoryQuote from './customerStory/StoryQuote.astro';
+import type { StoryArticleProps } from './customerStory/variants';
+
+export type Props = StoryArticleProps;
+
+const props = Astro.props;
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const idBase = stableId('story-article', cleanStega(props._key));
+const has = (value: string | undefined) => Boolean(cleanStega(value).trim());
+
+const chapters = (props.chapters ?? []).filter((chapter) => has(chapter?.heading) || chapter?.body?.length);
+const results = (props.results ?? []).filter((item) => has(item?.figure));
+const components = { type: { storyQuote: StoryQuote }, mark: { link: PortableTextLink } };
+---
+
+{chapters.length > 0 && (
+  <div class="story-article" {...createDataSanityAttrs(edit.block)}>
+    <article class="story-article__chapters">
+      {chapters.map((chapter, index) => {
+        const headingId = has(chapter.heading) ? `${idBase}-${index}` : undefined;
+        return (
+          <section
+            class="story-article__chapter"
+            id={resolveAnchorId(chapter.anchorId)}
+            aria-labelledby={headingId}
+            {...createDataSanityAttrs(edit.item('chapters', chapter._key))}
+          >
+            {has(chapter.label) && (
+              <p class="story-article__label" {...createDataSanityAttrs(edit.item('chapters', chapter._key, 'label'))}>{chapter.label}</p>
+            )}
+            {headingId && (
+              <h2 id={headingId} class="story-article__heading" {...createDataSanityAttrs(edit.item('chapters', chapter._key, 'heading'))}>{chapter.heading}</h2>
+            )}
+            {chapter.body && chapter.body.length > 0 && (
+              <div class="story-article__body" {...createDataSanityAttrs(edit.item('chapters', chapter._key, 'body'))}>
+                <PortableText value={chapter.body} components={components} onMissingComponent={false} />
+              </div>
+            )}
+          </section>
+        );
+      })}
+    </article>
+
+    {results.length > 0 && (
+      <aside class="story-article__results" aria-labelledby={`${idBase}-results`}>
+        <p id={`${idBase}-results`} class="story-article__label story-article__results-heading" {...createDataSanityAttrs(edit.field('resultsHeading'))}>
+          {has(props.resultsHeading) ? props.resultsHeading : 'The results'}
+        </p>
+        <ul class="story-article__stats" role="list">
+          {results.map((item) => (
+            <li {...createDataSanityAttrs(edit.item('results', item._key))}>
+              <strong class="story-article__figure">{item.figure}</strong> {item.label}
+            </li>
+          ))}
+        </ul>
+        <img class="story-article__logo" src="/images/powered-by-roller.svg" width="160" height="16" alt="Powered by ROLLER" loading="lazy" />
+      </aside>
+    )}
+  </div>
+)}
+
+<style>
+  /* Values are live's case-study module. */
+  .story-article {
+    --story-article-gutter: var(--spacing-8);
+
+    display: grid;
+    gap: var(--spacing-12);
+    padding-block: var(--spacing-4) var(--spacing-16);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--story-article-gutter));
+    background-color: var(--neutral-white);
+    color: var(--blue-10);
+    font-family: var(--font-family-brand);
+  }
+
+  .story-article__chapters {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-16);
+    min-inline-size: 0;
+  }
+
+  .story-article__chapter { scroll-margin-block-start: var(--content-offset-sm); }
+
+  .story-article__label {
+    margin: 0 0 var(--spacing-2);
+    color: inherit;
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    letter-spacing: normal;
+    text-transform: uppercase;
+  }
+
+  .story-article__heading {
+    margin: 0 0 var(--spacing-6);
+    color: var(--blue-50);
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+    overflow-wrap: break-word;
+  }
+
+  .story-article__body {
+    display: grid;
+    gap: var(--spacing-6);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-22);
+    letter-spacing: var(--letter-spacing-snug);
+    overflow-wrap: break-word;
+  }
+
+  .story-article__body :global(:is(p, ul, ol, h3)) {
+    margin: 0;
+    color: inherit;
+  }
+
+  .story-article__body :global(:is(p, li)) {
+    font-size: inherit;
+    line-height: inherit;
+    letter-spacing: inherit;
+  }
+
+  .story-article__body :global(h3) {
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+  }
+
+  /* Live's light blue: 2.2:1 on white, below WCAG 1.4.3. The underline marks it. */
+  .story-article__body :global(a) {
+    color: #00b8ff;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  .story-article__body :global(a:is(:hover, :focus-visible)) { color: var(--blue-50); }
+
+  .story-article__body :global(a:focus-visible) {
+    outline: 2px solid var(--blue-50);
+    outline-offset: 2px;
+  }
+
+  .story-article__results {
+    order: -1;
+    padding: var(--spacing-8);
+    border-radius: var(--radius-band);
+    background-color: var(--blue-99);
+  }
+
+  .story-article__results-heading {
+    margin: 0;
+    padding-block-end: var(--spacing-6);
+    border-block-end: 2px solid var(--blue-50);
+  }
+
+  .story-article__stats {
+    display: grid;
+    gap: var(--spacing-4);
+    margin: var(--spacing-6) 0 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .story-article__figure {
+    display: block;
+    color: var(--blue-50);
+    font-size: var(--font-size-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .story-article__logo {
+    display: block;
+    margin-block-start: var(--spacing-12);
+  }
+
+  @media (min-width: 721px) {
+    .story-article { --story-article-gutter: var(--spacing-12); }
+  }
+
+  @media (min-width: 768px) {
+    .story-article {
+      grid-template-columns: minmax(0, 752px) minmax(0, 416px);
+      align-items: start;
+      justify-content: space-between;
+      padding-block: var(--spacing-8) var(--spacing-20);
+    }
+
+    .story-article__heading { font-size: var(--font-size-48); }
+
+    .story-article__body { font-size: var(--font-size-18); }
+
+    .story-article__results {
+      position: sticky;
+      inset-block-start: calc(var(--content-offset-sm) + var(--spacing-4));
+      order: 0;
+      padding: var(--spacing-12);
+      border-radius: var(--radius-xl);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .story-article { --story-article-gutter: 0px; }
+  }
+</style>

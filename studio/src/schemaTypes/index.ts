@@ -116,7 +116,11 @@ import { featureIndustryList } from './documents/featureIndustryList'
 import reviewBadges from './objects/reviewBadges'
 import { reviewBadgesGlobal } from './documents/reviewBadgesGlobal'
 import storySummary from './objects/storySummary'
-import storySection from './objects/storySection'
+import storyHeroBlock from './objects/storyHeroBlock'
+import storyGalleryBlock from './objects/storyGalleryBlock'
+import storyArticleBlock from './objects/storyArticleBlock'
+import storySupportBlock from './objects/storySupportBlock'
+import storyClosingBlock from './objects/storyClosingBlock'
 import featureIntroduction from './objects/featureIntroduction'
 import launchCard from './objects/launchCard'
 import eventProgramme from './objects/eventProgramme'
@@ -304,9 +308,14 @@ export const schemaTypes = withCustomerCountCheck([
   // Global review awards: block + the global document it references
   reviewBadges,
   reviewBadgesGlobal,
-  // Customer story blocks (BLK-23)
+  // Customer story blocks (BLK-23). Only customerStory offers them, except
+  // storySummary, which partner pages also use.
+  storyHeroBlock,
   storySummary,
-  storySection,
+  storyGalleryBlock,
+  storyArticleBlock,
+  storySupportBlock,
+  storyClosingBlock,
   // Product launch blocks (BLK-24)
   featureIntroduction,
   launchCard,

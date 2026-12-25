@@ -381,7 +381,7 @@ Live order, updated 2026-12-25 (`solutions-pages.md` sections 3 and 13). Two tem
 | Primary task | See whether a customer like me succeeded. |
 | URL, example | `/customers/stories/area-51`, `/customers/stories/we-rock-the-spectrum` |
 | Live count | 2 current. Legacy: `/customer-stories/<slug>` (2) and `/blog/customer-stories/prison-island` (1) stay live as later merge candidates (DSP-09); 5 legacy listings (DSP-10). Legacy pages are on a different theme and are not a second type. |
-| Route, schema | none, none (the baseline recommends a structured type) |
+| Route, schema | `/customers/stories/[slug]`, `customerStory`. Built 2026-12-25, see [customer-stories.md](customer-stories.md) |
 | Localisation, indexability | Wave 3. Indexable. Legacy pages should not compete with the canonical URLs once the stories are rebuilt. |
 | JSON-LD | Article (not verified live; none today, AN-13) |
 | Required metadata | META-A, META-B, META-C (group: Customers), META-D, META-E; customer name, industry, location, venue type, product used (structured fields), summary result |

@@ -1,0 +1,166 @@
+---
+/**
+ * Story Gallery
+ * A row of photos that drifts across the page without end. Live image-carousel
+ * module on /customers/stories/*.
+ *
+ * Server HTML is a plain row that scrolls sideways. The script adds a hidden
+ * copy and starts the drift, unless the visitor prefers reduced motion. The
+ * Pause button (WCAG 2.2.2) only shows on keyboard focus, to match live.
+ */
+import { cleanStega } from '@utils/stega';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import type { StoryGalleryProps } from './customerStory/variants';
+
+export type Props = StoryGalleryProps;
+
+const props = Astro.props;
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const ROW_HEIGHT = 240;
+const images = (props.images ?? []).flatMap((image) => {
+  const source = buildResponsiveImage(image, [480, 720, 1120]);
+  if (!source?.width || !source.height) return [];
+  const width = Math.round((source.width / source.height) * ROW_HEIGHT);
+  return [{ key: image._key, alt: cleanStega(image.alt), source, width }];
+});
+---
+
+{images.length > 0 && (
+  <section class="story-gallery" aria-label="Photo gallery" data-story-gallery {...createDataSanityAttrs(edit.block)}>
+    <button type="button" class="story-gallery__toggle" data-story-gallery-toggle hidden>Pause photos</button>
+    <div class="story-gallery__viewport">
+      <div class="story-gallery__track" data-story-gallery-track>
+        <ul class="story-gallery__list" role="list">
+          {images.map(({ key, alt, source, width }) => (
+            <li class="story-gallery__item" {...createDataSanityAttrs(edit.item('images', key))}>
+              <img
+                src={source.src}
+                srcset={source.srcset}
+                sizes={`${width}px`}
+                width={source.width}
+                height={source.height}
+                alt={alt}
+                loading="lazy"
+                decoding="async"
+              />
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </section>
+)}
+
+<script>
+  const allowMotion = window.matchMedia('(prefers-reduced-motion: no-preference)').matches;
+
+  const init = () => {
+    document.querySelectorAll<HTMLElement>('[data-story-gallery]').forEach((gallery) => {
+      const track = gallery.querySelector('[data-story-gallery-track]');
+      const toggle = gallery.querySelector<HTMLButtonElement>('[data-story-gallery-toggle]');
+      const list = track?.firstElementChild;
+      if (gallery.dataset.ready || !track || !list) return;
+      gallery.dataset.ready = 'true';
+
+      const copy = list.cloneNode(true) as HTMLElement;
+      copy.setAttribute('aria-hidden', 'true');
+      copy.inert = true;
+      track.append(copy);
+      gallery.classList.add('is-moving');
+
+      if (!toggle) return;
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        const paused = gallery.classList.toggle('is-paused');
+        toggle.textContent = paused ? 'Play photos' : 'Pause photos';
+      });
+    });
+  };
+
+  // Fires after the first load and after every client-side navigation.
+  if (allowMotion) document.addEventListener('astro:page-load', init);
+</script>
+
+<style>
+  /* Values are live's image-carousel module. */
+  .story-gallery {
+    --gallery-height: 200px;
+
+    position: relative;
+    padding-block: calc(var(--spacing-16) * var(--phone-rem-scale)) var(--spacing-8);
+    background-color: var(--neutral-white);
+  }
+
+  .story-gallery__viewport { overflow-x: auto; }
+  .is-moving .story-gallery__viewport { overflow-x: hidden; }
+
+  .story-gallery__track {
+    display: flex;
+    inline-size: max-content;
+  }
+
+  .is-moving .story-gallery__track { animation: story-gallery-drift 110s linear infinite; }
+  .is-paused .story-gallery__track { animation-play-state: paused; }
+
+  .story-gallery__list {
+    display: flex;
+    flex: none;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* A margin, not a gap: each list then ends with the space before the next. */
+  .story-gallery__item {
+    flex: none;
+    margin: 0;
+    margin-inline-end: var(--spacing-6);
+  }
+
+  .story-gallery__item img {
+    display: block;
+    inline-size: auto;
+    max-inline-size: none;
+    block-size: var(--gallery-height);
+    border-radius: var(--radius-base);
+  }
+
+  .story-gallery__toggle {
+    position: absolute;
+    z-index: 1;
+    inset-block-start: var(--spacing-2);
+    inset-inline-start: var(--spacing-8);
+    padding: var(--spacing-2) var(--spacing-4);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--primary-50);
+    color: var(--neutral-white);
+    font: var(--font-weight-600) var(--font-size-14) / var(--line-height-22) var(--font-family-brand);
+    cursor: pointer;
+  }
+
+  .story-gallery__toggle:not(:focus-visible) {
+    clip-path: inset(50%);
+    pointer-events: none;
+  }
+
+  .story-gallery__toggle:focus-visible {
+    outline: 2px solid var(--blue-50);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 433px) {
+    .story-gallery { --gallery-height: 240px; }
+    .story-gallery__item img { border-radius: var(--radius-lg); }
+  }
+
+  @media (min-width: 768px) {
+    .story-gallery { padding-block: var(--spacing-20) var(--spacing-12); }
+  }
+
+  @keyframes story-gallery-drift {
+    to { transform: translateX(-50%); }
+  }
+</style>

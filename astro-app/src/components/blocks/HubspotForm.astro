@@ -27,6 +27,8 @@ interface Props {
   siteStyles?: boolean;
   /** Page to open after the form is sent. Unset: as set in HubSpot. */
   redirectTo?: string;
+  /** Plain text shown in place of the form once it is sent. Unset: as set in HubSpot. */
+  thanksMessage?: string;
 }
 
 const {
@@ -37,6 +39,7 @@ const {
   theme = 'light',
   siteStyles = false,
   redirectTo,
+  thanksMessage,
 } = Astro.props;
 
 // Clean stega values
@@ -66,6 +69,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
       data-region={cleanRegion}
       data-site-styles={siteStyles ? '' : undefined}
       data-redirect-to={sitePath(cleanStega(redirectTo))}
+      data-thanks-message={cleanStega(thanksMessage) || undefined}
     ></div>
   ) : (
     <div class="hs-form-target" data-staging-placeholder>

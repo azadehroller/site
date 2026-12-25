@@ -1,0 +1,46 @@
+---
+import StoryHeroBlock from "@components/StoryHeroBlock.astro";
+import StorySummaryBlock from "@components/StorySummaryBlock.astro";
+import StoryGalleryBlock from "@components/StoryGalleryBlock.astro";
+import StoryArticleBlock from "@components/StoryArticleBlock.astro";
+import StorySupportBlock from "@components/StorySupportBlock.astro";
+import StoryClosingBlock from "@components/StoryClosingBlock.astro";
+import Layout from "@layouts/Layout.astro";
+import { pageSeo } from "@utils/seo";
+import { getCustomerStory, getLayoutData } from "@utils/sanity";
+
+// SSR enabled for preview/draft mode
+export const prerender = false;
+
+const { slug } = Astro.params;
+const [{ data: story }, layoutSanity] = await Promise.all([
+  getCustomerStory(slug as string, Astro.request),
+  getLayoutData(Astro.request),
+]);
+
+if (!story) {
+  return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+
+// Document info for visual editing
+const edit = { documentId: story._id, documentType: 'customerStory' };
+---
+
+<Layout title={story.title || "Customer story"} seo={pageSeo(story)} headerTheme={story.headerTheme} announcementBar={story.announcementBar} layoutSanity={layoutSanity}>
+  {story.sections?.map((section) => {
+    switch (section._type) {
+      case 'storyHeroBlock':
+        return <StoryHeroBlock {...section} {...edit} />;
+      case 'storySummary':
+        return <StorySummaryBlock {...section} {...edit} mapBackground />;
+      case 'storyGalleryBlock':
+        return <StoryGalleryBlock {...section} {...edit} />;
+      case 'storyArticleBlock':
+        return <StoryArticleBlock {...section} {...edit} />;
+      case 'storySupportBlock':
+        return <StorySupportBlock {...section} {...edit} />;
+      case 'storyClosingBlock':
+        return <StoryClosingBlock {...section} {...edit} />;
+    }
+  })}
+</Layout>

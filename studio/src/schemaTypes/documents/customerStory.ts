@@ -3,7 +3,9 @@ import {seoFields, seoGroup} from '../objects/seoFields'
 import {headerThemeField} from '../objects/headerThemeField'
 
 /**
- * Customer Story document type - For customer story pages
+ * Customer Story document type - For customer story pages. Blog posts about
+ * customers are not customer stories: they stay in the blog.
+ * The story blocks are only offered here (storySummary also on partner pages).
  * Served at /customers/stories/<slug>. The slug stores only the last segment;
  * the /customers/stories prefix is added by the route (same as `solution`).
  */
@@ -59,23 +61,24 @@ export default defineType({
       type: 'array',
       group: 'content',
       description: 'Add and arrange sections for this customer story',
+      validation: (Rule) =>
+        Rule.custom((sections) => {
+          const heroes = (Array.isArray(sections) ? sections : []).filter(
+            (section) => (section as {_type?: string})._type === 'storyHeroBlock',
+          ).length
+          return heroes === 1 ? true : 'Use one Story Hero: it holds the main heading (H1) of the page'
+        }).warning(),
       of: [
-        {
-          type: 'columnsBlock',
-        },
-        {
-          type: 'standaloneTwoColumnBlock',
-        },
-        {
-          type: 'globalStatsBlock',
-        },
-        {
-          type: 'divider',
-        },
+        {type: 'storyHeroBlock'},
+        {type: 'storySummary'},
+        {type: 'storyGalleryBlock'},
+        {type: 'storyArticleBlock'},
+        {type: 'storySupportBlock'},
+        {type: 'storyClosingBlock'},
       ],
     }),
     // Settings
-    headerThemeField(),
+    headerThemeField({initialValue: 'industry_report'}),
     defineField({
       name: 'announcementBar',
       title: 'Announcement Bar',

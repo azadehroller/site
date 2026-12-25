@@ -1,0 +1,230 @@
+---
+/**
+ * The full customer video in a popup, opened by a `[data-video-dialog="<id>"]`
+ * button. When the video ends, a message with a link and "Replay" covers it
+ * (live video-hero module on /customers/stories/*).
+ *
+ * Native <dialog>: Escape, focus containment and focus return come with it.
+ * Wistia loads on the first open.
+ */
+import Button from '@components/foundation/Button.astro';
+import { resolveBlockLink, type BlockLink } from '@components/foundation/blockLink';
+
+interface Props {
+  id: string;
+  label: string;
+  videoId: string;
+  endMessage?: string;
+  endButton?: BlockLink | null;
+}
+
+const { id, label, videoId, endMessage, endButton } = Astro.props;
+const link = resolveBlockLink(endButton);
+---
+
+<dialog id={id} class="story-video" aria-label={label} data-story-video={videoId}>
+  <button type="button" class="story-video__close" aria-label="Close video" data-story-video-close>
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2"></path>
+    </svg>
+  </button>
+  <div class="story-video__frame">
+    <div class="story-video__player" data-story-video-frame></div>
+    <div class="story-video__end" data-story-video-end hidden>
+      {endMessage && <p class="story-video__message">{endMessage}</p>}
+      <div class="story-video__actions">
+        {link && <Button label={link.label} href={link.href} tone="blue" openInNewTab={link.openInNewTab} />}
+        <button type="button" class="story-video__replay" data-story-video-replay>
+          <span aria-hidden="true">↻</span> Replay
+        </button>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<script>
+  /** The parts of Wistia's player handle used here. */
+  interface WistiaPlayer {
+    play: () => void;
+    pause: () => void;
+    time: (seconds: number) => void;
+    bind: (event: 'end', callback: () => void) => void;
+  }
+  type WistiaWindow = Window & { _wq?: unknown[] };
+
+  const players = new WeakMap<HTMLDialogElement, WistiaPlayer>();
+
+  const endScreen = (dialog: HTMLDialogElement) => dialog.querySelector<HTMLElement>('[data-story-video-end]');
+
+  function loadWistia(): void {
+    if (document.querySelector('script[src*="fast.wistia.com/assets/external/E-v1.js"]')) return;
+    const script = document.createElement('script');
+    script.src = 'https://fast.wistia.com/assets/external/E-v1.js';
+    script.async = true;
+    document.head.appendChild(script);
+  }
+
+  function createPlayer(dialog: HTMLDialogElement, videoId: string): void {
+    const frame = dialog.querySelector('[data-story-video-frame]');
+    if (!frame || frame.childElementCount > 0) return;
+    const embed = document.createElement('div');
+    embed.className = `wistia_embed wistia_async_${videoId}`;
+    frame.appendChild(embed);
+
+    const wistiaWindow = window as WistiaWindow;
+    wistiaWindow._wq = wistiaWindow._wq || [];
+    wistiaWindow._wq.push({
+      id: videoId,
+      options: { playerColor: '011840', plugin: { captions: { on: true, onByDefault: false } } },
+      onReady: (video: WistiaPlayer) => {
+        // The queue can call back for an embed that a page change removed.
+        if (!embed.isConnected) return;
+        players.set(dialog, video);
+        if (dialog.open) video.play();
+        video.bind('end', () => {
+          const end = endScreen(dialog);
+          if (!end || !dialog.open) return;
+          end.hidden = false;
+          end.querySelector<HTMLElement>('a, button')?.focus();
+        });
+      },
+    });
+    loadWistia();
+
+    // Closing (button, backdrop or Escape) stops the video and rewinds it.
+    dialog.addEventListener('close', () => {
+      const end = endScreen(dialog);
+      if (end) end.hidden = true;
+      const player = players.get(dialog);
+      player?.pause();
+      player?.time(0);
+    });
+  }
+
+  function open(dialog: HTMLDialogElement): void {
+    const videoId = dialog.dataset.storyVideo;
+    if (!videoId || dialog.open) return;
+    dialog.showModal();
+    const player = players.get(dialog);
+    if (player) player.play();
+    else createPlayer(dialog, videoId);
+  }
+
+  // Delegated once per full page load, so it survives view transitions.
+  document.addEventListener('click', (event) => {
+    const element = event.target instanceof Element ? event.target : null;
+    const trigger = element?.closest<HTMLElement>('[data-video-dialog]');
+    if (trigger) {
+      const dialog = document.getElementById(trigger.dataset.videoDialog ?? '');
+      if (dialog instanceof HTMLDialogElement) open(dialog);
+      return;
+    }
+
+    const dialog = element?.closest<HTMLDialogElement>('dialog[data-story-video]');
+    if (!dialog) return;
+    // The dialog has no padding, so a click on the element itself is its backdrop.
+    if (element === dialog || element?.closest('[data-story-video-close]')) {
+      dialog.close();
+    } else if (element?.closest('[data-story-video-replay]')) {
+      const end = endScreen(dialog);
+      if (end) end.hidden = true;
+      const player = players.get(dialog);
+      player?.time(0);
+      player?.play();
+      dialog.querySelector<HTMLElement>('[data-story-video-close]')?.focus();
+    }
+  });
+</script>
+
+<style>
+  .story-video {
+    width: min(95vw, 900px, (100dvh - 96px) * 16 / 9);
+    max-width: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background-color: #000;
+    color: var(--neutral-white);
+    font-family: var(--font-family-brand);
+  }
+
+  .story-video::backdrop { background-color: rgb(0 0 0 / 0.85); }
+
+  .story-video__close {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--spacing-2);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .story-video__frame {
+    position: relative;
+    aspect-ratio: 16 / 9;
+  }
+
+  .story-video__player,
+  .story-video__player :global(.wistia_embed) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .story-video__end {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-5);
+    background-color: var(--blue-10);
+  }
+
+  .story-video__end[hidden] { display: none; }
+
+  .story-video__message {
+    margin: 0;
+    padding-inline: var(--spacing-8);
+    color: inherit;
+    font-size: 22px;
+    font-weight: var(--font-weight-700);
+    line-height: var(--line-height-22);
+    text-align: center;
+  }
+
+  .story-video__actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: var(--spacing-4);
+  }
+
+  .story-video__replay {
+    min-height: 24px;
+    padding: var(--spacing-1) var(--spacing-2);
+    border: 0;
+    background: transparent;
+    color: rgb(255 255 255 / 0.65);
+    font: var(--font-weight-500) var(--font-size-14) / var(--line-height-22) var(--font-family-brand);
+    cursor: pointer;
+  }
+
+  .story-video__replay:hover { color: var(--neutral-white); }
+
+  .story-video :global(:is(a, button):focus-visible) {
+    outline: 2px solid var(--neutral-white);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 768px) {
+    .story-video { width: min(90vw, 900px, (100dvh - 96px) * 16 / 9); }
+  }
+</style>

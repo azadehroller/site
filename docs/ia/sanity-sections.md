@@ -255,6 +255,8 @@ Used by: PT-13 (2 pages), `/2026-wwa` (event page, PT-18). Live: `interactive-su
 
 ### ADD-08 `storySection` (BLK-23)
 
+> **Replaced 2026-12-25.** `storySection` was never used and has been removed. The story text is now the Story Article block (`storyArticleBlock`); see [customer-stories.md](customer-stories.md). The proposal below is kept for the record.
+
 Used by: PT-13. Live: `case-study` (2 pages). Verified: a section label ("The problem"), a heading ("The Challenge for Area 51"), paragraphs, and a pull quote with a person's name and role.
 
 | Field | Type | Req | Validation | Editor guidance |

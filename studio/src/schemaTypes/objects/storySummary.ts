@@ -55,8 +55,12 @@ const factItem = {
       name: 'label',
       title: 'Label',
       type: 'string',
-      description: 'For example "Venues".',
-      validation: (Rule) => Rule.required(),
+      description: 'For example "Venues". With an icon you can leave it empty and write the whole fact in Value.',
+      validation: (Rule) =>
+        Rule.custom((label, context) => {
+          const parent = context.parent as {icon?: string} | undefined
+          return label || parent?.icon ? true : 'Add a label, or choose an icon'
+        }),
     }),
     defineField({
       name: 'value',
@@ -84,8 +88,8 @@ const factItem = {
     },
     prepare({label, value}: {label?: string; value?: string}) {
       return {
-        title: label || 'Untitled fact',
-        subtitle: value || '',
+        title: label || value || 'Untitled fact',
+        subtitle: label ? value || '' : '',
       }
     },
   },
@@ -108,7 +112,7 @@ export default defineType({
       title: 'Summary',
       type: 'text',
       rows: 4,
-      description: 'The overview paragraph.',
+      description: 'The overview paragraph. Leave an empty line to start a second paragraph.',
       validation: (Rule) => Rule.required().max(600),
     }),
     defineField({

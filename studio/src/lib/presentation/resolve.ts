@@ -179,7 +179,7 @@ export const locations = {
       return {
         locations: slug
           ? [{title: doc?.title || 'Customer Story', href: `/customers/stories/${slug}`}]
-          : [{title: 'Customer Stories', href: '/customers/stories'}],
+          : [],
       }
     },
   }),

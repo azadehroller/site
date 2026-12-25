@@ -1,0 +1,60 @@
+---
+/** Customer quote inside a Story Article chapter (Portable Text type `storyQuote`). */
+import { cleanStega } from '@utils/stega';
+import type { StoryQuote } from './variants';
+
+interface Props {
+  node?: StoryQuote;
+}
+
+const { node } = Astro.props;
+const has = (value: string | undefined) => Boolean(cleanStega(value).trim());
+---
+
+{has(node?.text) && (
+  <figure class="story-quote">
+    <svg width="31" height="24" viewBox="0 0 31 24" fill="currentColor" aria-hidden="true">
+      <path d="M8.434 0l4.736 3.912c-2.368 1.204-5.475 4.439-6.215 7.148.296-.076.962-.226 1.701-.226 3.108 0 5.697 2.483 5.697 6.169 0 3.837-3.107 6.997-6.806 6.997C3.55 24 0 20.765 0 15.273 0 9.103 3.255 3.762 8.434 0Zm16.647 0l4.735 3.912c-2.367 1.204-5.4 4.439-6.215 7.148.296-.076.962-.226 1.702-.226 3.182 0 5.697 2.483 5.697 6.169 0 3.837-3.107 6.997-6.733 6.997-3.995 0-7.62-3.235-7.62-8.727 0-6.17 3.255-11.511 8.434-15.273Z" />
+    </svg>
+    <blockquote>{node?.text}</blockquote>
+    {(has(node?.name) || has(node?.role)) && (
+      <figcaption>
+        {has(node?.name) && <strong>{node?.name}</strong>}
+        {has(node?.role) && <span>{node?.role}</span>}
+      </figcaption>
+    )}
+  </figure>
+)}
+
+<style>
+  .story-quote {
+    display: grid;
+    gap: var(--spacing-4);
+    margin: 0;
+    padding-inline-start: var(--spacing-5);
+    border-inline-start: 4px solid var(--blue-50);
+    font-size: var(--font-size-16);
+  }
+
+  .story-quote svg {
+    display: block;
+    color: var(--blue-50);
+  }
+
+  .story-quote blockquote {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    color: inherit;
+    font-size: var(--font-size-24);
+    font-style: normal;
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-22);
+  }
+
+  .story-quote figcaption {
+    display: grid;
+    gap: var(--spacing-1);
+    line-height: var(--line-height-22);
+  }
+</style>

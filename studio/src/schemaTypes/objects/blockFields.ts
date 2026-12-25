@@ -1,4 +1,4 @@
-import {defineField} from 'sanity'
+import {defineField, type ConditionalProperty} from 'sanity'
 import {
   STANDALONE_TWO_COLUMN_PADDINGS,
   toSanityList,
@@ -23,18 +23,21 @@ export const blockLinkField = ({
   name,
   title,
   description,
+  group,
   hidden,
 }: {
   name: string
   title: string
   description?: string
-  hidden?: Parameters<typeof defineField>[0]['hidden']
+  group?: string
+  hidden?: ConditionalProperty
 }) =>
   defineField({
     name,
     title,
     type: 'object',
     description,
+    group,
     hidden,
     options: {collapsible: true, collapsed: false},
     fields: [
@@ -129,7 +132,7 @@ export const blockImageField = ({
   description?: string
   altHelp: string
   altRequired?: boolean
-  hidden?: Parameters<typeof defineField>[0]['hidden']
+  hidden?: ConditionalProperty
 }) =>
   defineField({
     name,

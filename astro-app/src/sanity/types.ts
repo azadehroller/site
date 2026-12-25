@@ -19,6 +19,13 @@ import type { BenefitListProps } from "../components/benefitList/variants";
 import type { PlanSummaryProps } from "../components/planSummary/variants";
 import type { VideoHeroProps } from '../components/videoHero/variants';
 import type { StorySummaryProps } from '../components/storySummary/variants';
+import type {
+  StoryArticleProps,
+  StoryClosingProps,
+  StoryGalleryProps,
+  StoryHeroProps,
+  StorySupportProps,
+} from '../components/customerStory/variants';
 import type { PictureCardsProps } from '../components/pictureCards/variants';
 import type { MetricCardsProps } from '../components/metricCards/variants';
 import type { EventsListProps } from '../components/eventsList/variants';
@@ -975,6 +982,17 @@ export interface WebinarPage extends SEOFields {
   announcementBar?: AnnouncementBarSettings;
 }
 
+/** Customer story, at "/customers/stories/<slug>". Its blocks are only offered here, except Story Summary. */
+export interface CustomerStory extends SEOFields {
+  _type: "customerStory";
+  _id: string;
+  title?: string;
+  slug: Slug;
+  sections?: (StoryHeroBlock | StorySummaryBlock | StoryGalleryBlock | StoryArticleBlock | StorySupportBlock | StoryClosingBlock)[];
+  headerTheme?: HeaderTheme;
+  announcementBar?: AnnouncementBarSettings;
+}
+
 export interface Feature extends SEOFields {
   _type: "feature";
   _id: string;
@@ -1611,6 +1629,36 @@ export interface VideoHeroBlock
 export interface StorySummaryBlock
   extends Omit<StorySummaryProps, 'documentId' | 'documentType'> {
   _type: 'storySummary';
+}
+
+/** Customer stories: video hero with a "Watch their story" popup. */
+export interface StoryHeroBlock
+  extends Omit<StoryHeroProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'storyHeroBlock';
+}
+
+/** Customer stories: row of photos that drifts across the page. */
+export interface StoryGalleryBlock
+  extends Omit<StoryGalleryProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'storyGalleryBlock';
+}
+
+/** Customer stories: the story in chapters, with a results card beside it. */
+export interface StoryArticleBlock
+  extends Omit<StoryArticleProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'storyArticleBlock';
+}
+
+/** Customer stories: "We're here for you", with ROLLER's figures over a globe. */
+export interface StorySupportBlock
+  extends Omit<StorySupportProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'storySupportBlock';
+}
+
+/** Customer stories: bright blue band with a HubSpot form or a button. */
+export interface StoryClosingBlock
+  extends Omit<StoryClosingProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'storyClosingBlock';
 }
 
 /** Large picture cards, two per row. */

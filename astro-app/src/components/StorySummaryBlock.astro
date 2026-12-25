@@ -28,23 +28,28 @@ const labelId = `${idBase}-label`;
 const has = (value: string | undefined) => Boolean(cleanStega(value).trim());
 
 const highlights = (props.highlights ?? []).filter((item) => has(item?.figure) && has(item?.text));
-const facts = (props.facts ?? []).filter((fact) => has(fact?.label) && has(fact?.value));
+// A fact with an icon can be one phrase ("Australia"); without one it needs its label.
+const facts = (props.facts ?? []).filter((fact) => has(fact?.value) && (has(fact?.label) || has(fact?.icon)));
 const jumpLinks = (props.jumpLinks ?? [])
   .map((link) => ({ ...link, anchor: resolveAnchorId(link?.anchorId) }))
   .filter((link) => link.anchor && has(link.label));
 const logo = buildResponsiveImage(props.logo ?? undefined, [200, 400]);
+// Customer stories show the logo at its own size, as live.
+const logoWidth = props.logo?.asset?.metadata?.dimensions?.width;
 
 // Link the customer's name where it first appears in the description.
 const description = cleanStega(props.customerDescription);
 const linkText = cleanStega(props.customerLinkText);
 const customerUrl = safeHref(cleanStega(props.customerUrl));
 const linkAt = customerUrl && linkText ? description.indexOf(linkText) : -1;
+// Checked on the raw text: cleanStega drops line breaks.
+const hasParagraphs = /\n\s*\n/.test(props.summary?.trim() ?? '');
 const hasSide = Boolean(logo) || has(props.customerHeading) || has(props.customerDescription) || facts.length > 0;
 ---
 
 {has(props.summary) && (
   <section
-    class:list={['story-summary', !hasSide && 'story-summary--single']}
+    class:list={['story-summary', !hasSide && 'story-summary--single', props.mapBackground && 'story-summary--map']}
     aria-labelledby={has(props.label) ? labelId : undefined}
     {...createDataSanityAttrs(edit.block)}
   >
@@ -53,7 +58,7 @@ const hasSide = Boolean(logo) || has(props.customerHeading) || has(props.custome
         <h2 id={labelId} class="story-summary__label" {...createDataSanityAttrs(edit.field('label'))}>{props.label}</h2>
       )}
       <p
-        class="story-summary__summary"
+        class:list={['story-summary__summary', hasParagraphs && 'story-summary__summary--paragraphs']}
         data-reveal-text={isVisualEditingEnabled() ? undefined : ''}
         {...createDataSanityAttrs(edit.field('summary'))}
       >{props.summary}</p>
@@ -73,6 +78,7 @@ const hasSide = Boolean(logo) || has(props.customerHeading) || has(props.custome
         {logo && (
           <img
             class="story-summary__logo"
+            style={props.mapBackground && logoWidth ? `--story-summary-logo: ${logoWidth}px` : undefined}
             src={logo.src}
             width={logo.width}
             height={logo.height}
@@ -109,8 +115,13 @@ const hasSide = Boolean(logo) || has(props.customerHeading) || has(props.custome
                       <path d="M19 11.25V19h-8v-7.75" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
                     </svg>
                   )}
+                  {icon === 'pin' && (
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                      <path fill-rule="evenodd" d="M12 2c4.42 0 8 3.6 8 8 0 2.9-1.5 5.1-3.3 7.2-1.5 1.7-3 3-4.1 4.5a.75.75 0 0 1-1.2 0c-1.1-1.5-2.6-2.8-4.1-4.5C5.5 15.1 4 12.9 4 10c0-4.4 3.58-8 8-8Zm0 5a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z" />
+                    </svg>
+                  )}
                   {/* With an icon: "120+ countries". Without: "Venues: 3". */}
-                  {icon ? <span>{`${fact.value} ${fact.label}`}</span> : <span><strong>{fact.label}:</strong> {fact.value}</span>}
+                  {icon ? <span>{[fact.value, fact.label].filter(has).join(' ')}</span> : <span><strong>{fact.label}:</strong> {fact.value}</span>}
                 </li>
               );
             })}
@@ -162,7 +173,7 @@ const hasSide = Boolean(logo) || has(props.customerHeading) || has(props.custome
       const chars: HTMLElement[] = [];
       text.split(/(\s+)/).forEach((part) => {
         if (/^\s*$/.test(part)) {
-          visual.append(' ');
+          visual.append(/\n\s*\n/.test(part) ? '\n\n' : ' ');
           return;
         }
         // Keep each word on one line.
@@ -283,6 +294,8 @@ const hasSide = Boolean(logo) || has(props.customerHeading) || has(props.custome
     letter-spacing: -0.02em;
   }
 
+  .story-summary__summary--paragraphs { white-space: pre-line; }
+
   /* Added by the script, so out of reach of the scoped selectors. */
   .story-summary__summary :global(.story-summary__word) { white-space: nowrap; }
 
@@ -320,8 +333,8 @@ const hasSide = Boolean(logo) || has(props.customerHeading) || has(props.custome
   }
 
   .story-summary__logo {
-    inline-size: auto;
     block-size: auto;
+    inline-size: var(--story-summary-logo, auto);
     max-inline-size: min(100%, 200px);
   }
 
@@ -385,6 +398,29 @@ const hasSide = Boolean(logo) || has(props.customerHeading) || has(props.custome
     }
 
     .story-summary__link { font-size: var(--font-size-24); }
+  }
+
+  /* Customer stories (live): the logo starts beside the first summary line. */
+  @media (min-width: 768px) {
+    .story-summary--map .story-summary__side { padding-block-start: 51px; }
+  }
+
+  /* Customer stories (live): map lines on the right, over the same dark blue. */
+  @media (min-width: 1024px) {
+    .story-summary--map {
+      background-image: url('/images/story-map.svg');
+      background-repeat: no-repeat;
+      background-position: top right;
+      background-size: auto 459px;
+    }
+  }
+
+  @media (min-width: 1312px) {
+    .story-summary--map { background-size: auto 600px; }
+  }
+
+  @media (min-width: 1920px) {
+    .story-summary--map { background-size: auto 100%; }
   }
 
   @media (min-width: 1441px) {

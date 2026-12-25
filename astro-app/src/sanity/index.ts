@@ -14,5 +14,6 @@ export * from "./queries/partners";
 export * from "./queries/competitors";
 export * from "./queries/globals";
 export * from "./queries/solutions";
+export * from "./queries/customerStory";
 export * from "./queries/chatbot";
 

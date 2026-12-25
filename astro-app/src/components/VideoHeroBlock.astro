@@ -54,6 +54,7 @@ const buttons = (props.buttons ?? []).filter((button) => cleanStega(button?.labe
 const watchId = props.showWatchButton === false ? '' : cleanStega(props.videoId);
 const showWatch = /^[a-z0-9]+$/i.test(watchId) && Boolean(cleanStega(props.watchLabel).trim());
 const visualEditing = isVisualEditingEnabled();
+const watchTrigger: Record<string, string> = props.watchDialogId ? { 'data-video-dialog': props.watchDialogId } : { 'data-video': watchId };
 ---
 
 {title && (
@@ -117,11 +118,11 @@ const visualEditing = isVisualEditingEnabled();
           {showWatch && (
             <Button
               label={props.watchLabel}
-              kind="tertiary"
+              kind={props.watchKind ?? 'tertiary'}
               tone="white"
               icon="trailing"
               editAttrs={createDataSanityAttrs(edit.field('watchLabel'))}
-              extraAttrs={visualEditing ? undefined : { 'data-video': watchId, 'aria-haspopup': 'dialog' }}
+              extraAttrs={visualEditing ? undefined : { ...watchTrigger, 'aria-haspopup': 'dialog' }}
             >
               <svg slot="icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-2 14.5v-9l6 4.5-6 4.5Z" />
@@ -141,7 +142,7 @@ const visualEditing = isVisualEditingEnabled();
   </section>
 )}
 
-{showWatch && !visualEditing && <WistiaTrigger />}
+{showWatch && !visualEditing && !props.watchDialogId && <WistiaTrigger />}
 
 <script>
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;

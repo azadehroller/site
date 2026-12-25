@@ -1,0 +1,219 @@
+---
+/**
+ * Story Support
+ * "We're here for you": a heading, up to three reasons with icons, and
+ * ROLLER's figures over a globe, all on dark blue. Live heading, results-list
+ * and stats-set-stacked modules on /customers/stories/*.
+ */
+import { cleanStega } from '@utils/stega';
+import { stableId } from '@utils/stableId';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import type { StorySupportProps } from './customerStory/variants';
+
+export type Props = StorySupportProps;
+
+const props = Astro.props;
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const headingId = `${stableId('story-support', cleanStega(props._key) || cleanStega(props.heading))}-heading`;
+const has = (value: string | undefined) => Boolean(cleanStega(value).trim());
+
+const items = (props.items ?? []).filter((item) => has(item?.title));
+const stats = (props.stats ?? []).filter((stat) => has(stat?.figure));
+---
+
+{has(props.heading) && (
+  <section class="story-support" aria-labelledby={headingId} {...createDataSanityAttrs(edit.block)}>
+    <div class="story-support__top">
+      <div class="story-support__head">
+        {has(props.eyebrow) && <p class="story-support__eyebrow" {...createDataSanityAttrs(edit.field('eyebrow'))}>{props.eyebrow}</p>}
+        <h2 id={headingId} class="story-support__heading" {...createDataSanityAttrs(edit.field('heading'))}>{props.heading}</h2>
+      </div>
+      {items.length > 0 && (
+        <ul class="story-support__items" role="list">
+          {items.map((item) => {
+            const icon = buildResponsiveImage(item.icon ?? undefined, [96]);
+            return (
+              <li class="story-support__item" {...createDataSanityAttrs(edit.item('items', item._key))}>
+                {icon && <img class="story-support__icon" src={icon.src} width="48" height="48" alt="" loading="lazy" decoding="async" />}
+                <div class="story-support__copy">
+                  <h3 class="story-support__title">{item.title}</h3>
+                  {has(item.text) && <p class="story-support__text">{item.text}</p>}
+                </div>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </div>
+
+    {stats.length > 0 && (
+      <div class="story-support__globe">
+        <ul class="story-support__stats" role="list">
+          {stats.map((stat) => (
+            <li class="story-support__stat" {...createDataSanityAttrs(edit.item('stats', stat._key))}>
+              <strong class="story-support__figure">{stat.figure}</strong> {stat.label}
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  /* Values are live's, measured at 390, 768 and 1440. */
+  .story-support {
+    --story-support-gutter: var(--spacing-8);
+    --story-support-gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+
+    background-color: var(--blue-10);
+    color: var(--neutral-white);
+    font-family: var(--font-family-brand);
+  }
+
+  .story-support__top,
+  .story-support__globe {
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--story-support-gutter));
+  }
+
+  .story-support__top {
+    display: grid;
+    gap: var(--spacing-12);
+    padding-block: var(--spacing-16) var(--spacing-12);
+  }
+
+  .story-support__head {
+    display: grid;
+    gap: var(--story-support-gap);
+  }
+
+  .story-support__eyebrow,
+  .story-support__heading,
+  .story-support__title,
+  .story-support__text {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  .story-support__eyebrow {
+    color: var(--blue-52);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-snug);
+    letter-spacing: normal;
+    text-transform: uppercase;
+  }
+
+  .story-support__heading {
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .story-support__items,
+  .story-support__stats {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .story-support__items { gap: calc(var(--spacing-8) * var(--phone-rem-scale)); }
+
+  .story-support__item {
+    display: grid;
+    align-content: start;
+    gap: calc(var(--spacing-4) * var(--phone-rem-scale));
+    margin: 0;
+  }
+
+  /* Live's icon files are 64px tiles whose edges this crops. */
+  .story-support__icon {
+    display: block;
+    inline-size: var(--spacing-12);
+    block-size: var(--spacing-12);
+    border-radius: var(--radius-base);
+    object-fit: cover;
+  }
+
+  .story-support__copy {
+    display: grid;
+    gap: calc(var(--spacing-2) * var(--phone-rem-scale));
+  }
+
+  .story-support__title {
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-800);
+    line-height: calc(var(--line-height-text-lg) * var(--phone-rem-scale));
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .story-support__text {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-snug);
+    letter-spacing: normal;
+  }
+
+  .story-support__globe {
+    padding-block-end: var(--spacing-16);
+    background-image: url('/images/story-globe.webp');
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+  }
+
+  .story-support__stat {
+    margin: 0;
+    padding-block: var(--story-support-gap);
+    font-size: var(--font-size-16);
+    line-height: calc(var(--line-height-text-lg) * var(--phone-rem-scale));
+  }
+
+  .story-support__stat + .story-support__stat { border-block-start: 1px solid var(--primary-20); }
+  .story-support__stat:first-child { padding-block-start: 0; }
+  .story-support__stat:last-child { padding-block-end: 0; }
+
+  .story-support__figure {
+    display: block;
+    margin-block-end: var(--spacing-1);
+    color: var(--blue-50);
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+  }
+
+  @media (min-width: 721px) {
+    .story-support { --story-support-gutter: var(--spacing-12); }
+  }
+
+  @media (min-width: 768px) {
+    .story-support__top { padding-block-start: clamp(65px, 48px + 2.22vw, 80px); }
+
+    .story-support__items,
+    .story-support__stats {
+      grid-template-columns: repeat(3, minmax(0, 416px));
+      column-gap: var(--spacing-8);
+    }
+
+    .story-support__title,
+    .story-support__stat { font-size: var(--font-size-18); }
+
+    .story-support__globe { padding-block-end: var(--spacing-20); }
+
+    /* The figures fill the last of the three columns. */
+    .story-support__stat { grid-column: 3; }
+
+    .story-support__figure {
+      margin-block-end: 0;
+      font-size: var(--font-size-48);
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .story-support { --story-support-gutter: 0px; }
+  }
+</style>
