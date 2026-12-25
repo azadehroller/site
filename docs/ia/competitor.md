@@ -77,6 +77,5 @@ No new block was needed. `standaloneTwoColumnBlock` gained optional settings for
 
 ## Still open
 
-- **`/pricing` is not built.** 12 of the 16 pages link to it (all except bookeo, racefacer, square and venue-sumo).
 - **aluvii PDF:** still hosted on HubSpot; it needs a new home before go-live.
 - **Main page at `/competitors`:** skipped. Live has no such page.

@@ -12,6 +12,8 @@ import { benefitListFields } from "./benefitList";
 import { logoCarouselFields } from "./logoCarousel";
 import { itemListFields } from "./itemList";
 import { serviceTableFields } from "./serviceTable";
+import { statsRowFields } from "./statsRow";
+import { pricingPlansFields } from "./pricingPlans";
 import { guideGroupsFields } from "./guideGroups";
 import { testimonialCarouselReferenceFields } from "./testimonialCarousel";
 import { gatedContentFields, imageBandFields, reportHeroFields } from "./report";
@@ -41,6 +43,18 @@ export async function getPage(slug: string, request?: Request) {
         },
         _type == 'standaloneOneColumnBlock' => {
           ${standaloneOneColumnFields}
+        },
+        _type == 'logoCarousel' => {
+          ${logoCarouselFields}
+        },
+        _type == 'statsRowBlock' => {
+          ${statsRowFields}
+        },
+        _type == 'testimonialCarouselReference' => {
+          ${testimonialCarouselReferenceFields}
+        },
+        _type == 'pricingPlansBlock' => {
+          ${pricingPlansFields}
         },
         _type == 'columnsBlock' => {
           _type,

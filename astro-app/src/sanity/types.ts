@@ -41,6 +41,7 @@ import type { MetricCardsProps } from '../components/metricCards/variants';
 import type { EventsListProps } from '../components/eventsList/variants';
 import type { ItemListProps } from '../components/itemList/variants';
 import type { ServiceTableProps } from '../components/serviceTable/variants';
+import type { PricingPlansProps } from '../components/pricingPlans/variants';
 import type { GuideGroupsProps } from "../components/guideGroups/variants";
 import type { TestimonialCarouselDesign } from "../components/testimonialCarousel/options";
 import type { ReviewBadgesProps } from "../components/reviewBadges/variants";
@@ -983,7 +984,7 @@ export interface Page extends SEOFields {
   title?: string;
   slug: Slug;
   headerTheme?: HeaderTheme;
-  sections?: (ColumnsBlock | Divider | Post | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | Post | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | StatsRowBlock | TestimonialCarouselReference | PricingPlansBlock)[];
 }
 
 /** Webinar sign-up or watch page, at the root ("/party-parent-webinar"). */
@@ -1769,6 +1770,12 @@ export interface EventsListBlock
 export interface ServiceTableBlock
   extends Omit<ServiceTableProps, 'documentId' | 'documentType'> {
   _type: 'serviceTableBlock';
+}
+
+/** Plan cards, then a "Compare plan features" table that opens under them. */
+export interface PricingPlansBlock
+  extends Omit<PricingPlansProps, 'documentId' | 'documentType'> {
+  _type: 'pricingPlansBlock';
 }
 
 /** Heading and a short list of items, in five layouts. */

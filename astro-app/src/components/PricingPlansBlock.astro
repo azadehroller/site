@@ -1,0 +1,761 @@
+---
+/**
+ * Pricing Plans
+ * Live /pricing: up to four plan cards and a "Compare plan features" button
+ * that opens the comparison table. Live builds the table from divs; here it is
+ * a real table, so each value is read with its plan and feature.
+ *
+ * Below 1024px every feature is a row that opens to show its plans, as live.
+ * `display` changes remove a table's meaning in some browsers, so the roles
+ * are written out. Without JavaScript the table and its rows are open.
+ */
+import { cleanStega } from '@utils/stega';
+import { safeHref } from '@utils/safeHref';
+import { toSiteRelativeHref } from '@utils/host';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import Button from '@components/foundation/Button.astro';
+import HelpTip from '@components/pricingPlans/HelpTip.astro';
+import { resolveBlockLink } from '@components/foundation/blockLink';
+import type { PricingPlansProps } from './pricingPlans/variants';
+import {
+  PRICING_PLANS_COLUMNS,
+  PRICING_PLANS_EXTRA_COST,
+  PRICING_PLANS_LABELS,
+  PRICING_PLANS_LIMITS,
+  PRICING_PLANS_TICK,
+  resolvePricingPlansPadding,
+} from './pricingPlans/variants';
+
+export type Props = PricingPlansProps;
+
+const props = Astro.props;
+const paddingTop = resolvePricingPlansPadding(cleanStega(props.paddingTop));
+const paddingBottom = resolvePricingPlansPadding(cleanStega(props.paddingBottom));
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const idBase = stableId('pricing-plans', cleanStega(props._key) || cleanStega(props.plans?.[0]?.name));
+const clean = (value: string | null | undefined) => cleanStega(value ?? undefined).trim();
+
+const plans = (props.plans ?? [])
+  .slice(0, PRICING_PLANS_LIMITS.plansMax)
+  // The column comes from the position in the Studio, before unnamed plans are left out.
+  .map((plan, index) => ({ ...plan, column: PRICING_PLANS_COLUMNS[index] }))
+  .filter((plan) => clean(plan.name))
+  .map((plan, index) => ({
+    ...plan,
+    id: `${idBase}-plan-${index + 1}`,
+    items: (plan.items ?? []).filter((item) => clean(item)),
+    link: resolveBlockLink(plan.button),
+  }));
+
+const groups = (props.groups ?? [])
+  .map((group, groupIndex) => ({
+    ...group,
+    rows: (group?.rows ?? [])
+      .filter((row) => clean(row?.name))
+      .map((row, rowIndex) => {
+        const id = `${idBase}-${groupIndex + 1}-${rowIndex + 1}`;
+        const helpColumns = (row.valueHelpColumns ?? []).map(clean);
+        return {
+          ...row,
+          id,
+          link: safeHref(toSiteRelativeHref(clean(row.href))),
+          cells: plans.map((plan) => {
+            const text = clean(row.values?.[plan.column]);
+            return {
+              planName: plan.name,
+              value: row.values?.[plan.column],
+              isTick: text.toLowerCase() === PRICING_PLANS_TICK,
+              isExtraCost: text === PRICING_PLANS_EXTRA_COST,
+              helpId:
+                text && clean(row.valueHelp) && helpColumns.includes(plan.column) ? `${id}-${plan.column}` : null,
+            };
+          }),
+        };
+      }),
+  }))
+  .filter((group) => group.rows.length > 0);
+
+const compareId = `${idBase}-compare`;
+const planCount = `--plan-count: ${plans.length}`;
+---
+
+{plans.length > 0 && (
+  <section
+    class={`pricing-plans pt-${paddingTop} pb-${paddingBottom}`}
+    aria-label="Plans"
+    {...createDataSanityAttrs(edit.block)}
+  >
+    <div class="pricing-plans__inner">
+      <ul class="pricing-plans__cards" role="list" style={planCount}>
+        {plans.map((plan) => (
+          <li
+            class:list={['plan', { 'plan--badge': clean(plan.badge) }]}
+            {...createDataSanityAttrs(edit.item('plans', plan._key))}
+          >
+            {clean(plan.badge) && <p class="plan__badge">{plan.badge}</p>}
+            <div class="plan__intro">
+              <h2 id={plan.id} class="plan__name">{plan.name}</h2>
+              {clean(plan.description) && <p class="plan__text">{plan.description}</p>}
+            </div>
+            {plan.items.length > 0 && (
+              <div class="plan__included">
+                {clean(plan.itemsLabel) && <p class="plan__label">{plan.itemsLabel}</p>}
+                <ul class="plan__items">
+                  {plan.items.map((item) => <li>{item}</li>)}
+                </ul>
+              </div>
+            )}
+            {plan.link && (
+              <div class="plan__button">
+                <Button
+                  label={plan.link.label}
+                  href={plan.link.href}
+                  openInNewTab={plan.link.openInNewTab}
+                  kind="primary"
+                  tone={clean(plan.badge) ? 'red' : 'navy'}
+                  describedBy={plan.id}
+                />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+
+      {groups.length > 0 && (
+        <div class="compare" data-pricing-compare style={planCount}>
+          <div class="compare__toggle">
+            <Button
+              label={PRICING_PLANS_LABELS.open}
+              kind="tertiary"
+              tone="navy"
+              id={`${idBase}-toggle`}
+              extraAttrs={{
+                'data-compare-toggle': '',
+                'data-label-open': PRICING_PLANS_LABELS.open,
+                'data-label-close': PRICING_PLANS_LABELS.close,
+                // No aria-expanded: the label itself changes between Compare and Hide.
+                'aria-controls': compareId,
+              }}
+            />
+          </div>
+
+          <div id={compareId} class="compare__panel" data-compare-panel hidden>
+            {/* Plan names and buttons that stay in view while the table scrolls. */}
+            <div class="compare__sticky" data-compare-sticky>
+              <ul class="compare__sticky-plans" role="list">
+                {plans.map((plan) => (
+                  <li class="compare__sticky-plan">
+                    <span class="compare__sticky-name">{plan.name}</span>
+                    {plan.link && (
+                      <Button
+                        label={plan.link.label}
+                        href={plan.link.href}
+                        openInNewTab={plan.link.openInNewTab}
+                        kind="primary"
+                        tone="navy"
+                        describedBy={plan.id}
+                      />
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <table class="compare__table" role="table" aria-label="Plan features" data-compare-table>
+              <thead role="rowgroup">
+                <tr class="compare__row" role="row">
+                  <th class="compare__corner" role="columnheader" scope="col"><span class="sr-only">Feature</span></th>
+                  {plans.map((plan) => (
+                    <th class="compare__plan" role="columnheader" scope="col">{plan.name}</th>
+                  ))}
+                </tr>
+              </thead>
+              {groups.map((group) => (
+                <tbody role="rowgroup" {...createDataSanityAttrs(edit.item('groups', group._key))}>
+                  {clean(group.title) && (
+                    <tr class="compare__group" role="row">
+                      <th role="rowheader" scope="rowgroup" colspan={plans.length + 1}>{group.title}</th>
+                    </tr>
+                  )}
+                  {group.rows.map((row) => (
+                    <tr class="compare__row" role="row" id={row.id}>
+                      <th class="compare__feature" role="rowheader" scope="row" data-help={clean(row.help) ? '' : undefined}>
+                        {row.link
+                          ? <a class="compare__name" href={row.link}>{row.name}</a>
+                          : <span class="compare__name">{row.name}</span>}
+                        {clean(row.help) && (
+                          <HelpTip id={`${row.id}-help`} subject={clean(row.name)} text={row.help ?? ''} />
+                        )}
+                        <button
+                          type="button"
+                          class="compare__row-toggle"
+                          aria-expanded="true"
+                          aria-label={`Plans with ${clean(row.name)}`}
+                          data-compare-row-toggle
+                        >
+                          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+                            <path d="m4.5 6.5 3.5 3.5 3.5-3.5" stroke="currentColor" stroke-width="1.5" />
+                          </svg>
+                        </button>
+                      </th>
+                      {row.cells.map((cell) => (
+                        <td class="compare__cell" role="cell" data-help={cell.helpId ? '' : undefined}>
+                          <span class="compare__cell-plan">{cell.planName}</span>
+                          {cell.isTick ? (
+                            <Fragment>
+                              <svg class="compare__tick" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">
+                                <path fill="currentColor" d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2Z" />
+                              </svg>
+                              <span class="sr-only">Included</span>
+                            </Fragment>
+                          ) : cell.isExtraCost ? (
+                            <Fragment>
+                              <span aria-hidden="true">{cell.value}</span>
+                              <span class="sr-only">Extra cost</span>
+                            </Fragment>
+                          ) : (
+                            <span>{cell.value}</span>
+                          )}
+                          {cell.helpId && (
+                            <HelpTip
+                              id={cell.helpId}
+                              subject={`${clean(row.name)}, ${clean(cell.planName)}`}
+                              text={row.valueHelp ?? ''}
+                              align="center"
+                            />
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              ))}
+            </table>
+
+            <p class="compare__back" data-compare-back>
+              <a href={`#${idBase}-toggle`}>{PRICING_PLANS_LABELS.backToTop}</a>
+            </p>
+          </div>
+          <noscript>
+            <style is:inline>
+              .compare__toggle, .compare__row-toggle { display: none !important; }
+              .compare__panel[hidden] { display: block !important; }
+            </style>
+          </noscript>
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+<script>
+  const wide = window.matchMedia('(min-width: 1024px)');
+  let listeners = new AbortController();
+
+  function setup(compare: HTMLElement) {
+    if (compare.dataset.ready) return;
+    compare.dataset.ready = 'true';
+    const { signal } = listeners;
+
+    const toggle = compare.querySelector<HTMLButtonElement>('[data-compare-toggle]');
+    const panel = compare.querySelector<HTMLElement>('[data-compare-panel]');
+    const table = compare.querySelector<HTMLElement>('[data-compare-table]');
+    const sticky = compare.querySelector<HTMLElement>('[data-compare-sticky]');
+    const back = compare.querySelector<HTMLElement>('[data-compare-back]');
+    if (!toggle || !panel || !table || !sticky) return;
+
+    const label = toggle.querySelector('.btn-label');
+    const header = document.querySelector<HTMLElement>('.header');
+
+    toggle.addEventListener('click', () => {
+      const open = panel.hidden;
+      panel.hidden = !open;
+      if (label) label.textContent = (open ? toggle.dataset.labelClose : toggle.dataset.labelOpen) ?? '';
+      update();
+    });
+
+    // One feature at a time on phones and tablets; from 1024px the cells always show.
+    const rowToggles = [...compare.querySelectorAll<HTMLButtonElement>('[data-compare-row-toggle]')];
+    rowToggles.forEach((button) => {
+      button.setAttribute('aria-expanded', 'false');
+      button.closest('tr')?.classList.add('is-closed');
+      button.addEventListener('click', () => {
+        const open = button.getAttribute('aria-expanded') !== 'true';
+        button.setAttribute('aria-expanded', String(open));
+        button.closest('tr')?.classList.toggle('is-closed', !open);
+      });
+    });
+
+    // The plan bar shows between the table's own plan names and its last rows.
+    function update() {
+      if (!panel || !table || !sticky || panel.hidden) return;
+      const top = header?.classList.contains('is-fixed') ? header.offsetHeight : 0;
+      const box = table.getBoundingClientRect();
+      const visible = wide.matches && box.top < top && box.bottom > top + 300;
+      sticky.style.setProperty('--compare-top', `${top}px`);
+      sticky.classList.toggle('is-visible', visible);
+    }
+
+    let queued = false;
+    const queue = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(() => {
+        queued = false;
+        update();
+      });
+    };
+    window.addEventListener('scroll', queue, { passive: true, signal });
+    window.addEventListener('resize', queue, { signal });
+
+    back?.querySelector('a')?.addEventListener('click', (event) => {
+      event.preventDefault();
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      // Focus first: moving it during a smooth scroll can stop the scroll.
+      toggle.focus({ preventScroll: true });
+      window.scrollTo({
+        top: toggle.getBoundingClientRect().top + window.scrollY - 100,
+        behavior: reduce ? 'auto' : 'smooth',
+      });
+    });
+
+    // Escape closes an open explanation until the pointer or focus leaves it.
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape') return;
+      compare
+        .querySelectorAll('[data-help]:hover, [data-help]:focus-within')
+        .forEach((element) => element.classList.add('is-dismissed'));
+    }, { signal });
+    compare.querySelectorAll('[data-help]').forEach((element) => {
+      const reset = () => element.classList.remove('is-dismissed');
+      element.addEventListener('mouseleave', reset);
+      element.addEventListener('focusout', reset);
+    });
+  }
+
+  // Runs on every page view, including visits through the client router.
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-pricing-compare]').forEach(setup);
+  });
+
+  document.addEventListener('astro:before-swap', () => {
+    listeners.abort();
+    listeners = new AbortController();
+  });
+</script>
+
+<style>
+  /* Values are live's /pricing at 1440px and 390px (module `card-pricing`). */
+  .pricing-plans {
+    padding-block: var(--spacing-12);
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+  }
+
+  .pricing-plans__inner { padding-inline: 8.3333%; }
+
+  @media (min-width: 768px) {
+    .pricing-plans { padding-block: var(--spacing-20); }
+  }
+
+  @media (min-width: 1300px) {
+    .pricing-plans__inner {
+      max-inline-size: var(--container-xl);
+      margin-inline: auto;
+      padding-inline: 0;
+    }
+  }
+
+  @media (min-width: 1300px) and (max-width: 1439.98px) {
+    .pricing-plans__inner { padding-inline: var(--spacing-8); }
+  }
+
+  .pricing-plans.pt-small { padding-block-start: var(--spacing-10); }
+  .pricing-plans.pt-none  { padding-block-start: 0; }
+  .pricing-plans.pb-small { padding-block-end: var(--spacing-10); }
+  .pricing-plans.pb-none  { padding-block-end: 0; }
+
+  /* ─── Cards ─────────────────────────────────────────────────────────── */
+  .pricing-plans__cards {
+    display: grid;
+    gap: var(--spacing-12) var(--spacing-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  @media (min-width: 768px) {
+    .pricing-plans__cards { row-gap: var(--spacing-16); }
+  }
+
+  @media (min-width: 1024px) {
+    .pricing-plans__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 1300px) {
+    .pricing-plans__cards { grid-template-columns: repeat(var(--plan-count), minmax(0, 1fr)); }
+  }
+
+  .plan {
+    --plan-bar: #8bacda;
+    --plan-gap: var(--spacing-4);
+
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--plan-gap);
+    padding: var(--spacing-12) var(--spacing-8) var(--spacing-8);
+    border-radius: 0 0 var(--radius-xl) var(--radius-xl);
+    background-color: var(--neutral-white);
+    box-shadow: var(--shadown-onlight);
+  }
+
+  @media (min-width: 992px) {
+    .plan { --plan-gap: var(--spacing-8); }
+  }
+
+  .plan:nth-child(1) { --plan-bar: #5087e5; }
+  .plan:nth-child(3) { --plan-bar: #124db2; }
+  .plan:nth-child(4) { --plan-bar: var(--blue-20); }
+
+  /* The coloured bar on top of a card without a badge. */
+  .plan:not(.plan--badge)::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    block-size: 12px;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    background-color: var(--plan-bar);
+  }
+
+  .plan:not(.plan--badge) { border-radius: var(--radius-lg) var(--radius-lg) var(--radius-xl) var(--radius-xl); }
+
+  .plan--badge {
+    margin-block-start: -28.5px;
+    padding-block-start: 0;
+    border-radius: var(--radius-xl);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .plan { transition: box-shadow 0.2s ease-in-out; }
+  }
+
+  .plan:hover { box-shadow: 0 24px 60px 0 #074dc533; }
+
+  .plan__badge,
+  .plan__name,
+  .plan__text,
+  .plan__label {
+    margin: 0;
+    color: inherit;
+    letter-spacing: normal;
+    overflow-wrap: break-word;
+    text-wrap: wrap;
+  }
+
+  .plan__badge {
+    margin-block-end: calc(var(--spacing-8) - var(--plan-gap));
+    margin-inline: calc(var(--spacing-8) * -1);
+    padding: var(--spacing-2) var(--spacing-4);
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+    background-image: var(--gradient-blue-to-red);
+    color: var(--neutral-white);
+    font-size: var(--font-size-14);
+    line-height: var(--line-height-24);
+    text-align: center;
+  }
+
+  .plan__intro {
+    display: grid;
+    gap: var(--spacing-2);
+    padding-block-end: var(--plan-gap);
+    border-block-end: 1px solid var(--primary-50);
+  }
+
+  .plan__name {
+    color: var(--secondary-50);
+    font-size: 22px;
+    font-weight: var(--font-weight-700);
+    line-height: 32px;
+    text-transform: uppercase;
+  }
+
+  .plan__text,
+  .plan__label,
+  .plan__items {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .plan__label { font-weight: var(--font-weight-600); }
+
+  .plan__items {
+    margin: var(--spacing-4) 0 0;
+    padding-inline-start: var(--spacing-8);
+    list-style: disc;
+  }
+
+  .plan__items li {
+    margin: 0;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .plan__button { margin-block-start: auto; }
+  .plan__button :global(.btn) { inline-size: 100%; }
+
+  /* ─── Compare button ────────────────────────────────────────────────── */
+  .compare { margin-block-start: var(--spacing-10); }
+
+  @media (min-width: 992px) {
+    .compare { margin-block-start: 54px; }
+  }
+
+  .compare__toggle { text-align: center; }
+
+  .compare__toggle :global(.btn:hover) {
+    background-color: var(--primary-50);
+    color: var(--neutral-white);
+  }
+
+  .compare__toggle :global(.btn:focus-visible) {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  .compare__panel { margin-block-start: var(--spacing-16); }
+  .compare__panel[hidden] { display: none; }
+
+  /* ─── Table: phones and tablets, one opening row per feature ────────── */
+  .compare__table,
+  .compare__table thead,
+  .compare__table tbody,
+  .compare__group,
+  .compare__group th { display: block; }
+
+  .compare__table {
+    inline-size: 100%;
+    margin: 0;
+    border: 0;
+    border-collapse: collapse;
+    color: inherit;
+  }
+
+  .compare__table th,
+  .compare__table td {
+    border: 0;
+    color: inherit;
+    font-size: var(--font-size-14);
+    font-weight: var(--font-weight-400);
+    line-height: var(--line-height-24);
+    text-align: start;
+  }
+
+  .compare__table thead { display: none; }
+
+  .compare__group th {
+    margin-inline-start: calc(var(--spacing-3) * -1);
+    padding: var(--spacing-2) var(--spacing-4);
+    border-inline-start: 2px solid var(--primary-50);
+    font-weight: var(--font-weight-600);
+  }
+
+  .compare__row { display: block; }
+
+  .compare__feature {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    padding: 14px 0 14px var(--spacing-1);
+  }
+
+  .compare__name { color: inherit; }
+
+  /* The whole row opens the plans; a linked name stays a link above it. */
+  .compare__row-toggle {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding: 0 var(--spacing-1) 0 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .compare__row-toggle:focus-visible {
+    outline: 2px solid var(--primary-50);
+    outline-offset: -2px;
+  }
+
+  .compare__row-toggle svg { transform: rotate(180deg); }
+  .is-closed .compare__row-toggle svg { transform: none; }
+
+  a.compare__name {
+    position: relative;
+    z-index: 1;
+    text-decoration: underline;
+  }
+
+  a.compare__name:focus-visible {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  .compare__cell {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    min-block-size: var(--spacing-10);
+    padding: var(--spacing-2) var(--spacing-4);
+    background-color: var(--blue-90);
+  }
+
+  .compare__cell-plan {
+    margin-inline-end: auto;
+    font-weight: var(--font-weight-600);
+  }
+
+  .compare__tick {
+    flex: none;
+    color: var(--primary-30);
+  }
+
+  .compare__sticky { display: none; }
+
+  .compare__back {
+    margin: var(--spacing-8) 0 0;
+    font-size: var(--font-size-16);
+    text-align: center;
+  }
+
+  .compare__back a {
+    color: var(--primary-50);
+    text-decoration: underline;
+  }
+
+  .compare__back a:focus-visible {
+    outline: 2px solid var(--primary-50);
+    outline-offset: 2px;
+  }
+
+  @media (max-width: 1023.98px) {
+    .compare__row.is-closed .compare__cell { display: none; }
+    .compare__feature :global(.help-tip) { display: none; }
+    .compare__cell :global(.help-tip) { margin-inline-start: var(--spacing-1); }
+
+    /* The pale blue of ticks and help icons is too weak on this background. */
+    .compare__tick,
+    .compare__cell :global(.help-tip button) { color: var(--primary-50); }
+  }
+
+  /* ─── Table: wide screens ───────────────────────────────────────────── */
+  @media (min-width: 1024px) {
+    .compare {
+      --compare-columns: minmax(0, 302fr) repeat(var(--plan-count), minmax(0, 221fr));
+      --compare-gap: var(--spacing-8);
+    }
+
+    .compare__panel { margin-block-start: 96px; }
+    .compare__table thead { display: block; }
+
+    .compare__row {
+      display: grid;
+      grid-template-columns: var(--compare-columns);
+      column-gap: var(--compare-gap);
+    }
+
+    .compare__table tbody .compare__row:hover { background-color: var(--blue-90); }
+
+    .compare__table .compare__plan {
+      padding: 10px var(--spacing-3);
+      background-color: var(--bg-blue-95);
+      font-size: 18px;
+      font-weight: var(--font-weight-600);
+      text-align: center;
+    }
+
+    .compare__group { padding-block-start: var(--spacing-6); }
+
+    .compare__group th {
+      margin-inline-start: 0;
+      font-size: var(--font-size-16);
+    }
+
+    .compare__table .compare__feature {
+      justify-content: space-between;
+      gap: var(--spacing-1);
+      min-block-size: var(--spacing-10);
+      padding: var(--spacing-2) var(--spacing-2) var(--spacing-2) var(--spacing-4);
+      font-size: var(--font-size-16);
+    }
+
+    .compare__row-toggle,
+    .compare__cell-plan { display: none; }
+
+    .compare__cell {
+      justify-content: center;
+      padding: var(--spacing-2) var(--spacing-3);
+      background-color: var(--bg-blue-95);
+    }
+
+    /* Keeps a focused link or help button clear of the header and plan bar. */
+    .compare__table :global(:is(a, button)) { scroll-margin-block: 250px var(--spacing-8); }
+
+    /* Zero height, so it does not move the table. */
+    .compare__sticky {
+      position: sticky;
+      inset-block-start: var(--compare-top, 0);
+      z-index: 3;
+      display: block;
+      block-size: 0;
+      visibility: hidden;
+      opacity: 0;
+    }
+
+    .compare__sticky.is-visible {
+      visibility: visible;
+      opacity: 1;
+    }
+
+    .compare__sticky-plans {
+      display: grid;
+      grid-template-columns: var(--compare-columns);
+      column-gap: var(--compare-gap);
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .compare__sticky-plan {
+      display: grid;
+      gap: 18px;
+      padding: var(--spacing-6);
+      background-color: var(--neutral-white);
+      box-shadow: var(--shadown-onlight);
+      text-align: center;
+    }
+
+    .compare__sticky-plan:first-child { grid-column-start: 2; }
+
+    .compare__sticky-name {
+      color: var(--red-65);
+      font-size: var(--font-size-16);
+      font-weight: var(--font-weight-600);
+      line-height: var(--line-height-24);
+    }
+  }
+
+  @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
+    .compare__sticky { transition: opacity 0.2s ease-in-out; }
+    .compare__table tbody .compare__row { transition: background-color 0.2s ease; }
+  }
+</style>

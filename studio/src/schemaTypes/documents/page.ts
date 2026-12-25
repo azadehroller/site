@@ -50,6 +50,10 @@ export default defineType({
         { type: 'faqBlock' },
         { type: 'ctaBandBlock' },
         { type: 'cardGridBlock' },
+        { type: 'pricingPlansBlock' },
+        { type: 'logoCarousel' },
+        { type: 'statsRowBlock' },
+        { type: 'testimonialCarouselReference' },
         { type: 'globalStatsBlock' },
         { type: 'divider' },
         {

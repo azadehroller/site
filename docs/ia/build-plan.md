@@ -102,7 +102,7 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/party-parent-report` | URL-1219 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/party-parent-webinar` | URL-1220 | Built 2026-12-25 | E | CO-18 | Webinars |
 | `/paymenttos` | URL-1221 | Redirect or 404 | - | CO-23 | None (redirect) |
-| `/pricing` | URL-1223 | To build | A | CO-15 | General Pages |
+| `/pricing` | URL-1223 | Built 2026-12-25 | A | CO-15 | General Pages |
 | `/privacy-policy` | URL-1224 | To build | B | CO-04 | Legals |
 | `/pro-service-request` | URL-1225 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/product-launch` | URL-1226 | To build | A | CO-16 | Product |
@@ -199,7 +199,7 @@ One name per block across the section documents and `solutions-pages.md`. "S0 to
 |---|---|---|---|---|
 | CN-01 | `legalTextBlock` | Portable Text (H2 to H4, emphasis, links); bullet, decimal, lower-alpha, lower-roman and unmarked lists, at least 3 levels; line breaks and fixed indent; table member (merged cells, lists and nested tables, highlight; sanitised allow-listed HTML; scrolls on phones); left or justify choice; optional sticky sidebar, hidden under 768px | 12 legal | CO-03 |
 | CN-02 | `gatedContentBlock` | Eyebrow (heading level selectable), headline, rich body, cover image with alt, `hubspotForm` reference, after-submit fields. Tinted half (#CEDFFD from 768px) or plain; optional full-width heading | 13 (C-T1, C-T2) | CO-08 |
-| CN-03 | `pricingPlansBlock` | Currency list (USD, AUD, GBP, EUR, CAD); 4 plans (name, text, included list, popular flag, button); accessible comparison table with sticky plan header. Reuse the plan object of solutions `planSummaryBlock` | pricing | CO-15 |
+| CN-03 | `pricingPlansBlock` | Built 2026-12-25. Up to 4 plans (name, text, included list, badge, button); accessible comparison table with sticky plan header. No currency list: live hides it | pricing | CO-15 |
 | CN-04 | `channelEmbedBlock` | Allow-listed embed with title: Wistia channel (GX show), Consensus demo (demo; if no existing block can hold it, not verified) | GX show, demo | CO-16 |
 | CN-05 (optional) | `releaseBlock` | Month, H2, text, icon list, button, desktop and mobile image (`launchCard` schema exists without a component) | product-launch | CO-16 |
 | CN-06 | Card showcase hero (name to agree) | Eyebrow, H1, intro, button, 7 report card images in a track | 2027-benchmark | CO-12 |
@@ -274,7 +274,7 @@ Run solutions S0, S1, S2 (`solutions-pages.md` section 10a) before CO-07 and lat
 | CO-12b | C | 2027 report, chatgpt-ebook, loyalty-matters drafts | site-editor | code-reviewer |
 | CO-13 | A | CX-05, 08, 09 (link), 11, 12 | design-engineer | CR |
 | CO-14 | A | support, professional-services, partner-program, guest-experience, venue-management-software | site-editor | code-reviewer |
-| CO-15 | A | `pricingPlansBlock` and pricing draft | design-engineer | CR |
+| CO-15 | A | `pricingPlansBlock` and pricing page: built 2026-12-25 | design-engineer | CR |
 | CO-16 | A | product-launch, demo, GX show | design-engineer | CR |
 | CO-17 | E | `eventPage` support (GW-3), `peopleBlock` | design-engineer | CR |
 | CO-18 | E | 5 webinar pages: built 2026-12-25, plus 3 watch pages | site-editor | code-reviewer |

@@ -8,6 +8,10 @@ import CtaBandBlock from "@components/CtaBandBlock.astro";
 import CardGridBlock from "@components/CardGridBlock.astro";
 import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
 import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
+import LogoCarouselBlock from "@components/LogoCarouselBlock.astro";
+import StatsRowBlock from "@components/StatsRowBlock.astro";
+import TestimonialCarouselBlock from "@components/TestimonialCarouselBlock.astro";
+import PricingPlansBlock from "@components/PricingPlansBlock.astro";
 import WebinarHeroBlock from "@components/WebinarHeroBlock.astro";
 import PeopleBlock from "@components/PeopleBlock.astro";
 import FormSectionBlock from "@components/FormSectionBlock.astro";
@@ -56,7 +60,7 @@ if (!page) {
 }
 
 // A Logo Carousel set to the visitor's region makes the HTML differ by country (see utils/geo.ts).
-if ((landingPage?.sections ?? []).some((section) => logoCarouselUsesVisitorRegion(section, cleanStega))) {
+if (((landingPage || regularPage)?.sections ?? []).some((section) => logoCarouselUsesVisitorRegion(section, cleanStega))) {
   markResponseVariesByGeo(Astro.locals);
 }
 
@@ -179,6 +183,14 @@ const headerTheme = page.headerTheme || 'default';
       return <CardGridBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "standaloneOneColumnBlock") {
       return <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "logoCarousel") {
+      return <LogoCarouselBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "statsRowBlock") {
+      return <StatsRowBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "testimonialCarouselReference") {
+      return <TestimonialCarouselBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "pricingPlansBlock") {
+      return <PricingPlansBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "legalTextBlock") {
       return <LegalTextBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "standaloneTwoColumnBlock") {

@@ -1,10 +1,10 @@
 # General pages
 
-The eleven pages in the **General Pages** section in Sanity (`page`). This section already shows on the site. All eleven pages are still to build.
+The eleven pages in the **General Pages** section in Sanity (`page`). This section already shows on the site. `/pricing` is built (2026-12-25); the other ten are still to build.
 
 | Page | Crawl ID | In Sanity today | Batch |
 |---|---|---|---|
-| [/pricing](https://www.roller.software/pricing) | URL-1223 | None | CO-15 |
+| [/pricing](https://www.roller.software/pricing) | URL-1223 | Published | CO-15 |
 | [/demo](https://www.roller.software/demo) | URL-0991 | Empty document | CO-16 |
 | [/support](https://www.roller.software/support) | URL-1257 | None | CO-14 |
 | [/professional-services](https://www.roller.software/professional-services) | URL-1238 | None | CO-14 |
@@ -20,7 +20,7 @@ The eleven pages in the **General Pages** section in Sanity (`page`). This secti
 
 | Page | Sections, in live order | New work needed |
 |---|---|---|
-| Pricing | Heading with "Get started"; logo strip; currency picker, 4 plans and comparison table; 4 stats; 5 quotes; FAQ (6); closing call to action | `pricingPlansBlock` (CN-03) |
+| Pricing | Heading with "Get started"; logo strip; 4 plans and comparison table; 4 stats; 5 quotes; FAQ (6); closing call to action | None (built) |
 | Demo | Hero "It's showtime"; interactive demo | Embed block (CN-04) |
 | Support | Hero with contact buttons; 3 stats; 3 contact tabs; quote; reliability list; FAQ (7); closing call to action | Navy tabs (CX-08) |
 | Professional services | Hero; "Accelerate your success"; 2 service cards; why ROLLER; partner link; review badges; 2 help cards; quote slider | Quote slider (CX-11) |
@@ -74,12 +74,12 @@ R = reuse a block, X = extend a block, N = new block. "Bg" is the live backgroun
 | 2 | 8 video cards (hidden on live) | not built (D-05) | - | |
 | 3 | Consensus demo iframe (`play.goconsensus.com/s6aa88137`) | embed: `channelEmbedBlock` (CN-04) unless an existing block can hold it | N (verify) | |
 
-### /pricing (none; dark). Buttons go to `/get-started`; no on-page form
+### /pricing (published; light). Buttons go to `/get-started`; no on-page form
 | # | Live section | Component | Verdict | Bg |
 |---|---|---|---|---|
-| 1-2 | Eyebrow-style H1 "PRICING", H2 "Invest in your business", text, Get started | one-column, centred | R | |
+| 1-2 | Eyebrow "PRICING", H1 "Invest in your business", text, Get started | one-column, centred | R | |
 | 3 | Logo strip "3,800+" | logoCarousel | R (check heading text) | |
-| 4 | Currency select, 4 plan cards (Lite, Pro popular, Premium, Enterprise), "Compare plan features" table | pricingPlansBlock | N (CN-03) | |
+| 4 | 4 plan cards (Lite, Pro popular, Premium, Enterprise), "Compare plan features" table. Live's currency select is hidden, so it is left out | pricingPlansBlock | R | |
 | 5 | 4 stats (1.5x, 50%, 27%, -40%) | statsRow | R | #EBF2FE |
 | 6 | "Trusted partner" 5-quote carousel | testimonialCarouselReference loop | R (match global content; not verified) | fade #F5F8FF to #EBF2FE |
 | 7 | FAQ, 6 questions | faq | R | |
@@ -142,8 +142,13 @@ R = reuse a block, X = extend a block, N = new block. "Bg" is the live backgroun
 
 - **Demo (D-05):** 8 video cards are hidden on live. Suggestion: leave them out.
 - **The Guest Experience Show (D-06):** suggestion: add the site header, footer and an H1.
-- **Pricing (D-04):** no price figures were found on live. Confirm the plans show none.
 - **Pricing and Demo (D-02):** two unused document types, `pricingPage` and `demoPage`, also exist. Both pages are in General Pages, so those types stay empty.
+
+## Pricing: differences from live
+
+- **Main heading:** live makes the small "PRICING" line the H1. Here "Invest in your business" is the H1.
+- **"Implementation services" row:** links to `/professional-services/implementation`, because `/professional-services` is not built yet.
+- **Comparison table:** a real table for screen readers. Ticks and help icons are navy on phones, because live's pale blue is hard to see there. On wide screens they keep live's pale blue, which is below the 3:1 contrast guideline.
 
 ## Problems on the live pages
 

@@ -137,6 +137,7 @@ import metricCardsBlock from './objects/metricCardsBlock'
 import eventsListBlock from './objects/eventsListBlock'
 import itemListBlock from './objects/itemListBlock'
 import serviceTableBlock from './objects/serviceTableBlock'
+import pricingPlansBlock from './objects/pricingPlansBlock'
 
 import { withCustomerCountCheck } from '../lib/customerCountCheck'
 
@@ -344,4 +345,6 @@ export const schemaTypes = withCustomerCountCheck([
   eventsListBlock,
   itemListBlock,
   serviceTableBlock,
+  // Pricing page: plan cards and the comparison table
+  pricingPlansBlock,
 ])
