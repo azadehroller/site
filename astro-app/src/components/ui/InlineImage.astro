@@ -28,7 +28,7 @@ const isFloated = style.includes('float:') || style.includes('float ');
 ---
 
 {url && isFloated ? (
-  <!-- Floated inline image: wrap in span to preserve float behavior -->
+  /* Floated inline image: wrap in span to preserve float behavior */
   <span class="inline-image-wrapper inline-block" style={style}>
     <img 
       src={url} 
@@ -40,7 +40,7 @@ const isFloated = style.includes('float:') || style.includes('float ');
     />
   </span>
 ) : url ? (
-  <!-- Non-floated inline image -->
+  /* Non-floated inline image */
   <img 
     src={url} 
     alt={alt} 

@@ -275,11 +275,8 @@ const sectionClass = [
                 {card.hasLabel && (
                   <p class="card-grid__label" {...createDataSanityAttrs(cardInfo(card._key, 'label'))}>{card.label}</p>
                 )}
-                <h3 id={card.titleId} class="card-grid__title" {...createDataSanityAttrs(cardInfo(card._key, 'title'))}>
-                  {card.title}
-                </h3>
-                {titleInline && card.hasText && <span class="card-grid__separator" aria-hidden="true">{': '}</span>}
-                {card.hasText && (
+                {/* One line each, joined: in the inline-title layout any whitespace here shows as a space before the colon. */}
+                <h3 id={card.titleId} class="card-grid__title" {...createDataSanityAttrs(cardInfo(card._key, 'title'))}>{card.title}</h3>{titleInline && card.hasText && <span class="card-grid__separator" aria-hidden="true">{': '}</span>}{card.hasText && (
                   <p class="card-grid__card-text" {...createDataSanityAttrs(cardInfo(card._key, 'text'))}>{card.text}</p>
                 )}
               </div>
