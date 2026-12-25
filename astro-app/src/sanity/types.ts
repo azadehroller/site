@@ -40,6 +40,7 @@ import type { PictureCardsProps } from '../components/pictureCards/variants';
 import type { MetricCardsProps } from '../components/metricCards/variants';
 import type { EventsListProps } from '../components/eventsList/variants';
 import type { ItemListProps } from '../components/itemList/variants';
+import type { ServiceTableProps } from '../components/serviceTable/variants';
 import type { GuideGroupsProps } from "../components/guideGroups/variants";
 import type { TestimonialCarouselDesign } from "../components/testimonialCarousel/options";
 import type { ReviewBadgesProps } from "../components/reviewBadges/variants";
@@ -783,6 +784,7 @@ export interface TestimonialCarouselReference {
   design?: TestimonialCarouselDesign;
   /** "Customer stories" design only. */
   heading?: string;
+  paddingTop?: "none" | "default";
   closingCard?: TestimonialCarouselClosingCard | null;
   reference?: TestimonialCarousel;
 }
@@ -936,9 +938,12 @@ export interface SEOFields {
  */
 export type HeaderTheme = "default" | "dark" | "light" | "industry_report";
 
-/** The 404 page document: only its header theme is used so far. */
-export interface NotFoundPage {
+/** An error page (404, 500...). Empty fields fall back to components/systemPage/options.ts. */
+export interface SystemPage {
   _id: string;
+  heading?: string;
+  linkLabel?: string;
+  linkHref?: string;
   headerTheme?: HeaderTheme;
 }
 
@@ -1361,7 +1366,7 @@ export interface LandingPage extends SEOFields {
   title: string;
   slug: { current: string };
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | ItemListBlock | ServiceTableBlock | GuideGroupsBlock | TestimonialCarouselReference)[];
   headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1760,7 +1765,13 @@ export interface EventsListBlock
   _type: 'eventsListBlock';
 }
 
-/** Heading and a short list of items, in four layouts. */
+/** Price cards: a title bar, then one row per service with its price or a link. */
+export interface ServiceTableBlock
+  extends Omit<ServiceTableProps, 'documentId' | 'documentType'> {
+  _type: 'serviceTableBlock';
+}
+
+/** Heading and a short list of items, in five layouts. */
 export interface ItemListBlock
   extends Omit<ItemListProps, 'documentId' | 'documentType'> {
   _type: 'itemListBlock';

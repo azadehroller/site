@@ -9,6 +9,7 @@ import {
   safeNextPath,
 } from '@utils/siteAccess';
 import { GEO_VARY_HEADER } from '@utils/geo';
+import { systemPagePath } from '@components/systemPage/options';
 
 // Enable logging in development to see caching behavior
 const DEBUG_CACHE = import.meta.env.DEV;
@@ -130,6 +131,13 @@ const handle: MiddlewareHandler = async (context, next) => {
 
   const response = await next();
 
+  // A page that answers with an empty error (e.g. `new Response(null, { status: 403 })`)
+  // gets the matching System Page. Astro does this itself for 404 and 500.
+  if (!response.body && context.request.method === 'GET' && !url.pathname.startsWith('/api/')) {
+    const errorPage = systemPagePath(response.status);
+    if (errorPage) return context.rewrite(errorPage);
+  }
+
   // Pages that render region-specific HTML (e.g. a Logo Carousel showing the
   // visitor's regional logos) set locals.geoVary in their frontmatter. Vercel's
   // edge adds X-Vercel-IP-Country to the request BEFORE the CDN cache lookup,
@@ -171,8 +179,17 @@ const handle: MiddlewareHandler = async (context, next) => {
     return response;
   }
   
+  const isAsset = /\.(js|css|png|jpg|jpeg|gif|webp|avif|svg|woff|woff2|ttf|eot)$/.test(url.pathname);
+
+  // Errors other than 404 are temporary or personal: never keep a copy. A missing
+  // asset may appear with the next deploy, so its 404 is not kept either.
+  if (response.status >= 400 && (response.status !== 404 || isAsset)) {
+    applyPrivateCache(response);
+    return response;
+  }
+
   // Cache static assets aggressively (1 year)
-  if (url.pathname.match(/\.(js|css|png|jpg|jpeg|gif|webp|avif|svg|woff|woff2|ttf|eot)$/)) {
+  if (isAsset) {
     response.headers.set('Cache-Control', 'public, max-age=31536000, immutable');
     if (DEBUG_CACHE) {
       console.log(`[Cache] ${url.pathname} → STATIC ASSET (1 year)`);

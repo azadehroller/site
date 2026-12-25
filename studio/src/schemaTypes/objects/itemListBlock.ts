@@ -16,8 +16,9 @@ const layoutOf = (parent: unknown) =>
   (parent as {layout?: string} | undefined)?.layout ?? ITEM_LIST_DEFAULTS.layout
 
 /**
- * Item List: a heading and a short list of items in one of four layouts.
- * Live: /partners/integration, /partners/service and /partner-program.
+ * Item List: a heading and a short list of items in one of five layouts.
+ * Live: /partners/integration, /partners/service, /partner-program and the
+ * /professional-services pages.
  */
 export default defineType({
   name: 'itemListBlock',
@@ -30,7 +31,7 @@ export default defineType({
       title: 'Layout',
       type: 'string',
       description:
-        'Icons: icon and label in two columns. Tiers: titled rows in white on a dark picture. Split: heading left, items with links right. Icon rows: icon, title and text beside a picture.',
+        'Icons: icon and label in two columns. Tiers: titled rows in white on a dark picture. Split: heading left, items with links right. Icon rows: icon, title and text beside a picture. Icon columns: centred heading, then icon, title and text side by side on soft blue.',
       options: {list: toSanityList(ITEM_LIST_LAYOUTS), layout: 'radio'},
       initialValue: ITEM_LIST_DEFAULTS.layout,
       validation: (Rule) => Rule.required(),
@@ -75,7 +76,7 @@ export default defineType({
               name: 'icon',
               title: 'Icon',
               type: 'image',
-              description: 'Icons and Icon rows layouts only. Square, 96px or an SVG. Decorative.',
+              description: 'Icons, Icon rows and Icon columns layouts only. Square, 96px or an SVG. Decorative.',
             }),
             defineField({
               name: 'title',
@@ -102,8 +103,8 @@ export default defineType({
     blockLinkField({
       name: 'link',
       title: 'Link',
-      description: 'Optional, under the items.',
-      hidden: ({parent}) => layoutOf(parent) !== 'media',
+      description: 'Optional, under the items: a text link, or a red button in the Icon columns layout.',
+      hidden: ({parent}) => !['media', 'columns'].includes(layoutOf(parent)),
     }),
     blockImageField({
       name: 'image',

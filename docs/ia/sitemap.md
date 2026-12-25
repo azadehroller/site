@@ -339,7 +339,7 @@ Order is by conversion path first, then evaluation, then proof. It is an inferen
 | RP-01 | `/competitor/<slug>` | `/competitors/[slug]` | Route renamed to the live pattern |
 | RP-02 | `/product-launch/<slug>` | `/product/[slug]` | Route renamed |
 | RP-03 | `/blog/tag/<tag>` | `/blog/topic/[slug]` | Route renamed |
-| RP-04 | `/industries/<industry>/<product>`, `/professional-services/<slug>`, `/about-us/values`, `/people-and-culture/careers-jobs`, `/customers/stories/<slug>`, `/events/<slug>`, `/resources/featured`, `/products/rfid`, `/blog/industries/<slug>`, `/blog/tag/<tag>/<slug>` | Single-segment `[slug]` only | Nested routes or a catch-all |
+| RP-04 | `/industries/<industry>/<product>`, `/professional-services/<slug>`, `/about-us/values`, `/people-and-culture/careers-jobs`, `/customers/stories/<slug>`, `/events/<slug>`, `/resources/featured`, `/products/rfid`, `/blog/industries/<slug>`, `/blog/tag/<tag>/<slug>` | Two-part Landing Page addresses work since 2026-12-25 (`pages/[section]/[slug].astro`) | Nested routes for the other page types |
 | RP-05 | Root-level pages (about 60) | `[slug]` serves them | Fine; grouping is in the content model, not the route |
 | RP-06 | Hubs `/solutions`, `/customers/stories`, `/competitor` | `competitors/index` at the wrong path only | New index routes |
 | RP-07 | `/fr`, `/de` prefixes | none | Locale routing |

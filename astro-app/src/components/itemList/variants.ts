@@ -6,7 +6,7 @@ import type { ItemListLayout, ItemListPadding } from './options';
 
 export interface ItemListItem {
   _key?: string;
-  /** Icons and media layouts. Always decorative: the title names the item. */
+  /** Icons, media and columns layouts. Always decorative: the title names the item. */
   icon?: StandaloneTwoColumnImage | null;
   title?: string;
   text?: string;
@@ -22,7 +22,7 @@ export interface ItemListProps {
   heading?: string;
   text?: string;
   items?: ItemListItem[] | null;
-  /** Media layout only: under the items. */
+  /** Media (arrow link) and columns (red button): under the items. */
   link?: BlockLink | null;
   /** Media: picture beside the text. */
   image?: StandaloneTwoColumnImage | null;

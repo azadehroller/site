@@ -3,9 +3,26 @@ import {seoFields, seoGroup} from '../objects/seoFields'
 import {headerThemeField} from '../objects/headerThemeField'
 
 /**
- * Landing Page document type - For root-level landing pages
- * These pages have slugs directly at the root (e.g., /page-slug)
+ * Landing Page document type - For one-off pages outside the other sections.
+ * The slug is the full address: one part (/page-slug) or two (/products/rfid).
  */
+
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/
+
+/** Folders in astro-app/src/pages: their routes win over a landing page. Keep in step. */
+const RESERVED_SECTIONS = [
+  'api',
+  'blog',
+  'competitor',
+  'competitors',
+  'customers',
+  'debug',
+  'features',
+  'industries',
+  'partners',
+  'product-launch',
+  'solutions',
+]
 
 export default defineType({
   name: 'landingPage',
@@ -30,8 +47,19 @@ export default defineType({
       title: 'Slug',
       type: 'slug',
       group: 'content',
-      validation: (Rule) => Rule.required(),
-      description: 'The URL path for this page (e.g., "my-page" will be accessible at /my-page)',
+      validation: (Rule) =>
+        Rule.required().custom((slug: {current?: string} | undefined) => {
+          const value = slug?.current
+          if (!value) return true
+          if (!SLUG_PATTERN.test(value)) {
+            return 'Use lowercase letters, numbers and hyphens, in one part or two parts split by one slash. No slash at the start or end.'
+          }
+          const [section, page] = value.split('/')
+          return page && RESERVED_SECTIONS.includes(section)
+            ? `/${section} has its own pages, so a landing page cannot use an address under it.`
+            : true
+        }),
+      description: 'The full address without the first slash: "my-page" for /my-page, or two parts, "products/rfid" for /products/rfid. The first part cannot be a section with its own pages, such as blog, features or partners.',
       options: {
         source: 'title',
         maxLength: 96,
@@ -58,6 +86,21 @@ export default defineType({
           type: 'standaloneOneColumnBlock',
         },
         {
+          type: 'logoCarousel',
+        },
+        {
+          type: 'itemListBlock',
+        },
+        {
+          type: 'serviceTableBlock',
+        },
+        {
+          type: 'guideGroupsBlock',
+        },
+        {
+          type: 'testimonialCarouselReference',
+        },
+        {
           type: 'faqBlock',
         },
         {
@@ -68,9 +111,6 @@ export default defineType({
         },
         {
           type: 'globalStatsBlock',
-        },
-        {
-          type: 'divider',
         },
       ],
     }),

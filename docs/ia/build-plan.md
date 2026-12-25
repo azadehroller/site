@@ -8,7 +8,7 @@
 
 **Summary.** 85 single-segment URLs: 21 to build, 43 done, 18 redirects, 2 out of scope, 1 blog (deferred). They need 9 new blocks (plus 1 optional), 17 extensions, and route support for `page`, `reportPage`, `eventPage` and `landingPage`. Build the solutions batches S0 to S2 first: several extensions sit on the same blocks.
 
-Section documents: [company](company-pages.md), [reports](report-pages.md), [legals](legal-pages.md), [general](general-pages.md), [product](product-pages.md), [partners](partner-pages.md), [webinars](webinar-pages.md), [events](event-pages.md), [landing](landing-pages.md), [competitors](competitor.md), [others](others.md).
+Section documents: [company](company-pages.md), [reports](report-pages.md), [legals](legal-pages.md), [general](general-pages.md), [product](product-pages.md), [partners](partner-pages.md), [webinars](webinar-pages.md), [events](event-pages.md), [landing](landing-pages.md), [competitors](competitor.md), [system](system-pages.md), [others](others.md).
 
 ## 1. Status
 

@@ -1,4 +1,5 @@
 import {defineDocuments, defineLocations, type DocumentResolver} from 'sanity/presentation'
+import {SYSTEM_PAGES} from '../../../../astro-app/src/components/systemPage/options'
 
 // Helper to normalize document ID (remove drafts. prefix for consistent resolution)
 function normalizeId(id: string | undefined): string {
@@ -256,6 +257,21 @@ export const locations = {
       }
     },
   }),
+  landingPage: defineLocations({
+    select: {title: 'title', slug: 'slug.current'},
+    resolve: (doc) => {
+      const slug = presentationSlug(doc)
+      return {
+        locations: slug ? [{title: doc?.title || 'Landing Page', href: `/${slug}`}] : [],
+      }
+    },
+  }),
+  systemPage: defineLocations({
+    select: {code: 'code'},
+    resolve: (doc) => ({
+      locations: doc?.code ? [{title: `${doc.code} page`, href: `/${doc.code}`}] : [],
+    }),
+  }),
   legalPage: defineLocations({
     select: {title: 'title', slug: 'slug.current'},
     resolve: (doc) => {
@@ -365,6 +381,16 @@ export const resolve: DocumentResolver = {
     {
       route: '/t',
       filter: `_type == "rawHtmlPage" && slug.current == "/"`,
+    },
+    // The error pages, above the '/:slug' catch-all.
+    ...SYSTEM_PAGES.map(({code}) => ({
+      route: `/${code}`,
+      filter: `_type == "systemPage" && code == "${code}"`,
+    })),
+    {
+      // Landing pages with a two-part address, e.g. slug "products/rfid". Below every section route.
+      route: '/:section/:slug',
+      filter: `_type == "landingPage" && slug.current == $section + "/" + $slug`,
     },
     {
       route: '/:slug',

@@ -1,0 +1,52 @@
+---
+/**
+ * The sections of a `landingPage` document. Shared by /[slug] (one-part
+ * addresses) and /[section]/[slug] (two-part addresses).
+ */
+import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro";
+import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
+import LogoCarouselBlock from "@components/LogoCarouselBlock.astro";
+import ItemListBlock from "@components/ItemListBlock.astro";
+import ServiceTableBlock from "@components/ServiceTableBlock.astro";
+import GuideGroupsBlock from "@components/GuideGroupsBlock.astro";
+import TestimonialCarouselBlock from "@components/TestimonialCarouselBlock.astro";
+import FaqBlock from "@components/FaqBlock.astro";
+import CtaBandBlock from "@components/CtaBandBlock.astro";
+import CardGridBlock from "@components/CardGridBlock.astro";
+import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
+import type { LandingPage } from "@utils/sanity";
+
+interface Props {
+  page: LandingPage;
+}
+
+const { page } = Astro.props;
+const documentId = page._id || '';
+const documentType = 'landingPage';
+---
+
+{page.sections?.map((section) => {
+  if (section._type === "standaloneTwoColumnBlock") {
+    return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "standaloneOneColumnBlock") {
+    return <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "logoCarousel") {
+    return <LogoCarouselBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "itemListBlock") {
+    return <ItemListBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "serviceTableBlock") {
+    return <ServiceTableBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "guideGroupsBlock") {
+    return <GuideGroupsBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "testimonialCarouselReference") {
+    return <TestimonialCarouselBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "faqBlock") {
+    return <FaqBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "ctaBandBlock") {
+    return <CtaBandBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "cardGridBlock") {
+    return <CardGridBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "globalStatsBlock") {
+    return <GlobalStatsBlock language={section.language} design={section.design} paddingTop={section.paddingTop} background={section.background} backgroundImage={section.backgroundImage} />;
+  }
+})}

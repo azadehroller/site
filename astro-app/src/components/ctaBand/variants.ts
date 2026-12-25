@@ -1,7 +1,7 @@
 export * from './options';
 
 import type { BlockLink } from '../foundation/blockLink';
-import type { CtaBandButtonColour, CtaBandCopyWidth, CtaBandHeadingWrap, CtaBandTheme } from './options';
+import type { CtaBandButtonColour, CtaBandCopyWidth, CtaBandHeadingSize, CtaBandHeadingWrap, CtaBandTheme } from './options';
 
 export interface CtaBandButton {
   label?: string;
@@ -24,6 +24,8 @@ export interface CtaBandProps {
   secondButton?: BlockLink | null;
   /** Navy by default (white on the dark themes), or red. */
   buttonColour?: CtaBandButtonColour;
+  /** 48px (default) or 40px heading. */
+  headingSize?: CtaBandHeadingSize;
   /** Balanced lines (default) or lines that fill the width. */
   headingWrap?: CtaBandHeadingWrap;
   /** 9 (default) or 10 of 12 columns from 768px. */

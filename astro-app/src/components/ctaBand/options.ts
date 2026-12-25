@@ -49,6 +49,12 @@ export const CTA_BAND_COPY_WIDTHS = [
   { title: 'Wide (10 of 12 columns)', value: 'wide' },
 ] as const;
 
+/** Heading size: 48px, or 40px with 18px text (live /resources/featured). */
+export const CTA_BAND_HEADING_SIZES = [
+  { title: 'Normal (48px)', value: 'normal' },
+  { title: 'Small (40px)', value: 'small' },
+] as const;
+
 /** Heading line breaks: same choice as the Two Column block. */
 export const CTA_BAND_HEADING_WRAPS = STANDALONE_TWO_COLUMN_HEADING_WRAPS;
 
@@ -64,12 +70,14 @@ export const CTA_BAND_DEFAULTS = {
   theme: 'softBlue',
   buttonColour: 'navy',
   copyWidth: 'normal',
+  headingSize: 'normal',
 } as const;
 
 export type CtaBandTheme = (typeof CTA_BAND_THEMES)[number]['value'];
 export type CtaBandButtonColour = (typeof CTA_BAND_BUTTON_COLOURS)[number]['value'];
 
 export type CtaBandCopyWidth = (typeof CTA_BAND_COPY_WIDTHS)[number]['value'];
+export type CtaBandHeadingSize = (typeof CTA_BAND_HEADING_SIZES)[number]['value'];
 export type CtaBandHeadingWrap = StandaloneTwoColumnHeadingWrap;
 
 /** `{ title, value }` lists for Sanity `options.list`. */
@@ -98,6 +106,13 @@ export function resolveCtaBandCopyWidth(raw: string | undefined): CtaBandCopyWid
   return CTA_BAND_COPY_WIDTHS.some((option) => option.value === raw)
     ? (raw as CtaBandCopyWidth)
     : CTA_BAND_DEFAULTS.copyWidth;
+}
+
+/** Unset or unknown: 48px. */
+export function resolveCtaBandHeadingSize(raw: string | undefined): CtaBandHeadingSize {
+  return CTA_BAND_HEADING_SIZES.some((option) => option.value === raw)
+    ? (raw as CtaBandHeadingSize)
+    : CTA_BAND_DEFAULTS.headingSize;
 }
 
 export const resolveCtaBandHeadingWrap = resolveStandaloneTwoColumnHeadingWrap;

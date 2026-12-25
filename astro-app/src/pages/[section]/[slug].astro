@@ -1,0 +1,37 @@
+---
+/**
+ * Landing pages with a two-part address, e.g. /products/rfid: a `landingPage`
+ * document whose slug holds both parts. Sections with their own folder
+ * (/blog, /features, /partners...) win over this route.
+ */
+import LandingSections from "@templates/page/LandingSections.astro";
+import Layout from "@layouts/Layout.astro";
+import { pageSeo } from "@utils/seo";
+import { getLandingPage, getLayoutData } from "@utils/sanity";
+import { cleanStega } from "@utils/stega";
+import { markResponseVariesByGeo } from "@utils/geo";
+import { logoCarouselUsesVisitorRegion } from "@components/logoCarousel/options";
+
+// SSR enabled for preview/draft mode
+export const prerender = false;
+
+const { section, slug } = Astro.params;
+const [{ data: page }, layoutSanity] = await Promise.all([
+  getLandingPage(`${section}/${slug}`, Astro.request),
+  getLayoutData(Astro.request),
+]);
+
+if (!page) {
+  return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+
+// A Logo Carousel set to the visitor's region makes this page's HTML differ by
+// country: key the CDN cache on it (see utils/geo.ts).
+if ((page.sections ?? []).some((item) => logoCarouselUsesVisitorRegion(item, cleanStega))) {
+  markResponseVariesByGeo(Astro.locals);
+}
+---
+
+<Layout title={page.title || "Page"} seo={pageSeo(page)} headerTheme={page.headerTheme} announcementBar={page.announcementBar} layoutSanity={layoutSanity}>
+  <LandingSections page={page} />
+</Layout>

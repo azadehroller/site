@@ -4,6 +4,7 @@ import {
   CTA_BAND_BUTTON_COLOURS,
   CTA_BAND_COPY_WIDTHS,
   CTA_BAND_DEFAULTS,
+  CTA_BAND_HEADING_SIZES,
   CTA_BAND_HEADING_WRAPS,
   CTA_BAND_LIMITS,
   CTA_BAND_THEMES,
@@ -131,6 +132,13 @@ export default defineType({
       validation: (Rule) => Rule.required(),
     }),
     // No initial value on the optional looks below: unset is the usual look.
+    defineField({
+      name: 'headingSize',
+      title: 'Heading size',
+      type: 'string',
+      description: 'Leave empty for the usual size. Small suits a long heading.',
+      options: {list: toSanityList(CTA_BAND_HEADING_SIZES), layout: 'dropdown'},
+    }),
     defineField({
       name: 'headingWrap',
       title: 'Heading line breaks',

@@ -59,7 +59,7 @@ Source: `studio/deskStructure.ts`, wired by `studio/sanity.config.ts` (`structur
 
 | # | Desk item (in order) | What it opens | Status |
 |---|---|---|---|
-| 1 | Singles | 12 singletons: Homepage, Get Started, **Demo (NEW, built)**, Blog Landing, Pricing, Features, Industries, Product, Partners, Competitors, Not Found Page, Test Page | unchanged |
+| 1 | Singles | 12 singletons: Homepage, Get Started, **Demo (NEW, built)**, Blog Landing, Pricing, Features, Industries, Product, Partners, Competitors, Test Page (Not Found Page became the System Pages section, 2026-12-25) | unchanged |
 | 2 | Landing Pages | All `landingPage` documents | unchanged |
 | 3 | General Pages | All `page` documents | unchanged |
 | | divider | | unchanged |
@@ -268,14 +268,14 @@ Same fields as `reportPage`. Sections allow `standaloneOneColumnBlock`, `standal
 | Where it is recorded | This document and the sitemap (a register, section below). Developers own the content in code. |
 | Test for membership | The page has no marketing content, needs no SEO or section editing by editors, and changes only with code or product behaviour. |
 | New candidates | `/404` (the error page) and `/waiver-error` (a message shown after a product flow; page-types PT-25). `/waiver-error` was earlier proposed as a `page` document; it is now a hard-coded candidate. |
-| Existing items | `notFoundPage`, `testPage`, `roller` and `rawHtmlPage` stay where they are (the first two in Singles, the others without a desk item). Moving or hiding them is a later decision (Q-04). |
+| Existing items | `testPage`, `roller` and `rawHtmlPage` stay where they are (the first in Singles, the others without a desk item). `notFoundPage` was replaced by `systemPage` on 2026-12-25. Moving or hiding them is a later decision (Q-04). |
 | Later option | If editors ever need to change the text of a hard-coded page, add a small document for that text only. Not now. |
 
 Register (initial):
 
 | Path | Why hard-coded | Status |
 |---|---|---|
-| `/404` | Error page; `notFoundPage` exists in Singles but is not used by the Astro app (crawl 8.3) | proposed |
+| `/404` | Error page, now a `systemPage` document (`system-pages.md`) | done |
 | `/waiver-error` | Product-flow message; noindex | proposed, confirm (Q-05) |
 
 ---
@@ -357,7 +357,7 @@ Resolved earlier: **Q-02** (customer stories cover only `/customers/stories/<nam
 
 1. **Q-01 Slug slot.** Reports and events keep today's slugs with no prefix. When the future dedicated slug slot arrives, should it be a separate field or a prefix chosen per type? Not needed now.
 2. **Q-03 Solutions hub desk item.** `solutionsLandingPage` has no desk item. When you decide, should it be a sibling item after Solutions (my earlier proposal), or one Solutions group (which changes an existing item)? Until then, avoid creating the document, or expect it to need its ID adopted later.
-3. **Q-04 Existing non-editor items.** `notFoundPage` and `testPage` (Singles), `roller` and `rawHtmlPage` stay now. When do you want to decide whether to move or hide them?
+3. **Q-04 Existing non-editor items.** `testPage` (Singles), `roller` and `rawHtmlPage` stay now. When do you want to decide whether to move or hide them?
 4. **Q-05 `/waiver-error`.** Hard-coded (proposed) or a `page` document? Which pages besides `/404` belong in the hard-coded register?
 5. **Q-06 Resources.** `resourcesLandingPage` is a placeholder with no decided URL, while `sitemap.md` created no `/resources` URL (and `/resources/featured` is the only live page under that prefix). When the URL is decided, should the sitemap be updated, and should `/resources/featured` become part of this section?
 6. **Q-07 Reports and events desk placement.** **Resolved by the user (revision 5):** Reports and Events are separate top-level items after Resources, not nested. Resources stays an empty placeholder with only Resources Landing.

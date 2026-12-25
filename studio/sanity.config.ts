@@ -93,6 +93,17 @@ export default defineConfig({
   ],
   schema: {
     types: schemaTypes,
+    // Gives a System Page its (read-only) code when it is created from the desk.
+    templates: (prev) => [
+      ...prev,
+      {
+        id: 'systemPage-by-code',
+        title: 'System Page by code',
+        schemaType: 'systemPage',
+        parameters: [{name: 'code', title: 'Error code', type: 'string'}],
+        value: ({code}: {code: string}) => ({code}),
+      },
+    ],
   },
   document: {
     actions: (prev, context) => {

@@ -28,7 +28,7 @@ export interface Props extends Partial<Omit<TestimonialCarouselReference, '_type
   documentType?: string;
 }
 
-const { _key: blockKey, reference, design: rawDesign, heading, closingCard, documentId, documentType } = Astro.props;
+const { _key: blockKey, reference, design: rawDesign, heading, closingCard, paddingTop, documentId, documentType } = Astro.props;
 
 const design = resolveTestimonialCarouselDesign(cleanStega(rawDesign));
 
@@ -49,7 +49,10 @@ const globalDocumentType = cleanStega(reference?._type) || 'testimonialCarousel'
 
 {testimonials.length > 0 && (
   <div
-    class:list={['testimonial-carousel-block', { 'testimonial-carousel-block--loop': design === 'loop' }]}
+    class:list={['testimonial-carousel-block', {
+      'testimonial-carousel-block--loop': design === 'loop',
+      'testimonial-carousel-block--space-above': design === 'stories' && cleanStega(paddingTop) === 'default',
+    }]}
     {...createDataSanityAttrs(blockInfo)}
   >
     {design === 'stories' ? (
@@ -78,5 +81,11 @@ const globalDocumentType = cleanStega(reference?._type) || 'testimonialCarousel'
      no row padding. */
   .testimonial-carousel-block--loop {
     background-image: linear-gradient(to bottom, var(--blue-99), var(--blue-95));
+  }
+
+  .testimonial-carousel-block--space-above { padding-block-start: var(--spacing-12); }
+
+  @media (min-width: 768px) {
+    .testimonial-carousel-block--space-above { padding-block-start: var(--spacing-20); }
   }
 </style>

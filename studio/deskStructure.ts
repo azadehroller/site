@@ -1,5 +1,6 @@
 // sanity/deskStructure.ts
 import type {StructureResolver} from 'sanity/structure'
+import {SYSTEM_PAGES, systemPageId} from '../astro-app/src/components/systemPage/options'
 import {orderableDocumentListDeskItem} from '@sanity/orderable-document-list'
 import {DocumentIcon} from '@sanity/icons/Document'
 import {CogIcon} from '@sanity/icons/Cog'
@@ -114,14 +115,6 @@ export const deskStructure: StructureResolver = (S) =>
                     .documentId('competitorsLandingPage')
                 ),
               S.listItem()
-                .title('Not Found Page')
-                .icon(CloseCircleIcon)
-                .child(
-                  S.document()
-                    .schemaType('notFoundPage')
-                    .documentId('notFoundPage')
-                ),
-              S.listItem()
                 .title('Test Page')
                 .icon(EditIcon)
                 .child(
@@ -133,7 +126,7 @@ export const deskStructure: StructureResolver = (S) =>
         ),
 
       // ==========================================
-      // LANDING PAGES - Root-level landing pages
+      // LANDING PAGES - One-part (/page) or two-part (/products/page) addresses
       // ==========================================
       S.listItem()
         .title('Landing Pages')
@@ -152,6 +145,31 @@ export const deskStructure: StructureResolver = (S) =>
         .child(
           S.documentTypeList('page')
             .title('General Pages')
+        ),
+
+      // ==========================================
+      // SYSTEM PAGES - The 404 page and the other error pages
+      // ==========================================
+      S.listItem()
+        .title('System Pages')
+        .icon(CloseCircleIcon)
+        .child(
+          S.list()
+            .title('System Pages')
+            .items(
+              SYSTEM_PAGES.map(({code, title}) =>
+                S.listItem()
+                  .id(systemPageId(code))
+                  .title(`${code} ${title}`)
+                  .icon(CloseCircleIcon)
+                  .child(
+                    S.document()
+                      .schemaType('systemPage')
+                      .documentId(systemPageId(code))
+                      .initialValueTemplate('systemPage-by-code', {code})
+                  )
+              )
+            )
         ),
 
       S.divider(),

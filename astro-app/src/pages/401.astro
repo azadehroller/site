@@ -1,0 +1,11 @@
+---
+import SystemPage from "@templates/page/SystemPage.astro";
+
+// The middleware shows this page for an empty response with this status.
+export const prerender = false;
+
+Astro.response.status = 401;
+Astro.response.statusText = "Unauthorized";
+---
+
+<SystemPage code="401" />

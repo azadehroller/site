@@ -628,7 +628,7 @@ Two shapes exist: a short gate (one section) and a long benchmark page (up to 23
 | Primary task | Understand what went wrong and what to do. |
 | URL, example | `/waiver-error` |
 | Live count | 1 |
-| Route, schema | none, none (`notFoundPage` is a different page) |
+| Route, schema | none, none (the error pages, `systemPage`, are different pages) |
 | Localisation, indexability | Not planned. Noindex, outside the sitemap and navigation (sitemap DSP-33). |
 | JSON-LD | none |
 | Required metadata | Page title, noindex (fixed on) |

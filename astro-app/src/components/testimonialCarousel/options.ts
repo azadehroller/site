@@ -10,6 +10,12 @@ export const TESTIMONIAL_CAROUSEL_DESIGNS = [
   { title: 'Customer stories (heading, blue cards, arrows)', value: 'stories' },
 ] as const;
 
+/** Space above the customer stories. Unset is none, as on live after a white section. */
+export const TESTIMONIAL_STORIES_PADDING_TOPS = [
+  { title: 'None', value: 'none' },
+  { title: 'Default (after a coloured section)', value: 'default' },
+] as const;
+
 /** Editor limits, shared by schema validation and the component. */
 export const TESTIMONIAL_CAROUSEL_LIMITS = {
   headingMax: 80,

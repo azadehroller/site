@@ -18,9 +18,12 @@ import BenefitListBlock from "@components/BenefitListBlock.astro";
 import Divider from "@components/blocks/Divider.astro";
 import LegalTextBlock from "@components/LegalTextBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
+import LandingSections from "@templates/page/LandingSections.astro";
 import Layout from "@layouts/Layout.astro";
 import { pageSeo } from "@utils/seo";
 import { cleanStega } from "@utils/stega";
+import { markResponseVariesByGeo } from "@utils/geo";
+import { logoCarouselUsesVisitorRegion } from "@components/logoCarousel/options";
 import { getPage, getLandingPage, getLegalPage, getReportPage, getWebinarPage, getLayoutData, type ColumnsBlock, type Post } from "@utils/sanity";
 
 // SSR enabled for preview/draft mode
@@ -50,6 +53,11 @@ if (!page) {
   // be re-caught by THIS same route (it's the catch-all), causing an infinite
   // loop → Vercel 508 INFINITE_LOOP.
   return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+
+// A Logo Carousel set to the visitor's region makes the HTML differ by country (see utils/geo.ts).
+if ((landingPage?.sections ?? []).some((section) => logoCarouselUsesVisitorRegion(section, cleanStega))) {
+  markResponseVariesByGeo(Astro.locals);
 }
 
 // Document info for visual editing
@@ -105,7 +113,8 @@ const headerTheme = page.headerTheme || 'default';
       );
     }
   })}
-  {!webinarPage && !reportPage && (legalPage || landingPage || regularPage)?.sections?.map((section) => {
+  {landingPage && <LandingSections page={landingPage} />}
+  {(legalPage || regularPage)?.sections?.map((section) => {
     if (section._type === "columnsBlock") {
       const columnsBlock = section as ColumnsBlock;
       const sectionKey = columnsBlock._key;

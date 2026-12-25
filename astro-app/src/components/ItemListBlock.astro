@@ -1,8 +1,8 @@
 ---
 /**
  * Item List
- * Optional eyebrow, H2 and text with a short list of items, in four layouts
- * (itemList/options.ts), all from the live partner pages. Live shows the
+ * Optional eyebrow, H2 and text with a short list of items, in five layouts
+ * (itemList/options.ts), from the live partner and professional services pages. Live shows the
  * "icons" and "media" lists as pictures of text; here they are real text
  * with separate icons. No client JS.
  */
@@ -30,7 +30,8 @@ const has = (value: string | undefined) => Boolean(cleanStega(value).trim());
 
 // Icon labels are plain list text; the other layouts have titled items.
 const ItemTitle = layout === 'icons' || layout === 'media' ? 'p' : 'h3';
-const showIcons = layout === 'icons' || layout === 'media';
+const showIcons = layout === 'icons' || layout === 'media' || layout === 'columns';
+const iconSize = layout === 'columns' ? 64 : 48;
 
 const items = (props.items ?? [])
   .filter((item) => has(item?.title))
@@ -42,7 +43,7 @@ const items = (props.items ?? [])
   }));
 
 const picture = layout === 'media' ? buildResponsiveImage(props.image ?? undefined, [480, 640, 960, 1280]) : null;
-const button = layout === 'media' ? resolveBlockLink(props.link) : null;
+const button = layout === 'media' || layout === 'columns' ? resolveBlockLink(props.link) : null;
 const background = layout === 'tiers' ? buildResponsiveImage(props.backgroundImage ?? undefined, [1920, 1920])?.src : undefined;
 ---
 
@@ -63,7 +64,7 @@ const background = layout === 'tiers' ? buildResponsiveImage(props.backgroundIma
         {items.map((item) => (
           <li class="item-list__item" {...createDataSanityAttrs(edit.item('items', item._key))}>
             {item.iconSrc && (
-              <img class="item-list__icon" src={item.iconSrc} alt="" width="48" height="48" loading="lazy" decoding="async" />
+              <img class="item-list__icon" src={item.iconSrc} alt="" width={iconSize} height={iconSize} loading="lazy" decoding="async" />
             )}
             <div class="item-list__item-copy">
               <ItemTitle id={item.titleId} class="item-list__title" {...createDataSanityAttrs(edit.item('items', item._key, 'title'))}>
@@ -86,7 +87,10 @@ const background = layout === 'tiers' ? buildResponsiveImage(props.backgroundIma
           </li>
         ))}
       </ul>
-      {button && (
+      {button && layout === 'columns' && (
+        <Button {...button} kind="primary" tone="red" describedBy={headingId} editAttrs={createDataSanityAttrs(edit.field('link'))} />
+      )}
+      {button && layout === 'media' && (
         <Button
           {...button}
           kind="quaternary"
@@ -362,6 +366,41 @@ const background = layout === 'tiers' ? buildResponsiveImage(props.backgroundIma
     }
 
     .item-list--media .item-list__text { font-size: var(--font-size-18); }
+  }
+
+  /* ─── Columns ───────────────────────────────────────────────────────────
+     Live /professional-services/implementation: centred copy, then 1, 2 or 4
+     left-aligned columns with 64px icons, on soft blue. */
+  .item-list--columns { background-color: var(--blue-95); }
+
+  .item-list--columns .item-list__main { justify-items: center; }
+
+  .item-list--columns .item-list__header { text-align: center; }
+
+  .item-list--columns .item-list__items {
+    inline-size: 100%;
+    gap: var(--spacing-8);
+  }
+
+  .item-list--columns .item-list__title {
+    padding-block: var(--spacing-6);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+  }
+
+  @media (min-width: 640px) {
+    .item-list--columns .item-list__items {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 768px) {
+    .item-list--columns .item-list__items {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .item-list--columns .item-list__item { padding-inline: var(--spacing-4); }
   }
 
   .item-list :global(a:focus-visible) {

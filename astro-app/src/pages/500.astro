@@ -1,0 +1,11 @@
+---
+import SystemPage from "@templates/page/SystemPage.astro";
+
+// Astro shows this page when a page throws.
+export const prerender = false;
+
+Astro.response.status = 500;
+Astro.response.statusText = "Internal Server Error";
+---
+
+<SystemPage code="500" />

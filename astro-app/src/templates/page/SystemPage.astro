@@ -1,0 +1,100 @@
+---
+/**
+ * An error page, in the design of the live 404 page: the code in large pale
+ * figures behind the heading, and a link home. Every code uses this template;
+ * only the heading and link differ (Studio: System Pages).
+ *
+ * It must render when Sanity is down, so failed lookups fall back to
+ * components/systemPage/options.ts and a page without header and footer data.
+ */
+import Layout from "@layouts/Layout.astro";
+import { getLayoutData, getSystemPage } from "@utils/sanity";
+import { cleanStega } from "@utils/stega";
+import { createDataSanityAttrs } from "@utils/visualEditing";
+import { resolveBlockLink } from "@components/foundation/blockLink";
+import { SYSTEM_PAGES, SYSTEM_PAGE_DEFAULTS, type SystemPageCode } from "@components/systemPage/options";
+
+interface Props {
+  code: SystemPageCode;
+}
+
+const { code } = Astro.props;
+const defaults = SYSTEM_PAGES.find((page) => page.code === code)!;
+
+const [{ data: page }, layoutSanity] = await Promise.all([
+  getSystemPage(code, Astro.request).catch(() => ({ data: null })),
+  getLayoutData(Astro.request).catch(
+    () => ({ data: null, perspective: "published" }) as unknown as Awaited<ReturnType<typeof getLayoutData>>,
+  ),
+]);
+
+const heading = cleanStega(page?.heading).trim() ? page?.heading : defaults.heading;
+const link = resolveBlockLink({ label: page?.linkLabel, href: page?.linkHref }) ?? {
+  label: SYSTEM_PAGE_DEFAULTS.linkLabel,
+  href: SYSTEM_PAGE_DEFAULTS.linkHref,
+};
+const field = (path: string) => createDataSanityAttrs(page ? { id: page._id, type: "systemPage", path } : null);
+---
+
+<Layout title={defaults.title} headerTheme={page?.headerTheme} layoutSanity={layoutSanity}>
+  <section class="system-page" data-code={code}>
+    <h1 class="system-page__heading" {...field("heading")}>{heading}</h1>
+    <a class="system-page__link" href={link.href} {...field("linkLabel")}>{link.label}</a>
+  </section>
+</Layout>
+
+<style>
+  /* Values are the live 404 page's (root font size 18px there), at 1440px and 390px. */
+  .system-page {
+    position: relative;
+    isolation: isolate;
+    padding: 180px var(--spacing-8);
+    overflow: hidden;
+    background-color: #f2f1f0;
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+    text-align: center;
+  }
+
+  /* The code is decoration: the empty alternative text keeps it from being read out. */
+  .system-page::before {
+    content: attr(data-code);
+    content: attr(data-code) / "";
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-start: 50%;
+    z-index: -1;
+    transform: translate(-50%, -50%);
+    color: #f3f6f9;
+    font-size: 40vw;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  @media (min-width: 768px) {
+    .system-page::before { font-size: 360px; }
+  }
+
+  .system-page__heading {
+    margin: 0 0 18px;
+    color: inherit;
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .system-page__link {
+    color: inherit;
+    font-size: var(--font-size-18);
+    line-height: var(--line-height-24);
+    text-decoration: none;
+  }
+
+  .system-page__link:hover { text-decoration: underline; }
+
+  .system-page__link:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+</style>

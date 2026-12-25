@@ -5,7 +5,7 @@ Live addresses that sit outside the page sections. Checked on 2026-12-25 against
 | Group | Pages | Build needed |
 |---|---|---|
 | Pages with their own place | 4 | No, all built |
-| Pages for the Landing Pages section | 4 | Yes |
+| Pages for the Landing Pages section | 4 | No, all built |
 | Redirects | 37 | No, never |
 | Blog and French pages | 9 | No, disregarded for now |
 
@@ -22,16 +22,14 @@ All four are published on the new blocks, with no legacy sections, no waiting dr
 
 ## Pages for the Landing Pages section (4)
 
-These go in the **Landing Pages** section in Sanity (`landingPage`). None has a Sanity document yet, and all return a 404 on the new site.
+All four are built and published in the **Landing Pages** section in Sanity (`landingPage`), with the same text, links and search titles as live.
 
-| URL | Crawl ID | What it is | Sections on live |
-|---|---|---|---|
-| `/professional-services/implementation` | URL-1239 | Implementation services | Hero with button; packages (Standard, Premium, Enterprise, full account builds, onsite training); "Why ROLLER Professional Services?" |
-| `/professional-services/training-and-technical` | URL-1240 | Training and technical services | Hero with button; 6 services; "Why ROLLER Professional Services?"; "Need something else?" |
-| `/products/rfid` | URL-1235 | RFID wristbands, lanyards and passes | Hero; customer logos; 3 feature rows; Intelliplay row; FAQ |
-| `/resources/featured` | URL-1244 | Top resources from 2025 | Hero; resources with filter buttons (industry reports, trend reports, ebooks, videos); "Looking for even more ways..."; customer story slider; closing section with form |
-
-**Needed first:** the new site only serves Landing Pages at one-part addresses such as `/loyalty-matters`. These four have two parts, so they need route support.
+| URL | Crawl ID | Status | Published | Sections |
+|---|---|---|---|---|
+| `/professional-services/implementation` | URL-1239 | Built | 2026-12-25 | 3 |
+| `/professional-services/training-and-technical` | URL-1240 | Built | 2026-12-25 | 4 |
+| `/products/rfid` | URL-1235 | Built | 2026-12-25 | 5 |
+| `/resources/featured` | URL-1244 | Built, with the live form | 2026-12-25 | 5 |
 
 ## Redirects (37)
 

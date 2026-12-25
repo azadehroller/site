@@ -1,0 +1,248 @@
+---
+/**
+ * Service Tables
+ * One or more price cards: a navy title bar, one row per service (name, text
+ * and bullets on the left, price or link on the right) and optional small
+ * print. Live shows the titles and names as plain text; here they are H2 and
+ * H3 so the services can be found by heading. No client JS.
+ */
+import { PortableText } from 'astro-portabletext';
+import { cleanStega } from '@utils/stega';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import ChevronRightIcon from '@components/foundation/ChevronRightIcon.astro';
+import { resolveBlockLink } from '@components/foundation/blockLink';
+import type { ServiceTableProps } from './serviceTable/variants';
+import { resolveServiceTablePadding } from './serviceTable/variants';
+
+export type Props = ServiceTableProps;
+
+const props = Astro.props;
+const paddingTop = resolveServiceTablePadding(cleanStega(props.paddingTop));
+const paddingBottom = resolveServiceTablePadding(cleanStega(props.paddingBottom));
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const idBase = stableId('service-table', cleanStega(props._key) || cleanStega(props.tables?.[0]?.title));
+const has = (value: string | undefined) => Boolean(cleanStega(value).trim());
+
+const tables = (props.tables ?? [])
+  .map((table, tableIndex) => ({
+    ...table,
+    titleId: `${idBase}-${tableIndex}`,
+    rows: (table?.rows ?? [])
+      .filter((row) => has(row?.name))
+      .map((row, rowIndex) => ({
+        ...row,
+        nameId: `${idBase}-${tableIndex}-${rowIndex}`,
+        body: (Array.isArray(row.body) ? row.body : []).filter((block) => block?._type === 'block'),
+        link: resolveBlockLink(row.link),
+      })),
+  }))
+  .filter((table) => has(table.title) && table.rows.length > 0);
+
+const portableTextComponents = { mark: { link: PortableTextLink } };
+---
+
+{tables.length > 0 && (
+  <section
+    class={`service-tables pt-${paddingTop} pb-${paddingBottom}`}
+    aria-labelledby={tables[0].titleId}
+    {...createDataSanityAttrs(edit.block)}
+  >
+    {tables.map((table) => (
+      <div class="service-table" {...createDataSanityAttrs(edit.item('tables', table._key))}>
+        <h2 id={table.titleId} class="service-table__title">{table.title}</h2>
+        <ul class="service-table__rows" role="list">
+          {table.rows.map((row) => (
+            <li class="service-table__row">
+              <div class="service-table__service">
+                <h3 id={row.nameId} class="service-table__name">{row.name}</h3>
+                {row.body.length > 0 && (
+                  <div class="service-table__body">
+                    <PortableText value={row.body} components={portableTextComponents} onMissingComponent={false} />
+                  </div>
+                )}
+              </div>
+              {row.link ? (
+                <p class="service-table__price">
+                  <a
+                    class="service-table__link"
+                    href={row.link.href}
+                    target={row.link.openInNewTab ? '_blank' : undefined}
+                    rel={row.link.openInNewTab ? 'noopener' : undefined}
+                    aria-describedby={row.nameId}
+                  >{row.link.label}<ChevronRightIcon /></a>
+                </p>
+              ) : has(row.price) ? (
+                <p class="service-table__price">{row.price}</p>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        {has(table.note) && <p class="service-table__note">{table.note}</p>}
+      </div>
+    ))}
+  </section>
+)}
+
+<style>
+  /* Values are live's /professional-services/implementation at 1440px and 390px. */
+  .service-tables {
+    display: grid;
+    justify-items: center;
+    gap: calc(var(--spacing-12) * 2);
+    padding-block: var(--spacing-12);
+    padding-inline: var(--spacing-8);
+    background-image: var(--gradient-white-to-light-blue);
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+  }
+
+  @media (min-width: 721px) {
+    .service-tables { padding-inline: var(--spacing-12); }
+  }
+
+  @media (min-width: 768px) {
+    .service-tables {
+      gap: 120px;
+      padding-block: var(--spacing-20);
+    }
+  }
+
+  .service-tables.pt-small { padding-block-start: var(--spacing-10); }
+  .service-tables.pt-none  { padding-block-start: 0; }
+  .service-tables.pb-small { padding-block-end: var(--spacing-10); }
+  .service-tables.pb-none  { padding-block-end: 0; }
+
+  .service-table {
+    inline-size: 100%;
+    max-inline-size: 864px;
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadown-onlight);
+    overflow: hidden;
+  }
+
+  .service-table__title,
+  .service-table__name,
+  .service-table__price,
+  .service-table__note {
+    margin: 0;
+    color: inherit;
+    letter-spacing: normal;
+    overflow-wrap: break-word;
+  }
+
+  .service-table__title {
+    padding: var(--spacing-8) var(--spacing-8) var(--spacing-6);
+    background-color: var(--primary-50);
+    color: var(--neutral-white);
+    font-size: calc(var(--font-size-24) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+  }
+
+  .service-table__rows {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .service-table__row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-5);
+    padding: var(--spacing-8);
+    font-size: var(--font-size-16);
+    line-height: 1.4;
+  }
+
+  .service-table__row:nth-child(odd)  { background-color: var(--blue-90); }
+  .service-table__row:nth-child(even) { background-color: var(--neutral-white); }
+
+  .service-table__name {
+    font-size: inherit;
+    font-weight: var(--font-weight-800);
+    line-height: inherit;
+  }
+
+  .service-table__body :global(p),
+  .service-table__body :global(li) {
+    margin: 0;
+    color: inherit;
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .service-table__body :global(p) { margin-block-start: var(--spacing-4); }
+
+  .service-table__body :global(ul) {
+    margin: var(--spacing-4) 0 0;
+    padding-inline-start: var(--spacing-10);
+    list-style: disc;
+  }
+
+  .service-table__body :global(a) {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  .service-table__price { font-weight: var(--font-weight-600); }
+
+  .service-table__link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-1);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .service-table__link:hover { text-decoration: underline; }
+
+  .service-table__link :global(svg) { flex: none; }
+
+  .service-table__link:focus-visible,
+  .service-table__body :global(a:focus-visible) {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .service-table__note {
+    padding: var(--spacing-6) var(--spacing-8);
+    background-color: var(--blue-99);
+    color: var(--neutral-60);
+    font-size: var(--font-size-14);
+    line-height: 1.4;
+  }
+
+  /* Price beside the service, a navy line between them. */
+  @media (min-width: 640px) {
+    .service-table__row {
+      flex-direction: row;
+      align-items: center;
+      gap: 0;
+    }
+
+    .service-table__service {
+      flex: none;
+      inline-size: 62.5%;
+      padding-inline-end: var(--spacing-10);
+      border-inline-end: 1px solid var(--primary-50);
+    }
+
+    .service-table__price {
+      flex: 1;
+      min-inline-size: 0;
+      padding-inline-start: var(--spacing-8);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .service-table__title {
+      padding-inline: var(--spacing-12);
+      font-size: var(--font-size-24);
+    }
+
+    .service-table__row { padding: var(--spacing-12); }
+  }
+</style>

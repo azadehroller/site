@@ -373,7 +373,7 @@ The baseline does **not** contain a full URL list. It holds sitemap category cou
 |---|---|
 | `pricingPage` | Registered singleton, but no Astro route or query loads it. Only link resolvers map it to `/pricing`. Live `/pricing/` exists, so the **live page has a schema but no route**. |
 | `roller` | Registered. Studio preview shows `/roller/<slug>`. No Astro route and no live `/roller/` URLs. |
-| `notFoundPage` | Registered. Not referenced anywhere in `astro-app/src`. |
+| `notFoundPage` | Was registered but not used. Replaced by `systemPage` on 2026-12-25. |
 | `rawHtmlPage` | Registered. Presentation resolves it to `/` or `/t`. No Astro route queries it. |
 | `testPage` | Registered. Used only by `_debug/test.astro`, which Astro does not route. |
 | `competitorsLandingPage` | Registered with a route (`/competitors`). The live site has no competitor index. |

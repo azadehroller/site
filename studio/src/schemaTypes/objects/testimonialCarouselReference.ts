@@ -2,6 +2,7 @@ import {defineType, defineField} from 'sanity'
 import {
   TESTIMONIAL_CAROUSEL_DESIGNS,
   TESTIMONIAL_CAROUSEL_LIMITS,
+  TESTIMONIAL_STORIES_PADDING_TOPS,
   toSanityList,
 } from '../../../../astro-app/src/components/testimonialCarousel/options'
 
@@ -51,6 +52,14 @@ export default defineType({
         Rule.max(TESTIMONIAL_CAROUSEL_LIMITS.headingMax).custom((value, context) =>
           isStories(context.parent) && !value?.trim() ? 'Add a heading for the customer stories.' : true,
         ),
+    }),
+    defineField({
+      name: 'paddingTop',
+      title: 'Space above',
+      type: 'string',
+      description: 'Leave empty for none. Default suits stories that follow a coloured section.',
+      hidden: ({parent}) => !isStories(parent),
+      options: {list: toSanityList(TESTIMONIAL_STORIES_PADDING_TOPS), layout: 'dropdown'},
     }),
     defineField({
       name: 'closingCard',

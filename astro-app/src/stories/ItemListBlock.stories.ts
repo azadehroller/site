@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from 'astrobook';
 import ItemListBlock from '@components/ItemListBlock.astro';
-import { iconsProps, tiersProps, mediaProps, splitProps } from './itemList/fixtures';
+import { iconsProps, tiersProps, mediaProps, splitProps, columnsProps } from './itemList/fixtures';
 
 const meta: Meta<typeof ItemListBlock> = {
   title: 'Item List',
@@ -28,4 +28,9 @@ export const Media: Story = {
 /** Live /partner-program, "Explore the ROLLER partnerships community". */
 export const Split: Story = {
   args: splitProps,
+};
+
+/** Live /professional-services/implementation, "Why ROLLER Professional Services?" (icons left out here). */
+export const Columns: Story = {
+  args: columnsProps,
 };

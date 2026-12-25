@@ -1,6 +1,7 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
-import type { Page, LandingPage, NotFoundPage, ReportPage, WebinarPage, ColumnsBlock, Post } from "../types";
+import type { Page, LandingPage, ReportPage, SystemPage, WebinarPage, ColumnsBlock, Post } from "../types";
+import { systemPageId, type SystemPageCode } from "../../components/systemPage/options";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
 import { ctaBandFields } from "./ctaBand";
@@ -8,6 +9,11 @@ import { cardGridFields } from "./cardGrid";
 import { standaloneOneColumnFields } from "./standaloneOneColumn";
 import { formSectionFields, peopleBlockFields, webinarHeroFields } from "./webinar";
 import { benefitListFields } from "./benefitList";
+import { logoCarouselFields } from "./logoCarousel";
+import { itemListFields } from "./itemList";
+import { serviceTableFields } from "./serviceTable";
+import { guideGroupsFields } from "./guideGroups";
+import { testimonialCarouselReferenceFields } from "./testimonialCarousel";
 import { gatedContentFields, imageBandFields, reportHeroFields } from "./report";
 import { seoFields } from "./seo";
 
@@ -1021,6 +1027,21 @@ export async function getLandingPage(slug: string, request?: Request) {
         _type == 'standaloneOneColumnBlock' => {
           ${standaloneOneColumnFields}
         },
+        _type == 'logoCarousel' => {
+          ${logoCarouselFields}
+        },
+        _type == 'itemListBlock' => {
+          ${itemListFields}
+        },
+        _type == 'serviceTableBlock' => {
+          ${serviceTableFields}
+        },
+        _type == 'guideGroupsBlock' => {
+          ${guideGroupsFields}
+        },
+        _type == 'testimonialCarouselReference' => {
+          ${testimonialCarouselReferenceFields}
+        },
         _type == 'columnsBlock' => {
           _type,
           _key,
@@ -1999,15 +2020,17 @@ export async function getLandingPage(slug: string, request?: Request) {
   });
 }
 
-/**
- * Fetch the 404 page singleton (header theme only: the copy is still in 404.astro)
- */
-export async function getNotFoundPage(request?: Request) {
-  return await loadQuery<NotFoundPage | null>({
-    query: groq`*[_type == "notFoundPage" && _id == "notFoundPage"][0]{
+/** One of the System Pages: the 404 page and the other error pages. */
+export async function getSystemPage(code: SystemPageCode, request?: Request) {
+  return await loadQuery<SystemPage | null>({
+    query: groq`*[_type == "systemPage" && _id == $id][0]{
       _id,
+      heading,
+      linkLabel,
+      linkHref,
       headerTheme
     }`,
+    params: { id: systemPageId(code) },
     request,
     queryType: 'page',
   });

@@ -1,6 +1,6 @@
 # Landing pages
 
-The eight pages in the **Landing Pages** section in Sanity (`landingPage`). This section already shows on the site. All eight pages are still to build.
+The eight pages in the **Landing Pages** section in Sanity (`landingPage`). Four are built and published; the three yearly round-ups and `/loyalty-matters` are still to build.
 
 | Page | Crawl ID | What it is | In Sanity today | Batch |
 |---|---|---|---|---|
@@ -8,10 +8,10 @@ The eight pages in the **Landing Pages** section in Sanity (`landingPage`). This
 | [/2024-rollup](https://www.roller.software/2024-rollup) | URL-0003 | 2024 year in review | Empty document | CO-22 |
 | [/2025-roll-up-year-in-review](https://www.roller.software/2025-roll-up-year-in-review) | URL-0007 | 2025 year in review | Empty document | CO-22 |
 | [/loyalty-matters](https://www.roller.software/loyalty-matters) | URL-1138 | Book a loyalty demo; hidden from search engines | None | CO-12b |
-| [/professional-services/implementation](https://www.roller.software/professional-services/implementation) | URL-1239 | Implementation services | None | Not set |
-| [/professional-services/training-and-technical](https://www.roller.software/professional-services/training-and-technical) | URL-1240 | Training and technical services | None | Not set |
-| [/products/rfid](https://www.roller.software/products/rfid) | URL-1235 | RFID wristbands, lanyards and passes | None | Not set |
-| [/resources/featured](https://www.roller.software/resources/featured) | URL-1244 | Top resources from 2025 | None | Not set |
+| [/professional-services/implementation](https://www.roller.software/professional-services/implementation) | URL-1239 | Implementation services | Published 2026-12-25 | Built |
+| [/professional-services/training-and-technical](https://www.roller.software/professional-services/training-and-technical) | URL-1240 | Training and technical services | Published 2026-12-25 | Built |
+| [/products/rfid](https://www.roller.software/products/rfid) | URL-1235 | RFID wristbands, lanyards and passes | Published 2026-12-25 | Built |
+| [/resources/featured](https://www.roller.software/resources/featured) | URL-1244 | Top resources from 2025 | Published 2026-12-25 | Built |
 
 ## Sections on each page
 
@@ -88,9 +88,15 @@ Live has 29 row sections; spacers/dividers omitted. Rows 17-18, 20-21, 26-27 are
 | 5 | FAQ, 4 questions | `faqBlock` | Reuse | #F5F8FF |
 | 6 | "Run your business all from one platform", button | `ctaBandBlock` | Reuse | #CEDFFC |
 
+## The four built pages
+
+- **Two-part addresses** such as `/products/rfid` now work for Landing Pages. Set the slug to both parts, for example `products/rfid`.
+- **New for these pages:** Service Tables (`serviceTableBlock`), icon columns in Item List, a small heading in CTA Band, and space above the customer stories.
+- **Request more information** goes to `/pro-service-request`, as on live. That address redirects to `/professional-services`, which is not built yet, so the button ends on the 404 page until it is.
+- **The form on `/resources/featured`** only loads on the live domain, so it still needs a test at go-live.
+
 ## What has to be built first
 
-- **Two-part addresses:** the site only serves Landing Pages at one-part addresses, so `/professional-services/...`, `/products/rfid` and `/resources/featured` need route support.
 - **Year in review:** `monthlyFeaturesBlock` (CN-07), `photoStripBlock` (CN-08), image-only bands (CX-04), wide image cards (CX-09), stats with a brand name and link (CX-15), and optional confetti (CX-17).
 - **Loyalty:** a calendar-only version of the booking block (CX-13) and a setting to hide the header menu (CX-16).
 - More blocks allowed in Landing Pages, such as stats, quotes and "Trusted by".

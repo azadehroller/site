@@ -154,3 +154,21 @@ export const splitProps = {
   "paddingTop": "default",
   "paddingBottom": "default"
 };
+
+export const columnsProps = {
+  "_key": "whyServices",
+  "_type": "itemListBlock",
+  "layout": "columns",
+  "eyebrow": "MAKE THE MOST OF THE PLATFORM",
+  "heading": "Why ROLLER Professional Services?",
+  "text": "Our team of experts has successfully launched over 1,000 venues!",
+  "items": [
+    { "_key": "why1", "_type": "itemListItem", "title": "Quick setup", "text": "Setup the new software quickly and start seeing value sooner" },
+    { "_key": "why2", "_type": "itemListItem", "title": "Speed up onboarding", "text": "Get your team up to speed together with expert guidance" },
+    { "_key": "why3", "_type": "itemListItem", "title": "Maximize adoption", "text": "Adopt best practices to maximize your ROI" },
+    { "_key": "why4", "_type": "itemListItem", "title": "Customized to your business", "text": "Meet your business objectives more efficiently" }
+  ],
+  "link": { "label": "Request more information", "href": "/pro-service-request", "openInNewTab": false },
+  "paddingTop": "default",
+  "paddingBottom": "default"
+};

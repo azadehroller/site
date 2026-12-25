@@ -1,72 +1,13 @@
 ---
-import Layout from "@layouts/Layout.astro";
-import { getLayoutData, getNotFoundPage } from "@utils/sanity";
+import SystemPage from "@templates/page/SystemPage.astro";
 
-// Astro automatically serves this file for any unmatched route AND for any
-// `Astro.redirect('/404')` call. Without this file, redirects to /404 fall
-// through to the catch-all `[slug].astro`, which itself redirects to /404 →
-// infinite loop → Vercel 508 INFINITE_LOOP.
-//
-// SSR enabled so we can pull header/footer from Sanity like every other page.
+// Astro shows this page for an unmatched route and for an empty 404 response.
+// Without it, a missing page would fall through to [slug].astro and loop
+// (Vercel 508 INFINITE_LOOP).
 export const prerender = false;
 
-const [{ data: notFoundPage }, layoutSanity] = await Promise.all([
-  // The theme is optional: a failed lookup must not break the 404 page.
-  getNotFoundPage(Astro.request).catch(() => ({ data: null })),
-  getLayoutData(Astro.request),
-]);
-
-// Tell crawlers (and the browser) this is a 404, not a soft-redirect or 200.
 Astro.response.status = 404;
-Astro.response.statusText = 'Not Found';
+Astro.response.statusText = "Not Found";
 ---
 
-<Layout title="Page not found" headerTheme={notFoundPage?.headerTheme} layoutSanity={layoutSanity}>
-  <section class="not-found flex-center">
-    <div class="not-found__inner">
-      <p class="not-found__eyebrow">404</p>
-      <h1 class="not-found__title">We couldn’t find that page</h1>
-      <p class="not-found__body">
-        The link you followed may be broken, or the page may have been moved.
-      </p>
-      <a class="not-found__cta inline-block" href="/">Back to home</a>
-    </div>
-  </section>
-</Layout>
-
-<style>
-  .not-found {
-    min-height: 60vh;
-    padding: var(--spacing-16) 1.5rem;
-  }
-  .not-found__inner {
-    max-width: 32rem;
-    text-align: center;
-  }
-  .not-found__eyebrow {
-    font-size: var(--font-size-14);
-    letter-spacing: var(--letter-spacing-wider);
-    text-transform: uppercase;
-    margin: 0 0 var(--spacing-2);
-    opacity: 0.6;
-  }
-  .not-found__title {
-    font-size: clamp(var(--font-size-29), 3vw, var(--font-size-40));
-    margin: 0 0 var(--spacing-4);
-  }
-  .not-found__body {
-    margin: 0 0 var(--spacing-8);
-    opacity: 0.8;
-  }
-  .not-found__cta {
-    padding: var(--spacing-3) var(--spacing-6);
-    border-radius: 999px;
-    background: currentColor;
-    color: var(--neutral-white);
-    text-decoration: none;
-    font-weight: var(--font-weight-600);
-  }
-  .not-found__cta:hover {
-    opacity: 0.85;
-  }
-</style>
+<SystemPage code="404" />

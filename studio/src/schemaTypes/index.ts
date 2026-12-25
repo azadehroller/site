@@ -32,7 +32,7 @@ import industriesLandingPage from './documents/industriesLandingPage'
 import productLandingPage from './documents/productLandingPage'
 import partnersLandingPage from './documents/partnersLandingPage'
 import competitorsLandingPage from './documents/competitorsLandingPage'
-import notFoundPage from './documents/notFoundPage'
+import systemPage from './documents/systemPage'
 import testPage from './documents/testPage'
 import feature from './documents/feature'
 import industry from './documents/industry'
@@ -136,6 +136,7 @@ import pictureCardsBlock from './objects/pictureCardsBlock'
 import metricCardsBlock from './objects/metricCardsBlock'
 import eventsListBlock from './objects/eventsListBlock'
 import itemListBlock from './objects/itemListBlock'
+import serviceTableBlock from './objects/serviceTableBlock'
 
 import { withCustomerCountCheck } from '../lib/customerCountCheck'
 
@@ -154,7 +155,7 @@ export const schemaTypes = withCustomerCountCheck([
   productLandingPage,
   partnersLandingPage,
   competitorsLandingPage,
-  notFoundPage,
+  systemPage,
   testPage,
   customerStoriesLandingPage,
   solutionsLandingPage,
@@ -342,4 +343,5 @@ export const schemaTypes = withCustomerCountCheck([
   metricCardsBlock,
   eventsListBlock,
   itemListBlock,
+  serviceTableBlock,
 ])
