@@ -165,6 +165,7 @@ export const STANDALONE_TWO_COLUMN_SECTION_PADDINGS = [
 /** Space between "More rows". Unset keeps the usual 80px. */
 export const STANDALONE_TWO_COLUMN_ROW_GAPS = [
   { title: 'Close (64px)', value: 'close' },
+  { title: 'Lines between the rows (small pictures)', value: 'lined' },
 ] as const;
 
 export const STANDALONE_TWO_COLUMN_BODY_SIZES = [
@@ -189,6 +190,7 @@ export const STANDALONE_TWO_COLUMN_LAYOUTS = [
   { title: 'Wide text column (8 of 12 columns)', value: 'wideText' },
   { title: 'Biggest text column (9 of 12 columns, for a logo beside the text)', value: 'widestText' },
   { title: 'Bigger media column (7 of 12 columns)', value: 'widerMedia' },
+  { title: 'Wide media column (8 of 12 columns)', value: 'wideMedia' },
 ] as const;
 
 /**
@@ -294,10 +296,11 @@ export const STANDALONE_TWO_COLUMN_BUTTON_STYLES = [
   { title: 'Outlined', value: 'outlined', kind: 'pill' },
 ] as const;
 
-/** The list above plus purple (live /2025-pulse-report). Two Column block only. */
+/** The list above plus purple (live /2025-pulse-report) and a white arrow (live careers page). Two Column block only. */
 export const STANDALONE_TWO_COLUMN_SECTION_BUTTON_STYLES = [
   ...STANDALONE_TWO_COLUMN_BUTTON_STYLES,
   { title: 'Purple', value: 'purple', kind: 'pill' },
+  { title: 'Transparent with white arrow (for dark backgrounds)', value: 'transparentWhiteArrow', kind: 'arrow' },
 ] as const;
 
 export const STANDALONE_TWO_COLUMN_DEFAULTS = {
@@ -846,12 +849,14 @@ export function standaloneTwoColumnButtonAppearance(
   }
 }
 
-/** As above, plus the purple button that only the Two Column block offers. */
+/** As above, plus the styles that only the Two Column block offers. */
 export function standaloneTwoColumnSectionButtonAppearance(
   style: StandaloneTwoColumnSectionButtonStyle,
   theme: StandaloneTwoColumnTheme,
 ) {
-  return style === 'purple'
-    ? ({ kind: 'primary', tone: 'purple', icon: 'none', stretch: true } as const)
-    : standaloneTwoColumnButtonAppearance(style, theme);
+  if (style === 'purple') return { kind: 'primary', tone: 'purple', icon: 'none', stretch: true } as const;
+  if (style === 'transparentWhiteArrow') {
+    return { kind: 'quaternary', tone: 'inherit', icon: 'outsideTrailing', iconTone: 'white', stretch: false } as const;
+  }
+  return standaloneTwoColumnButtonAppearance(style, theme);
 }

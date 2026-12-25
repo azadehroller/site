@@ -1,0 +1,295 @@
+---
+/**
+ * Content Tabs
+ * Pill tabs; each opens a heading (H2), text, an arrow link and either one
+ * image or a set of animated cards (contentTabs/cardPile.ts). Same as "Regular
+ * tabs" in the HubSpot "Tabs" module.
+ * Without JavaScript every tab's content shows, one under the other, and the
+ * cards are a still collage.
+ */
+import { cleanStega } from '@utils/stega';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import Button from '@components/foundation/Button.astro';
+import { resolveBlockLink } from '@components/foundation/blockLink';
+import PillTabs from '@components/ui/PillTabs.astro';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import { resolveStandaloneTwoColumnPadding } from './standaloneTwoColumn/options';
+import type { ContentTabsProps } from './contentTabs/variants';
+
+export type Props = ContentTabsProps;
+
+const props = Astro.props;
+const paddingTop = resolveStandaloneTwoColumnPadding(cleanStega(props.paddingTop));
+const paddingBottom = resolveStandaloneTwoColumnPadding(cleanStega(props.paddingBottom));
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const idBase = stableId('content-tabs', cleanStega(props._key) || cleanStega(props.tabs?.[0]?.label));
+const has = (value: string | undefined) => Boolean(cleanStega(value).trim());
+
+// Turns of the collage pictures, in degrees: small and uneven, as on live.
+const TURNS = [-4, 2, -2, 3, -1, 4, -3, 1, -2];
+
+const tabs = (props.tabs ?? [])
+  .filter((tab) => has(tab?.label) && has(tab?.heading))
+  .map((tab, index) => {
+    const isCollage = (tab.images?.length ?? 0) > 1;
+    const images = (tab.images ?? []).flatMap((image) => {
+      const source = buildResponsiveImage(image, isCollage ? [240, 480, 640] : [480, 640, 960, 1280]);
+      return source ? [{ ...source, alt: cleanStega(image.alt) }] : [];
+    });
+    const widest = Math.max(1, ...images.map((image) => image.width ?? 0));
+    return {
+      ...tab,
+      id: `${idBase}-tab-${index}`,
+      panelId: `${idBase}-panel-${index}`,
+      link: resolveBlockLink(tab.link),
+      isCollage,
+      images: images.map((image) => ({
+        ...image,
+        // Pictures keep their sizes relative to each other.
+        share: image.width ? Math.round((image.width / widest) * 100) : 100,
+      })),
+    };
+  });
+const hasTabs = tabs.length > 1;
+---
+
+{tabs.length > 0 && (
+  <section
+    class={`content-tabs pt-${paddingTop} pb-${paddingBottom}`}
+    aria-label={cleanStega(props.label).trim() || undefined}
+    data-tabs={hasTabs ? '' : undefined}
+    {...createDataSanityAttrs(edit.block)}
+  >
+    {hasTabs && (
+      <PillTabs
+        label={cleanStega(props.label).trim() || 'Choose a topic'}
+        tabs={tabs.map((tab) => ({
+          id: tab.id,
+          panelId: tab.panelId,
+          label: tab.label ?? '',
+          editAttrs: createDataSanityAttrs(edit.item('tabs', tab._key, 'label')),
+        }))}
+      />
+    )}
+    {tabs.map((tab, index) => (
+      <div
+        class:list={['content-tabs__panel', tab.images.length === 0 && 'content-tabs__panel--text']}
+        id={tab.panelId}
+        role={hasTabs ? 'tabpanel' : undefined}
+        aria-labelledby={hasTabs ? tab.id : undefined}
+        hidden={index > 0}
+      >
+        <div class="content-tabs__copy">
+          <h2 class="content-tabs__heading" {...createDataSanityAttrs(edit.item('tabs', tab._key, 'heading'))}>{tab.heading}</h2>
+          {has(tab.text) && (
+            <p class="content-tabs__text" {...createDataSanityAttrs(edit.item('tabs', tab._key, 'text'))}>{tab.text}</p>
+          )}
+          {tab.link && (
+            <Button
+              {...tab.link}
+              kind="quaternary"
+              tone="navy"
+              icon="outsideTrailing"
+              iconTone="blue"
+              editAttrs={createDataSanityAttrs(edit.item('tabs', tab._key, 'link'))}
+            />
+          )}
+        </div>
+        {tab.images.length > 0 && (
+          <div
+            class:list={['content-tabs__media', tab.isCollage && 'content-tabs__media--collage']}
+            data-card-pile={tab.isCollage ? '' : undefined}
+            {...createDataSanityAttrs(edit.item('tabs', tab._key, 'images'))}
+          >
+            {tab.images.map((image, imageIndex) => (
+              <img
+                src={image.src}
+                srcset={image.srcset}
+                sizes={image.srcset
+                  ? tab.isCollage ? '(min-width: 768px) 320px, 50vw' : '(min-width: 1440px) 640px, (min-width: 768px) 46vw, calc(100vw - 64px)'
+                  : undefined}
+                width={image.width}
+                height={image.height}
+                alt={image.alt}
+                loading="lazy"
+                decoding="async"
+                draggable={tab.isCollage ? 'false' : undefined}
+                data-card={tab.isCollage ? '' : undefined}
+                style={tab.isCollage ? `--share: ${image.share}%; --turn: ${TURNS[imageIndex % TURNS.length]}deg; --card-width: ${image.width ? `${image.width}px` : 'auto'}` : undefined}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    ))}
+  </section>
+)}
+
+<style>
+  /* Values are live's /people-and-culture/careers-jobs. */
+  .content-tabs {
+    --content-tabs-gutter: var(--spacing-8);
+
+    padding-block: var(--spacing-16);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--content-tabs-gutter));
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+    overflow: clip; /* a dragged card must not widen the page */
+  }
+
+  @media (min-width: 721px) {
+    .content-tabs { --content-tabs-gutter: var(--spacing-12); }
+  }
+
+  @media (min-width: 768px) {
+    .content-tabs { padding-block: 100px; } /* live, no token */
+  }
+
+  @media (min-width: 1440px) {
+    .content-tabs { --content-tabs-gutter: 0px; }
+  }
+
+  .content-tabs.pt-small { padding-block-start: var(--spacing-10); }
+  .content-tabs.pt-none  { padding-block-start: 0; }
+  .content-tabs.pb-small { padding-block-end: var(--spacing-10); }
+  .content-tabs.pb-none  { padding-block-end: 0; }
+
+  .content-tabs__panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-8);
+    margin-block-start: var(--spacing-8);
+  }
+
+  .content-tabs__panel[hidden] {
+    display: none;
+  }
+
+  @media (scripting: none) {
+    .content-tabs__panel[hidden] { display: grid; }
+  }
+
+  .content-tabs__copy :is(h2, p) {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  .content-tabs__heading {
+    font-size: var(--font-size-fluid-48);
+    font-weight: var(--font-weight-800);
+    letter-spacing: var(--letter-spacing-snug);
+    line-height: var(--line-height-20);
+  }
+
+  .content-tabs__copy .content-tabs__text {
+    max-inline-size: 640px;
+    margin-block: var(--spacing-6) var(--spacing-8);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    white-space: pre-line;
+  }
+
+  .content-tabs__media img {
+    display: block;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  .content-tabs__media--collage {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--spacing-1);
+    place-items: center;
+    align-self: center;
+  }
+
+  .content-tabs__media--collage img {
+    inline-size: var(--share);
+    rotate: var(--turn);
+  }
+
+  /* The animated cards. Timings and easings are the HubSpot module's. */
+  .content-tabs__media[data-pile] {
+    position: relative;
+    display: block;
+    min-block-size: 250px;
+    perspective: 600px;
+  }
+
+  .content-tabs__media[data-pile] img {
+    position: absolute;
+    inset-block-start: 0;
+    left: 0; /* physical: the script places cards from the left */
+    inline-size: var(--card-width); /* own size; `sizes` would make every card equally wide */
+    max-inline-size: none;
+    border-radius: 18px;
+    rotate: none;
+    cursor: pointer;
+    user-select: none;
+    transform-style: preserve-3d;
+    transition: transform 800ms cubic-bezier(0.34, 1.56, 0.64, 1);
+    will-change: transform;
+  }
+
+  .content-tabs__media[data-pile='pile'] img {
+    cursor: grab;
+    touch-action: none;
+    transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .content-tabs__media[data-pile] img[data-dragging] {
+    cursor: grabbing;
+    transition: none;
+  }
+
+  @media (min-width: 432px) {
+    .content-tabs__media[data-pile] { min-block-size: 400px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .content-tabs__media[data-pile] img { transition: none; }
+  }
+
+  @media (min-width: 433px) {
+    .content-tabs__copy .content-tabs__text {
+      margin-block-end: var(--spacing-12);
+      font-size: var(--font-size-18);
+    }
+  }
+
+  @media (min-width: 768px) {
+    .content-tabs__panel {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      margin-block-start: var(--spacing-12);
+    }
+
+    .content-tabs__panel--text {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* The picture starts level with the tabs, so they keep to the left column. */
+    .content-tabs :global(.pill-tabs) {
+      max-inline-size: calc(50% - var(--spacing-4));
+    }
+
+    [data-tabs] .content-tabs__media {
+      margin-block-start: -72px;
+    }
+  }
+</style>
+
+<script>
+  import { initTabs } from '@utils/tabs';
+  import { initCardPile } from './contentTabs/cardPile';
+  const init = () => {
+    document.querySelectorAll<HTMLElement>('.content-tabs[data-tabs]').forEach(initTabs);
+    document.querySelectorAll<HTMLElement>('[data-card-pile]').forEach(initCardPile);
+  };
+  init();
+  // Again after each page change made without a full reload.
+  document.addEventListener('astro:page-load', init);
+</script>

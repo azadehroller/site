@@ -52,6 +52,7 @@ const LAYOUT_LABELS: Record<string, string> = {
   wideText: 'wide text',
   widestText: 'biggest text',
   widerMedia: 'bigger media',
+  wideMedia: 'wide media',
 }
 
 function isColumnLoop(parent: {layout?: string; rowMode?: string} | undefined) {
@@ -1007,7 +1008,7 @@ export default defineType({
       title: 'Space between rows',
       type: 'string',
       group: 'layout',
-      description: 'Only for a block with "More rows". Leave empty for the usual space (80px).',
+      description: 'Only for a block with "More rows". Leave empty for the usual space (80px). Lines: a thin line above, between and below the rows, with pictures up to 236px wide.',
       options: {
         list: toSanityList(STANDALONE_TWO_COLUMN_ROW_GAPS),
         layout: 'dropdown',

@@ -1,0 +1,158 @@
+---
+/**
+ * Letter
+ * A white card with a handwritten note: greeting picture, text in a
+ * handwriting font on dotted lines, signature picture (live careers page).
+ * No client JS. The font is only downloaded on pages with this block.
+ */
+import { cleanStega } from '@utils/stega';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import { resolveStandaloneTwoColumnPadding } from './standaloneTwoColumn/options';
+import type { LetterProps } from './letter/variants';
+
+export type Props = LetterProps;
+
+const props = Astro.props;
+const paddingTop = resolveStandaloneTwoColumnPadding(cleanStega(props.paddingTop));
+const paddingBottom = resolveStandaloneTwoColumnPadding(cleanStega(props.paddingBottom));
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+
+const paragraphs = (props.text ?? '').split(/\n\s*\n/).filter((paragraph) => cleanStega(paragraph).trim());
+const greeting = buildResponsiveImage(props.greetingImage ?? undefined, [320, 640]);
+const signature = buildResponsiveImage(props.signatureImage ?? undefined, [320, 640]);
+---
+
+{paragraphs.length > 0 && (
+  <section class={`letter pt-${paddingTop} pb-${paddingBottom}`} {...createDataSanityAttrs(edit.block)}>
+    <div class="letter__card">
+      {greeting && (
+        <img
+          class="letter__greeting"
+          src={greeting.src}
+          srcset={greeting.srcset}
+          sizes={greeting.srcset ? '271px' : undefined}
+          width={greeting.width}
+          height={greeting.height}
+          alt={cleanStega(props.greetingImage?.alt)}
+          loading="lazy"
+          decoding="async"
+          {...createDataSanityAttrs(edit.field('greetingImage'))}
+        />
+      )}
+      <div class="letter__text" {...createDataSanityAttrs(edit.field('text'))}>
+        {paragraphs.map((paragraph) => <p>{paragraph}</p>)}
+      </div>
+      {signature && (
+        <img
+          class="letter__signature"
+          src={signature.src}
+          srcset={signature.srcset}
+          sizes={signature.srcset ? '244px' : undefined}
+          width={signature.width}
+          height={signature.height}
+          alt={cleanStega(props.signatureImage?.alt)}
+          loading="lazy"
+          decoding="async"
+          {...createDataSanityAttrs(edit.field('signatureImage'))}
+        />
+      )}
+    </div>
+  </section>
+)}
+
+<style>
+  /* Edu TAS Beginner, SIL Open Font License 1.1. Latin subset. */
+  @font-face {
+    font-family: 'Edu TAS Beginner';
+    font-style: normal;
+    font-weight: 400 700;
+    font-display: swap;
+    src: url('../assets/fonts/edu-tas-beginner-latin.woff2') format('woff2');
+  }
+
+  /* Values are live's /people-and-culture/careers-jobs. */
+  .letter {
+    --letter-gutter: var(--spacing-8);
+
+    padding-block: var(--spacing-12);
+    padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--letter-gutter));
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+  }
+
+  @media (min-width: 721px) {
+    .letter { --letter-gutter: var(--spacing-12); }
+  }
+
+  @media (min-width: 768px) {
+    .letter { padding-block: var(--spacing-20); }
+  }
+
+  @media (min-width: 1440px) {
+    .letter { --letter-gutter: 0px; }
+  }
+
+  .letter.pt-small { padding-block-start: var(--spacing-10); }
+  .letter.pt-none  { padding-block-start: 0; }
+  .letter.pb-small { padding-block-end: var(--spacing-10); }
+  .letter.pb-none  { padding-block-end: 0; }
+
+  .letter__card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--spacing-8);
+    padding: var(--spacing-8);
+    border-radius: var(--radius-band);
+    background-color: var(--neutral-white);
+    box-shadow: var(--shadown-onlight);
+  }
+
+  .letter__greeting,
+  .letter__signature {
+    inline-size: auto;
+    block-size: auto;
+    max-inline-size: 100%;
+  }
+
+  .letter__greeting  { max-block-size: 41px; }
+  .letter__signature { max-block-size: 48px; }
+
+  .letter__text {
+    display: grid;
+    gap: 1.4em;
+    font-family: 'Edu TAS Beginner', cursive;
+    font-size: var(--font-size-16);
+    letter-spacing: -0.02em;
+    line-height: var(--line-height-22);
+  }
+
+  .letter__text p {
+    margin: 0;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    overflow-wrap: break-word;
+    white-space: pre-line;
+    text-decoration: underline dotted var(--primary-20);
+    text-decoration-skip-ink: none;
+    text-underline-offset: 11.5%;
+    text-underline-position: from-font;
+  }
+
+  @media (min-width: 768px) {
+    .letter__card { border-radius: var(--radius-xl); }
+    .letter__greeting  { max-block-size: 61px; }
+    .letter__signature { max-block-size: 56px; }
+    .letter__text { font-size: var(--font-size-20); }
+  }
+
+  @media (min-width: 1024px) {
+    .letter__card { padding: var(--spacing-12); }
+    .letter__greeting  { max-block-size: 92px; }
+    .letter__signature { max-block-size: 72px; }
+    .letter__text { font-size: var(--font-size-24); }
+  }
+</style>

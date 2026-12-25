@@ -119,6 +119,21 @@ export default defineType({
           type: 'partnerDirectoryBlock',
         },
         {
+          type: 'photoStripBlock',
+        },
+        {
+          type: 'letterBlock',
+        },
+        {
+          type: 'contentTabsBlock',
+        },
+        {
+          type: 'locationsBlock',
+        },
+        {
+          type: 'openPositionsBlock',
+        },
+        {
           type: 'globalStatsBlock',
         },
       ],

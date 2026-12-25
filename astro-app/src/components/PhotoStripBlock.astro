@@ -1,0 +1,282 @@
+---
+/**
+ * Photo Strip
+ * A row of rounded photos running edge to edge that drifts left without end
+ * (live careers page). With reduced motion it is a row to scroll by hand.
+ *
+ * The drift pauses on hover and with the Pause button (WCAG 2.2.2), which
+ * shows on hover, on keyboard focus and on touch screens.
+ */
+import { cleanStega } from '@utils/stega';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import { resolveStandaloneTwoColumnPadding } from './standaloneTwoColumn/options';
+import type { PhotoStripProps } from './photoStrip/variants';
+
+export type Props = PhotoStripProps;
+
+const props = Astro.props;
+const paddingTop = resolveStandaloneTwoColumnPadding(cleanStega(props.paddingTop));
+const paddingBottom = resolveStandaloneTwoColumnPadding(cleanStega(props.paddingBottom));
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const label = cleanStega(props.label).trim() || 'Photos';
+
+const photos = (props.photos ?? []).flatMap((photo) => {
+  const source = buildResponsiveImage(photo, [360, 480, 720]);
+  if (!source) return [];
+  return [{ key: photo._key, alt: cleanStega(photo.alt), ratio: (source.width ?? 3) / (source.height ?? 2), ...source }];
+});
+
+// Two hidden copies keep the row full on wide screens while it moves.
+const copies = [0, 1, 2];
+---
+
+{photos.length > 0 && (
+  <section
+    class={`photo-strip pt-${paddingTop} pb-${paddingBottom}`}
+    aria-label={label}
+    data-photo-strip
+    {...createDataSanityAttrs(edit.block)}
+  >
+    <div class="photo-strip__viewport" role="group" aria-label={label} tabindex="0" data-photo-strip-viewport>
+      <div class="photo-strip__track">
+        {copies.map((copy) => (
+          <ul class="photo-strip__group" role="list" aria-hidden={copy > 0 ? 'true' : undefined}>
+            {photos.map((photo, index) => (
+              <li
+                class="photo-strip__item"
+                style={`aspect-ratio: ${photo.ratio.toFixed(4)}`}
+                {...(copy === 0 ? createDataSanityAttrs(edit.item('photos', photo.key)) : {})}
+              >
+                <img
+                  class="photo-strip__photo"
+                  src={photo.src}
+                  srcset={photo.srcset}
+                  sizes={photo.srcset ? `${Math.round(240 * photo.ratio)}px` : undefined}
+                  alt={copy === 0 ? photo.alt : ''}
+                  width={photo.width}
+                  height={photo.height}
+                  loading={copy === 0 && index < 5 ? 'eager' : 'lazy'}
+                  decoding="async"
+                />
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+    <button class="photo-strip__toggle" type="button" aria-pressed="false" hidden data-photo-strip-toggle>
+      <svg class="photo-strip__pause" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+        <rect x="2" y="1.5" width="2.5" height="9" rx="0.5" />
+        <rect x="7.5" y="1.5" width="2.5" height="9" rx="0.5" />
+      </svg>
+      <svg class="photo-strip__play" viewBox="0 0 12 12" aria-hidden="true" focusable="false">
+        <path d="M3 1.5v9l7.5-4.5z" />
+      </svg>
+      <span class="sr-only">Pause photos</span>
+    </button>
+  </section>
+)}
+
+<style>
+  /* Values are live's /people-and-culture/careers-jobs: photos 240px high
+     (200px on phones), 24px apart, one lap in 110 seconds. */
+  .photo-strip {
+    --photo-strip-height: 200px;
+    --photo-strip-gap: var(--spacing-6);
+
+    position: relative;
+    padding-block: var(--spacing-12);
+    background-color: var(--neutral-white);
+  }
+
+  @media (min-width: 433px) {
+    .photo-strip { --photo-strip-height: 240px; }
+  }
+
+  @media (min-width: 768px) {
+    .photo-strip { padding-block: var(--spacing-20); }
+  }
+
+  .photo-strip.pt-small { padding-block-start: var(--spacing-7); }
+  .photo-strip.pt-none  { padding-block-start: 0; }
+  .photo-strip.pb-small { padding-block-end: var(--spacing-7); }
+  .photo-strip.pb-none  { padding-block-end: 0; }
+
+  .photo-strip__viewport {
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .photo-strip__viewport:focus-visible {
+    outline: 2px solid var(--blue-50);
+    outline-offset: -2px;
+  }
+
+  /* The row does not move here: show that it scrolls. */
+  @media (prefers-reduced-motion: reduce), (scripting: none) {
+    .photo-strip__viewport { scrollbar-width: auto; }
+  }
+
+  .photo-strip__track {
+    display: flex;
+    inline-size: max-content;
+  }
+
+  .photo-strip__group {
+    display: flex;
+    gap: var(--photo-strip-gap);
+    margin: 0;
+    padding: 0;
+    padding-inline-end: var(--photo-strip-gap);
+    list-style: none;
+  }
+
+  .photo-strip__group[aria-hidden] {
+    display: none;
+  }
+
+  .photo-strip__item {
+    flex: none;
+    block-size: var(--photo-strip-height);
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius-base);
+  }
+
+  @media (min-width: 433px) {
+    .photo-strip__item { border-radius: var(--radius-lg); }
+  }
+
+  .photo-strip__photo {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    object-fit: cover;
+  }
+
+  .photo-strip__toggle {
+    position: absolute;
+    inset-block-end: calc(var(--spacing-4));
+    inset-inline-end: var(--spacing-4);
+    display: grid;
+    place-items: center;
+    inline-size: var(--spacing-8);
+    block-size: var(--spacing-8);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+    cursor: pointer;
+    transition: opacity 200ms ease;
+  }
+
+  .photo-strip.pb-default .photo-strip__toggle { inset-block-end: calc(var(--spacing-12) + var(--spacing-4)); }
+  .photo-strip.pb-small .photo-strip__toggle { inset-block-end: calc(var(--spacing-7) + var(--spacing-4)); }
+
+  @media (min-width: 768px) {
+    .photo-strip.pb-default .photo-strip__toggle { inset-block-end: calc(var(--spacing-20) + var(--spacing-4)); }
+  }
+
+  .photo-strip__toggle[hidden] {
+    display: none;
+  }
+
+  .photo-strip__toggle:focus-visible {
+    outline: 2px solid var(--blue-50);
+    outline-offset: 2px;
+  }
+
+  @media (hover: hover) {
+    .photo-strip:not(:hover) .photo-strip__toggle:not(:focus-visible) { opacity: 0; }
+  }
+
+  .photo-strip__toggle svg {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    fill: currentColor;
+  }
+
+  .photo-strip__play,
+  .photo-strip__toggle[aria-pressed='true'] .photo-strip__pause {
+    display: none;
+  }
+
+  .photo-strip__toggle[aria-pressed='true'] .photo-strip__play {
+    display: block;
+  }
+
+  /* The script adds data-moving, so the row never moves without its button. */
+  @media (prefers-reduced-motion: no-preference) {
+    .photo-strip[data-moving] .photo-strip__viewport {
+      overflow: hidden;
+    }
+
+    .photo-strip[data-moving] .photo-strip__group[aria-hidden] {
+      display: flex;
+    }
+
+    .photo-strip[data-moving] .photo-strip__track {
+      animation: photo-strip-drift 110s linear infinite;
+    }
+
+    .photo-strip[data-moving][data-paused] .photo-strip__track {
+      animation-play-state: paused;
+    }
+  }
+
+  /* Not on touch screens, where hover stays after a tap. */
+  @media (hover: hover) {
+    .photo-strip[data-moving]:hover .photo-strip__track {
+      animation-play-state: paused;
+    }
+  }
+
+  @keyframes photo-strip-drift {
+    to { transform: translateX(calc(-100% / 3)); }
+  }
+</style>
+
+<script>
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let page = new AbortController();
+
+  function initStrips() {
+    page.abort();
+    page = new AbortController();
+    const { signal } = page;
+
+    document.querySelectorAll<HTMLElement>('[data-photo-strip]').forEach((strip) => {
+      const toggle = strip.querySelector<HTMLButtonElement>('[data-photo-strip-toggle]');
+      const viewport = strip.querySelector<HTMLElement>('[data-photo-strip-viewport]');
+      if (!toggle || !viewport) return;
+
+      const update = () => {
+        const moving = !reducedMotion.matches;
+        toggle.hidden = !moving;
+        strip.toggleAttribute('data-moving', moving);
+        // Only a row that scrolls needs a keyboard stop.
+        if (moving) {
+          viewport.scrollLeft = 0;
+          viewport.removeAttribute('tabindex');
+        } else {
+          viewport.tabIndex = 0;
+        }
+      };
+      toggle.addEventListener('click', () => {
+        const paused = strip.toggleAttribute('data-paused');
+        toggle.setAttribute('aria-pressed', String(paused));
+      }, { signal });
+      reducedMotion.addEventListener('change', update, { signal });
+      update();
+    });
+  }
+
+  initStrips();
+  // Again after each page change made without a full reload.
+  document.addEventListener('astro:page-load', initStrips);
+  document.addEventListener('astro:before-swap', () => page.abort());
+</script>

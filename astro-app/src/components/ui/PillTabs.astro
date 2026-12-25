@@ -1,0 +1,97 @@
+---
+/**
+ * A row of pill tabs that scrolls sideways when it does not fit. Pair it with
+ * `initTabs` (@utils/tabs) on an ancestor; hidden until that has run.
+ */
+interface Props {
+  label: string;
+  tabs: { id: string; panelId: string; label: string; editAttrs?: Record<string, string> }[];
+}
+
+const { label, tabs } = Astro.props;
+---
+
+<div class="pill-tabs">
+  <div class="pill-tabs__list" role="tablist" aria-label={label}>
+    {tabs.map((tab, index) => (
+      <button
+        class="pill-tabs__tab"
+        type="button"
+        role="tab"
+        id={tab.id}
+        aria-controls={tab.panelId}
+        aria-selected={index === 0 ? 'true' : 'false'}
+        tabindex={index === 0 ? undefined : -1}
+        {...(tab.editAttrs ?? {})}
+      >
+        {tab.label}
+      </button>
+    ))}
+  </div>
+</div>
+
+<style>
+  .pill-tabs {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+    overflow-x: auto;
+    border-radius: var(--radius-pill);
+    background-color: var(--blue-99);
+    scrollbar-width: none;
+  }
+
+  .pill-tabs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pill-tabs__list {
+    display: flex;
+    gap: var(--spacing-4);
+    inline-size: max-content;
+  }
+
+  .pill-tabs__tab {
+    padding: var(--spacing-2) var(--spacing-6);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: transparent;
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 300ms ease, color 300ms ease;
+  }
+
+  .pill-tabs__tab:hover,
+  .pill-tabs__tab[aria-selected='true'] {
+    background-color: var(--blue-50);
+    color: var(--neutral-white);
+  }
+
+  /* The global focus ring also shows on mouse clicks; only keyboard focus needs one. */
+  .pill-tabs__tab:focus {
+    outline: none;
+  }
+
+  /* Inset: the scroller clips anything outside the pill. */
+  .pill-tabs__tab:focus-visible {
+    outline: 2px solid var(--primary-50);
+    outline-offset: -4px;
+  }
+
+  .pill-tabs__tab:is(:hover, [aria-selected='true']):focus-visible {
+    outline-color: var(--neutral-white);
+  }
+
+  /* The tabs need the script; keep their space so nothing moves. */
+  :global([data-tabs]:not([data-ready])) .pill-tabs {
+    visibility: hidden;
+  }
+
+  @media (scripting: none) {
+    .pill-tabs { display: none; }
+  }
+</style>
