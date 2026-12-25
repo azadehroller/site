@@ -8,7 +8,6 @@
 import type { PortableTextBlock } from '@portabletext/types';
 import { cleanStega } from '@utils/stega';
 import { stableId } from '@utils/stableId';
-import { isVisualEditingEnabled } from '@utils/visualEditing';
 import VideoHeroBlock from './VideoHeroBlock.astro';
 import StoryVideoDialog from './customerStory/StoryVideoDialog.astro';
 import type { StoryHeroProps } from './customerStory/variants';
@@ -38,6 +37,7 @@ const percent = (value: number | undefined) =>
   watchLabel={props.watchLabel}
   watchKind="primary"
   watchDialogId={dialogId}
+  hidePauseButton
   videoId={videoId}
   posterImage={props.posterImage}
   decorative
@@ -48,7 +48,7 @@ const percent = (value: number | undefined) =>
   documentType={props.documentType}
 />
 
-{hasVideo && !isVisualEditingEnabled() && (
+{hasVideo && (
   <StoryVideoDialog
     id={dialogId}
     label={watchLabel}

@@ -14,7 +14,7 @@ import { PortableText } from 'astro-portabletext';
 import { cleanStega } from '@utils/stega';
 import { safeHref, WEB_LINK_PROTOCOLS } from '@utils/safeHref';
 import { stableId } from '@utils/stableId';
-import { createDataSanityAttrs, isVisualEditingEnabled } from '@utils/visualEditing';
+import { createDataSanityAttrs } from '@utils/visualEditing';
 import { createBlockEditInfo } from '@utils/blockEditInfo';
 import Button from '@components/foundation/Button.astro';
 import PortableTextLink from '@components/ui/PortableTextLink.astro';
@@ -53,7 +53,8 @@ const logoSize = props.logo?.asset?.metadata?.dimensions;
 const buttons = (props.buttons ?? []).filter((button) => cleanStega(button?.label).trim()).slice(0, 2);
 const watchId = props.showWatchButton === false ? '' : cleanStega(props.videoId);
 const showWatch = /^[a-z0-9]+$/i.test(watchId) && Boolean(cleanStega(props.watchLabel).trim());
-const visualEditing = isVisualEditingEnabled();
+// The video button works in every mode: the editing flag is on for all staging
+// visitors, and Presentation's click-to-edit overlay takes editors' clicks.
 const watchTrigger: Record<string, string> = props.watchDialogId ? { 'data-video-dialog': props.watchDialogId } : { 'data-video': watchId };
 ---
 
@@ -122,7 +123,7 @@ const watchTrigger: Record<string, string> = props.watchDialogId ? { 'data-video
               tone="white"
               icon="trailing"
               editAttrs={createDataSanityAttrs(edit.field('watchLabel'))}
-              extraAttrs={visualEditing ? undefined : { ...watchTrigger, 'aria-haspopup': 'dialog' }}
+              extraAttrs={{ ...watchTrigger, 'aria-haspopup': 'dialog' }}
             >
               <svg slot="icon" width="24" height="24" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
                 <path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm-2 14.5v-9l6 4.5-6 4.5Z" />
@@ -133,7 +134,7 @@ const watchTrigger: Record<string, string> = props.watchDialogId ? { 'data-video
       )}
     </div>
 
-    {hasLoop && (
+    {hasLoop && !props.hidePauseButton && (
       <button type="button" class="video-hero__toggle" data-hero-toggle aria-label="Pause background video" hidden>
         <svg class="video-hero__pause" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 3h3v10H4zM9 3h3v10H9z" /></svg>
         <svg class="video-hero__play" width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.5 2.5v11l9-5.5z" /></svg>
@@ -142,7 +143,7 @@ const watchTrigger: Record<string, string> = props.watchDialogId ? { 'data-video
   </section>
 )}
 
-{showWatch && !visualEditing && !props.watchDialogId && <WistiaTrigger />}
+{showWatch && !props.watchDialogId && <WistiaTrigger />}
 
 <script>
   const saveData = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;

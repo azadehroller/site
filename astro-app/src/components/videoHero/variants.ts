@@ -23,6 +23,8 @@ export interface VideoHeroProps {
   watchKind?: 'primary' | 'tertiary';
   /** Set in code: id of a <dialog> the watch button opens instead of the Wistia popover. */
   watchDialogId?: string;
+  /** Set in code: no pause button on the background loop (customer stories). */
+  hidePauseButton?: boolean;
   documentId?: string;
   documentType?: string;
 }
