@@ -6,9 +6,9 @@
 - **Status:** Planned. The Legals section (`legalPage`) is built in the Studio code since 2026-12-25; no pages built.
 - **Rules applied:** like-for-like (same sections, order, copy, visuals and behaviour as live). Nothing is retired. No trailing slash. All live slugs kept. /fr and /de not worked on. Partner directory (/partners, /integrations) was out of scope; since 2026-12-25 it is confirmed that both stay on PartnerPage (`partner-pages.md`). Blog ignored for now. Old legacy blocks are not used. Numbers are text fields. Drafts only when building; nothing published or committed without your go-ahead. Header theme comes from the per-page Header Theme field, never hard-coded.
 
-**Summary.** 85 single-segment URLs: 60 to build, 3 partly done, 1 done, 18 redirect or 404, 2 out of scope, 1 blog (deferred). They need 9 new blocks (plus 1 optional), 17 extensions, and route support for `page`, `reportPage`, `eventPage` and `landingPage`. Build the solutions batches S0 to S2 first: several extensions sit on the same blocks.
+**Summary.** 85 single-segment URLs: 21 to build, 43 done, 18 redirects, 2 out of scope, 1 blog (deferred). They need 9 new blocks (plus 1 optional), 17 extensions, and route support for `page`, `reportPage`, `eventPage` and `landingPage`. Build the solutions batches S0 to S2 first: several extensions sit on the same blocks.
 
-Section documents: [company](company-pages.md), [reports](report-pages.md), [legals](legal-pages.md), [general](general-pages.md), [product](product-pages.md), [partners](partner-pages.md), [webinars](webinar-pages.md), [events](event-pages.md), [landing](landing-pages.md), [others](others.md).
+Section documents: [company](company-pages.md), [reports](report-pages.md), [legals](legal-pages.md), [general](general-pages.md), [product](product-pages.md), [partners](partner-pages.md), [webinars](webinar-pages.md), [events](event-pages.md), [landing](landing-pages.md), [competitors](competitor.md), [others](others.md).
 
 ## 1. Status
 
@@ -16,12 +16,12 @@ The groups used in the tables and batches: A company, service, conversion and to
 
 | Status | URLs | Meaning |
 |---|---|---|
-| Done | 1 | `/features` (published; SEO copy still open) |
-| Partly done | 3 | `/`, `/get-started`, `/industries` |
+| Done | 4 | `/`, `/get-started`, `/industries`, `/features` (published; SEO copy still open on features) |
 | Done | 12 | Legal pages built 2026-12-25 |
 | Done | 20 | Report pages built 2026-12-25 |
-| To build | 28 | Groups A to E, without the 12 legal and 20 report pages |
-| Redirect or 404 | 18 | 17 redirects, 1 404 |
+| Done | 7 | 5 webinar pages, `/partner-program`, `/product-launch` |
+| To build | 21 | 11 general, 4 landing, 4 event pages, `/about-us`, `/security` |
+| Redirect | 18 | Not built; listed in `others.md` |
 | Out of scope | 2 | `/partners`, `/integrations` |
 | Blog deferred | 1 | `/blog` |
 | **Total** | **85** | All single-segment rows of `crawl-inventory.csv`, `/` included |
@@ -41,7 +41,7 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 
 | URL | Crawl ID | Status | Group | Batch | Section |
 |---|---|---|---|---|---|
-| `/` | URL-0001 | Partly done | - | CO-00 | Already placed |
+| `/` | URL-0001 | Done | - | CO-00 | Already placed |
 | `/2023-rollup` | URL-0002 | To build | D | CO-22 | Landing Pages |
 | `/2024-rollup` | URL-0003 | To build | D | CO-22 | Landing Pages |
 | `/2025-benchmark-report` | URL-0004 | Built 2026-12-25 | C | CO-11 | Reports |
@@ -75,7 +75,7 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/expanding-your-business-playbook` | URL-0995 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/features` | URL-0996 | Done | - | - | Already placed |
 | `/from-airport-bowl-to-mega-city-webinar` | URL-1033 | Built 2026-12-25 | E | CO-18 | Webinars |
-| `/get-started` | URL-1034 | Partly done | - | CO-00 | Already placed |
+| `/get-started` | URL-1034 | Done | - | CO-00 | Already placed |
 | `/get-started-2023` | URL-1035 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/get-started-ab` | URL-1036 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/guest-experience` | URL-1037 | To build | A | CO-14 | General Pages |
@@ -86,7 +86,7 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/iaapa-europe-2026` | URL-1042 | To build | E | CO-20 | Events |
 | `/iaapa-expo-orlando-2026` | URL-1043 | To build | E | CO-20 | Events |
 | `/iaapaexpo2025` | URL-1044 | To build | E | CO-20 | Events |
-| `/industries` | URL-1045 | Partly done | - | CO-00 | Already placed |
+| `/industries` | URL-1045 | Done | - | CO-00 | Already placed |
 | `/instant-cashout-terms-of-service` | URL-1079 | To build | B | CO-05 | Legals |
 | `/integration-partners` | URL-1080 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/integrations` | URL-1081 | Out of scope | - | - | Partners |
@@ -282,8 +282,8 @@ Run solutions S0, S1, S2 (`solutions-pages.md` section 10a) before CO-07 and lat
 | CO-20 | E | 4 event pages | site-editor | code-reviewer |
 | CO-21 | D | CN-07, CX-09 (wide), CX-15, CX-17 | design-engineer | CR |
 | CO-22 | D | 3 year-in-review pages | site-editor | code-reviewer |
-| CO-23 | - | Redirect table | ia-architect | you |
-| CO-24 | - | Add redirects | design-engineer | CR |
+| CO-23 | - | Redirect table: done 2026-12-25, in `others.md` | ia-architect | you |
+| CO-24 | - | Add redirects: in `astro-app/vercel.json` since 2026-12-25; test after the next deploy | design-engineer | CR |
 
 ## 8. Assignments
 

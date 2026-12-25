@@ -7,6 +7,191 @@
       "source": "/admin",
       "destination": "https://roller-software.sanity.studio",
       "statusCode": 302
+    },
+    {
+      "source": "/circustrix{/}?",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/contact-us{/}?",
+      "destination": "https://mysupport.roller.software/",
+      "statusCode": 301
+    },
+    {
+      "source": "/customer-stories{/}?",
+      "destination": "/blog/topic/customer-stories",
+      "statusCode": 301
+    },
+    {
+      "source": "/features/discount-codes{/}?",
+      "destination": "/features/pricing-strategy",
+      "statusCode": 301
+    },
+    {
+      "source": "/features/guest-experience-score{/}?",
+      "destination": "/features/guest-feedback-software",
+      "statusCode": 301
+    },
+    {
+      "source": "/features/hq-add-on{/}?",
+      "destination": "/features/multi-venue-management",
+      "statusCode": 301
+    },
+    {
+      "source": "/features/pos-system{/}?",
+      "destination": "/features/pos",
+      "statusCode": 301
+    },
+    {
+      "source": "/feautures/hq-add-on{/}?",
+      "destination": "/features/multi-venue-management",
+      "statusCode": 301
+    },
+    {
+      "source": "/get-started-2023{/}?",
+      "destination": "/get-started",
+      "statusCode": 301
+    },
+    {
+      "source": "/get-started-ab{/}?",
+      "destination": "/get-started",
+      "statusCode": 301
+    },
+    {
+      "source": "/gx-score{/}?",
+      "destination": "/features/guest-feedback-software",
+      "statusCode": 301
+    },
+    {
+      "source": "/hq-accounts{/}?",
+      "destination": "/features/multi-venue-management",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/amusement-parks-software{/}?",
+      "destination": "/industries/amusement-and-theme-parks-software",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/mini-golf%20{/}?",
+      "destination": "/industries/mini-golf",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/playcenter-software{/}?",
+      "destination": "/industries/playground-software",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/trampoline-parks{/}?",
+      "destination": "/industries/trampoline-parks-software",
+      "statusCode": 301
+    },
+    {
+      "source": "/industries/wake-parks-management-software{/}?",
+      "destination": "/industries/wake-and-aqua-parks-management-software",
+      "statusCode": 301
+    },
+    {
+      "source": "/integration-partners{/}?",
+      "destination": "https://www.roller.software/partners",
+      "statusCode": 301
+    },
+    {
+      "source": "/old/products/pos{/}?",
+      "destination": "/features/pos",
+      "statusCode": 301
+    },
+    {
+      "source": "/online-ticketing-and-bookings{/}?",
+      "destination": "/features/online-ticket-system",
+      "statusCode": 301
+    },
+    {
+      "source": "/partners/redeam{/}?",
+      "destination": "/features/channel-management",
+      "statusCode": 301
+    },
+    {
+      "source": "/paymenttos{/}?",
+      "destination": "/rpp-terms",
+      "statusCode": 301
+    },
+    {
+      "source": "/pro-service-request{/}?",
+      "destination": "/professional-services",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/blog/boost-your-brand-with-template-studio{/}?",
+      "destination": "/blog/boost-your-brand-with-template-studio",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/blog/july-2022-product-updates{/}?",
+      "destination": "/blog/july-2022-product-updates",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/crm{/}?",
+      "destination": "/features/crm-experience",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/giftcard{/}?",
+      "destination": "/features/giftcard",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/pos{/}?",
+      "destination": "/features/pos",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/ticketing{/}?",
+      "destination": "/features/online-ticket-system",
+      "statusCode": 301
+    },
+    {
+      "source": "/products/waivers{/}?",
+      "destination": "/features/digital-waiver-software",
+      "statusCode": 301
+    },
+    {
+      "source": "/request-a-demo{/}?",
+      "destination": "/get-started",
+      "statusCode": 301
+    },
+    {
+      "source": "/request-a-demo-roller{/}?",
+      "destination": "/get-started",
+      "statusCode": 301
+    },
+    {
+      "source": "/reseller-terms-and-conditions{/}?",
+      "destination": "/roller-reseller-terms-of-use",
+      "statusCode": 301
+    },
+    {
+      "source": "/roller-payments{/}?",
+      "destination": "/features/payment-processing-software",
+      "statusCode": 301
+    },
+    {
+      "source": "/sub-processors{/}?",
+      "destination": "https://trust.roller.software/subprocessors",
+      "statusCode": 301
+    },
+    {
+      "source": "/terms-of-service{/}?",
+      "destination": "/master-terms",
+      "statusCode": 301
+    },
+    {
+      "source": "/visitation-management-platform{/}?",
+      "destination": "/",
+      "statusCode": 301
     }
   ],
   "headers": [

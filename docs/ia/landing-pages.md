@@ -1,6 +1,6 @@
 # Landing pages
 
-The four pages in the **Landing Pages** section in Sanity (`landingPage`). This section already shows on the site. All four pages are still to build.
+The eight pages in the **Landing Pages** section in Sanity (`landingPage`). This section already shows on the site. All eight pages are still to build.
 
 | Page | Crawl ID | What it is | In Sanity today | Batch |
 |---|---|---|---|---|
@@ -8,6 +8,10 @@ The four pages in the **Landing Pages** section in Sanity (`landingPage`). This 
 | [/2024-rollup](https://www.roller.software/2024-rollup) | URL-0003 | 2024 year in review | Empty document | CO-22 |
 | [/2025-roll-up-year-in-review](https://www.roller.software/2025-roll-up-year-in-review) | URL-0007 | 2025 year in review | Empty document | CO-22 |
 | [/loyalty-matters](https://www.roller.software/loyalty-matters) | URL-1138 | Book a loyalty demo; hidden from search engines | None | CO-12b |
+| [/professional-services/implementation](https://www.roller.software/professional-services/implementation) | URL-1239 | Implementation services | None | Not set |
+| [/professional-services/training-and-technical](https://www.roller.software/professional-services/training-and-technical) | URL-1240 | Training and technical services | None | Not set |
+| [/products/rfid](https://www.roller.software/products/rfid) | URL-1235 | RFID wristbands, lanyards and passes | None | Not set |
+| [/resources/featured](https://www.roller.software/resources/featured) | URL-1244 | Top resources from 2025 | None | Not set |
 
 ## Sections on each page
 
@@ -17,6 +21,10 @@ The four pages in the **Landing Pages** section in Sanity (`landingPage`). This 
 | 2024 | Hero image with confetti; thank-you video; 16 monthly features; numbers (image); team milestones; 4 stats and 5 quotes; awards; BigQuery partnership; benchmark promo; 10 event photos |
 | 2025 | H1; 18 monthly features; 7 stat cards (images); team milestones with 3 image cards; 4 stats; 5 quotes; awards; ROLLER iQ; 2026 benchmark promo; events with 9 photos |
 | Loyalty | H1 and text with a Calendly booking calendar; "Trusted by" with quote and logos; 4 stats; 5 quotes; FAQ (4); closing call to action |
+| Implementation | Hero with button; packages (Standard, Premium, Enterprise, full account builds, onsite training); "Why ROLLER Professional Services?" |
+| Training and technical | Hero with button; 6 services; "Why ROLLER Professional Services?"; "Need something else?" |
+| RFID | Hero; customer logos; 3 feature rows; Intelliplay row; FAQ |
+| Featured resources | Hero; resources with filter buttons; "Looking for even more ways..."; customer story slider; closing section with form |
 
 ## Live sections and blocks
 
@@ -82,6 +90,7 @@ Live has 29 row sections; spacers/dividers omitted. Rows 17-18, 20-21, 26-27 are
 
 ## What has to be built first
 
+- **Two-part addresses:** the site only serves Landing Pages at one-part addresses, so `/professional-services/...`, `/products/rfid` and `/resources/featured` need route support.
 - **Year in review:** `monthlyFeaturesBlock` (CN-07), `photoStripBlock` (CN-08), image-only bands (CX-04), wide image cards (CX-09), stats with a brand name and link (CX-15), and optional confetti (CX-17).
 - **Loyalty:** a calendar-only version of the booking block (CX-13) and a setting to hide the header menu (CX-16).
 - More blocks allowed in Landing Pages, such as stats, quotes and "Trusted by".
