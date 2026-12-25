@@ -210,4 +210,8 @@ const button = showForm ? null : resolveBlockLink(props.button);
   @media (min-width: 768px) {
     .story-closing__form :global(form input[type='submit']) { margin-block-start: var(--spacing-8); }
   }
+
+  .story-closing__form :global(.submitted-message) {
+    color: var(--neutral-white);
+  }
 </style>
