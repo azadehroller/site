@@ -29,7 +29,7 @@
 import { PortableText } from 'astro-portabletext';
 import type { PortableTextBlock } from '@portabletext/types';
 import { cleanStega } from '@utils/stega';
-import { createDataSanityAttrs, isVisualEditingEnabled, type SanityEditInfo } from '@utils/visualEditing';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
 import WistiaTrigger from '@components/ui/WistiaTrigger.astro';
 import PortableTextLink from '@components/ui/PortableTextLink.astro';
 import Button from '@components/foundation/Button.astro';
@@ -181,7 +181,6 @@ const imageAttrs = hasImage
     }
   : null;
 
-const visualEditing = isVisualEditingEnabled();
 const hasVideoButton = visibleButtons.some(
   (btn) => resolveStandaloneOneColumnButtonAction(cleanStega(btn.action)) === 'wistia' && cleanStega(btn.wistiaId),
 );
@@ -294,7 +293,7 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--besid
                 noFollow={videoId ? false : (btn.link?.noFollow ?? false)}
                 editAttrs={createDataSanityAttrs(btnEdit)}
                 /* In visual editing the button stays a plain click-to-edit target (no video). */
-                extraAttrs={videoId && !visualEditing ? { 'data-video': videoId, 'aria-haspopup': 'dialog' } : undefined}
+                extraAttrs={videoId ? { 'data-video': videoId, 'aria-haspopup': 'dialog' } : undefined}
                 {...appearance}
               />
             );
@@ -319,7 +318,7 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--besid
   </section>
 )}
 
-{hasVideoButton && !visualEditing && <WistiaTrigger />}
+{hasVideoButton && <WistiaTrigger />}
 
 <style>
   /* ─── Section root (same padding steps as the two-column block) ───────────

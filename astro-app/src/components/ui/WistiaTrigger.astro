@@ -3,66 +3,72 @@
  * Click handler for every `[data-video="<wistiaId>"]` element on the page.
  * Loads Wistia on the first click and opens the video in a popover. Used by
  * MediaVideo (play overlay) and by buttons that play a video. Safe to render
- * more than once per page: each trigger is bound once.
+ * more than once per page: the listener is added once.
+ *
+ * Wistia only opens a popover for an embed that exists in the page, so the
+ * first click adds a hidden one for that video.
  */
 ---
 
 <script is:inline>
   (function () {
-    var triggers = document.querySelectorAll('[data-video]');
+    if (window._mvBound) return;
+    window._mvBound = true;
 
-    window._mv = window._mv || { loaded: false, loading: new Set(), handles: new Map() };
+    // Keyed by video id: { embed, video }. A page change removes the embed.
+    var players = new Map();
 
     function loadWistiaScript() {
-      if (window._mv.loaded) return Promise.resolve();
-      return new Promise(function (resolve) {
-        var s = document.createElement('script');
-        s.async = true;
-        s.src = 'https://fast.wistia.com/assets/external/E-v1.js';
-        s.onload = function () { window._mv.loaded = true; resolve(); };
-        s.onerror = function () { console.error('Wistia script failed to load'); };
-        document.body.appendChild(s);
-      });
+      if (document.querySelector('script[src*="fast.wistia.com/assets/external/E-v1.js"]')) return;
+      var script = document.createElement('script');
+      script.async = true;
+      script.src = 'https://fast.wistia.com/assets/external/E-v1.js';
+      script.onerror = function () { console.error('Wistia script failed to load'); script.remove(); };
+      document.head.appendChild(script);
     }
 
-    triggers.forEach(function (element) {
-      // Several components on one page each emit this script: bind each trigger once.
-      if (element.dataset.mvBound) return;
-      element.dataset.mvBound = 'true';
-      element.addEventListener('click', async function (e) {
-        var videoElement = e.target.closest('[data-video]');
-        if (!videoElement) return;
-
-        var videoId = videoElement.getAttribute('data-video');
-
-        if (window._mv.handles.has(videoId)) {
-          var cached = window._mv.handles.get(videoId);
-          cached.popover.show();
-          cached.play();
-          return;
+    function open(videoId) {
+      var player = players.get(videoId);
+      if (player && player.embed.isConnected) {
+        // Still loading: it opens itself when ready.
+        if (player.video) {
+          player.video.popover.show();
+          player.video.play();
         }
+        return;
+      }
 
-        if (window._mv.loading.has(videoId)) return;
-        window._mv.loading.add(videoId);
-        await loadWistiaScript();
+      var holder = document.createElement('div');
+      holder.style.cssText = 'position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%)';
+      holder.setAttribute('aria-hidden', 'true');
+      holder.inert = true;
+      var embed = document.createElement('span');
+      embed.className = 'wistia_embed wistia_async_' + videoId + ' popover=true popoverContent=link';
+      embed.textContent = 'Video';
+      holder.appendChild(embed);
+      document.body.appendChild(holder);
 
-        var jsonp = document.createElement('script');
-        jsonp.async = true;
-        jsonp.src = 'https://fast.wistia.com/embed/medias/' + videoId + '.jsonp';
-        jsonp.onerror = function () { console.error('Wistia media failed to load', videoId); };
-        document.body.appendChild(jsonp);
+      var entry = { embed: embed, video: null };
+      players.set(videoId, entry);
 
-        window._wq = window._wq || [];
-        window._wq.push({
-          id: videoId,
-          options: { popover: true, playerColor: '011840' },
-          onReady: function (video) {
-            window._mv.handles.set(videoId, video);
-            video.popover.show();
-            video.play();
-          }
-        });
+      window._wq = window._wq || [];
+      window._wq.push({
+        id: videoId,
+        options: { playerColor: '011840' },
+        onReady: function (video) {
+          if (entry.video || !embed.isConnected || !video.popover) return;
+          entry.video = video;
+          video.popover.show();
+          video.play();
+        }
       });
+      loadWistiaScript();
+    }
+
+    // Delegated once per full page load, so it survives view transitions.
+    document.addEventListener('click', function (event) {
+      var trigger = event.target instanceof Element ? event.target.closest('[data-video]') : null;
+      if (trigger) open(trigger.getAttribute('data-video'));
     });
   })();
 </script>

@@ -8,7 +8,7 @@ import { PortableText } from 'astro-portabletext';
 import { urlFor } from '@utils/image';
 import { cleanStega } from '@utils/stega';
 import { safeHref, WEB_LINK_PROTOCOLS } from '@utils/safeHref';
-import { createDataSanityAttrs, isVisualEditingEnabled, type SanityEditInfo } from '@utils/visualEditing';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
 import MediaVideo from '@components/ui/MediaVideo.astro';
 import WistiaTrigger from '@components/ui/WistiaTrigger.astro';
 import Button from '@components/foundation/Button.astro';
@@ -216,7 +216,6 @@ const statSuffix = stat?.suffix?.trim() ? stat.suffix : '';
 const showContentStat = hasStat && statPlacement === 'content';
 const showMediaStat = hasStat && statPlacement === 'mediaOverlay';
 const visibleButtons = (buttons || []).filter((btn) => btn?.label);
-const visualEditing = isVisualEditingEnabled();
 const showImageButton = mediaType === 'image' && Boolean(imageSrc) && Boolean(imageButton?.label);
 const hasVideoButton = visibleButtons.some(
   (btn) => resolveStandaloneTwoColumnButtonAction(cleanStega(btn.action)) === 'wistia' && cleanStega(btn.wistiaId),
@@ -446,7 +445,7 @@ const sectionClass = [
                 noFollow={videoId ? false : (btn.link?.noFollow ?? false)}
                 editAttrs={createDataSanityAttrs(btnEdit)}
                 /* In visual editing the button stays a plain click-to-edit target (no video). */
-                extraAttrs={videoId && !visualEditing ? { 'data-video': videoId, 'aria-haspopup': 'dialog' } : undefined}
+                extraAttrs={videoId ? { 'data-video': videoId, 'aria-haspopup': 'dialog' } : undefined}
                 {...appearance}
               />
             );
@@ -576,7 +575,7 @@ const sectionClass = [
   )}
 </section>
 
-{hasVideoButton && !visualEditing && <WistiaTrigger />}
+{hasVideoButton && <WistiaTrigger />}
 
 <style>
   /* ─── Section root ──────────────────────────────────────────────────────────

@@ -13,7 +13,7 @@ import { PortableText } from 'astro-portabletext';
 import PortableTextLink from '@components/ui/PortableTextLink.astro';
 import { stableId } from '@utils/stableId';
 import { cleanStega } from '@utils/stega';
-import { createBlockEditInfo, createDataSanityAttrs, isVisualEditingEnabled } from '@utils/visualEditing';
+import { createBlockEditInfo, createDataSanityAttrs } from '@utils/visualEditing';
 import { buildResponsiveImage } from './standaloneTwoColumn/image';
 import type { StandaloneTwoColumnImage } from './standaloneTwoColumn/variants';
 import FormButton from './webinar/FormButton.astro';
@@ -155,7 +155,7 @@ const maxImageWidth = typeof imageWidth === 'number' && imageWidth > 0 ? imageWi
         <div
           class:list={[
             `wistia_embed wistia_async_${wistiaId}`,
-            videoMode === 'popover' && !isVisualEditingEnabled() && 'popover=true',
+            videoMode === 'popover' && 'popover=true',
             'seo=true videoFoam=true',
           ]}
         >

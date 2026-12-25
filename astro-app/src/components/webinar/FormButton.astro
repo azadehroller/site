@@ -6,7 +6,7 @@
 import Button from '@components/foundation/Button.astro';
 import { sitePath, toSiteRelativeHref } from '@utils/host';
 import { cleanStega } from '@utils/stega';
-import { createDataSanityAttrs, isVisualEditingEnabled, type SanityEditInfo } from '@utils/visualEditing';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
 import FormDialog from './FormDialog.astro';
 import {
   FORM_BUTTON_ACTIONS,
@@ -34,8 +34,6 @@ const portalId = cleanStega(button?.form?.portalId);
 const formId = cleanStega(button?.form?.formId);
 const opensForm = action === 'form' && Boolean(portalId && formId);
 const href = action === 'link' ? toSiteRelativeHref(cleanStega(button?.href)) : undefined;
-// In visual editing the button stays a plain click-to-edit target.
-const isInteractive = opensForm && !isVisualEditingEnabled();
 ---
 
 {label && (
@@ -45,11 +43,11 @@ const isInteractive = opensForm && !isVisualEditingEnabled();
     tone={tone}
     stretch
     editAttrs={createDataSanityAttrs(editInfo)}
-    extraAttrs={isInteractive ? { 'data-form-dialog': dialogId, 'aria-haspopup': 'dialog' } : undefined}
+    extraAttrs={opensForm ? { 'data-form-dialog': dialogId, 'aria-haspopup': 'dialog' } : undefined}
   />
 )}
 
-{label && isInteractive && (
+{label && opensForm && (
   <FormDialog
     id={dialogId}
     label={label}
