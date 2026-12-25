@@ -29,7 +29,7 @@ npm run typecheck    # tsc --noEmit
 
 ```
 src/
-├── pages/         routes; api/ holds the endpoints, _debug/ is blocked outside dev
+├── pages/         routes; api/ holds the endpoints; _debug/ is not routed
 ├── templates/     page bodies shared by or too large for their routes
 ├── layouts/       Layout.astro: head, header, footer, SEO
 ├── components/    *Block.astro page sections, each with a helper folder

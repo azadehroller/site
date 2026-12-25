@@ -17,7 +17,7 @@ npm run typecheck --workspace=astro-app   # tsc --noEmit
 npm run storybook --workspace=astro-app   # Astrobook at /storybook (dev only)
 ```
 
-There is no test suite, and the build does not type-check (`checker.typescript: false`).
+There is no test suite, and the build does not type-check (`checker.typescript: false`). `check` already reports errors on `main`, so compare the count before and after a change.
 
 ## Frontend (`astro-app/src`)
 
