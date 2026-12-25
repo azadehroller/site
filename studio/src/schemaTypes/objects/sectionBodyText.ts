@@ -1,7 +1,7 @@
 import {defineArrayMember, defineField} from 'sanity'
 
 /**
- * Constrained portable text for new section blocks (storyArticleBlock, featureIntroduction, launchCard).
+ * Constrained portable text for new section blocks (storyArticleBlock).
  * Paragraphs and H3 only, bullet and numbered lists, strong/emphasis and links. No styling options.
  * Not a registered schema type: spread into a field's `of`, like `seoFields`.
  */

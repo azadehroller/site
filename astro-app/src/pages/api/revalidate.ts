@@ -136,13 +136,13 @@ function getUrlsForDocument(doc: any): string[] {
       break;
 
     case 'productLandingPage':
-      urls.push(`${baseUrl}/product`);
+      urls.push(`${baseUrl}/product-launch`);
       break;
 
     case 'productPage':
       if (doc.slug?.current) {
-        urls.push(`${baseUrl}/product/${doc.slug.current}`);
-        urls.push(`${baseUrl}/product`);
+        urls.push(`${baseUrl}/product-launch/${doc.slug.current}`);
+        urls.push(`${baseUrl}/product-launch`);
       }
       break;
       

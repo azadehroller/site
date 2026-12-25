@@ -1,0 +1,215 @@
+---
+/**
+ * Launch Releases
+ * The product launch index: one card per launch, newest first, with a tall
+ * picture on the left (on top below 992px), a short text, the main features
+ * with an icon, and a button to the launch page.
+ *
+ * Only for /product-launch and /product-launch/<date>.
+ */
+import { PortableText } from 'astro-portabletext';
+import Button from '@components/foundation/Button.astro';
+import { resolveBlockLink } from '@components/foundation/blockLink';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import { stableId } from '@utils/stableId';
+import { cleanStega } from '@utils/stega';
+import { createBlockEditInfo, createDataSanityAttrs } from '@utils/visualEditing';
+import { buildResponsiveImage, hotspotObjectPosition } from './standaloneTwoColumn/image';
+import type { LaunchReleasesProps } from './launch/variants';
+import './launch/launch.css';
+
+export type Props = LaunchReleasesProps;
+
+const { _key, releases, documentId, documentType } = Astro.props;
+
+const has = (value: string | undefined) => Boolean(cleanStega(value).trim());
+const cards = (releases ?? []).filter((release) => has(release.title));
+
+const sectionKey = cleanStega(_key);
+const edit = (field?: string) =>
+  createDataSanityAttrs(
+    documentId && documentType && sectionKey
+      ? createBlockEditInfo(documentId, documentType, sectionKey, field)
+      : null,
+  );
+---
+
+{cards.length > 0 && (
+  <div class="launch-releases launch-container" {...edit()}>
+    {cards.map((release, index) => {
+      const field = `releases[_key=="${cleanStega(release._key)}"]`;
+      const headingId = stableId('launch-release', sectionKey, release._key ?? index);
+      const link = resolveBlockLink(release.link);
+      const wide = buildResponsiveImage(release.image ?? undefined, [304, 608, 912]);
+      const phone = buildResponsiveImage(release.phoneImage ?? undefined, [400, 703, 1024, 1406]);
+      const position = hotspotObjectPosition(release.image ?? undefined);
+      const body = Array.isArray(release.body) ? release.body : [];
+      const features = (release.features ?? []).filter((item) => has(item.title));
+      const loading = index === 0 ? 'eager' : 'lazy';
+      return (
+        <article class="release" aria-labelledby={headingId} {...edit(field)}>
+          {wide && (
+            <picture class="picture">
+              {phone && (
+                <source
+                  media="(max-width: 991.98px)"
+                  srcset={phone.srcset ?? phone.src}
+                  sizes="calc(100vw - 64px)"
+                  width={phone.width}
+                  height={phone.height}
+                />
+              )}
+              <img
+                src={wide.src}
+                srcset={wide.srcset}
+                sizes={wide.srcset ? '304px' : undefined}
+                width={wide.width}
+                height={wide.height}
+                alt={cleanStega(release.image?.alt)}
+                loading={loading}
+                decoding="async"
+                style={position ? `object-position: ${position}` : undefined}
+              />
+            </picture>
+          )}
+          <div class="content">
+            <div class="intro">
+              {has(release.eyebrow) && <p class="eyebrow">{release.eyebrow}</p>}
+              <h2 id={headingId} class="title">{release.title}</h2>
+              {body.length > 0 && (
+                <div class="text launch-text">
+                  <PortableText value={body} components={{ mark: { link: PortableTextLink } }} onMissingComponent={false} />
+                </div>
+              )}
+            </div>
+            {features.length > 0 && (
+              <ul class="features" role="list">
+                {features.map((item) => (
+                  <li class="feature">
+                    {item.icon?.asset?.url && (
+                      <img src={item.icon.asset.url} alt="" width="24" height="24" loading={loading} decoding="async" />
+                    )}
+                    <p><strong>{item.title}</strong>{has(item.text) && <>{' — '}{item.text}</>}</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {link && (
+              <div class="action">
+                <Button {...link} tone="blue" icon="trailing" />
+              </div>
+            )}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+)}
+
+<style>
+  .launch-releases {
+    padding-block: var(--spacing-16);
+    color: var(--blue-10);
+  }
+
+  .release {
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    background-color: var(--neutral-white);
+    box-shadow: var(--shadown-ondark-blue-40);
+  }
+
+  .release + .release { margin-block-start: var(--spacing-16); }
+  .release:first-child + .release { margin-block-start: var(--spacing-12); }
+
+  .picture { display: block; flex: none; }
+
+  .picture img {
+    display: block;
+    inline-size: 100%;
+    block-size: 300px;
+    object-fit: cover;
+  }
+
+  .content {
+    display: grid;
+    flex: 1;
+    align-content: center;
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale));
+    min-inline-size: 0;
+    padding: var(--spacing-8);
+  }
+
+  .intro { display: grid; gap: var(--spacing-3); }
+
+  .eyebrow,
+  .title,
+  .feature p {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  .eyebrow {
+    color: var(--blue-50);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  .title {
+    font-size: calc(var(--font-size-32) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+  }
+
+  .features {
+    display: grid;
+    gap: var(--spacing-2);
+    margin: 0;
+    padding: 0;
+    padding-inline-start: var(--spacing-2);
+    list-style: none;
+  }
+
+  .feature { display: flex; gap: var(--spacing-2); }
+  .feature img { flex: none; }
+
+  .feature p {
+    color: var(--blue-50);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+  }
+
+  .feature strong { font-weight: inherit; }
+
+  .action :global(.btn) {
+    inline-size: 100%;
+    padding-inline: var(--spacing-3);
+  }
+
+  @media (min-width: 768px) {
+    .launch-releases { padding-block: var(--spacing-20); }
+    .release + .release { margin-block-start: var(--spacing-20); }
+    .release:first-child + .release { margin-block-start: var(--spacing-16); }
+    .eyebrow { font-size: var(--font-size-18); }
+  }
+
+  @media (min-width: 992px) {
+    .release { flex-direction: row; }
+
+    /* The card is as tall as the picture or the text, whichever is taller. */
+    .picture { inline-size: 304px; }
+    .picture img { block-size: 100%; }
+
+    .launch-text.text { font-size: var(--font-size-18); }
+    .action :global(.btn) {
+      inline-size: auto;
+      padding-inline: var(--spacing-6) var(--spacing-4);
+    }
+  }
+</style>

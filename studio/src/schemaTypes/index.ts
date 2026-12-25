@@ -121,8 +121,11 @@ import storyGalleryBlock from './objects/storyGalleryBlock'
 import storyArticleBlock from './objects/storyArticleBlock'
 import storySupportBlock from './objects/storySupportBlock'
 import storyClosingBlock from './objects/storyClosingBlock'
-import featureIntroduction from './objects/featureIntroduction'
-import launchCard from './objects/launchCard'
+import launchHeroBlock from './objects/launchHeroBlock'
+import launchFeatureBlock from './objects/launchFeatureBlock'
+import launchReleasesBlock from './objects/launchReleasesBlock'
+import launchUpdatesBlock from './objects/launchUpdatesBlock'
+import launchReportsBlock from './objects/launchReportsBlock'
 import eventProgramme from './objects/eventProgramme'
 import speakerList from './objects/speakerList'
 import videoHero from './objects/videoHero'
@@ -316,9 +319,12 @@ export const schemaTypes = withCustomerCountCheck([
   storyArticleBlock,
   storySupportBlock,
   storyClosingBlock,
-  // Product launch blocks (BLK-24)
-  featureIntroduction,
-  launchCard,
+  // Product launch pages only: do not offer these on other documents
+  launchHeroBlock,
+  launchFeatureBlock,
+  launchReleasesBlock,
+  launchUpdatesBlock,
+  launchReportsBlock,
   // Event blocks (BLK-25)
   eventProgramme,
   speakerList,

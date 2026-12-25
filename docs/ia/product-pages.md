@@ -1,40 +1,51 @@
-# Product pages
+# Product launch pages
 
-Every live page with `/product-launch` in its URL goes to the **Product** section in Sanity (your decision, 2026-12-25). There are four. None exists in Sanity yet.
+All four product launch pages are built (2026-12-25). They are in the **Product Launch** section in Sanity: the index first, then one document per launch.
 
-| Page | Crawl ID | What it is | Sanity type |
-|---|---|---|---|
-| [/product-launch](https://www.roller.software/product-launch) | URL-1226 | Index of launches | `productLandingPage` |
-| [/product-launch/november-2026](https://www.roller.software/product-launch/november-2026) | URL-1229 | "Put automation to work" | `productPage` |
-| [/product-launch/may-2026](https://www.roller.software/product-launch/may-2026) | URL-1227 | May 2026 launch | `productPage` |
-| [/product-launch/november-2025](https://www.roller.software/product-launch/november-2025) | URL-1228 | November 2025 launch | `productPage` |
+| Page | Crawl ID | What it is | Sanity type | Status |
+|---|---|---|---|---|
+| [/product-launch](https://www.roller.software/product-launch) | URL-1226 | Index of launches | `productLandingPage` | Built |
+| [/product-launch/november-2026](https://www.roller.software/product-launch/november-2026) | URL-1229 | "Put automation to work" | `productPage` | Built |
+| [/product-launch/may-2026](https://www.roller.software/product-launch/may-2026) | URL-1227 | "Intelligence in action" | `productPage` | Built |
+| [/product-launch/november-2025](https://www.roller.software/product-launch/november-2025) | URL-1228 | "Intelligence becomes part of your everyday" | `productPage` | Built |
 
 `/blog/product-launch-november-2025` is a blog post, so it stays in Blog Posts.
 
 ## Sections on each page
 
-From the crawl.
-
-| Page | Sections, in live order |
+| Page | Sections, in order |
 |---|---|
-| Index | Hero (H1 "Product Launch"), then one card per launch: November 2026, May 2026, November 2025 |
-| November 2026 | Hero with video; Guest Agent; Loyalty; Workflows; Channel Management with Reseller Portal (each with an image); "And there's more to explore"; reports banner; closing call to action |
-| May 2026 | Hero with video; Guest Experience Agent; ROLLER iQ; Loyalty; Capital (each with a video); "And there's so much more to explore!"; reports banner; closing call to action |
-| November 2025 | Hero with video; ROLLER iQ with icon cards; Price Rules; Channel Management (each with a video); "And there's more to explore" with link cards; reports banner; closing call to action |
+| Index | Launch Hero; Launch Releases (November 2026, May 2026, November 2025) |
+| November 2026 | Launch Hero with video, wide text; Launch Feature x4 with images (Guest Agent, Loyalty and Memberships, Workflows, Channel Management); Launch Updates, rows; Launch Reports with a picture band; CTA Band, bright blue |
+| May 2026 | Launch Hero with video; Launch Feature x4 with videos (Guest Experience Agent, ROLLER iQ, Loyalty, Capital); Launch Updates, rows; Launch Reports; CTA Band, bright blue |
+| November 2025 | Launch Hero with video; Launch Feature x3 with videos (ROLLER iQ with three highlights, Price Rules, Channel Management); Launch Updates, columns; Launch Reports; CTA Band, soft blue |
 
-## Index: live sections and blocks
+## Blocks
 
-R = reuse, X = extend, N = new block. The header is light.
+The Launch blocks are only offered on these two document types.
 
-| # | Live section | Component | Verdict | Bg |
-|---|---|---|---|---|
-| 1 | Hero: H1 "Product Launch", text | one-column | R | aurora gradient |
-| 2-4 | Releases Nov 2026, May 2026, Nov 2025: desktop and mobile image, H2, text, icon list, "Explore ... Launch" | releaseBlock, or two-column | N (CN-05) or X (CX-07) | aurora |
+| Block | Used for | Options |
+|---|---|---|
+| Launch Hero (`launchHeroBlock`) | H1, two large light lines, text, video, moving blue background | Text under the title or wide |
+| Launch Feature (`launchFeatureBlock`) | One feature: eyebrow, title with a tag, text, buttons, video or image, highlights | Blue or gradient eyebrow, text size, own line breaks on phones |
+| Launch Releases (`launchReleasesBlock`) | One card per launch on the index (CN-05, D-07) | None |
+| Launch Updates (`launchUpdatesBlock`) | "And there's more to explore": groups of links | Rows that open and close, or columns |
+| Launch Reports (`launchReportsBlock`) | Dark blue section with the research reports | Picture band, space above |
+| CTA Band (`ctaBandBlock`) | Closing call to action | Shared block; these pages give it live's smaller heading and spacing in code |
 
-The three launch pages still need their blocks mapped.
+- The shared one-column, two-column, card grid, FAQ and stats blocks can also be added.
+- The unused `featureIntroduction` and `launchCard` schemas are gone from the Studio and from the Columns block.
 
-## What has to change before they can be built
+## Adding a launch
 
-1. **URL.** The Product section publishes at `/product` and `/product/<slug>`. Live uses `/product-launch` and `/product-launch/<slug>`. The routes, Studio preview links, internal link prefixes and cache clearing must move to `/product-launch`.
-2. **Where the index sits.** `productLandingPage` is under Singles > Product today. Suggestion: move it into the Product section, above the launch pages, as Customer Stories does.
-3. **Blocks.** The launch pages repeat a feature introduction block. A `featureIntroduction` schema exists in the Studio, but only inside the old Columns block, and the site has no component to render it. The index card is `releaseBlock` (CN-05), still open as D-07.
+1. In Product Launch > All Product Launches, create a document. The slug is the month and year, e.g. `may-2027`.
+2. On Product Launch Landing, add a card to the top of the Launch Releases block.
+
+## Different from live on purpose
+
+- **Phones and tablets:** live scrolls sideways on some widths because tags or link columns run past the screen. Ours wrap instead, so "Loyalty and Memberships" takes two lines at 768px, and "Guest Experience Agent" is slightly smaller on phones.
+- **Phones:** small texts that live shrinks to 14px stay at 16px, as on the other pages.
+- **Text links in May 2026** are blue, not light cyan, which is too pale to read on white.
+- **Images** have descriptive alt text. Live uses file names.
+- **Reduced motion:** the hero background is still for visitors who ask for less motion. Live hides it.
+- One release-note link had ad tracking codes in its address. They are removed.

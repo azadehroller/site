@@ -1,0 +1,326 @@
+---
+/**
+ * Launch Updates
+ * "And there's more to explore": a heading and groups of links to release
+ * notes, as rows that open and close or as columns that are always open.
+ *
+ * Only for /product-launch and /product-launch/<date>. No client JS.
+ */
+import { PortableText } from 'astro-portabletext';
+import { resolveBlockLink } from '@components/foundation/blockLink';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import { stableId } from '@utils/stableId';
+import { cleanStega } from '@utils/stega';
+import { createBlockEditInfo, createDataSanityAttrs } from '@utils/visualEditing';
+import {
+  LAUNCH_DEFAULTS,
+  LAUNCH_UPDATES_LAYOUTS,
+  resolveGroupIcon,
+  resolveOption,
+  type LaunchUpdatesProps,
+} from './launch/variants';
+import './launch/launch.css';
+
+export type Props = LaunchUpdatesProps;
+
+const { _key, layout: rawLayout, eyebrow, title, body, groups, documentId, documentType } = Astro.props;
+
+const layout = resolveOption(LAUNCH_UPDATES_LAYOUTS, cleanStega(rawLayout), LAUNCH_DEFAULTS.updatesLayout);
+const has = (value: string | undefined) => Boolean(cleanStega(value).trim());
+const bodyBlocks = Array.isArray(body) ? body : [];
+
+const rows = (groups ?? [])
+  .map((group) => ({
+    ...group,
+    icon: resolveGroupIcon(cleanStega(group.icon)),
+    links: (group.links ?? []).flatMap((link) => resolveBlockLink(link) ?? []),
+  }))
+  .filter((group) => has(group.title) && group.links.length > 0);
+
+const sectionKey = cleanStega(_key);
+const headingId = stableId('launch-updates', sectionKey || cleanStega(title));
+const edit = (field?: string) =>
+  createDataSanityAttrs(
+    documentId && documentType && sectionKey
+      ? createBlockEditInfo(documentId, documentType, sectionKey, field)
+      : null,
+  );
+const editGroup = (key: string | undefined) => edit(`groups[_key=="${cleanStega(key)}"]`);
+---
+
+{has(title) && (
+  <section class:list={['launch-updates launch-container', `launch-updates--${layout}`]} aria-labelledby={headingId} {...edit()}>
+    <div class="intro">
+      {has(eyebrow) && <p class="eyebrow" {...edit('eyebrow')}>{eyebrow}</p>}
+      <h2 id={headingId} class="title" {...edit('title')}>{title}</h2>
+      {bodyBlocks.length > 0 && (
+        <div class="text launch-text" {...edit('body')}>
+          <PortableText value={bodyBlocks} components={{ mark: { link: PortableTextLink } }} onMissingComponent={false} />
+        </div>
+      )}
+    </div>
+
+    {rows.length > 0 && (
+      <div class="groups">
+        {rows.map((group) => {
+          const links = (
+            <ul class="links" role="list">
+              {group.links.map((link) => (
+                <li>
+                  <a
+                    class="link"
+                    href={link.href}
+                    target={link.openInNewTab ? '_blank' : undefined}
+                    rel={link.openInNewTab ? 'noopener' : undefined}
+                  >
+                    <span>{link.label}{link.openInNewTab && <span class="sr-only"> (opens in a new tab)</span>}</span>
+                    <span class="arrow" aria-hidden="true">
+                      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" focusable="false">
+                        <path d="M11.9998 6.6665L11.0598 7.6065L14.7798 11.3332H6.6665V12.6665H14.7798L11.0598 16.3932L11.9998 17.3332L17.3332 11.9998L11.9998 6.6665Z" fill="currentColor" />
+                      </svg>
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          );
+          return layout === 'accordion' ? (
+            <details class="panel" {...editGroup(group._key)}>
+              <summary>
+                <h3 class="panel-title">{group.title}</h3>
+                <span class="toggle" aria-hidden="true">
+                  <span class="toggle-label toggle-label--closed">View all features</span>
+                  <span class="toggle-label toggle-label--open">Collapse</span>
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false">
+                    <circle cx="12" cy="12" r="9.5" stroke-width="1" />
+                    <path d="M7 12h10" />
+                    <path class="toggle-vertical" d="M12 7v10" />
+                  </svg>
+                </span>
+              </summary>
+              {links}
+            </details>
+          ) : (
+            <div class="column" {...editGroup(group._key)}>
+              <div class="column-head">
+                <h3 class="pill">{group.title}</h3>
+                {group.icon && <img src={`/images/launch/${group.icon}.svg`} alt="" width="28" height="28" loading="lazy" decoding="async" />}
+              </div>
+              {links}
+            </div>
+          );
+        })}
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  .launch-updates {
+    margin-block: var(--spacing-16);
+    color: var(--blue-10);
+  }
+
+  .launch-updates h2,
+  .launch-updates h3,
+  .launch-updates p {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  .intro {
+    display: grid;
+    gap: var(--spacing-6);
+    margin-block-end: var(--spacing-8);
+  }
+
+  .launch-updates .eyebrow {
+    margin-block-end: calc(-1 * var(--spacing-2));
+    color: var(--blue-50);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  .launch-updates .title {
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .links {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .link {
+    display: flex;
+    align-items: center;
+    inline-size: fit-content;
+    color: var(--blue-10);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+  }
+
+  .arrow {
+    display: block;
+    flex: none;
+    block-size: var(--spacing-6);
+    border-radius: var(--radius-pill);
+    background-color: var(--blue-95);
+    color: var(--blue-50);
+  }
+
+  .arrow svg { display: block; }
+
+  @media (min-width: 768px) {
+    .launch-updates { margin-block: 120px var(--spacing-20); }
+    .intro { margin-block-end: var(--spacing-12); }
+    .launch-updates .eyebrow { margin-block-end: 0; }
+    .launch-updates .eyebrow,
+    .launch-text.text { font-size: var(--font-size-18); }
+    .launch-updates .title { font-size: var(--font-size-48); }
+  }
+
+  .launch-updates--accordion .text :global(a) { text-decoration: underline; }
+
+  /* ─── Rows that open and close ──────────────────────────────────────────── */
+  @media (min-width: 768px) {
+    .launch-updates--accordion .intro {
+      justify-items: center;
+      text-align: center;
+    }
+
+    .launch-updates--accordion .intro :global(:is(h2, p)) { text-wrap: balance; }
+  }
+
+  .panel {
+    --panel-pad: var(--spacing-6);
+
+    border-block-start: 1px solid var(--panel-line);
+  }
+
+  .panel:last-child { border-block-end: 1px solid var(--panel-line); }
+
+  .launch-updates { --panel-line: #d9e2ef; }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    padding-block: var(--panel-pad);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker { display: none; }
+
+  summary:focus-visible {
+    outline: 2px solid var(--blue-50);
+    outline-offset: -4px;
+  }
+
+  .panel[open] summary { padding-block-end: 0; }
+
+  .launch-updates .panel-title {
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-20);
+  }
+
+  .toggle {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: var(--spacing-2);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+  }
+
+  .toggle-label,
+  .panel[open] .toggle-vertical { display: none; }
+
+  @media (min-width: 433px) {
+    .panel:not([open]) .toggle-label--closed,
+    .panel[open] .toggle-label--open { display: inline; }
+  }
+
+  .panel .links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+    gap: var(--spacing-4) var(--spacing-8);
+    padding-block: var(--spacing-6) var(--panel-pad);
+  }
+
+  .panel .link { gap: var(--spacing-4); }
+
+  @media (min-width: 768px) {
+    .panel { --panel-pad: var(--spacing-8); }
+  }
+
+  /* ─── Columns, always open ──────────────────────────────────────────────── */
+  .launch-updates--columns { padding-block-end: var(--spacing-12); margin-block-end: 0; }
+
+  .launch-updates--columns .groups {
+    display: grid;
+    gap: var(--spacing-8);
+  }
+
+  .column-head { display: flex; gap: var(--spacing-1); }
+
+  .launch-updates .pill {
+    padding: 1px var(--spacing-3);
+    border: 1px solid var(--blue-50);
+    border-radius: var(--radius-pill);
+    background-color: var(--neutral-white);
+    color: var(--blue-50);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+  }
+
+  .column .links {
+    display: grid;
+    gap: var(--spacing-4);
+    margin-block-start: var(--spacing-4);
+  }
+
+  .column .link { gap: var(--spacing-2); }
+
+  @media (min-width: 768px) {
+    .launch-updates--columns .groups { grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); }
+  }
+
+  @media (min-width: 769px) {
+    .launch-updates--columns { padding-block-end: var(--spacing-20); }
+  }
+
+  /* ─── Hover ─────────────────────────────────────────────────────────────── */
+  @media (prefers-reduced-motion: no-preference) {
+    .arrow {
+      transition:
+        transform var(--transition-duration) var(--transition-easing),
+        background-color var(--transition-duration) var(--transition-easing),
+        color var(--transition-duration) var(--transition-easing);
+    }
+
+    .panel .link:hover .arrow { transform: translateX(4px); }
+    .column .link:hover .arrow { transform: translateX(8px); }
+  }
+
+  .panel .link:hover { text-decoration: underline; }
+
+  .column .link:hover .arrow {
+    background-color: var(--blue-50);
+    color: var(--neutral-white);
+  }
+</style>

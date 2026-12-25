@@ -19,7 +19,6 @@ import {ThListIcon} from '@sanity/icons/ThList'
 import {CreditCardIcon} from '@sanity/icons/CreditCard'
 import {DashboardIcon} from '@sanity/icons/Dashboard'
 import {ComposeIcon} from '@sanity/icons/Compose'
-import {BulbOutlineIcon} from '@sanity/icons/BulbOutline'
 import {SyncIcon} from '@sanity/icons/Sync'
 import {CogIcon} from '@sanity/icons/Cog'
 
@@ -70,9 +69,6 @@ const regularBlocks = [
   {type: 'industrySelectorGlobal', title: '🏢 Industry Selector (Inline)', icon: EarthGlobeIcon},
   // Testimonial Slider
   {type: 'testimonialSlider', title: '💬 Testimonial Slider', icon: CommentIcon},
-  // Product Launches
-  {type: 'featureIntroduction', title: '🆕 Feature Introduction', icon: SparklesIcon},
-  {type: 'launchCard', title: '🚀 Launch Card', icon: BulbOutlineIcon},
   // Events
   {type: 'eventProgramme', title: '🗓️ Event Programme', icon: ThListIcon},
   {type: 'speakerList', title: '🎤 Speaker List', icon: UsersIcon},

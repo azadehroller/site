@@ -1,0 +1,121 @@
+---
+/**
+ * The product launch pages: /product-launch (`productLandingPage`) and
+ * /product-launch/<date> (`productPage`). The Launch* blocks are only used here.
+ */
+import CardGridBlock from "@components/CardGridBlock.astro";
+import CtaBandBlock from "@components/CtaBandBlock.astro";
+import FaqBlock from "@components/FaqBlock.astro";
+import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
+import LaunchFeatureBlock from "@components/LaunchFeatureBlock.astro";
+import LaunchHeroBlock from "@components/LaunchHeroBlock.astro";
+import LaunchReleasesBlock from "@components/LaunchReleasesBlock.astro";
+import LaunchReportsBlock from "@components/LaunchReportsBlock.astro";
+import LaunchUpdatesBlock from "@components/LaunchUpdatesBlock.astro";
+import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
+import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro";
+import Layout from "@layouts/Layout.astro";
+import { pageSeo } from "@utils/seo";
+import type { ProductLandingPage, ProductPage } from "@utils/sanity";
+import type { ComponentProps } from "astro/types";
+
+interface Props {
+  page: ProductLandingPage | ProductPage;
+  layoutSanity: ComponentProps<typeof Layout>["layoutSanity"];
+}
+
+const { page, layoutSanity } = Astro.props;
+
+const edit = { documentId: page._id, documentType: page._type };
+---
+
+<Layout
+  title={page.title || "Product Launch"}
+  seo={pageSeo(page)}
+  headerTheme={page.headerTheme}
+  announcementBar={page.announcementBar}
+  layoutSanity={layoutSanity}
+>
+  <div class="launch-page">
+    {page._type === "productPage" && <div class="glow" aria-hidden="true"></div>}
+    {page.sections?.map((section) => {
+      switch (section._type) {
+        case "launchHeroBlock":
+          return <LaunchHeroBlock {...section} {...edit} />;
+        case "launchFeatureBlock":
+          return <LaunchFeatureBlock {...section} {...edit} />;
+        case "launchReleasesBlock":
+          return <LaunchReleasesBlock {...section} {...edit} />;
+        case "launchUpdatesBlock":
+          return <LaunchUpdatesBlock {...section} {...edit} />;
+        case "launchReportsBlock":
+          return <LaunchReportsBlock {...section} {...edit} />;
+        case "ctaBandBlock":
+          return <CtaBandBlock {...section} {...edit} design="launch" />;
+        case "standaloneTwoColumnBlock":
+          return <StandaloneTwoColumnBlock {...section} {...edit} />;
+        case "standaloneOneColumnBlock":
+          return <StandaloneOneColumnBlock {...section} {...edit} />;
+        case "cardGridBlock":
+          return <CardGridBlock {...section} {...edit} />;
+        case "faqBlock":
+          return <FaqBlock {...section} {...edit} />;
+        case "globalStatsBlock":
+          return (
+            <GlobalStatsBlock
+              language={section.language}
+              design={section.design}
+              paddingTop={section.paddingTop}
+              background={section.background}
+              backgroundImage={section.backgroundImage}
+            />
+          );
+      }
+    })}
+  </div>
+</Layout>
+
+<style>
+  .launch-page {
+    position: relative;
+    isolation: isolate;
+  }
+
+  /* Soft colour down both sides of the launch pages from 768px. Live places it
+     by the height of the whole page, header and footer included; the pixel
+     values here give the same position measured from the content. */
+  .glow { display: none; }
+
+  @media (min-width: 768px) {
+    .glow {
+      position: absolute;
+      inset: 0;
+      z-index: -1;
+      display: block;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .glow::before,
+    .glow::after {
+      content: "";
+      position: absolute;
+      inline-size: 500px;
+      block-size: calc(50% + 915px);
+      background-repeat: no-repeat;
+      background-size: 100% 100%;
+    }
+
+    .glow::before {
+      inset-block-start: calc(20% + 190px);
+      left: 0;
+      background-image: url("/images/launch/glow-left.webp");
+    }
+
+    .glow::after {
+      inset-block-end: calc(10% - 1470px);
+      right: 0;
+      background-image: url("/images/launch/glow-right.webp");
+    }
+  }
+</style>

@@ -14,6 +14,13 @@ import type { StandaloneOneColumnProps } from "../components/standaloneOneColumn
 import type { ComparisonListProps } from "../components/comparisonList/variants";
 import type { LegalNoticeProps } from "../components/legalNotice/variants";
 import type { FormSectionProps, PeopleBlockProps, WebinarHeroProps } from "../components/webinar/variants";
+import type {
+  LaunchFeatureProps,
+  LaunchHeroProps,
+  LaunchReleasesProps,
+  LaunchReportsProps,
+  LaunchUpdatesProps,
+} from "../components/launch/variants";
 import type { FeatureCategoriesProps } from "../components/featureCategories/variants";
 import type { BenefitListProps } from "../components/benefitList/variants";
 import type { PlanSummaryProps } from "../components/planSummary/variants";
@@ -1004,13 +1011,27 @@ export interface Feature extends SEOFields {
   announcementBar?: AnnouncementBarSettings;
 }
 
+/** Blocks of the product launch pages; the Launch* ones are only offered there. */
+type LaunchPageSection =
+  | LaunchHeroBlock
+  | LaunchFeatureBlock
+  | LaunchReleasesBlock
+  | LaunchUpdatesBlock
+  | LaunchReportsBlock
+  | CtaBandBlock
+  | StandaloneTwoColumnBlock
+  | StandaloneOneColumnBlock
+  | CardGridBlock
+  | FaqBlock
+  | GlobalStatsBlock;
+
+/** One product launch, /product-launch/<slug>. */
 export interface ProductPage extends SEOFields {
   _type: "productPage";
   _id: string;
   title?: string;
   slug: Slug;
-  description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
+  sections?: LaunchPageSection[];
   headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1041,14 +1062,12 @@ export interface FeaturesLandingPage extends SEOFields {
   announcementBar?: AnnouncementBarSettings;
 }
 
-/** Singleton — /product index */
+/** Singleton: product launch index, /product-launch. */
 export interface ProductLandingPage extends SEOFields {
   _id: string;
-  _updatedAt?: string;
   _type: "productLandingPage";
   title?: string;
-  description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock)[];
+  sections?: LaunchPageSection[];
   headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1599,6 +1618,36 @@ export interface PeopleBlock
 export interface FormSectionBlock
   extends Omit<FormSectionProps, '_type' | 'documentId' | 'documentType'> {
   _type: 'formSectionBlock';
+}
+
+/** Product launch pages: large title, two light lines, text and a video. */
+export interface LaunchHeroBlock
+  extends Omit<LaunchHeroProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'launchHeroBlock';
+}
+
+/** Product launch pages: one feature with a video or picture. */
+export interface LaunchFeatureBlock
+  extends Omit<LaunchFeatureProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'launchFeatureBlock';
+}
+
+/** Product launch pages: one card per launch (index). */
+export interface LaunchReleasesBlock
+  extends Omit<LaunchReleasesProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'launchReleasesBlock';
+}
+
+/** Product launch pages: groups of links to release notes. */
+export interface LaunchUpdatesBlock
+  extends Omit<LaunchUpdatesProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'launchUpdatesBlock';
+}
+
+/** Product launch pages: dark blue section with the research reports. */
+export interface LaunchReportsBlock
+  extends Omit<LaunchReportsProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'launchReportsBlock';
 }
 
 /** Feature pages legal notice card: eyebrow, H2, intro, one paragraph per region. */

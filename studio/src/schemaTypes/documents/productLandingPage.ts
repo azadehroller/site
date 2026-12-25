@@ -1,15 +1,17 @@
 import {defineField, defineType} from 'sanity'
+import {RocketIcon} from '@sanity/icons/Rocket'
 import {seoFields, seoGroup} from '../objects/seoFields'
 import {headerThemeField} from '../objects/headerThemeField'
 
 /**
- * Product Landing Page — singleton for the Product landing index (/product).
+ * Product launch index: singleton at /product-launch, one card per launch.
  */
 
 export default defineType({
   name: 'productLandingPage',
-  title: 'Product Landing',
+  title: 'Product Launch Landing',
   type: 'document',
+  icon: RocketIcon,
   groups: [
     {name: 'content', title: 'Content', default: true},
     {name: 'settings', title: 'Settings'},
@@ -21,7 +23,7 @@ export default defineType({
       title: 'Page Title',
       type: 'string',
       validation: (Rule) => Rule.required(),
-      initialValue: 'Product',
+      initialValue: 'Product Launch',
       group: 'content',
     }),
     defineField({
@@ -36,11 +38,24 @@ export default defineType({
       name: 'sections',
       title: 'Page Sections',
       type: 'array',
-      description: 'Sections for the Product landing page',
+      description: 'Blocks of /product-launch, in order. Add a new launch to the Launch Releases block.',
       group: 'content',
-      of: [{type: 'columnsBlock'}, {type: 'standaloneTwoColumnBlock'}, {type: 'standaloneOneColumnBlock'}, {type: 'faqBlock'}, {type: 'ctaBandBlock'}, {type: 'cardGridBlock'}, {type: 'globalStatsBlock'}, {type: 'divider'}],
+      of: [
+        // Only offered on the product launch pages
+        {type: 'launchHeroBlock'},
+        {type: 'launchReleasesBlock'},
+        {type: 'launchUpdatesBlock'},
+        {type: 'launchReportsBlock'},
+        // Shared blocks
+        {type: 'ctaBandBlock'},
+        {type: 'standaloneTwoColumnBlock'},
+        {type: 'standaloneOneColumnBlock'},
+        {type: 'cardGridBlock'},
+        {type: 'faqBlock'},
+        {type: 'globalStatsBlock'},
+      ],
     }),
-    headerThemeField({initialValue: 'dark'}),
+    headerThemeField(),
     defineField({
       name: 'announcementBar',
       title: 'Announcement Bar',
@@ -52,7 +67,7 @@ export default defineType({
   preview: {
     prepare() {
       return {
-        title: '📦 Product Landing',
+        title: 'Product Launch Landing',
       }
     },
   },

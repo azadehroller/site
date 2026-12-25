@@ -17,9 +17,19 @@ interface Props {
     alt?: string;
   };
   editInfo?: SanityEditInfo | null;
+  /** Load the poster at once, for a video at the top of a page. */
+  priority?: boolean;
+  /** Name of the play button. Say which video when a page has several. */
+  playLabel?: string;
 }
 
-const { wistiaId: rawWistiaId, posterImage, editInfo } = Astro.props;
+const {
+  wistiaId: rawWistiaId,
+  posterImage,
+  editInfo,
+  priority = false,
+  playLabel = 'Play video',
+} = Astro.props;
 const wistiaId = cleanStega(rawWistiaId) || '';
 
 const posterAsset = posterImage?.asset;
@@ -34,7 +44,7 @@ const posterAlt = cleanStega(posterImage?.alt) || '';
 
       <div class="flex justify-center image-wrapper">
         {posterSrc
-          ? <img src={posterSrc} alt={posterAlt} class="video-image relative" width="1264" height="710" loading="lazy" decoding="async" />
+          ? <img src={posterSrc} alt={posterAlt} class="video-image relative" width="1264" height="710" loading={priority ? 'eager' : 'lazy'} fetchpriority={priority ? 'high' : undefined} decoding="async" />
           : <div class="video-image video-placeholder" />
         }
       </div>
@@ -56,12 +66,12 @@ const posterAlt = cleanStega(posterImage?.alt) || '';
         id={`wistia-${wistiaId}-`}
         role="button"
         tabindex={0}
-        aria-label="Play video"
+        aria-label={playLabel}
         data-video={wistiaId}
       >
         {/* Stega span: Sanity VE scanner detects encoded wistiaId for click-to-edit */}
         <span class="mv-stega">{rawWistiaId}</span>
-        <button class="media-frame-play-button" aria-label="Play video" type="button" tabindex="-1">
+        <button class="media-frame-play-button" aria-label={playLabel} type="button" tabindex="-1">
           <span class="mv-play-icon" aria-hidden="true">
             {/* Live play triangle (image-video-modal module), rounded corners. */}
             <svg viewBox="0 0 44 55" fill="none" xmlns="http://www.w3.org/2000/svg" focusable="false">

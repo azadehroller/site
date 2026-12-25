@@ -1,0 +1,233 @@
+---
+/**
+ * Launch Reports
+ * Dark blue section that points to the research reports: eyebrow, H2 and text
+ * on the left, one item per report on the right, and an optional picture band
+ * across the top.
+ *
+ * Only for /product-launch and /product-launch/<date>. No client JS.
+ */
+import { PortableText } from 'astro-portabletext';
+import ChevronRightIcon from '@components/foundation/ChevronRightIcon.astro';
+import { resolveBlockLink } from '@components/foundation/blockLink';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import { stableId } from '@utils/stableId';
+import { cleanStega } from '@utils/stega';
+import { createBlockEditInfo, createDataSanityAttrs } from '@utils/visualEditing';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import {
+  LAUNCH_DEFAULTS,
+  LAUNCH_LIMITS,
+  LAUNCH_REPORTS_SPACES,
+  resolveOption,
+  type LaunchReportsProps,
+} from './launch/variants';
+import './launch/launch.css';
+
+export type Props = LaunchReportsProps;
+
+const { _key, bandImage, phoneBandImage, eyebrow, title, body, reports, spaceAbove, documentId, documentType } =
+  Astro.props;
+
+const has = (value: string | undefined) => Boolean(cleanStega(value).trim());
+const space = resolveOption(LAUNCH_REPORTS_SPACES, cleanStega(spaceAbove), LAUNCH_DEFAULTS.reportsSpace);
+const bodyBlocks = Array.isArray(body) ? body : [];
+const band = buildResponsiveImage(bandImage ?? undefined, [768, 1440, 1920, 2880, 3840]);
+const phoneBand = buildResponsiveImage(phoneBandImage ?? undefined, [432, 864]);
+
+const sectionKey = cleanStega(_key);
+const idBase = stableId('launch-reports', sectionKey || cleanStega(title));
+const items = (reports ?? [])
+  .filter((report) => has(report.title))
+  .slice(0, LAUNCH_LIMITS.reportsMax)
+  .map((report, index) => ({ ...report, link: resolveBlockLink(report.link), id: `${idBase}-${index}` }));
+
+const edit = (field?: string) =>
+  createDataSanityAttrs(
+    documentId && documentType && sectionKey
+      ? createBlockEditInfo(documentId, documentType, sectionKey, field)
+      : null,
+  );
+---
+
+{has(title) && (
+  <section
+    class:list={['launch-reports dark', `space-${space}`, { 'has-band': band }]}
+    aria-labelledby={`${idBase}-heading`}
+    {...edit()}
+  >
+    {band && (
+      <picture {...edit('bandImage')}>
+        {phoneBand && (
+          <source
+            media="(max-width: 767.98px)"
+            srcset={phoneBand.srcset ?? phoneBand.src}
+            sizes="100vw"
+            width={phoneBand.width}
+            height={phoneBand.height}
+          />
+        )}
+        <img
+          class="band"
+          src={band.src}
+          srcset={band.srcset}
+          sizes={band.srcset ? '100vw' : undefined}
+          width={band.width}
+          height={band.height}
+          alt={cleanStega(bandImage?.alt)}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+    )}
+    <div class="inner launch-container">
+      {has(eyebrow) && <p class="eyebrow" {...edit('eyebrow')}>{eyebrow}</p>}
+      <div class="main">
+        <h2 id={`${idBase}-heading`} class="title" {...edit('title')}>{title}</h2>
+        {bodyBlocks.length > 0 && (
+          <div class="text launch-text" {...edit('body')}>
+            <PortableText value={bodyBlocks} components={{ mark: { link: PortableTextLink } }} onMissingComponent={false} />
+          </div>
+        )}
+      </div>
+      {items.length > 0 && (
+        <ul class="reports" role="list" {...edit('reports')}>
+          {items.map(({ id, title: reportTitle, link }) => (
+            <li class="report">
+              <h3 id={id}>{reportTitle}</h3>
+              {link && (
+                <a
+                  class="link"
+                  href={link.href}
+                  target={link.openInNewTab ? '_blank' : undefined}
+                  rel={link.openInNewTab ? 'noopener' : undefined}
+                  aria-describedby={id}
+                >
+                  <span>{link.label}{link.openInNewTab && <span class="sr-only"> (opens in a new tab)</span>}</span>
+                  <span class="chevron" aria-hidden="true"><ChevronRightIcon /></span>
+                </a>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  </section>
+)}
+
+<style>
+  .launch-reports {
+    background-color: var(--blue-10);
+    color: var(--neutral-white);
+  }
+
+  .launch-reports h2,
+  .launch-reports h3,
+  .launch-reports p {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  .band {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  .inner {
+    display: grid;
+    gap: var(--spacing-8);
+    padding-block: var(--spacing-8) var(--spacing-16);
+  }
+
+  .space-large .inner { padding-block-start: var(--spacing-20); }
+
+  /* The first report lines up with the title, not with the eyebrow. */
+  .launch-reports .eyebrow {
+    grid-column: 1 / -1;
+    margin-block-end: calc(-1 * var(--spacing-4));
+    color: var(--primary-30);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  .launch-reports .title {
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+  }
+
+  .text { margin-block-start: var(--spacing-6); }
+  .text :global(a) { color: var(--primary-30); }
+
+  .reports {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .report {
+    display: grid;
+    gap: var(--spacing-6);
+    justify-items: start;
+    padding-inline-start: var(--spacing-4);
+    border-inline-start: 2px solid var(--primary-30);
+  }
+
+  .report h3 {
+    font-size: var(--font-size-24);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    text-wrap: wrap;
+  }
+
+  .link {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--spacing-2);
+    color: inherit;
+    font-size: var(--font-size-12);
+    font-weight: var(--font-weight-600);
+    line-height: 1rem;
+    text-decoration: none;
+  }
+
+  .link:hover { text-decoration: underline; }
+
+  .launch-reports a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .chevron :global(svg) {
+    display: block;
+    inline-size: var(--spacing-6);
+    block-size: var(--spacing-6);
+  }
+
+  @media (min-width: 768px) {
+    .inner {
+      grid-template-columns: 2fr 1fr;
+      padding-block: var(--spacing-10) var(--spacing-20);
+    }
+
+    .has-band .inner { padding-block-start: var(--spacing-6); }
+
+    .launch-reports .eyebrow { margin-block-end: calc(-1 * var(--spacing-2)); }
+    .launch-reports .title { font-size: var(--font-size-40); }
+    .launch-reports .eyebrow,
+    .launch-text.text { font-size: var(--font-size-18); }
+    .text { margin-block-start: 1.6875rem; }
+  }
+
+  @media (min-width: 1440px) {
+    .inner { grid-template-columns: 976px 1fr; }
+  }
+</style>

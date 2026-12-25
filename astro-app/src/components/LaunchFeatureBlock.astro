@@ -1,0 +1,355 @@
+---
+/**
+ * Launch Feature
+ * One feature of a product launch: centred intro (eyebrow, title with a small
+ * tag beside it, text, buttons), a video or picture across the page, and up to
+ * three highlights under it.
+ *
+ * Only for /product-launch and /product-launch/<date>.
+ */
+import { stegaClean } from '@sanity/client/stega';
+import { PortableText } from 'astro-portabletext';
+import Button from '@components/foundation/Button.astro';
+import { resolveBlockLink } from '@components/foundation/blockLink';
+import MediaVideo from '@components/ui/MediaVideo.astro';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import { stableId } from '@utils/stableId';
+import { cleanStega } from '@utils/stega';
+import { createBlockEditInfo, createDataSanityAttrs } from '@utils/visualEditing';
+import { launchPoster } from './launch/poster';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import {
+  LAUNCH_BUTTON_STYLES,
+  LAUNCH_DEFAULTS,
+  LAUNCH_EYEBROW_COLOURS,
+  LAUNCH_LIMITS,
+  LAUNCH_MEDIA_TYPES,
+  LAUNCH_PHONE_TITLE_SIZES,
+  LAUNCH_TEXT_SIZES,
+  resolveOption,
+  type LaunchFeatureProps,
+} from './launch/variants';
+import './launch/launch.css';
+
+export type Props = LaunchFeatureProps;
+
+const {
+  _key,
+  eyebrow,
+  eyebrowColour: rawEyebrowColour,
+  title,
+  phoneTitle,
+  phoneTitleSize: rawPhoneTitleSize,
+  tag,
+  body,
+  textSize: rawTextSize,
+  buttons,
+  mediaType: rawMediaType,
+  video,
+  image,
+  phoneImage,
+  highlights,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const eyebrowColour = resolveOption(LAUNCH_EYEBROW_COLOURS, cleanStega(rawEyebrowColour), LAUNCH_DEFAULTS.eyebrowColour);
+const phoneTitleSize = resolveOption(LAUNCH_PHONE_TITLE_SIZES, cleanStega(rawPhoneTitleSize), LAUNCH_DEFAULTS.phoneTitleSize);
+const textSize = resolveOption(LAUNCH_TEXT_SIZES, cleanStega(rawTextSize), LAUNCH_DEFAULTS.textSize);
+const mediaType = resolveOption(LAUNCH_MEDIA_TYPES, cleanStega(rawMediaType), LAUNCH_DEFAULTS.mediaType);
+
+const has = (value: string | undefined) => Boolean(cleanStega(value).trim());
+const bodyBlocks = Array.isArray(body) ? body : [];
+// Not cleanStega: it also removes line breaks.
+const phoneLines = (stegaClean(phoneTitle) ?? '').split('\n').map((line) => line.trim()).filter(Boolean);
+
+const links = (buttons ?? []).slice(0, LAUNCH_LIMITS.buttonsMax).flatMap((button) => {
+  const link = resolveBlockLink(button);
+  const style = resolveOption(LAUNCH_BUTTON_STYLES, cleanStega(button.style), LAUNCH_DEFAULTS.buttonStyle);
+  return link ? [{ ...link, tone: style === 'white' ? ('white' as const) : ('blue' as const) }] : [];
+});
+
+const hasVideo = mediaType === 'video' && has(video?.wistiaId);
+const wide = mediaType === 'image' ? buildResponsiveImage(image ?? undefined, [768, 1024, 1312, 1968, 2624]) : null;
+const phone = mediaType === 'image' ? buildResponsiveImage(phoneImage ?? undefined, [375, 750, 1125]) : null;
+
+const cards = (highlights ?? [])
+  .filter((item) => has(item.title))
+  .slice(0, LAUNCH_LIMITS.highlightsMax)
+  .map((item) => ({ ...item, iconUrl: item.icon?.asset?.url }));
+
+const sectionKey = cleanStega(_key);
+const headingId = stableId('launch-feature', sectionKey || cleanStega(title));
+const editInfo = (field?: string) =>
+  documentId && documentType && sectionKey
+    ? createBlockEditInfo(documentId, documentType, sectionKey, field)
+    : null;
+const edit = (field?: string) => createDataSanityAttrs(editInfo(field));
+---
+
+{has(title) && (
+  <section class="launch-feature launch-container" aria-labelledby={headingId} {...edit()}>
+    <div class="intro">
+      {has(eyebrow) && (
+        <p class:list={['eyebrow', `eyebrow--${eyebrowColour}`]} {...edit('eyebrow')}><span>{eyebrow}</span></p>
+      )}
+      <div class="title-row">
+        <h2 id={headingId} class:list={['title', `title--phone-${phoneTitleSize}`]} {...edit('title')}>
+          {phoneLines.length > 0 ? (
+            <>
+              <span class="wide-only">{title}</span>
+              <span class="phone-only">{phoneLines.map((line, index) => <>{index > 0 && <br />}{line}</>)}</span>
+            </>
+          ) : title}
+        </h2>
+        {has(tag) && <p class="tag" {...edit('tag')}>{tag}</p>}
+      </div>
+      {bodyBlocks.length > 0 && (
+        <div class:list={['text launch-text', `text--${textSize}`]} {...edit('body')}>
+          <PortableText value={bodyBlocks} components={{ mark: { link: PortableTextLink } }} onMissingComponent={false} />
+        </div>
+      )}
+      {links.length > 0 && (
+        <div class="buttons" {...edit('buttons')}>
+          {links.map((link) => (
+            <Button
+              label={link.label}
+              href={link.href}
+              openInNewTab={link.openInNewTab}
+              tone={link.tone}
+              describedBy={headingId}
+            />
+          ))}
+        </div>
+      )}
+    </div>
+
+    {hasVideo && (
+      <MediaVideo
+        wistiaId={video?.wistiaId}
+        posterImage={launchPoster(video?.poster)}
+        editInfo={editInfo('video')}
+        playLabel={`Play video: ${cleanStega(title)}`}
+      />
+    )}
+
+    {wide && (
+      <picture {...edit('image')}>
+        {phone && (
+          <source
+            media="(max-width: 767.98px)"
+            srcset={phone.srcset ?? phone.src}
+            sizes="calc(100vw - 64px)"
+            width={phone.width}
+            height={phone.height}
+          />
+        )}
+        <img
+          class="image"
+          src={wide.src}
+          srcset={wide.srcset}
+          sizes={wide.srcset ? '(min-width: 1362px) 1312px, calc(100vw - 96px)' : undefined}
+          width={wide.width}
+          height={wide.height}
+          alt={cleanStega(image?.alt)}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+    )}
+
+    {cards.length > 0 && (
+      <ul class="highlights" role="list" {...edit('highlights')}>
+        {cards.map((item) => (
+          <li class="highlight">
+            {item.iconUrl && <img src={item.iconUrl} alt="" width="48" height="48" loading="lazy" decoding="async" />}
+            <h3>{item.title}</h3>
+            {has(item.text) && <p>{item.text}</p>}
+          </li>
+        ))}
+      </ul>
+    )}
+  </section>
+)}
+
+<style>
+  .launch-feature {
+    margin-block-start: var(--spacing-16);
+    color: var(--blue-10);
+  }
+
+  .launch-feature p,
+  .launch-feature h2,
+  .launch-feature h3 {
+    margin: 0;
+    color: inherit;
+    overflow-wrap: break-word;
+  }
+
+  /* ─── Intro ─────────────────────────────────────────────────────────────── */
+  .intro {
+    display: grid;
+    gap: var(--spacing-6);
+    max-inline-size: 847px;
+    margin-inline: auto;
+    margin-block-end: var(--spacing-8);
+  }
+
+  .launch-feature .eyebrow {
+    margin-block-end: calc(-1 * var(--spacing-2));
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  .eyebrow > span { color: var(--blue-50); }
+
+  .eyebrow--gradient > span {
+    background-image: var(--gradient-eyebrow);
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+
+  @supports (background: linear-gradient(in oklch, red, blue)) {
+    .eyebrow--gradient > span { background-image: var(--gradient-eyebrow-oklch); }
+  }
+
+  @media (forced-colors: active) {
+    .eyebrow--gradient > span { color: CanvasText; }
+  }
+
+  /* The tag hangs off the title's top right corner, so the title itself stays
+     centred. */
+  .title-row {
+    --tag-room: 5.5rem;
+
+    position: relative;
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+
+  .launch-feature .title {
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    letter-spacing: var(--letter-spacing-snug);
+    text-wrap: wrap;
+  }
+
+  .title .wide-only { display: none; }
+
+  .launch-feature .tag {
+    position: absolute;
+    inset-block-start: 0;
+    inset-inline-start: 100%;
+    margin-inline-start: var(--spacing-2);
+    padding: 1px var(--spacing-2);
+    border: 1px solid var(--blue-50);
+    border-radius: var(--radius-pill);
+    background-color: var(--neutral-white);
+    color: var(--blue-50);
+    font-size: var(--font-size-12);
+    font-weight: var(--font-weight-600);
+    line-height: 1rem;
+    white-space: nowrap;
+  }
+
+  .text--small {
+    line-height: var(--line-height-snug);
+    letter-spacing: normal;
+  }
+
+  .buttons {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--spacing-4) * var(--phone-rem-scale));
+    margin-block-start: var(--spacing-2);
+  }
+
+  /* White button: ink outline, as live. */
+  .buttons :global(.btn--white) { box-shadow: inset 0 0 0 1px var(--blue-10); }
+
+  @media (min-width: 433px) {
+    .title .wide-only { display: inline; }
+    .title .phone-only { display: none; }
+  }
+
+  /* A long title wraps early enough to keep room for the tag beside it (on
+     both sides where the title is centred). */
+  @media (min-width: 433px) and (max-width: 1099.98px) {
+    .title-row { max-inline-size: calc(100% - var(--tag-room)); }
+  }
+
+  @media (max-width: 432.98px) {
+    .launch-feature .title--phone-small { font-size: calc(var(--font-size-32) * var(--phone-rem-scale)); }
+  }
+
+  @media (min-width: 640px) {
+    .intro { justify-items: center; text-align: center; }
+    .title-row { --tag-room: 8.5rem; }
+    .buttons { flex-flow: row wrap; justify-content: center; }
+  }
+
+  @media (min-width: 768px) {
+    .launch-feature { margin-block-start: 120px; }
+    .intro { margin-block-end: var(--spacing-12); }
+    .launch-feature .eyebrow { margin-block-end: 0; font-size: var(--font-size-18); }
+    .launch-feature .title { font-size: var(--font-size-48); }
+    .buttons { margin-block-start: var(--spacing-6); }
+    .buttons :global(.btn) { min-height: 42px; }
+
+    .text--normal { font-size: var(--font-size-18); }
+  }
+
+  /* ─── Media ─────────────────────────────────────────────────────────────── */
+  .image {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  /* ─── Highlights ────────────────────────────────────────────────────────── */
+  .highlights {
+    display: grid;
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+    margin: 0;
+    padding: var(--spacing-8) 0 0;
+    list-style: none;
+  }
+
+  .highlight {
+    display: grid;
+    align-content: start;
+    gap: var(--spacing-2);
+  }
+
+  .highlight img { object-fit: contain; }
+
+  .highlight h3 {
+    color: var(--blue-50);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+  }
+
+  .highlight p {
+    margin-block-end: var(--spacing-4);
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  @media (min-width: 640px) {
+    .highlights { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .highlight {
+      gap: var(--spacing-4);
+      justify-items: center;
+      text-align: center;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .highlights { column-gap: var(--spacing-8); }
+  }
+</style>

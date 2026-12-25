@@ -19,7 +19,6 @@ import {UsersIcon} from '@sanity/icons/Users'
 import {LinkIcon} from '@sanity/icons/Link'
 import {PresentationIcon} from '@sanity/icons/Presentation'
 import {EditIcon} from '@sanity/icons/Edit'
-import {CubeIcon} from '@sanity/icons/Cube'
 import {CommentIcon} from '@sanity/icons/Comment'
 import {BookIcon} from '@sanity/icons/Book'
 import {BarChartIcon} from '@sanity/icons/BarChart'
@@ -97,14 +96,6 @@ export const deskStructure: StructureResolver = (S) =>
                   S.document()
                     .schemaType('industriesLandingPage')
                     .documentId('industriesLandingPage')
-                ),
-              S.listItem()
-                .title('Product')
-                .icon(CubeIcon)
-                .child(
-                  S.document()
-                    .schemaType('productLandingPage')
-                    .documentId('productLandingPage')
                 ),
               S.listItem()
                 .title('Partners')
@@ -190,15 +181,32 @@ export const deskStructure: StructureResolver = (S) =>
         ),
 
       // ==========================================
-      // PRODUCT — Campaign / launch landing pages
+      // PRODUCT LAUNCH - Index + one page per launch
       // ==========================================
       S.listItem()
-        .title('Product')
-        .icon(CubeIcon)
+        .title('Product Launch')
+        .icon(RocketIcon)
         .child(
-          S.documentTypeList('productPage')
-            .title('Product Pages')
-            .defaultOrdering([{field: 'orderRank', direction: 'asc'}, {field: 'title', direction: 'asc'}])
+          S.list()
+            .title('Product Launch')
+            .items([
+              S.listItem()
+                .title('Product Launch Landing')
+                .icon(RocketIcon)
+                .child(
+                  S.document()
+                    .schemaType('productLandingPage')
+                    .documentId('productLandingPage')
+                ),
+              S.listItem()
+                .title('All Product Launches')
+                .icon(DocumentsIcon)
+                .child(
+                  S.documentTypeList('productPage')
+                    .title('Product Launches')
+                    .defaultOrdering([{field: 'orderRank', direction: 'asc'}, {field: 'title', direction: 'asc'}])
+                ),
+            ])
         ),
 
       // ==========================================

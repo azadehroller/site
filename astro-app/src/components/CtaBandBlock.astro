@@ -40,13 +40,21 @@ const {
   headingWrap: rawHeadingWrap,
   copyWidth: rawCopyWidth,
   extraSpaceBelow,
+  design,
   documentId,
   documentType,
 } = Astro.props;
 
 const theme = resolveCtaBandTheme(cleanStega(rawTheme));
 const isDark = isCtaBandDarkTheme(theme);
-const buttonTone = ctaBandButtonTone(resolveCtaBandButtonColour(cleanStega(rawButtonColour)), isDark);
+const isLaunch = design === 'launch';
+const buttonColour = resolveCtaBandButtonColour(cleanStega(rawButtonColour));
+// Live's launch pages: ink button on the bright blue band. Other themes and an
+// explicit red or blue keep the usual tone (ink would vanish on dark blue).
+const buttonTone =
+  isLaunch && theme === 'brightBlue' && buttonColour === 'navy'
+    ? 'ink'
+    : ctaBandButtonTone(buttonColour, isDark);
 
 const hasHeading = Boolean(cleanStega(heading));
 const hasText = Boolean(cleanStega(text));
@@ -78,6 +86,7 @@ const sectionClass = [
   resolveCtaBandCopyWidth(cleanStega(rawCopyWidth)) === 'wide' && 'cta-band--wide',
   // GROQ returns null for unset fields: only an explicit `true` adds the space.
   extraSpaceBelow === true && 'cta-band--space-below',
+  isLaunch && 'cta-band--launch',
 ].filter(Boolean).join(' ');
 ---
 
@@ -256,6 +265,47 @@ const sectionClass = [
     font-size: var(--font-size-16);
     line-height: var(--line-height-24);
     overflow-wrap: break-word;
+  }
+
+  /* ─── Product launch pages ────────────────────────────────────────────────
+     Live: 80px above and below (64px on phones), and on bright blue a 40px
+     heading (32px) with an ink button. From 768px the button stays beside
+     the text at its own width, a little into column 10. */
+  .cta-band--launch {
+    flex-wrap: nowrap;
+    padding-block: var(--spacing-16);
+  }
+
+  .cta-band--launch.cta-band--brightBlue .cta-band__copy {
+    flex-basis: calc((100% - 11 * var(--spacing-7)) / 12 * 9 + 8 * var(--spacing-7));
+    margin-inline-end: 0;
+  }
+
+  .cta-band--launch .cta-band__copy,
+  .cta-band--launch.cta-band--brightBlue:not(.cta-band--space-below) .cta-band__copy {
+    padding-block-end: var(--spacing-4);
+  }
+
+  .cta-band--launch.cta-band--brightBlue .cta-band__heading { font-size: var(--font-size-32); }
+
+  @media (max-width: 767.98px) {
+    .cta-band--launch { flex-direction: column; align-items: stretch; }
+    .cta-band--launch .cta-band__copy { flex: none; }
+  }
+
+  @media (min-width: 768px) {
+    .cta-band--launch {
+      column-gap: var(--spacing-7);
+      padding-block: var(--spacing-20);
+    }
+
+    .cta-band--launch.cta-band--brightBlue .cta-band__heading { font-size: var(--font-size-40); }
+    .cta-band--launch .cta-band__text { font-size: var(--font-size-18); }
+    .cta-band--launch :global(.btn) { flex: none; margin-block-start: var(--spacing-4); margin-inline-start: auto; }
+  }
+
+  @media (min-width: 1362px) {
+    .cta-band--launch :global(.btn) { margin-inline-start: var(--spacing-12); }
   }
 
   /* ─── Button ──────────────────────────────────────────────────────────────

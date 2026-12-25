@@ -1,0 +1,17 @@
+---
+import LaunchPage from "@templates/launch/LaunchPage.astro";
+import { getLayoutData, getProductLandingPage } from "@utils/sanity";
+
+export const prerender = false;
+
+const [{ data: page }, layoutSanity] = await Promise.all([
+  getProductLandingPage(Astro.request),
+  getLayoutData(Astro.request),
+]);
+
+if (!page) {
+  return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+---
+
+<LaunchPage page={page} layoutSanity={layoutSanity} />

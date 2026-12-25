@@ -30,6 +30,11 @@ export interface CtaBandProps {
   copyWidth?: CtaBandCopyWidth;
   /** 48px more under the text from 768px (live industry sub-pages). */
   extraSpaceBelow?: boolean;
+  /**
+   * Set in code by the product launch pages (LaunchPage.astro), not a Studio
+   * option: live's smaller heading and tighter spacing on those pages.
+   */
+  design?: 'launch';
   documentId?: string;
   documentType?: string;
 }

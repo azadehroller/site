@@ -1,0 +1,41 @@
+/* Shared by the Product Launch blocks: page width and running text (live). */
+
+/* Up to 1312px: 32px gutters on phones, 48px from 721px, none from 1362px. */
+.launch-container {
+  --launch-gutter: var(--spacing-8);
+
+  padding-inline: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--launch-gutter));
+  font-family: var(--font-family-brand);
+}
+
+@media (min-width: 721px) {
+  .launch-container { --launch-gutter: var(--spacing-12); }
+}
+
+@media (min-width: 1362px) {
+  .launch-container { --launch-gutter: 0px; }
+}
+
+.launch-text {
+  font-size: var(--font-size-16);
+  line-height: var(--line-height-24);
+  letter-spacing: var(--letter-spacing-snug);
+  overflow-wrap: break-word;
+}
+
+.launch-text :where(p) {
+  margin: 0;
+  color: inherit;
+  font-size: inherit;
+  line-height: inherit;
+  letter-spacing: inherit;
+}
+
+.launch-text :where(p + p) { margin-block-start: var(--spacing-4); }
+
+.launch-text :where(a) {
+  color: var(--blue-50);
+  text-decoration: none;
+}
+
+.launch-text :where(a:hover) { text-decoration: underline; }

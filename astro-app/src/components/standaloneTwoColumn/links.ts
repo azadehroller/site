@@ -15,7 +15,7 @@ export function resolveStandaloneContentRef(ref: StandaloneTwoColumnContentRefer
     getStartedPage: '/get-started',
     industriesLandingPage: '/industries',
     featuresLandingPage: '/features',
-    productLandingPage: '/product',
+    productLandingPage: '/product-launch',
     blogLandingPage: '/blog',
     pricingPage: '/pricing',
     partnersLandingPage: '/partners',
@@ -27,7 +27,7 @@ export function resolveStandaloneContentRef(ref: StandaloneTwoColumnContentRefer
   const typeMap: Record<string, string> = {
     page: '',
     feature: '/features',
-    productPage: '/product',
+    productPage: '/product-launch',
     industry: '/industries',
     post: '/blog',
     solution: '/solutions',

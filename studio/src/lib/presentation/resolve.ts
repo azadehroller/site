@@ -93,7 +93,7 @@ export const locations = {
     select: {title: 'title'},
     resolve: (doc) => ({
       locations: [
-        {title: doc?.title || 'Product', href: '/product'},
+        {title: doc?.title || 'Product Launch', href: '/product-launch'},
       ],
     }),
   }),
@@ -127,8 +127,8 @@ export const locations = {
       const slug = presentationSlug(doc)
       return {
         locations: slug
-          ? [{title: doc?.title || 'Product Page', href: `/product/${slug}`}]
-          : [{title: 'Product', href: '/product'}],
+          ? [{title: doc?.title || 'Product Launch', href: `/product-launch/${slug}`}]
+          : [{title: 'Product Launch', href: '/product-launch'}],
       }
     },
   }),
@@ -279,7 +279,7 @@ export const resolve: DocumentResolver = {
       filter: `_type == "featuresLandingPage"`,
     },
     {
-      route: '/product',
+      route: '/product-launch',
       filter: `_type == "productLandingPage"`,
     },
     {
@@ -291,7 +291,7 @@ export const resolve: DocumentResolver = {
       filter: `_type == "feature" && slug.current == $slug`,
     },
     {
-      route: '/product/:slug',
+      route: '/product-launch/:slug',
       filter: `_type == "productPage" && slug.current == $slug`,
     },
     {

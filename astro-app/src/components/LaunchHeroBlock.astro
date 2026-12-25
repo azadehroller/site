@@ -1,0 +1,217 @@
+---
+/**
+ * Launch Hero
+ * Top of the product launch pages: large title (H1), two light lines on the
+ * right ("November", "2026"), a short text and an optional Wistia video, over
+ * a moving blue glow (launch/aurora.ts).
+ *
+ * Only for /product-launch and /product-launch/<date>.
+ */
+import { PortableText } from 'astro-portabletext';
+import MediaVideo from '@components/ui/MediaVideo.astro';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import { cleanStega } from '@utils/stega';
+import { createBlockEditInfo, createDataSanityAttrs } from '@utils/visualEditing';
+import { launchPoster } from './launch/poster';
+import {
+  LAUNCH_DEFAULTS,
+  LAUNCH_HERO_TEXT_WIDTHS,
+  resolveOption,
+  type LaunchHeroProps,
+} from './launch/variants';
+import './launch/launch.css';
+
+export type Props = LaunchHeroProps;
+
+const { _key, title, sideLine1, sideLine2, body, textWidth, video, documentId, documentType } = Astro.props;
+
+const width = resolveOption(LAUNCH_HERO_TEXT_WIDTHS, cleanStega(textWidth), LAUNCH_DEFAULTS.heroTextWidth);
+const bodyBlocks = Array.isArray(body) ? body : [];
+const hasVideo = Boolean(cleanStega(video?.wistiaId).trim());
+
+const sectionKey = cleanStega(_key);
+const editInfo = (field?: string) =>
+  documentId && documentType && sectionKey
+    ? createBlockEditInfo(documentId, documentType, sectionKey, field)
+    : null;
+const edit = (field?: string) => createDataSanityAttrs(editInfo(field));
+---
+
+<section class:list={['launch-hero', `launch-hero--${width}`, { 'launch-hero--video': hasVideo }]} {...edit()}>
+  <canvas class="aurora" data-aurora aria-hidden="true"></canvas>
+
+  <div class="heading launch-container">
+    <h1 class="title" {...edit('title')}>{title}</h1>
+    {cleanStega(sideLine1).trim() && <p class="side side--1" {...edit('sideLine1')}>{sideLine1}</p>}
+    {cleanStega(sideLine2).trim() && <p class="side side--2" {...edit('sideLine2')}>{sideLine2}</p>}
+    {bodyBlocks.length > 0 && (
+      <div class="body launch-text" {...edit('body')}>
+        <PortableText value={bodyBlocks} components={{ mark: { link: PortableTextLink } }} onMissingComponent={false} />
+      </div>
+    )}
+  </div>
+
+  {hasVideo && (
+    <div class="video launch-container">
+      <MediaVideo
+        wistiaId={video?.wistiaId}
+        posterImage={launchPoster(video?.poster)}
+        editInfo={editInfo('video')}
+        playLabel={`Play video: ${cleanStega(title)}`}
+        priority
+      />
+    </div>
+  )}
+</section>
+
+<script>
+  import { startAurora } from './launch/aurora';
+
+  let stop: (() => void)[] = [];
+
+  document.addEventListener('astro:page-load', () => {
+    stop = [...document.querySelectorAll<HTMLCanvasElement>('[data-aurora]')].map(startAurora);
+  });
+  document.addEventListener('astro:before-swap', () => {
+    stop.forEach((end) => end());
+    stop = [];
+  });
+</script>
+
+<style>
+  .launch-hero {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    padding-block-start: var(--spacing-8);
+    color: var(--blue-10);
+    background-color: var(--neutral-white);
+  }
+
+  .launch-hero--video { margin-block-end: var(--spacing-14); }
+
+  /* The glow stops halfway down the video picture: 16:9, as wide as the page
+     minus the gutters and the glass frame (8px or 24px a side). */
+  .aurora {
+    --half-video: 0px;
+
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    display: block;
+    inline-size: 100%;
+    block-size: calc(100% - var(--half-video));
+    pointer-events: none;
+  }
+
+  .launch-hero--video .aurora { --half-video: calc((100vw - 2 * var(--spacing-10)) * 9 / 32); }
+
+  .heading {
+    display: grid;
+    gap: calc(var(--spacing-4) * var(--phone-rem-scale));
+    padding-block-end: var(--spacing-12);
+  }
+
+  .title,
+  .side {
+    margin: 0;
+    color: inherit;
+    font-size: 3rem;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    overflow-wrap: break-word;
+  }
+
+  .title {
+    max-inline-size: 368px;
+    font-weight: var(--font-weight-600);
+    line-height: 1;
+  }
+
+  .side {
+    font-weight: 300;
+    line-height: 0.75;
+  }
+
+  .body { max-inline-size: 524px; }
+  .launch-hero--wide .body { max-inline-size: 862px; }
+
+  @media (min-width: 721px) {
+    .launch-hero--video .aurora { --half-video: calc((100vw - 2 * var(--spacing-14)) * 9 / 32); }
+  }
+
+  @media (min-width: 768px) {
+    .launch-hero { padding-block-start: var(--spacing-20); }
+    .launch-hero--video { margin-block-end: var(--spacing-20); }
+    .heading { padding-block-end: var(--spacing-16); }
+    .body.launch-text { font-size: var(--font-size-18); }
+    .title,
+    .side { letter-spacing: -1.44px; }
+    .title,
+    .side--2 { font-size: 4.25rem; }
+    .side--1 { font-size: 3.625rem; }
+  }
+
+  @media (min-width: 1024px) {
+    .heading {
+      grid-template-columns: 1fr 1fr;
+      row-gap: var(--spacing-6);
+    }
+
+    .title { max-inline-size: 500px; }
+
+    .side {
+      grid-column: 2;
+      justify-self: end;
+      max-inline-size: 555px;
+      font-size: 5.5rem;
+      text-align: end;
+    }
+
+    /* Text in the left half, beside the second line. The title drops a little
+       so its last line sits level with the first line on the right. */
+    .launch-hero--half .title {
+      grid-area: 1 / 1;
+      align-self: end;
+      margin-block-end: -13px;
+    }
+    .launch-hero--half .side--1 { grid-row: 1; align-self: end; }
+    .launch-hero--half .side--2 { grid-row: 2; align-self: start; }
+    .launch-hero--half .body { grid-area: 2 / 1; }
+
+    /* Text across the page, under the title and both lines. */
+    .launch-hero--wide .heading { grid-template-rows: 1fr auto auto; }
+    .launch-hero--wide .title { grid-area: 1 / 1 / 3; align-self: end; }
+    .launch-hero--wide .side { align-self: end; }
+    .launch-hero--wide .body { grid-column: 1 / -1; }
+  }
+
+  @media (min-width: 1312px) {
+    .heading { row-gap: var(--spacing-8); }
+    .title,
+    .side { font-size: 6.75rem; letter-spacing: -0.03em; }
+    .launch-hero--half .title { margin-block-end: -17px; }
+  }
+
+  @media (min-width: 1362px) {
+    .launch-hero--video .aurora { --half-video: calc((var(--container-xl) - var(--spacing-12)) * 9 / 32); }
+  }
+
+  /* ─── Entrance: each line rises and fades in once ───────────────────────── */
+  @media (prefers-reduced-motion: no-preference) {
+    .side,
+    .body { animation: launch-hero-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+
+    .side--1 { animation-delay: 0.15s; }
+    .side--2 { animation-delay: 0.3s; }
+    .body { animation-delay: 0.45s; }
+
+    @media (min-width: 1024px) {
+      .side { animation-delay: 0s; }
+    }
+  }
+
+  @keyframes launch-hero-rise {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+</style>
