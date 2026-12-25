@@ -5,7 +5,7 @@ This guide explains how to deploy the Sanity Studio and Astro frontend to produc
 ## Overview
 
 - **Astro Frontend**: Hosted on Netlify at `https://sa-rolls.netlify.app`
-- **Sanity Studio**: Hosted on Sanity at `https://sa-rolls.sanity.studio`
+- **Sanity Studio**: Hosted on Sanity at `https://roller-software.sanity.studio`
 - **Project ID**: `rh0t6x75`
 - **Dataset**: `production`
 
@@ -28,7 +28,7 @@ Go to your Netlify dashboard and set the following environment variables:
 | `PUBLIC_SANITY_PROJECT_ID` | `rh0t6x75` | Sanity project identifier |
 | `PUBLIC_SANITY_DATASET` | `production` | Dataset name |
 | `PUBLIC_SANITY_VISUAL_EDITING_ENABLED` | `true` | Enable visual editing features |
-| `PUBLIC_SANITY_STUDIO_URL` | `https://sa-rolls.sanity.studio` | URL where Studio is hosted |
+| `PUBLIC_SANITY_STUDIO_URL` | `https://roller-software.sanity.studio` | URL where Studio is hosted |
 | `SANITY_API_READ_TOKEN` | (copy from `astro-app/.env`) | API token for reading content |
 
 ### How to Set Variables
@@ -117,11 +117,11 @@ You should see:
 - ✅ `PUBLIC_SANITY_PROJECT_ID`: rh0t6x75
 - ✅ `PUBLIC_SANITY_DATASET`: production
 - ✅ `PUBLIC_SANITY_VISUAL_EDITING_ENABLED`: true
-- ✅ `PUBLIC_SANITY_STUDIO_URL`: https://sa-rolls.sanity.studio
+- ✅ `PUBLIC_SANITY_STUDIO_URL`: https://roller-software.sanity.studio
 
 ### Test Visual Editing
 
-1. Go to https://sa-rolls.sanity.studio
+1. Go to https://roller-software.sanity.studio
 2. Open the **Presentation** tool from the sidebar
 3. Select a post to preview
 4. Verify:
@@ -155,7 +155,7 @@ You should see:
 **Cause**: `PUBLIC_SANITY_STUDIO_URL` not set in Netlify.
 
 **Fix**:
-1. Add `PUBLIC_SANITY_STUDIO_URL=https://sa-rolls.sanity.studio` in Netlify
+1. Add `PUBLIC_SANITY_STUDIO_URL=https://roller-software.sanity.studio` in Netlify
 2. Redeploy the Astro app
 
 ### Issue: CORS errors in browser console

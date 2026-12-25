@@ -13,7 +13,7 @@ Netlify adapter, and the adapter pulls in Netlify's local dev toolchain
 
 | File | What it is |
 |---|---|
-| `netlify.toml` | The Netlify build command, headers and `/admin` redirect. Unchanged from the repo root. |
+| `netlify.toml` | The Netlify build command, headers and `/admin` redirect. As it was at the repo root, except for the Studio URL (updated since). |
 | `adapter-snippet.mjs` | The Netlify branch of `selectAdapter()` from `astro-app/astro.config.mjs`. |
 | `DEPLOYMENT_GUIDE.md` | The old guide for hosting on Netlify (env vars, webhook, cache purge). |
 
