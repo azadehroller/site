@@ -1,11 +1,10 @@
 # Partner pages
 
-`/partner-program` and the 12 live HubSpot pages under `/partners/` were built in Sanity, in the **Partners** section, on 2026-12-25. The two directories stay on PartnerPage (your decision, 2026-12-25), and the new site links to them.
+`/partner-program` and the 12 live HubSpot pages under `/partners/` were built in Sanity, in the **Partners** section, on 2026-12-25. The service directory stays on PartnerPage, and the new site links to it. The integration directory page is built in Landing Pages (2026-12-26); its partner profiles stay on PartnerPage.
 
 | Page | Live URL | Crawl ID | What it is | Status |
 |---|---|---|---|---|
 | Partner with ROLLER | [/partner-program](https://www.roller.software/partner-program) | URL-1145 | Partner sign-up page, dark header | Built 2026-12-25 (batch CO-14) |
-| Integration Partner Directory | [/integrations](https://www.roller.software/integrations) | URL-1081 | Searchable directory, served by PartnerPage | Stays on PartnerPage; link only |
 | Service Partner Directory | [/partners](https://www.roller.software/partners) | URL-1146 | Searchable directory, served by PartnerPage | Stays on PartnerPage; link only |
 
 ## Sections on `/partner-program`
@@ -30,7 +29,7 @@
 ## Settled
 
 1. **URL for `/partner-program`.** The document lives in Partners and has its own route at the root. `/partners/partner-program` redirects to it.
-2. **Directory links.** Links to `/partners` and `/integrations` keep the full live URL, so they reach PartnerPage from staging too.
+2. **Directory links.** Links to `/partners` and to partner profiles keep the full live URL, so they reach PartnerPage from staging too.
 
 ## Still open
 

@@ -46,6 +46,6 @@ Every page was compared with the live page on 2026-12-25: the words, bold and un
 - **Capital terms:** live has no search description, so ours has none.
 - **Sample privacy policy:** search engines can index it, as on live (D-14).
 
-## Still to do
+## Security
 
-- **`/security`:** `/master-terms` links to it, but that page is not built yet.
+- `/security`: Built in Legals on 2026-12-26 (two-column rows, card grid and closing band).

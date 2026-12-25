@@ -1,12 +1,11 @@
 # General pages
 
-The eleven pages in the **General Pages** section in Sanity (`page`). This section already shows on the site. `/pricing` is built (2026-12-25); the other ten are still to build.
+The ten pages in the **General Pages** section in Sanity (`page`). This section already shows on the site. `/pricing` is built (2026-12-25); the other nine are still to build.
 
 | Page | Crawl ID | In Sanity today | Batch |
 |---|---|---|---|
 | [/pricing](https://www.roller.software/pricing) | URL-1223 | Published | CO-15 |
 | [/demo](https://www.roller.software/demo) | URL-0991 | Empty document | CO-16 |
-| [/support](https://www.roller.software/support) | URL-1257 | None | CO-14 |
 | [/professional-services](https://www.roller.software/professional-services) | URL-1238 | None | CO-14 |
 | [/guest-experience](https://www.roller.software/guest-experience) | URL-1037 | None | CO-14 |
 | [/venue-management-software](https://www.roller.software/venue-management-software) | URL-1261 | None | CO-14 |
@@ -22,7 +21,6 @@ The eleven pages in the **General Pages** section in Sanity (`page`). This secti
 |---|---|---|
 | Pricing | Heading with "Get started"; logo strip; 4 plans and comparison table; 4 stats; 5 quotes; FAQ (6); closing call to action | None (built) |
 | Demo | Hero "It's showtime"; interactive demo | Embed block (CN-04) |
-| Support | Hero with contact buttons; 3 stats; 3 contact tabs; quote; reliability list; FAQ (7); closing call to action | Navy tabs (CX-08) |
 | Professional services | Hero; "Accelerate your success"; 2 service cards; why ROLLER; partner link; review badges; 2 help cards; quote slider | Quote slider (CX-11) |
 | Guest experience | Hero; "Delight your guests"; flywheel; GX show promo; industry picker | Backgrounds (CX-02, CX-05), picker style (CX-12) |
 | Venue management software | Hero; logo strip; 6 image and text rows; industry picker; stats; FAQ (7); closing call to action | Picker style (CX-12) |
@@ -43,17 +41,6 @@ R = reuse a block, X = extend a block, N = new block. "Bg" is the live backgroun
 |---|---|---|---|---|
 | 1 | Hero: eyebrow, H1, text | one-column | R | #033180 |
 | 2-8 | Prose: company overview (key/value list), Funding (3 links), Product (2 links), Key features, Partners, acquisitions + Support, Security (status link) | one-column, left aligned, one per section | R (verify list and link support, narrow width) | |
-
-### /support (none; dark). Support route: external help centre links; no on-page form
-| # | Live section | Component | Verdict | Bg |
-|---|---|---|---|---|
-| 1 | Hero: H1 "ROLLER SUPPORT", H2 "We're here for you 24/7", Contact Support, Call Now, image | two-column | R | |
-| 2 | 3 stats (99.99%, 95%, 60 seconds) | statsRow | R | #EBF2FE |
-| 3 | "How to contact ROLLER support": 3 image tabs (request, phone, self-service) | featureSlider | X (CX-08) | #011840 |
-| 4 | "We've got your back, always": quote with logo, image, Contact Support | two-column with quote | R | |
-| 5 | "Built for reliability and security": 4 items + badges image | benefitList | R | #F5F8FF |
-| 6 | "ROLLER Support FAQ", 7 questions | faq | R | #F5F8FF |
-| 7 | "Get more from your venue management system", Get a demo | ctaBand | R | #CEDFFC |
 
 ### /professional-services (none; dark)
 | # | Live section | Component | Verdict | Bg |

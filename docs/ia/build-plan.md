@@ -89,7 +89,7 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/industries` | URL-1045 | Done | - | CO-00 | Already placed |
 | `/instant-cashout-terms-of-service` | URL-1079 | To build | B | CO-05 | Legals |
 | `/integration-partners` | URL-1080 | Redirect or 404 | - | CO-23 | None (redirect) |
-| `/integrations` | URL-1081 | Out of scope | - | - | Partners |
+| `/integrations` | URL-1081 | Built 2026-12-26 | - | - | Partners |
 | `/job-applicant-privacy-policy` | URL-1137 | To build | B | CO-05 | Legals |
 | `/loyalty-matters` | URL-1138 | To build | C | CO-12b | Landing Pages |
 | `/master-terms` | URL-1139 | To build | B | CO-04 | Legals |

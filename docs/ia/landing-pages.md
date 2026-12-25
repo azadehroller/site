@@ -1,6 +1,6 @@
 # Landing pages
 
-The eight pages in the **Landing Pages** section in Sanity (`landingPage`). Four are built and published; the three yearly round-ups and `/loyalty-matters` are still to build.
+The ten pages in the **Landing Pages** section in Sanity (`landingPage`). Six are built and published; the three yearly round-ups and `/loyalty-matters` are still to build.
 
 | Page | Crawl ID | What it is | In Sanity today | Batch |
 |---|---|---|---|---|
@@ -12,6 +12,8 @@ The eight pages in the **Landing Pages** section in Sanity (`landingPage`). Four
 | [/professional-services/training-and-technical](https://www.roller.software/professional-services/training-and-technical) | URL-1240 | Training and technical services | Published 2026-12-25 | Built |
 | [/products/rfid](https://www.roller.software/products/rfid) | URL-1235 | RFID wristbands, lanyards and passes | Published 2026-12-25 | Built |
 | [/resources/featured](https://www.roller.software/resources/featured) | URL-1244 | Top resources from 2025 | Published 2026-12-25 | Built |
+| [/support](https://www.roller.software/support) | URL-1257 | Support contacts, stats and FAQ | Published 2026-12-26 | Built |
+| [/integrations](https://www.roller.software/integrations) | URL-1081 | Integration partner directory | Published 2026-12-26 | Built; 30 of 68 partners |
 
 ## Sections on each page
 
@@ -110,3 +112,15 @@ Live has 29 row sections; spacers/dividers omitted. Rows 17-18, 20-21, 26-27 are
 ## Decisions still open
 
 - **Monthly features and confetti (D-22):** suggestion: build once, with confetti last, as an option.
+
+## /support and /integrations
+
+Built on 2026-12-26.
+
+- **`/support`:** two-column hero, stats row, card grid for the three contact routes, quote row, reliability list, FAQ (7) and closing band.
+- **`/integrations`:** title, then the Partner Directory block (`partnerDirectoryBlock`). Partners are `integrationPartner` documents; their cards link to the profiles on PartnerPage.
+
+Still open:
+
+1. **Partners.** 30 of 68 are entered, without filter values. An export from PartnerPage is needed.
+2. **Domain move.** `/integrations/partner/*` must still reach PartnerPage.
