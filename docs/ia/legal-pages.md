@@ -1,6 +1,6 @@
 # Legal pages
 
-The twelve legal pages from [company-pages.md](company-pages.md). All twelve are built and published in the **Legals** section in Sanity (`legalPage`), copied from the live site on 2026-12-25.
+The twelve legal pages. All twelve are built and published in the **Legals** section in Sanity (`legalPage`), copied from the live site on 2026-12-25.
 
 | Page | Crawl ID | Words | Date shown on live | What the body holds |
 |---|---|---|---|---|
@@ -16,8 +16,6 @@ The twelve legal pages from [company-pages.md](company-pages.md). All twelve are
 | [/roller-reseller-terms-of-use](https://www.roller.software/roller-reseller-terms-of-use) | URL-1247 | 1,248 | Version 1.0. Effective 1st October 2026 | Nested clauses, 1 table |
 | [/rpp-terms](https://www.roller.software/rpp-terms) | URL-1248 | 3,037 | June 14, 2024 | Indented paragraphs with typed numbers |
 | [/sample-privacy-policy](https://www.roller.software/sample-privacy-policy) | URL-1249 | 3,626 | Blank "Last Update" line | Tables, highlighted placeholders |
-
-`/cross-site-tracking` has no legal text. It is in General Pages: see [general-pages.md](general-pages.md).
 
 ## How each page is built
 

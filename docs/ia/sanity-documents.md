@@ -241,7 +241,7 @@ Fields as built (verified): identical to `reportPage` apart from its names and d
 | | |
 |---|---|
 | File | `studio/src/schemaTypes/documents/legalPage.ts` |
-| Serves | Terms and legal pages at root-level slugs; list in `company-pages.md` section 0. |
+| Serves | Terms and legal pages at root-level slugs; list in `legal-pages.md`. |
 | Desk | A top-level **Legals** item, directly after **Webinars**: an `S.documentTypeList('legalPage')` (`DocumentTextIcon`), no landing item. |
 | Slug | The full live path, no prefix added. Same validation as `reportPage`. |
 

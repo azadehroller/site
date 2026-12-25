@@ -1,14 +1,12 @@
 # Partner pages
 
-The partner pages from [company-pages.md](company-pages.md), moved here on 2026-12-25. `/partner-program` and the 12 live HubSpot pages under `/partners/` were built in Sanity, in the **Partners** section, on 2026-12-25. The two directories stay on PartnerPage (your decision, 2026-12-25), and the new site links to them.
+`/partner-program` and the 12 live HubSpot pages under `/partners/` were built in Sanity, in the **Partners** section, on 2026-12-25. The two directories stay on PartnerPage (your decision, 2026-12-25), and the new site links to them.
 
 | Page | Live URL | Crawl ID | What it is | Status |
 |---|---|---|---|---|
 | Partner with ROLLER | [/partner-program](https://www.roller.software/partner-program) | URL-1145 | Partner sign-up page, dark header | Built 2026-12-25 (batch CO-14) |
 | Integration Partner Directory | [/integrations](https://www.roller.software/integrations) | URL-1081 | Searchable directory, served by PartnerPage | Stays on PartnerPage; link only |
 | Service Partner Directory | [/partners](https://www.roller.software/partners) | URL-1146 | Searchable directory, served by PartnerPage | Stays on PartnerPage; link only |
-
-`/integration-partners` (URL-1080) is a 301 redirect to `/partners`, so there is no page to build.
 
 ## Sections on `/partner-program`
 

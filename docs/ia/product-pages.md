@@ -13,7 +13,7 @@ Every live page with `/product-launch` in its URL goes to the **Product** sectio
 
 ## Sections on each page
 
-From the crawl. The index is mapped to blocks in [company-pages.md](company-pages.md) section 13; the three launch pages still need that mapping.
+From the crawl.
 
 | Page | Sections, in live order |
 |---|---|
@@ -22,8 +22,19 @@ From the crawl. The index is mapped to blocks in [company-pages.md](company-page
 | May 2026 | Hero with video; Guest Experience Agent; ROLLER iQ; Loyalty; Capital (each with a video); "And there's so much more to explore!"; reports banner; closing call to action |
 | November 2025 | Hero with video; ROLLER iQ with icon cards; Price Rules; Channel Management (each with a video); "And there's more to explore" with link cards; reports banner; closing call to action |
 
+## Index: live sections and blocks
+
+R = reuse, X = extend, N = new block. The header is light.
+
+| # | Live section | Component | Verdict | Bg |
+|---|---|---|---|---|
+| 1 | Hero: H1 "Product Launch", text | one-column | R | aurora gradient |
+| 2-4 | Releases Nov 2026, May 2026, Nov 2025: desktop and mobile image, H2, text, icon list, "Explore ... Launch" | releaseBlock, or two-column | N (CN-05) or X (CX-07) | aurora |
+
+The three launch pages still need their blocks mapped.
+
 ## What has to change before they can be built
 
 1. **URL.** The Product section publishes at `/product` and `/product/<slug>`. Live uses `/product-launch` and `/product-launch/<slug>`. The routes, Studio preview links, internal link prefixes and cache clearing must move to `/product-launch`.
 2. **Where the index sits.** `productLandingPage` is under Singles > Product today. Suggestion: move it into the Product section, above the launch pages, as Customer Stories does.
-3. **Blocks.** The launch pages repeat a feature introduction block. A `featureIntroduction` schema exists in the Studio, but only inside the old Columns block, and the site has no component to render it. The index card is `releaseBlock` (CN-05) in company-pages.md, still open as D-07.
+3. **Blocks.** The launch pages repeat a feature introduction block. A `featureIntroduction` schema exists in the Studio, but only inside the old Columns block, and the site has no component to render it. The index card is `releaseBlock` (CN-05), still open as D-07.

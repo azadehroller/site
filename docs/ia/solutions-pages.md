@@ -242,7 +242,7 @@ Human review. There is no Figma node; live is the reference.
 | D6 | Live trailing slashes on `/get-started/` and `/pricing/` | Remove, per the standing rule |
 | D7 | Live copy errors (section 12) | Keep as live; fix later with marketing |
 | D8 | Reuse the two live HubSpot forms so leads route as today | Yes |
-| D9 | Unpublish the `business-solutions` and `trampoline-parks` solution documents (404 on live, listed to the chatbot) | Yes, later, with your go-ahead; check the `page` `business-solutions` in the company-pages work |
+| D9 | Unpublish the `business-solutions` and `trampoline-parks` solution documents (404 on live, listed to the chatbot) | Yes, later, with your go-ahead; check the `page` `business-solutions` in the general pages work |
 | D10 | Meta description for grow-your-business | Moot (S5): live has one and it is published on our page. Trim proposal in section 15 |
 
 ## 12. Known issues found on live (2026-12-24)

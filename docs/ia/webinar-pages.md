@@ -1,6 +1,6 @@
 # Webinar pages
 
-All eight webinar pages are built (2026-12-25): the five from [company-pages.md](company-pages.md), and three watch pages their forms lead to. They match the live pages, including the live problems listed below.
+All eight webinar pages are built (2026-12-25): five sign-up pages, and three watch pages their forms lead to. They match the live pages, including the live problems listed below.
 
 They are in the **Webinars** section in Sanity (`webinarPage`).
 
@@ -66,9 +66,3 @@ Form IDs are shortened. The full IDs are in Sanity, in the five HubSpot form doc
 ## Still to do
 
 - **Before go-live:** send one test through each form on the live domain. The forms were checked without sending anything.
-
-## Related, not listed above
-
-- Two empty Landing Pages documents, `2025-benchmark-report-webinar` and `2025-pulse-report-webinar`, had no live page and were deleted on 2026-12-25; see [others.md](others.md).
-- Trade shows such as `/2026-wwa` are not webinars; they go to Events, listed in [company-pages.md](company-pages.md).
-- Blog posts about webinars stay in Blog Posts, and `/fr` webinars are not being worked on.

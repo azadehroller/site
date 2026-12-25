@@ -1,6 +1,6 @@
 # Landing pages
 
-The four pages from [company-pages.md](company-pages.md) that go to the **Landing Pages** section in Sanity (`landingPage`). This section already shows on the site. All four pages are still to build.
+The four pages in the **Landing Pages** section in Sanity (`landingPage`). This section already shows on the site. All four pages are still to build.
 
 | Page | Crawl ID | What it is | In Sanity today | Batch |
 |---|---|---|---|---|
@@ -18,7 +18,67 @@ The four pages from [company-pages.md](company-pages.md) that go to the **Landin
 | 2025 | H1; 18 monthly features; 7 stat cards (images); team milestones with 3 image cards; 4 stats; 5 quotes; awards; ROLLER iQ; 2026 benchmark promo; events with 9 photos |
 | Loyalty | H1 and text with a Calendly booking calendar; "Trusted by" with quote and logos; 4 stats; 5 quotes; FAQ (4); closing call to action |
 
-Block mapping is in [company-pages.md](company-pages.md) section 13.
+## Live sections and blocks
+
+Background "-" means none found. Grey = #F5F8FF, navy = #011840.
+
+### /2023-rollup (YR-A)
+
+| # | Content | Component | Verdict | Background |
+|---|---|---|---|---|
+| 1 | Hero key-visual image | one-column image | extend CX-04 | hero header image |
+| 2 | H1 "You led the conversation...", text, 15 monthly features | one-column + CN-07 | new | blue-to-orange gradient |
+| 3 | "You grew your business..." + numbers image | one-column image | reuse or CX-04 | grey |
+| 4 | "Our global team..." + image | one-column image | reuse or CX-04 | grey |
+| 5 | "The ROLLER community...", 4 stats (Elevate $2m etc.), 5 quotes | one-column + statsRow + testimonial | extend CX-15 | grey |
+| 6 | Awards text + 2 badge images | two-column | reuse | Award_Section image |
+| 7 | "2023: The Year of ChatGPT", button to /chatgpt-ebook | one-column | reuse | #CEDFFC (check option) |
+
+### /2024-rollup (YR-A)
+
+| # | Content | Component | Verdict | Background |
+|---|---|---|---|---|
+| 1-2 | Hero image, desktop and mobile variants, confetti | one-column image | extend CX-04 + CX-17 | - |
+| 3 | "Thank you..." + Wistia video (fw30aqal7w, modal) | two-column video | reuse | - |
+| 4 | H1 "Features we launched this year" + 16 features | one-column + CN-07 | new | blue-to-orange |
+| 5 | "2024 by the numbers" + one tall stats image | one-column image | reuse or CX-04 | grey |
+| 6 | Team milestones + image | one-column image | reuse | grey |
+| 7 | Customer heading, 4 stats, 5 quotes | statsRow + testimonial | extend CX-15 | grey |
+| 8 | Awards + image | two-column | reuse | Award_Section image |
+| 9 | BigQuery partnership, image (desktop/mobile), Learn more | two-column | reuse (mobileImage exists) | - |
+| 10-11 | Benchmark promo, mobile and desktop copies | one-column (one section) | reuse | grey / "Benchmark report BG" image |
+| 12 | "An eventful year" + 10 photos | one-column + CN-08 | new | white |
+
+### /2025-roll-up-year-in-review (YR-B)
+
+Live has 29 row sections; spacers/dividers omitted. Rows 17-18, 20-21, 26-27 are desktop/mobile copies: build once.
+
+| # | Content | Component | Verdict | Background |
+|---|---|---|---|---|
+| 2 | H1 "Features we launched this year", link to What's new | one-column | reuse | - |
+| 3 | 18 monthly features | CN-07 | new | - |
+| 4 | "2025 by the numbers" intro | one-column | reuse | - |
+| 5, 9 | Confetti | CX-17 | extension | - |
+| 6-7 | 7 stat cards as images (desktop set, mobile set) | cardGrid | extend CX-09 | - |
+| 10-11 | Team milestones + 3 image cards | one-column + cardGrid | extend CX-09 | - |
+| 13-14 | Customer heading + 4 stats (Land of Illusion, Playgrounds Cafe, Activeon, Whitmore) | one-column + statsRow | extend CX-15 | - |
+| 15 | 5 quotes | testimonial | reuse | - |
+| 17-18 | Awards text + image | two-column | reuse | navy |
+| 20-21 | ROLLER iQ, Learn more to /features/ai-assistant | two-column | reuse | navy |
+| 24 | 2026 Benchmark promo to /2026-benchmark-report | two-column | reuse | navy |
+| 26-27 | "An eventful year" text + image | two-column | reuse | navy |
+| 28 | 9 photos | CN-08 | new | navy |
+
+### /loyalty-matters
+
+| # | Content | Component | Verdict | Background |
+|---|---|---|---|---|
+| 1 | H1 "Turn one-time visitors into repeat guests", intro, two short subsections with link to the 2026 Pulse PDF, Calendly picker right | `bookingFormBlock` | Extend CX-13 | white |
+| 2 | "Trusted by over 3,800+ venues worldwide", Urban Planet quote, logo wall | `trustedByBlock` | Reuse | #F5F8FF |
+| 3 | 4 stats: 1.5x larger basket, 50% less admin time, 27% higher guest experience, -40% admin labour | `statsRowBlock` | Reuse | #EBF2FE |
+| 4 | Testimonial carousel, 5 quotes linking to case studies | `testimonialCarouselReference` | Reuse (needs a global set; match not verified) | gradient #F5F8FF to #EBF2FE |
+| 5 | FAQ, 4 questions | `faqBlock` | Reuse | #F5F8FF |
+| 6 | "Run your business all from one platform", button | `ctaBandBlock` | Reuse | #CEDFFC |
 
 ## What has to be built first
 
@@ -31,3 +91,7 @@ Block mapping is in [company-pages.md](company-pages.md) section 13.
 - **Loyalty:** "Get started now" points to a part of the page that does not exist, and the FAQ is about demos.
 - **2024 and 2025** share the same H1, "Features we launched this year".
 - **Year-in-review figures are inside images.** The plan is to keep the images and write the figures out in the alt text (D-23).
+
+## Decisions still open
+
+- **Monthly features and confetti (D-22):** suggestion: build once, with confetti last, as an option.
