@@ -8,7 +8,7 @@ import {headerThemeField} from '../objects/headerThemeField'
  * (/products/rfid). Guide pages have three (/blog/industries/trampoline-parks).
  */
 
-const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/
+const SLUG_PATTERN = /^[a-z0-9]+(?:[-_][a-z0-9]+)*(?:\/[a-z0-9]+(?:[-_][a-z0-9]+)*)?$/
 
 /** Guide pages, served by astro-app/src/pages/blog/industries/[slug].astro. */
 const GUIDE_SLUG_PATTERN = /^blog\/industries\/[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -63,7 +63,7 @@ export default defineType({
           if (!value) return true
           if (GUIDE_SLUG_PATTERN.test(value)) return true
           if (!SLUG_PATTERN.test(value)) {
-            return 'Use lowercase letters, numbers and hyphens, in one part or two parts split by one slash. No slash at the start or end.'
+            return 'Use lowercase letters, numbers, hyphens and underscores, in one part or two parts split by one slash. No slash at the start or end.'
           }
           const [section, page] = value.split('/')
           return page && RESERVED_SECTIONS.includes(section)
