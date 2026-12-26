@@ -467,6 +467,8 @@ const cardAttrs = (key: string) =>
 </style>
 
 <script>
+  import { onEachPage } from '@utils/onEachPage';
+
   /*
    * Testimonial Stories buttons: scroll the row by one card, off at each end,
    * hidden while every card fits.
@@ -504,5 +506,5 @@ const cardAttrs = (key: string) =>
     update();
   }
 
-  document.querySelectorAll<HTMLElement>('[data-testimonial-stories]').forEach(initStories);
+  onEachPage('[data-testimonial-stories]', initStories);
 </script>

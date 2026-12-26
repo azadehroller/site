@@ -223,6 +223,12 @@ const getLogoImageUrl = (logo: LogoItem): string | null => {
     animation: scroll 40s linear infinite;
   }
 
+  @media (hover: hover) {
+    .logo-set-module .scroller[data-animated="true"]:hover .scroller__inner {
+      animation-play-state: paused;
+    }
+  }
+
   .logo-divider { height: 1px; }
 </style>
 

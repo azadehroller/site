@@ -6,7 +6,8 @@
  *
  * Server HTML is a plain row that scrolls sideways. The script adds a hidden
  * copy and starts the drift, unless the visitor prefers reduced motion. The
- * Pause button (WCAG 2.2.2) only shows on keyboard focus, to match live.
+ * drift pauses while the mouse is over the photos. The Pause button (WCAG
+ * 2.2.2) only shows on keyboard focus, to match live.
  */
 import { cleanStega } from '@utils/stega';
 import { createBlockEditInfo } from '@utils/blockEditInfo';
@@ -103,6 +104,11 @@ const images = (props.images ?? []).flatMap((image) => {
 
   .is-moving .story-gallery__track { animation: story-gallery-drift 110s linear infinite; }
   .is-paused .story-gallery__track { animation-play-state: paused; }
+
+  /* Not on touch screens, where hover stays after a tap. */
+  @media (hover: hover) {
+    .is-moving .story-gallery__viewport:hover .story-gallery__track { animation-play-state: paused; }
+  }
 
   .story-gallery__list {
     display: flex;

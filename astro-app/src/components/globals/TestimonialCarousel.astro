@@ -12,7 +12,8 @@
  *
  * Motion: unless the visitor prefers reduced motion, the script clones the
  * list (inert, hidden from assistive tech) and the row scrolls on a loop, as
- * on live. In the `section` layout:
+ * on live. The motion pauses while the mouse is over the row (live's does
+ * not), so the quotes can be read. In the `section` layout:
  *   - keyboard focus (:focus-visible) in the row stops the motion (not just
  *     pauses it) and drops the edge fade: the real cards return to their
  *     resting place and the row scrolls sideways, and the script scrolls the
@@ -222,6 +223,13 @@ function itemEditAttrs(itemKey: string | undefined, field?: string): Record<stri
     animation: scroll 150s linear infinite;
   }
 
+  /* Not on touch screens, where hover stays after a tap. */
+  @media (hover: hover) {
+    .testimonial-carousel--wrapper[data-animated="true"]:hover .testimonial-carousel--wrapper__inner {
+      animation-play-state: paused;
+    }
+  }
+
   .testimonial-carousel--wrapper[data-animated="true"] .testimonial-carousel--wrapper__inner ul li {
     width: 47rem;
     margin: 0 1em;
@@ -326,9 +334,8 @@ function itemEditAttrs(itemKey: string | undefined, field?: string): Record<stri
     margin: 0 calc(var(--spacing-4) * var(--phone-rem-scale));
   }
 
-  /* Live has no hover pause. Keyboard focus in the row stops the motion and
-     the edge fade (pausing is not enough: a paused card can sit off-screen or
-     in the fade). The real cards return to the start and the row scrolls
+  /* Keyboard focus in the row stops the motion and the edge fade (pausing is
+     not enough: a paused card can sit off-screen or in the fade). The real cards return to the start and the row scrolls
      sideways, so the focused card can be brought fully into view; the script
      scrolls it back when focus leaves. :focus-visible, not :focus-within, so a
      mouse click on a moving card (which focuses the link in Chrome and
@@ -432,56 +439,54 @@ function itemEditAttrs(itemKey: string | undefined, field?: string): Record<stri
 </style>
 
 <script>
+  import { onEachPage } from "@utils/onEachPage";
+
   // Testimonial carousel animation script
-  const addTestimonialAnimation = () => {
-    const items = document.querySelectorAll('.testimonial-carousel--wrapper');
+  const addTestimonialAnimation = (item: HTMLElement) => {
+    item.setAttribute("data-animated", "true");
 
-    items.forEach((item) => {
-      item.setAttribute("data-animated", "true");
-
-      // Section layout: CSS stops the motion while keyboard focus is in the
-      // row. Bring the focused card into view once that style applies, and
-      // scroll back to the start when focus leaves so the loop restarts cleanly.
-      const section = item.closest(".testimonial-carousel--section");
-      if (section) {
-        item.addEventListener("focusin", (event) => {
-          const target = event.target;
-          if (!(target instanceof Element)) return;
-          requestAnimationFrame(() => {
-            if (target.matches(":focus-visible")) {
-              target.scrollIntoView({ block: "nearest", inline: "nearest" });
-            }
-          });
+    // Section layout: CSS stops the motion while keyboard focus is in the
+    // row. Bring the focused card into view once that style applies, and
+    // scroll back to the start when focus leaves so the loop restarts cleanly.
+    const section = item.closest(".testimonial-carousel--section");
+    if (section) {
+      item.addEventListener("focusin", (event) => {
+        const target = event.target;
+        if (!(target instanceof Element)) return;
+        requestAnimationFrame(() => {
+          if (target.matches(":focus-visible")) {
+            target.scrollIntoView({ block: "nearest", inline: "nearest" });
+          }
         });
-        item.addEventListener("focusout", () => {
-          // Wait for focus to land: a window blur keeps the card focused.
-          requestAnimationFrame(() => {
-            if (item.contains(document.activeElement)) return;
-            item.scrollLeft = 0;
-            section.scrollLeft = 0;
-          });
-        });
-      }
-
-      const itemInner = item.querySelector(".testimonial-carousel--wrapper__inner");
-      if (!itemInner) return;
-
-      const itemContent = Array.from(itemInner.children);
-
-      itemContent.forEach((content) => {
-        const duplicatedContent = content.cloneNode(true);
-        if (duplicatedContent instanceof Element) {
-          // Use inert to fully remove from accessibility tree AND prevent focus
-          duplicatedContent.setAttribute("inert", "");
-        }
-        itemInner.appendChild(duplicatedContent);
       });
+      item.addEventListener("focusout", () => {
+        // Wait for focus to land: a window blur keeps the card focused.
+        requestAnimationFrame(() => {
+          if (item.contains(document.activeElement)) return;
+          item.scrollLeft = 0;
+          section.scrollLeft = 0;
+        });
+      });
+    }
+
+    const itemInner = item.querySelector(".testimonial-carousel--wrapper__inner");
+    if (!itemInner) return;
+
+    const itemContent = Array.from(itemInner.children);
+
+    itemContent.forEach((content) => {
+      const duplicatedContent = content.cloneNode(true);
+      if (duplicatedContent instanceof Element) {
+        // Use inert to fully remove from accessibility tree AND prevent focus
+        duplicatedContent.setAttribute("inert", "");
+      }
+      itemInner.appendChild(duplicatedContent);
     });
   };
 
   // Only add animation if user doesn't prefer reduced motion
   if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    addTestimonialAnimation();
+    onEachPage(".testimonial-carousel--wrapper", addTestimonialAnimation);
   }
 </script>
 

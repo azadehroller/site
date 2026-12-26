@@ -299,6 +299,9 @@ const EyebrowTag = eyebrowType || 'div';
       texts[0].classList.add('active');
       
       function rotate() {
+        // Hold the current text while the mouse is over it.
+        if (wrapper?.matches(':hover')) return;
+
         // Remove active from current
         texts[currentIndex].classList.remove('active');
         texts[currentIndex].classList.add('exit');

@@ -792,6 +792,8 @@ const portableTextComponents = { mark: { link: PortableTextLink } };
 </style>
 
 <script>
+  import { onEachPage } from '@utils/onEachPage';
+
   /*
    * Guide Groups tabs: one tab stop, arrow keys, Home and End; the focused tab
    * is the selected one. "All" shows every card. A group tab hides the other
@@ -859,5 +861,5 @@ const portableTextComponents = { mark: { link: PortableTextLink } };
     root.dataset.ready = '';
   }
 
-  document.querySelectorAll<HTMLElement>('[data-guide-groups]').forEach(initGuideGroups);
+  onEachPage('[data-guide-groups]', initGuideGroups);
 </script>

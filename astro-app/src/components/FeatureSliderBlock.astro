@@ -14,8 +14,8 @@
  * - Each tab title is an H3 holding a real button that shows its slide
  *   (live: a clickable div). The button's hit area covers the whole tab, as
  *   live's does; the link stays a separate target.
- * - Autoplay pauses while keyboard focus is inside the slider, while the
- *   slider is off screen or the tab is hidden. With prefers-reduced-motion it
+ * - Autoplay pauses while the mouse is over the slider, while keyboard focus
+ *   is inside it, while it is off screen or the tab is hidden. With prefers-reduced-motion it
  *   starts paused and the visitor can press play.
  * - A round pause / play button sits over the top right of the image (live
  *   has no pause control; WCAG 2.2.2).
@@ -259,18 +259,20 @@ const sectionClass = [
 )}
 
 <script>
+  import { onEachPage } from '@utils/onEachPage';
+
   /*
    * Feature Slider: crossfade between slides, autoplay with the live 5s
    * timing. One init per block. Autoplay starts paused with
    * prefers-reduced-motion (the visitor can press play) and pauses while
-   * keyboard focus is inside the slider, off screen, in a hidden tab, or after
-   * the pause button. A mouse click on a tab does not pause it. The active
+   * the mouse is over the slider, keyboard focus is inside it, off screen, in a
+   * hidden tab, or after the pause button. The active
    * tab's progress bar is a CSS animation of the same length; it is paused
    * and resumed together with the timer.
    */
   const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-  function initSlider(root: HTMLElement) {
+  function initSlider(root: HTMLElement, signal: AbortSignal) {
     const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-feature-slider-slide]'));
     const items = Array.from(root.querySelectorAll<HTMLElement>('[data-feature-slider-item]'));
     const picks = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-feature-slider-pick]'));
@@ -288,10 +290,11 @@ const sectionClass = [
     // Reduced motion: no autoplay until the visitor presses play.
     let userPaused = reducedMotion.matches;
     let focused = false;
+    let hovered = false;
     let inView = false;
 
     const autoplayOn = () => !userPaused;
-    const shouldRun = () => autoplayOn() && !focused && inView && !document.hidden;
+    const shouldRun = () => autoplayOn() && !focused && !hovered && inView && !document.hidden;
 
     function show(next: number) {
       index = (next + slides.length) % slides.length;
@@ -369,25 +372,42 @@ const sectionClass = [
       sync();
     });
 
-    document.addEventListener('visibilitychange', sync);
+    // Mouse only: a touch has no hover, and would leave the slider paused.
+    root.addEventListener('pointerenter', (event) => {
+      if (event.pointerType !== 'mouse') return;
+      hovered = true;
+      sync();
+    });
+    root.addEventListener('pointerleave', () => {
+      hovered = false;
+      sync();
+    });
+
+    document.addEventListener('visibilitychange', sync, { signal });
     reducedMotion.addEventListener('change', () => {
       userPaused = reducedMotion.matches;
       remaining = delay;
       sync();
-    });
+    }, { signal });
 
-    new IntersectionObserver(
+    const observer = new IntersectionObserver(
       (entries) => {
         inView = entries.some((entry) => entry.isIntersecting);
         sync();
       },
       { threshold: 0.25 },
-    ).observe(root);
+    );
+    observer.observe(root);
+
+    signal.addEventListener('abort', () => {
+      observer.disconnect();
+      stopTimer();
+    });
 
     sync();
   }
 
-  document.querySelectorAll<HTMLElement>('[data-feature-slider]').forEach(initSlider);
+  onEachPage('[data-feature-slider]', initSlider);
 </script>
 
 <style>
