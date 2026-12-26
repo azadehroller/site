@@ -1,14 +1,17 @@
-import {defineType, defineField} from 'sanity'
+import {defineArrayMember, defineType, defineField} from 'sanity'
 import {UsersIcon} from '@sanity/icons/Users'
 import {
   TRUSTED_BY_BACKGROUNDS,
   TRUSTED_BY_DEFAULTS,
   TRUSTED_BY_LIMITS,
   TRUSTED_BY_PADDINGS,
+  TRUSTED_BY_QUOTE_STYLES,
   TRUSTED_BY_THEMES,
   toSanityList,
 } from '../../../../astro-app/src/components/trustedBy/options'
-import {ThemeAwareBackgroundInput} from '../../components/ThemeAwareOptionsInput'
+import {ThemeAwareTrustedByBackgroundInput} from '../../components/ThemeAwareOptionsInput'
+
+const isLightQuote = (parent: {quoteStyle?: string} | undefined) => parent?.quoteStyle === 'light'
 
 const BACKGROUND_LABELS: Record<string, string> = Object.fromEntries(
   TRUSTED_BY_BACKGROUNDS.map(({title, value}) => [value, title]),
@@ -63,6 +66,31 @@ export default defineType({
       ],
     }),
     defineField({
+      name: 'quoteStyle',
+      title: 'Quote style',
+      type: 'string',
+      group: 'content',
+      options: {list: toSanityList(TRUSTED_BY_QUOTE_STYLES), layout: 'radio'},
+      initialValue: TRUSTED_BY_DEFAULTS.quoteStyle,
+    }),
+    defineField({
+      name: 'avatar',
+      title: 'Photo of the person',
+      type: 'image',
+      group: 'content',
+      description: 'Round, 72px. Shows instead of the company logo.',
+      options: {hotspot: true},
+      hidden: ({parent}) => !isLightQuote(parent),
+      fields: [
+        defineField({
+          name: 'alt',
+          title: 'Alt text',
+          type: 'string',
+          description: 'Leave empty: the name is already next to the photo.',
+        }),
+      ],
+    }),
+    defineField({
       name: 'image',
       title: 'Logo wall image',
       type: 'image',
@@ -90,6 +118,30 @@ export default defineType({
       hidden: ({parent}) => !parent?.image?.asset,
     }),
     defineField({
+      name: 'phoneLogos',
+      title: 'Logos on phones',
+      type: 'array',
+      group: 'media',
+      description:
+        'Optional. Separate customer logos in white boxes, two per row, shown on phones instead of the logo wall image.',
+      of: [
+        defineArrayMember({
+          type: 'image',
+          fields: [
+            defineField({
+              name: 'alt',
+              title: 'Alt text',
+              type: 'string',
+              description: 'The company name, e.g. "Jump House".',
+              validation: (Rule) => Rule.required(),
+            }),
+          ],
+          preview: {select: {title: 'alt', media: 'asset'}},
+        }),
+      ],
+      validation: (Rule) => Rule.max(TRUSTED_BY_LIMITS.phoneLogosMax),
+    }),
+    defineField({
       name: 'theme',
       title: 'Theme',
       type: 'string',
@@ -114,7 +166,7 @@ export default defineType({
       },
       initialValue: TRUSTED_BY_DEFAULTS.background,
       validation: (Rule) => Rule.required(),
-      components: {input: ThemeAwareBackgroundInput},
+      components: {input: ThemeAwareTrustedByBackgroundInput},
     }),
     defineField({
       name: 'paddingTop',

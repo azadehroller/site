@@ -5,6 +5,7 @@
  */
 import { cleanStega } from '@utils/stega';
 import { toSiteRelativeHref } from '@utils/host';
+import { postPath } from '@utils/postPath';
 import type { StandaloneTwoColumnButton, StandaloneTwoColumnContentReference } from './variants';
 
 /** Site path for a referenced document (singletons first, then by type and slug). */
@@ -24,12 +25,12 @@ export function resolveStandaloneContentRef(ref: StandaloneTwoColumnContentRefer
   if (singletons[ref._type]) return singletons[ref._type];
   const slug = ref.slug?.current;
   if (!slug) return '#';
+  if (ref._type === 'post') return postPath(cleanStega(slug));
   const typeMap: Record<string, string> = {
     page: '',
     feature: '/features',
     productPage: '/product-launch',
     industry: '/industries',
-    post: '/blog',
     solution: '/solutions',
     partner: '/partners',
     competitor: '/competitor',

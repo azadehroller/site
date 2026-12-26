@@ -9,6 +9,8 @@ import LogoCarouselBlock from "@components/LogoCarouselBlock.astro";
 import ItemListBlock from "@components/ItemListBlock.astro";
 import ServiceTableBlock from "@components/ServiceTableBlock.astro";
 import GuideGroupsBlock from "@components/GuideGroupsBlock.astro";
+import PictureCardsBlock from "@components/PictureCardsBlock.astro";
+import FormSectionBlock from "@components/FormSectionBlock.astro";
 import TestimonialCarouselBlock from "@components/TestimonialCarouselBlock.astro";
 import FaqBlock from "@components/FaqBlock.astro";
 import CtaBandBlock from "@components/CtaBandBlock.astro";
@@ -58,6 +60,10 @@ const documentType = 'page';
     return <ItemListBlock {...section} documentId={documentId} documentType={documentType} />;
   } else if (section._type === "serviceTableBlock") {
     return <ServiceTableBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "pictureCardsBlock") {
+    return <PictureCardsBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "formSectionBlock") {
+    return <FormSectionBlock {...section} documentId={documentId} documentType={documentType} />;
   } else if (section._type === "guideGroupsBlock") {
     return <GuideGroupsBlock {...section} documentId={documentId} documentType={documentType} />;
   } else if (section._type === "testimonialCarouselReference") {

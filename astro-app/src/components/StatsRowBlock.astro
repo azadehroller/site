@@ -4,7 +4,9 @@
  * Live roller.software/get-started stats row (HubSpot `stats-set` module,
  * non-global): 2 to 4 stats, each a typed figure ("1.5x larger", "50%") over
  * a short label. Stacked with 2px rules between them below 1032px, one row
- * with 2px vertical rules from 1032px. No heading (live has none).
+ * with 2px vertical rules from 1032px. The heading is optional.
+ *
+ * Compact figures (live /fr/commencer): 48px, no rules on wide screens.
  *
  * Second layout, "Stacked, right half" (live /solutions pages, HubSpot
  * `stats-set-stacked` module): left-aligned figures with 1px rules, in the
@@ -19,6 +21,7 @@
  * the list is the only semantic change and it is invisible.
  */
 import { cleanStega } from '@utils/stega';
+import { stableId } from '@utils/stableId';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
 import { buildResponsiveImage, hotspotObjectPosition } from './standaloneTwoColumn/image';
 import type { StatsRowProps } from './statsRow/variants';
@@ -27,6 +30,7 @@ import {
   STATS_ROW_LIMITS,
   isStatsRowDarkTheme,
   resolveStatsRowBackground,
+  resolveStatsRowFigureSize,
   resolveStatsRowLayout,
   resolveStatsRowPadding,
   resolveStatsRowTheme,
@@ -37,7 +41,9 @@ export type Props = StatsRowProps;
 
 const {
   _key: blockKey,
+  heading,
   layout: rawLayout,
+  figureSize: rawFigureSize,
   theme: rawTheme,
   background: rawBackground,
   backgroundImage,
@@ -51,6 +57,11 @@ const {
 
 const layout = resolveStatsRowLayout(cleanStega(rawLayout));
 const isStacked = layout === 'stackedRight';
+const isCompact = !isStacked && resolveStatsRowFigureSize(cleanStega(rawFigureSize)) === 'compact';
+const hasHeading = Boolean(cleanStega(heading).trim());
+const headingId = hasHeading ? `${stableId('stats-row', cleanStega(blockKey) || cleanStega(heading))}-heading` : undefined;
+// Only a named section is a landmark.
+const Wrapper = hasHeading ? 'section' : 'div';
 const theme = resolveStatsRowTheme(cleanStega(rawTheme), cleanStega(rawBackground));
 const background = resolveStatsRowBackground(cleanStega(rawBackground), theme);
 const paddingTop = resolveStatsRowPadding(cleanStega(rawPaddingTop) || STATS_ROW_DEFAULTS.paddingTop);
@@ -96,17 +107,17 @@ const sectionClass = [
   `pt-${paddingTop}`,
   `pb-${paddingBottom}`,
   isStacked ? 'stacked' : '',
+  isCompact ? 'compact' : '',
   !isStacked && noSpaceAboveOnPhones !== false ? 'no-top-phone' : '',
 ]
   .filter(Boolean)
   .join(' ');
 ---
 
-{/* A div, not a section: live has no heading to name it, and an unnamed
-    section is not a landmark anyway. */}
 {stats.length > 0 && (
-  <div
+  <Wrapper
     class={sectionClass}
+    aria-labelledby={headingId}
     {...createDataSanityAttrs(blockPath ? { id: documentId!, type: documentType!, path: blockPath } : null)}
   >
     {backgroundSource && (
@@ -124,6 +135,9 @@ const sectionClass = [
       />
     )}
     <div class="inner">
+      {hasHeading && (
+        <h2 id={headingId} class="heading" {...createDataSanityAttrs(fieldInfo('heading'))}>{heading}</h2>
+      )}
       {/* role="list": Safari drops list semantics when list-style is none. */}
       <ul class="stats" role="list" {...createDataSanityAttrs(fieldInfo('items'))}>
         {stats.map((item) => {
@@ -148,7 +162,7 @@ const sectionClass = [
         })}
       </ul>
     </div>
-  </div>
+  </Wrapper>
 )}
 
 <style>
@@ -190,6 +204,14 @@ const sectionClass = [
   .stats-row.bg-lightBlue { background-color: var(--blue-99); }
   .stats-row.bg-softBlue  { background-color: var(--blue-95); }
   .stats-row.bg-paleBlue  { background-color: var(--primary-10); }
+  .stats-row.bg-softBlueFade {
+    background-image: linear-gradient(
+      var(--neutral-white),
+      var(--blue-95) 40%,
+      var(--blue-95) 60%,
+      var(--neutral-white)
+    );
+  }
   .stats-row.bg-navy      { background-color: var(--primary-50); }
   .stats-row.bg-darkBlue  { background-color: var(--blue-10); }
 
@@ -232,6 +254,25 @@ const sectionClass = [
       padding-inline: 0;
     }
   }
+
+  /* ─── Heading ─────────────────────────────────────────────────────────── */
+  .heading {
+    margin: 0 0 var(--spacing-8);
+    color: var(--blue-50);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-align: center;
+    text-transform: uppercase;
+    text-wrap: wrap;
+  }
+
+  .stats-row:not(.stacked) .heading { padding-inline: var(--spacing-8); }
+  .stacked .heading { text-align: start; }
+  /* Blue is too dark to read on these. */
+  /* Bright blue is under 4.5:1 here. */
+  .stats-row.bg-paleBlue .heading { color: var(--primary-50); }
+  .stats-row:is(.bg-navy, .bg-brightBlue, .bg-blueToRed, .bg-darkBlue) .heading { color: inherit; }
 
   /* ─── List ────────────────────────────────────────────────────────────────
      Live .stats-set-non-global: flex flex-col justify-center content-center
@@ -352,6 +393,59 @@ const sectionClass = [
     .stat__label {
       max-inline-size: calc(18rem * var(--phone-rem-scale)); /* live rem value, no token */
     }
+  }
+
+  /* ─── Compact figures ─────────────────────────────────────────────────────
+     Live /fr/commencer at 390, 768 and 1440px: 32px figures with thin rules
+     while stacked, 48px figures without rules in one row. */
+  .compact:not(.pt-small, .pt-none, .no-top-phone) { padding-block-start: var(--spacing-16); }
+  .compact:not(.pb-small, .pb-none) { padding-block-end: var(--spacing-16); }
+
+  @media (max-width: 767.98px) {
+    .compact .inner { padding-inline: var(--spacing-8); }
+    .stats-row.compact .heading { padding-inline: 0; }
+  }
+
+  .compact .stat {
+    gap: 0;
+    padding-block: var(--spacing-4);
+    padding-inline: 0;
+  }
+
+  .compact .stat:first-child { padding-block-start: 0; }
+  .compact .stat:last-child { padding-block-end: 0; }
+
+  .compact .stat + .stat { border-block-start-width: 1px; }
+  .compact.light { --stats-row-rule: var(--primary-10); }
+
+  .compact .stat__number {
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+  }
+
+  .compact .stat__label {
+    max-inline-size: none;
+    margin: 0;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    letter-spacing: normal;
+  }
+
+  @media (min-width: 768px) {
+    .compact:not(.pt-small, .pt-none) { padding-block-start: var(--spacing-20); }
+    .compact:not(.pb-small, .pb-none) { padding-block-end: var(--spacing-20); }
+  }
+
+  @media (min-width: 1032px) {
+    .compact .stat {
+      flex: 1;
+      padding-block: 0;
+    }
+
+    .compact .stat + .stat { border: 0; }
+    .compact .stat__number { font-size: var(--font-size-48); }
+    .compact .stat__label { font-size: var(--font-size-18); }
   }
 
   /* ─── Stacked, right half ─────────────────────────────────────────────────

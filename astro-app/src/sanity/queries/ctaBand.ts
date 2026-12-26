@@ -5,6 +5,7 @@ export const ctaBandFields = groq`
   _type,
   _key,
   theme,
+  eyebrow,
   heading,
   text,
   button{ label, href, openInNewTab },
@@ -13,5 +14,8 @@ export const ctaBandFields = groq`
   headingSize,
   headingWrap,
   copyWidth,
-  extraSpaceBelow
+  extraSpaceBelow,
+  image { asset->{ _id, url, metadata { dimensions { width, height } } }, alt, crop, hotspot },
+  phoneImage { asset->{ _id, url, metadata { dimensions { width, height } } }, alt, crop, hotspot },
+  imageSide
 `

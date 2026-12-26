@@ -23,3 +23,14 @@ export const BrightBlueWithHeading: Story = {
     form: { name: 'Get started', portalId: '3375779', formId: 'story' },
   },
 };
+
+/** Live /fr/commencer: heading and a line of text. */
+export const BrightBlueWithText: Story = {
+  args: {
+    _key: 'fr-form',
+    heading: 'Faites avancer tous vos sites sur la même voie',
+    text: 'Parlez-nous de votre activité, et nous vous montrerons comment ROLLER développe vos opérations, accélère les réservations et ravit vos visiteurs.',
+    background: 'brightBlue',
+    form: { name: 'French / Commencer', portalId: '3375779', formId: 'story' },
+  },
+};

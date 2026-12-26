@@ -1,0 +1,34 @@
+---
+/**
+ * The sections of a `webinarPage` document. Shared by /[slug] (one-part
+ * addresses) and /[section]/[slug] (the French webinars, /fr/webinar-...).
+ */
+import FormSectionBlock from "@components/FormSectionBlock.astro";
+import PeopleBlock from "@components/PeopleBlock.astro";
+import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
+import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro";
+import WebinarHeroBlock from "@components/WebinarHeroBlock.astro";
+import type { WebinarPage } from "@utils/sanity";
+
+interface Props {
+  page: WebinarPage;
+}
+
+const { page } = Astro.props;
+const documentId = page._id || '';
+const documentType = 'webinarPage';
+---
+
+{page.sections?.map((section) => {
+  if (section._type === "webinarHeroBlock") {
+    return <WebinarHeroBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "peopleBlock") {
+    return <PeopleBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "formSectionBlock") {
+    return <FormSectionBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "standaloneOneColumnBlock") {
+    return <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "standaloneTwoColumnBlock") {
+    return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
+  }
+})}

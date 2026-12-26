@@ -11,16 +11,20 @@
  *
  * The logo wall is a plain image, not the global logo carousel, and it is
  * hidden below 768px like live (`hideImageOnPhones`, on by default).
+ *
+ * Quote style "light" is live /fr/commencer: blue line, regular quote, a round
+ * photo, and separate logos instead of the wall on phones.
  */
 import { cleanStega } from '@utils/stega';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
-import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import { buildResponsiveImage, hotspotObjectPosition } from './standaloneTwoColumn/image';
 import type { TrustedByProps } from './trustedBy/variants';
 import {
   TRUSTED_BY_DEFAULTS,
   isTrustedByDarkTheme,
   resolveTrustedByBackground,
   resolveTrustedByPadding,
+  resolveTrustedByQuoteStyle,
   resolveTrustedByTheme,
 } from './trustedBy/variants';
 
@@ -36,6 +40,9 @@ const {
   quote,
   image,
   hideImageOnPhones = TRUSTED_BY_DEFAULTS.hideImageOnPhones,
+  quoteStyle: rawQuoteStyle,
+  avatar,
+  phoneLogos,
   documentId,
   documentType,
 } = Astro.props;
@@ -56,7 +63,10 @@ const hasPosition = Boolean(cleanStega(quote?.quoterPosition));
 /** Live: 148 x 80 logo slot; the 2x candidate is dropped when the original is smaller. */
 const logo = buildResponsiveImage(quote?.quoterLogo ?? undefined, [148, 296]);
 const logoAlt = cleanStega(quote?.quoterLogo?.alt);
-const hasAuthor = hasName || hasPosition || Boolean(logo);
+const isLight = resolveTrustedByQuoteStyle(cleanStega(rawQuoteStyle)) === 'light';
+const photo = isLight ? buildResponsiveImage(avatar ?? undefined, [72, 144]) : null;
+const photoPosition = hotspotObjectPosition(avatar ?? undefined);
+const hasAuthor = hasName || hasPosition || Boolean(logo) || Boolean(photo);
 const hasQuote = hasQuoteText || hasAuthor;
 
 /** Full content width (1312px) at 1x and 2x; never upscaled past the original. */
@@ -65,7 +75,12 @@ const wall = buildResponsiveImage(image ?? undefined, IMAGE_WIDTHS);
 const wallAlt = cleanStega(image?.alt);
 const wallSizes = '(min-width: 1440px) 1312px, 100vw';
 
-const hasContent = hasHeading || hasQuote || Boolean(wall);
+const tiles = (phoneLogos ?? []).flatMap((item) => {
+  const source = buildResponsiveImage(item, [111, 222]);
+  return source ? [{ key: item._key, source, alt: cleanStega(item.alt) }] : [];
+});
+
+const hasContent = hasHeading || hasQuote || Boolean(wall) || tiles.length > 0;
 
 const idBase = `trusted-by-${
   cleanStega(blockKey).replace(/[^a-zA-Z0-9_-]/g, '') || Math.random().toString(36).slice(2, 10)
@@ -84,6 +99,7 @@ const sectionClass = [
   'trusted-by',
   `bg-${background}`,
   isDark ? 'dark' : 'light',
+  isLight ? 'quote-light' : '',
   `pt-${paddingTop}`,
   `pb-${paddingBottom}`,
 ].join(' ');
@@ -116,7 +132,22 @@ const sectionClass = [
                 )}
                 {hasAuthor && (
                   <figcaption class="quote__author">
-                    {logo && (
+                    {photo && (
+                      <img
+                        class="quote__photo"
+                        src={photo.src}
+                        srcset={photo.srcset}
+                        sizes={photo.srcset ? '72px' : undefined}
+                        alt={cleanStega(avatar?.alt)}
+                        width="72"
+                        height="72"
+                        style={photoPosition ? `object-position: ${photoPosition}` : undefined}
+                        loading="lazy"
+                        decoding="async"
+                        {...createDataSanityAttrs(fieldInfo('avatar'))}
+                      />
+                    )}
+                    {!photo && logo && (
                       <span class="quote__logo" {...createDataSanityAttrs(fieldInfo('quote.quoterLogo'))}>
                         <img
                           src={logo.src}
@@ -154,7 +185,7 @@ const sectionClass = [
 
       {wall && (
         <div
-          class:list={['wall', { 'wall--hide-phone': hideImageOnPhones !== false }]}
+          class:list={['wall', { 'wall--hide-phone': hideImageOnPhones !== false || tiles.length > 0 }]}
           {...createDataSanityAttrs(fieldInfo('image'))}
         >
           <img
@@ -169,6 +200,25 @@ const sectionClass = [
             decoding="async"
           />
         </div>
+      )}
+
+      {tiles.length > 0 && (
+        <ul class:list={['tiles', { 'tiles--with-wall': wall }]} role="list" {...createDataSanityAttrs(fieldInfo('phoneLogos'))}>
+          {tiles.map(({ source, alt }) => (
+            <li class="tile">
+              <img
+                src={source.src}
+                srcset={source.srcset}
+                sizes={source.srcset ? '111px' : undefined}
+                alt={alt}
+                width={source.width}
+                height={source.height}
+                loading="lazy"
+                decoding="async"
+              />
+            </li>
+          ))}
+        </ul>
       )}
     </div>
   </section>
@@ -201,6 +251,7 @@ const sectionClass = [
   /* Shared section backgrounds (same values as the other new blocks). */
   .trusted-by.bg-white     { background-color: var(--neutral-white); }
   .trusted-by.bg-lightBlue { background-color: var(--blue-99); }
+  .trusted-by.bg-whiteToLightBlue { background-image: var(--gradient-white-to-light-blue); }
   .trusted-by.bg-navy      { background-color: var(--primary-50); }
   .trusted-by.bg-darkBlue  { background-color: var(--blue-10); }
 
@@ -306,6 +357,7 @@ const sectionClass = [
   .quote__text {
     margin: 0;
     padding: 0;
+    border: 0; /* typography.css gives every blockquote a line */
   }
 
   /* Live: module_quote .quote-text-container (18px, 800, 1.5) loads after the
@@ -376,6 +428,92 @@ const sectionClass = [
     display: block;
     max-width: 100%;
     height: auto;
+  }
+
+  /* ─── Logos in boxes, phones only ─────────────────────────────────────── */
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--spacing-6);
+    margin: var(--spacing-12) 0 0;
+    padding: 0 0 var(--spacing-16);
+    list-style: none;
+  }
+
+  .tile {
+    display: grid;
+    place-items: center;
+    min-block-size: 91px; /* live px value, no token */
+    padding: var(--spacing-4) var(--spacing-5);
+    border-radius: 0.5rem;
+    background-color: var(--neutral-white);
+    box-shadow:
+      0 4px 2px 0 rgb(18 77 178 / 0.1),
+      0 0 9px 0 rgb(18 77 178 / 0.2);
+  }
+
+  .tile img {
+    max-inline-size: 100%;
+    max-block-size: 60px;
+    inline-size: auto;
+    block-size: auto;
+    object-fit: contain;
+  }
+
+  @media (min-width: 768px) {
+    .tiles--with-wall { display: none; }
+    .tiles:not(.tiles--with-wall) { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+
+  /* ─── Light quote style ───────────────────────────────────────────────────
+     Live /fr/commencer at 390, 768, 1024 and 1440px. The content sits 48px
+     inside the usual edges from 768px. */
+  .quote-light.pt-default { padding-block-start: var(--spacing-20); }
+
+  .quote-light .col--heading { padding-block: 0; }
+  .quote-light .heading { font-size: var(--font-size-32); }
+  .quote-light .row { row-gap: var(--spacing-8); }
+
+  .quote-light .quote {
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    min-block-size: 0;
+    margin: 0;
+    padding-inline-start: calc(var(--spacing-6) + 2px); /* after the line */
+  }
+
+  .quote-light .quote::before { background-color: var(--blue-50); }
+  .quote-light.dark .quote::before { background-color: currentColor; }
+
+  .quote-light .quote__text p {
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-400);
+  }
+
+  .quote-light .quote__author { gap: var(--spacing-4); }
+
+  .quote__photo {
+    flex-shrink: 0;
+    inline-size: 72px;
+    block-size: 72px;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .quote-light .wall { margin-block-start: var(--spacing-12); }
+
+  @media (min-width: 768px) {
+    .quote-light .heading { font-size: var(--font-size-48); }
+    .quote-light .inner { padding-inline: calc(var(--spacing-12) * 2); }
+
+    .quote-light .row {
+      column-gap: var(--spacing-8);
+      align-items: stretch;
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .quote-light .inner { padding-inline: var(--spacing-12); }
   }
 
   /* Live hides this image below 768px (module "hide on mobile"). */

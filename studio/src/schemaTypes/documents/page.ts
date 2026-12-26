@@ -5,10 +5,13 @@ import {headerThemeField} from '../objects/headerThemeField'
 
 /**
  * General page. The slug is the full address: one part (/pricing) or two
- * (/products/rfid).
+ * (/products/rfid). Guide pages have three (/blog/industries/trampoline-parks).
  */
 
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/
+
+/** Guide pages, served by astro-app/src/pages/blog/industries/[slug].astro. */
+const GUIDE_SLUG_PATTERN = /^blog\/industries\/[a-z0-9]+(?:-[a-z0-9]+)*$/
 
 /** Folders in astro-app/src/pages: their routes win over a general page. Keep in step. */
 const RESERVED_SECTIONS = [
@@ -16,6 +19,7 @@ const RESERVED_SECTIONS = [
   'blog',
   'competitor',
   'competitors',
+  'customer-stories',
   'customers',
   'debug',
   'features',
@@ -57,6 +61,7 @@ export default defineType({
         Rule.required().custom((slug: {current?: string} | undefined) => {
           const value = slug?.current
           if (!value) return true
+          if (GUIDE_SLUG_PATTERN.test(value)) return true
           if (!SLUG_PATTERN.test(value)) {
             return 'Use lowercase letters, numbers and hyphens, in one part or two parts split by one slash. No slash at the start or end.'
           }
@@ -65,7 +70,7 @@ export default defineType({
             ? `/${section} has its own pages, so a general page cannot use an address under it.`
             : true
         }),
-      description: 'The full address without the first slash: "my-page" for /my-page, or two parts, "products/rfid" for /products/rfid. The first part cannot be a section with its own pages, such as blog, features or partners.',
+      description: 'The full address without the first slash: "my-page" for /my-page, or two parts, "products/rfid" for /products/rfid. The first part cannot be a section with its own pages, such as blog, features or partners. Two exceptions: "blog/industries/..." for a guide page, and "fr/..." for a French page.',
       options: {
         source: 'title',
         maxLength: 96,
@@ -104,6 +109,8 @@ export default defineType({
         { type: 'itemListBlock' },
         { type: 'serviceTableBlock' },
         { type: 'guideGroupsBlock' },
+        { type: 'pictureCardsBlock' },
+        { type: 'formSectionBlock' },
         { type: 'partnerDirectoryBlock' },
         { type: 'photoStripBlock' },
         { type: 'letterBlock' },

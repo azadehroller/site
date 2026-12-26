@@ -4,7 +4,9 @@ import groq from 'groq'
 export const statsRowFields = groq`
   _type,
   _key,
+  heading,
   layout,
+  figureSize,
   theme,
   background,
   backgroundImage {

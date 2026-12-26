@@ -43,6 +43,7 @@ export const STATS_ROW_BACKGROUNDS = [
   ...STANDALONE_TWO_COLUMN_BACKGROUNDS,
   { title: 'Soft blue', value: 'softBlue', theme: 'light' },
   { title: 'Pale blue (#CEDFFD)', value: 'paleBlue', theme: 'light' },
+  { title: 'White to soft blue to white', value: 'softBlueFade', theme: 'light' },
   { title: 'Bright blue (#0960F6)', value: 'brightBlue', theme: 'dark' },
   { title: 'Blue to red gradient', value: 'blueToRed', theme: 'dark' },
 ] as const;
@@ -58,6 +59,12 @@ export const STATS_ROW_LAYOUTS = [
   { title: 'Stacked, right half', value: 'stackedRight' },
 ] as const;
 
+/** Side by side layout only. Compact: no rules on wide screens (live /fr/commencer). */
+export const STATS_ROW_FIGURE_SIZES = [
+  { title: 'Large (64px, lines between)', value: 'large' },
+  { title: 'Compact (48px)', value: 'compact' },
+] as const;
+
 /** Editor limits, shared by schema validation and the component. */
 export const STATS_ROW_LIMITS = {
   itemsMin: 2,
@@ -67,10 +74,12 @@ export const STATS_ROW_LIMITS = {
   /** Typed figure, e.g. "1.5x larger" or "-40%". */
   numberMax: 20,
   labelMax: 60,
+  headingMax: 90,
 } as const;
 
 export const STATS_ROW_DEFAULTS = {
   layout: 'row',
+  figureSize: 'large',
   theme: 'light',
   background: 'softBlue',
   paddingTop: 'default',
@@ -84,6 +93,7 @@ type OptionValue<T extends readonly { value: string }[]> = T[number]['value'];
 export type StatsRowTheme = StandaloneTwoColumnTheme;
 export type StatsRowBackground = OptionValue<typeof STATS_ROW_BACKGROUNDS>;
 export type StatsRowLayout = OptionValue<typeof STATS_ROW_LAYOUTS>;
+export type StatsRowFigureSize = OptionValue<typeof STATS_ROW_FIGURE_SIZES>;
 export type StatsRowPadding = StandaloneTwoColumnPadding;
 
 export const resolveStatsRowPadding = resolveStandaloneTwoColumnPadding;
@@ -102,6 +112,13 @@ export function resolveStatsRowTheme(
 export function resolveStatsRowLayout(raw: string | undefined): StatsRowLayout {
   return (
     STATS_ROW_LAYOUTS.find((option) => option.value === raw)?.value ?? STATS_ROW_DEFAULTS.layout
+  );
+}
+
+export function resolveStatsRowFigureSize(raw: string | undefined): StatsRowFigureSize {
+  return (
+    STATS_ROW_FIGURE_SIZES.find((option) => option.value === raw)?.value ??
+    STATS_ROW_DEFAULTS.figureSize
   );
 }
 

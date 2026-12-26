@@ -1,5 +1,6 @@
 ---
 import { cleanStega } from '@utils/stega';
+import { postPath } from '@utils/postPath';
 
 interface ContentReference {
   _id?: string;
@@ -86,6 +87,7 @@ function resolveContentReference(ref: ContentReference | undefined): string {
   // For regular pages, use slug
   const slug = ref.slug?.current;
   if (!slug) return '#';
+  if (ref._type === 'post') return postPath(cleanStega(slug));
   
   // Map document types to URL paths
   const typeMap: Record<string, string> = {
@@ -93,7 +95,6 @@ function resolveContentReference(ref: ContentReference | undefined): string {
     'feature': '/features',
     'productPage': '/product-launch',
     'industry': '/industries',
-    'post': '/blog',
     'solution': '/solutions',
     'partner': '/partners',
     'competitor': '/competitor',

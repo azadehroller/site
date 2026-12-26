@@ -3,9 +3,6 @@ import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro
 import CtaBandBlock from "@components/CtaBandBlock.astro";
 import CardGridBlock from "@components/CardGridBlock.astro";
 import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
-import WebinarHeroBlock from "@components/WebinarHeroBlock.astro";
-import PeopleBlock from "@components/PeopleBlock.astro";
-import FormSectionBlock from "@components/FormSectionBlock.astro";
 import ReportHeroBlock from "@components/ReportHeroBlock.astro";
 import GatedContentBlock from "@components/GatedContentBlock.astro";
 import ImageBandBlock from "@components/ImageBandBlock.astro";
@@ -14,6 +11,7 @@ import Divider from "@components/blocks/Divider.astro";
 import LegalTextBlock from "@components/LegalTextBlock.astro";
 import EventSections from "@templates/page/EventSections.astro";
 import PageSections from "@templates/page/PageSections.astro";
+import WebinarSections from "@templates/page/WebinarSections.astro";
 import Layout from "@layouts/Layout.astro";
 import { pageSeo } from "@utils/seo";
 import { cleanStega } from "@utils/stega";
@@ -63,19 +61,7 @@ const headerTheme = page.headerTheme || 'default';
 ---
 
 <Layout title={page?.title || "Page"} seo={pageSeo(page)} headerTheme={headerTheme} hideHeaderMenu={regularPage?.hideHeaderMenu} announcementBar={page.announcementBar} layoutSanity={layoutSanity}>
-  {webinarPage?.sections?.map((section) => {
-    if (section._type === "webinarHeroBlock") {
-      return <WebinarHeroBlock {...section} documentId={documentId} documentType={documentType} />;
-    } else if (section._type === "peopleBlock") {
-      return <PeopleBlock {...section} documentId={documentId} documentType={documentType} />;
-    } else if (section._type === "formSectionBlock") {
-      return <FormSectionBlock {...section} documentId={documentId} documentType={documentType} />;
-    } else if (section._type === "standaloneOneColumnBlock") {
-      return <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />;
-    } else if (section._type === "standaloneTwoColumnBlock") {
-      return <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />;
-    }
-  })}
+  {webinarPage && <WebinarSections page={webinarPage} />}
   {reportPage?.sections?.map((section) => {
     if (section._type === "reportHeroBlock") {
       return <ReportHeroBlock {...section} documentId={documentId} documentType={documentType} />;

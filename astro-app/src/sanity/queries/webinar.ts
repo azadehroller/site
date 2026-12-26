@@ -69,6 +69,7 @@ export const formSectionFields = groq`
   _key,
   anchorId,
   heading,
+  text,
   background,
   "form": form->${formFields},
   redirectTo

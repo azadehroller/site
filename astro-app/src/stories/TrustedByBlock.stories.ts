@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from 'astrobook';
 import TrustedByBlock from '@components/TrustedByBlock.astro';
-import { getStartedTrustedByProps } from './trustedBy/fixtures';
+import { getStartedTrustedByProps, lightQuoteTrustedByProps } from './trustedBy/fixtures';
 
 const meta: Meta<typeof TrustedByBlock> = {
   title: 'Trusted By Block',
@@ -58,4 +58,9 @@ export const LongCopy: Story = {
       quoterPosition: 'Leiterin Marketing und Kommunikation, Urban Planet Jump Deutschland',
     },
   },
+};
+
+/** Live /fr/commencer: blue line, round photo; logos in boxes on phones. */
+export const LightQuote: Story = {
+  args: lightQuoteTrustedByProps,
 };

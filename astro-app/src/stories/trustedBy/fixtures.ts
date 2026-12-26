@@ -43,3 +43,32 @@ export const getStartedTrustedByProps: TrustedByProps = {
   image: customerLogoWall,
   hideImageOnPhones: true,
 };
+
+/** Live roller.software/fr/commencer: light quote with a photo, separate logos on phones. */
+export const lightQuoteTrustedByProps: TrustedByProps = {
+  _key: 'frCommencerTrustedBy',
+  theme: 'light',
+  background: 'whiteToLightBlue',
+  paddingTop: 'default',
+  paddingBottom: 'none',
+  heading: 'Plébiscité par plus de 3 800 sites dans le monde',
+  quoteStyle: 'light',
+  quote: {
+    quoteText:
+      '« Personnellement, je pense que ROLLER est le meilleur logiciel du marché. Vous avez un produit très robuste, sécurisé, moderne, sans bugs. »',
+    quoterName: 'Hugo Perpere',
+    quoterPosition: 'Fondateur et PDG, NIKITO',
+  },
+  avatar: { asset: { url: 'https://www.roller.software/hubfs/Profile%20image%201.svg' }, alt: '' },
+  image: customerLogoWall,
+  phoneLogos: [
+    { _key: 'logo0', asset: { url: 'https://www.roller.software/hubfs/Clip%20N%20Climb%20International%201.svg' }, alt: "Clip'n Climb" },
+    { _key: 'logo1', asset: { url: 'https://www.roller.software/hubfs/NIKITO%20%20Explorer%20la%20galaxie%20des%20activit%C3%A9s%20immersives%201.svg' }, alt: "NIKITO" },
+    { _key: 'logo2', asset: { url: 'https://www.roller.software/hubfs/Group%20633055.svg' }, alt: "Rush trampoline park" },
+    { _key: 'logo3', asset: { url: 'https://www.roller.software/hubfs/Ebene%201.svg' }, alt: "Jump House" },
+    { _key: 'logo4', asset: { url: 'https://www.roller.software/hubfs/Museum%20of%20Illusions.svg' }, alt: "Museum of Illusions" },
+    { _key: 'logo5', asset: { url: 'https://www.roller.software/hubfs/logo-palomano%20(1)%201.svg' }, alt: "Palomano" },
+    { _key: 'logo6', asset: { url: 'https://www.roller.software/hubfs/YouJump%201.svg' }, alt: "YouJump" },
+    { _key: 'logo7', asset: { url: 'https://www.roller.software/hubfs/Group%20633058.svg' }, alt: "Boom Battle Bar" },
+  ],
+};

@@ -1,0 +1,19 @@
+---
+/**
+ * Two old customer stories that keep their live address here. They are blog
+ * posts (listed on /blog); utils/postPath.ts names them. /customer-stories
+ * itself redirects to the blog tag (vercel.json).
+ */
+import BlogPost from '@templates/blog/BlogPost.astro';
+import { notFound } from '@utils/blog';
+import { loadPostPage } from '@utils/postPage';
+import { isRootPost } from '@utils/postPath';
+
+const slug = `customer-stories/${Astro.params.slug}`;
+if (!isRootPost(slug)) return notFound();
+
+const postPage = await loadPostPage(slug, Astro.request);
+if (!postPage) return notFound();
+---
+
+<BlogPost {...postPage} />

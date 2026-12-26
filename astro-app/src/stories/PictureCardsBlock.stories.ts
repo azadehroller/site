@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from 'astrobook';
 import PictureCardsBlock from '@components/PictureCardsBlock.astro';
-import { offerCardsProps, featureCardsProps } from './pictureCards/fixtures';
+import { offerCardsProps, featureCardsProps, largeHeadingCardsProps } from './pictureCards/fixtures';
 
 const meta: Meta<typeof PictureCardsBlock> = {
   title: 'Picture Cards',
@@ -18,4 +18,9 @@ export const Offer: Story = {
 /** Live /partners/qubicaamf: centred heading, product pictures. */
 export const Feature: Story = {
   args: featureCardsProps,
+};
+
+/** Live /fr/commencer: large heading with a button. */
+export const LargeHeading: Story = {
+  args: largeHeadingCardsProps,
 };

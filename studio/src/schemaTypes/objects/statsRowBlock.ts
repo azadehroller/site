@@ -3,6 +3,7 @@ import {BarChartIcon} from '@sanity/icons/BarChart'
 import {
   STATS_ROW_BACKGROUNDS,
   STATS_ROW_DEFAULTS,
+  STATS_ROW_FIGURE_SIZES,
   STATS_ROW_LAYOUTS,
   STATS_ROW_LIMITS,
   STATS_ROW_PADDINGS,
@@ -33,7 +34,7 @@ const allowsBackgroundImage = (parent: unknown) => {
 
 /**
  * Stats Row: 2 to 4 stats, each a typed figure over a short label (live
- * roller.software/get-started stats row). No heading. Numbers are text, so
+ * roller.software/get-started stats row), with an optional heading. Numbers are text, so
  * editors type them exactly as shown ("1.5x larger", "-40%"). Colours and
  * spacing use the same constrained lists as the other new blocks. The stacked
  * layout is the "$5B transactions" section of the live /solutions pages.
@@ -48,6 +49,14 @@ export default defineType({
     {name: 'layout', title: 'Layout'},
   ],
   fields: [
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      group: 'content',
+      description: 'Optional. A short line above the figures, shown in small blue capitals (an H2).',
+      validation: (Rule) => Rule.max(STATS_ROW_LIMITS.headingMax),
+    }),
     defineField({
       name: 'items',
       title: 'Stats',
@@ -100,6 +109,19 @@ export default defineType({
         direction: 'horizontal',
       },
       initialValue: STATS_ROW_DEFAULTS.layout,
+    }),
+    defineField({
+      name: 'figureSize',
+      title: 'Figure size',
+      type: 'string',
+      group: 'layout',
+      options: {
+        list: toSanityList(STATS_ROW_FIGURE_SIZES),
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+      initialValue: STATS_ROW_DEFAULTS.figureSize,
+      hidden: ({parent}) => isStacked(parent),
     }),
     defineField({
       name: 'theme',

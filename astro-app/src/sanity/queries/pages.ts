@@ -22,6 +22,7 @@ import { bookingCalendarFields, imageCardsFields, monthlyFeaturesFields, rollupB
 import { trustedByFields } from "./trustedBy";
 import { statsRowFields } from "./statsRow";
 import { pricingPlansFields } from "./pricingPlans";
+import { pictureCardsFields } from "./pictureCards";
 import { guideGroupsFields } from "./guideGroups";
 import { testimonialCarouselReferenceFields } from "./testimonialCarousel";
 import { gatedContentFields, imageBandFields, reportHeroFields } from "./report";
@@ -124,6 +125,12 @@ export async function getPage(slug: string, request?: Request) {
         },
         _type == 'serviceTableBlock' => {
           ${serviceTableFields}
+        },
+        _type == 'pictureCardsBlock' => {
+          ${pictureCardsFields}
+        },
+        _type == 'formSectionBlock' => {
+          ${formSectionFields}
         },
         _type == 'guideGroupsBlock' => {
           ${guideGroupsFields}

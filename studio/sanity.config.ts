@@ -103,6 +103,32 @@ export default defineConfig({
         parameters: [{name: 'code', title: 'Error code', type: 'string'}],
         value: ({code}: {code: string}) => ({code}),
       },
+      // The "French" desk section lists pages by their "fr/" address.
+      {
+        id: 'page-french',
+        title: 'French page',
+        schemaType: 'page',
+        value: {slug: {_type: 'slug', current: 'fr/'}, hideHeaderMenu: true},
+      },
+      {
+        id: 'webinarPage-french',
+        title: 'French webinar',
+        schemaType: 'webinarPage',
+        value: {slug: {_type: 'slug', current: 'fr/'}},
+      },
+      // "Guide Pages" and "Stories from the Blog" are listed by address too.
+      {
+        id: 'page-guide',
+        title: 'Guide page',
+        schemaType: 'page',
+        value: {slug: {_type: 'slug', current: 'blog/industries/'}},
+      },
+      {
+        id: 'post-story',
+        title: 'Story from the blog',
+        schemaType: 'post',
+        value: {slug: {_type: 'slug', current: 'customer-stories/'}},
+      },
     ],
   },
   document: {

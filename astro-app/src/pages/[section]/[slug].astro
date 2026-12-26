@@ -1,15 +1,16 @@
 ---
 /**
- * General and event pages with a two-part address, e.g. /products/rfid and
- * /events/iaapaexpo2024: a `page` or `eventPage` document whose slug holds
- * both parts (the event page wins, as in /[slug]). Sections with their own folder
- * (/blog, /features, /partners...) win over this route.
+ * General, event and webinar pages with a two-part address, e.g. /products/rfid,
+ * /events/iaapaexpo2024 and /fr/webinar-...: a document whose slug holds both
+ * parts (webinar, then event, then general page, as in /[slug]). Sections with
+ * their own folder (/blog, /features, /partners...) win over this route.
  */
 import EventSections from "@templates/page/EventSections.astro";
 import PageSections from "@templates/page/PageSections.astro";
+import WebinarSections from "@templates/page/WebinarSections.astro";
 import Layout from "@layouts/Layout.astro";
 import { pageSeo } from "@utils/seo";
-import { getEventPage, getLayoutData, getPage } from "@utils/sanity";
+import { getEventPage, getLayoutData, getPage, getWebinarPage } from "@utils/sanity";
 import { cleanStega } from "@utils/stega";
 import { markResponseVariesByGeo } from "@utils/geo";
 import { logoCarouselUsesVisitorRegion } from "@components/logoCarousel/options";
@@ -18,14 +19,16 @@ import { logoCarouselUsesVisitorRegion } from "@components/logoCarousel/options"
 export const prerender = false;
 
 const { section, slug } = Astro.params;
-const [{ data: regular }, { data: eventPage }, layoutSanity] = await Promise.all([
+const [{ data: webinarPage }, { data: regular }, { data: event }, layoutSanity] = await Promise.all([
+  getWebinarPage(`${section}/${slug}`, Astro.request),
   getPage(`${section}/${slug}`, Astro.request),
   getEventPage(`${section}/${slug}`, Astro.request),
   getLayoutData(Astro.request),
 ]);
 
-const regularPage = eventPage ? null : regular;
-const page = eventPage || regularPage;
+const eventPage = webinarPage ? null : event;
+const regularPage = webinarPage || eventPage ? null : regular;
+const page = webinarPage || eventPage || regularPage;
 
 if (!page) {
   return new Response(null, { status: 404, statusText: 'Not Found' });
@@ -33,12 +36,13 @@ if (!page) {
 
 // A Logo Carousel set to the visitor's region makes this page's HTML differ by
 // country: key the CDN cache on it (see utils/geo.ts).
-if ((page.sections ?? []).some((item) => logoCarouselUsesVisitorRegion(item, cleanStega))) {
+if (((eventPage || regularPage)?.sections ?? []).some((item) => logoCarouselUsesVisitorRegion(item, cleanStega))) {
   markResponseVariesByGeo(Astro.locals);
 }
 ---
 
 <Layout title={page.title || "Page"} seo={pageSeo(page)} headerTheme={page.headerTheme} hideHeaderMenu={regularPage?.hideHeaderMenu} announcementBar={page.announcementBar} layoutSanity={layoutSanity}>
+  {webinarPage && <WebinarSections page={webinarPage} />}
   {regularPage && <PageSections page={regularPage} />}
   {eventPage && <EventSections page={eventPage} />}
 </Layout>

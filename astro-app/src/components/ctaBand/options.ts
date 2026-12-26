@@ -55,12 +55,19 @@ export const CTA_BAND_HEADING_SIZES = [
   { title: 'Small (40px)', value: 'small' },
 ] as const;
 
+/** Side of the optional picture from 1024px; below that it sits on top. */
+export const CTA_BAND_IMAGE_SIDES = [
+  { title: 'Right', value: 'right' },
+  { title: 'Left', value: 'left' },
+] as const;
+
 /** Heading line breaks: same choice as the Two Column block. */
 export const CTA_BAND_HEADING_WRAPS = STANDALONE_TWO_COLUMN_HEADING_WRAPS;
 
 /** Editor limits, shared by schema validation and the component. */
 export const CTA_BAND_LIMITS = {
   headingMax: 90,
+  eyebrowMax: 60,
   /** Soft limit: longer text still renders. */
   textRecommendedMax: 240,
   buttonLabelMax: 30,
@@ -71,6 +78,7 @@ export const CTA_BAND_DEFAULTS = {
   buttonColour: 'navy',
   copyWidth: 'normal',
   headingSize: 'normal',
+  imageSide: 'right',
 } as const;
 
 export type CtaBandTheme = (typeof CTA_BAND_THEMES)[number]['value'];
@@ -78,6 +86,7 @@ export type CtaBandButtonColour = (typeof CTA_BAND_BUTTON_COLOURS)[number]['valu
 
 export type CtaBandCopyWidth = (typeof CTA_BAND_COPY_WIDTHS)[number]['value'];
 export type CtaBandHeadingSize = (typeof CTA_BAND_HEADING_SIZES)[number]['value'];
+export type CtaBandImageSide = (typeof CTA_BAND_IMAGE_SIDES)[number]['value'];
 export type CtaBandHeadingWrap = StandaloneTwoColumnHeadingWrap;
 
 /** `{ title, value }` lists for Sanity `options.list`. */
@@ -113,6 +122,11 @@ export function resolveCtaBandHeadingSize(raw: string | undefined): CtaBandHeadi
   return CTA_BAND_HEADING_SIZES.some((option) => option.value === raw)
     ? (raw as CtaBandHeadingSize)
     : CTA_BAND_DEFAULTS.headingSize;
+}
+
+/** Unset or unknown: right. */
+export function resolveCtaBandImageSide(raw: string | undefined): CtaBandImageSide {
+  return raw === 'left' ? 'left' : CTA_BAND_DEFAULTS.imageSide;
 }
 
 export const resolveCtaBandHeadingWrap = resolveStandaloneTwoColumnHeadingWrap;

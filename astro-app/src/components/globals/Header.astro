@@ -32,6 +32,9 @@ interface Props {
   headerTheme?: HeaderTheme;
   /** Only the logo, for campaign pages. */
   hideMenu?: boolean;
+  /** One button beside the logo when the menu is hidden (the French pages). */
+  simpleButton?: { label: string; href: string };
+  skipLabel?: string;
   /** Link at the foot of the mobile menu. Hardcoded on live, so not in Sanity. */
   contactLabel?: string;
   contactHref?: string;
@@ -47,6 +50,8 @@ const {
   buttons = [],
   headerTheme = "light",
   hideMenu = false,
+  simpleButton,
+  skipLabel = "Skip to content",
   contactLabel = "Contact sales",
   contactHref = "/get-started",
 } = Astro.props;
@@ -90,7 +95,7 @@ const defaultLogoDark = "https://www.roller.software/hubfs/ROLLER%20Logo%20-%20W
 ---
 
 <header id="header" class:list={["header", themeClass, { "header--logo-only": hideMenu }]}>
-  <a href="#main-content" class="header__skip">Skip to content</a>
+  <a href="#main-content" class="header__skip">{skipLabel}</a>
 
   <div class="inner-header">
     <!-- Logo for dark backgrounds (dark / industry_report themes) -->
@@ -106,6 +111,10 @@ const defaultLogoDark = "https://www.roller.software/hubfs/ROLLER%20Logo%20-%20W
         <img src={logo?.asset?.url || defaultLogo} alt={logoAlt} width="187" height="31" loading="eager" />
       </a>
     </div>
+
+    {hideMenu && simpleButton && (
+      <a href={simpleButton.href} class="header__simple-btn">{simpleButton.label}</a>
+    )}
 
     {!hideMenu && (
     <Fragment>
@@ -631,6 +640,26 @@ const defaultLogoDark = "https://www.roller.software/hubfs/ROLLER%20Logo%20-%20W
     .header__cta-list { flex-direction: row; }
   }
 
+  /* Live /fr/ pages: one blue button at every width. */
+  .header__simple-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-block-size: 40px;
+    margin-inline-start: auto;
+    padding-inline: var(--spacing-6);
+    border-radius: 100vmax;
+    background-color: var(--blue-50);
+    color: var(--neutral-white);
+    font-size: var(--font-size-16);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+    text-decoration: none;
+    transition: background-color var(--header-hover-duration) ease-in-out;
+  }
+
+  .header__simple-btn:hover { background-color: var(--blue-40); }
+
   .header__cta-item { display: none; }
 
   @media (min-width: 720px) {
@@ -707,7 +736,7 @@ const defaultLogoDark = "https://www.roller.software/hubfs/ROLLER%20Logo%20-%20W
     outline-offset: 2px;
   }
 
-  .header:is(.dark, .industry_report):not(.is-fixed) :is(.header__logo a, .header__block-toggle, .header__cta-btn):focus-visible {
+  .header:is(.dark, .industry_report):not(.is-fixed) :is(.header__logo a, .header__block-toggle, .header__cta-btn, .header__simple-btn):focus-visible {
     outline-color: var(--neutral-white);
   }
 

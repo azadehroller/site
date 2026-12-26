@@ -1,4 +1,5 @@
 /** Small helpers shared by the blog pages and cards. */
+import { postPath } from './postPath';
 import { cleanStega } from './stega';
 import type { BlogAuthor, BlogTopic, PostCard } from '../sanity/types';
 
@@ -12,7 +13,7 @@ export const BLOG_INTRO =
 type WithSlug = { slug?: { current?: string } };
 const slugOf = (doc: WithSlug) => cleanStega(doc.slug?.current);
 
-export const postHref = (post: WithSlug) => `/blog/${slugOf(post)}`;
+export const postHref = (post: WithSlug) => postPath(slugOf(post));
 export const topicHref = (topic: WithSlug) => `/blog/tag/${slugOf(topic)}`;
 export const authorHref = (author: Pick<BlogAuthor, 'slug'>) => `/blog/author/${slugOf(author)}`;
 

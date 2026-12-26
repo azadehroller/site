@@ -1,5 +1,6 @@
 import {defineDocuments, defineLocations, type DocumentResolver} from 'sanity/presentation'
 import {SYSTEM_PAGES} from '../../../../astro-app/src/components/systemPage/options'
+import {ROOT_POST_SLUGS, postPath} from '../../../../astro-app/src/utils/postPath'
 
 // Helper to normalize document ID (remove drafts. prefix for consistent resolution)
 function normalizeId(id: string | undefined): string {
@@ -24,13 +25,22 @@ function presentationSlug(doc: {slug?: unknown} | null | undefined): string | un
 /** Types served at /:slug, in the order `[slug].astro` picks one when a slug is used twice. */
 const SLUG_PAGE_TYPES = ['webinarPage', 'reportPage', 'legalPage', 'eventPage', 'page']
 
+/** Types served at /:section/:slug, in the order `[section]/[slug].astro` picks one. */
+const TWO_PART_PAGE_TYPES = ['webinarPage', 'eventPage', 'page']
+
 /** Matches only the document the site shows: no type earlier in the list has the same slug. */
-const slugPageFilter = `slug.current == $slug && (${SLUG_PAGE_TYPES.map((type, index) => {
-  const earlier = SLUG_PAGE_TYPES.slice(0, index)
-  return earlier.length === 0
-    ? `_type == "${type}"`
-    : `(_type == "${type}" && count(*[_type in ${JSON.stringify(earlier)} && slug.current == $slug]) == 0)`
-}).join(' || ')})`
+const firstTypeFilter = (types: string[], slug: string) =>
+  `slug.current == ${slug} && (${types
+    .map((type, index) => {
+      const earlier = types.slice(0, index)
+      return earlier.length === 0
+        ? `_type == "${type}"`
+        : `(_type == "${type}" && count(*[_type in ${JSON.stringify(earlier)} && slug.current == ${slug}]) == 0)`
+    })
+    .join(' || ')})`
+
+const slugPageFilter = firstTypeFilter(SLUG_PAGE_TYPES, '$slug')
+const twoPartPageFilter = firstTypeFilter(TWO_PART_PAGE_TYPES, '$section + "/" + $slug')
 
 // Configures the "Used on x pages" banner
 export const locations = {
@@ -42,7 +52,7 @@ export const locations = {
       return {
         locations: slug
           ? [
-              {title: doc?.title || 'Untitled', href: `/blog/${slug}`},
+              {title: doc?.title || 'Untitled', href: postPath(slug)},
               {title: 'Blog Index', href: '/blog'},
             ]
           : [{title: 'Blog Index', href: '/blog'}],
@@ -345,9 +355,19 @@ export const resolve: DocumentResolver = {
       filter: `_type == "post" && slug.current == $slug`,
     },
     {
+      // Guide pages: general pages that keep their live address under /blog.
+      route: '/blog/industries/:slug',
+      filter: `_type == "page" && slug.current == "blog/industries/" + $slug`,
+    },
+    {
       // A few old posts have a longer address, e.g. "customer-stories/prison-island".
       route: '/blog/:folder/:slug',
-      filter: `_type == "post" && slug.current == $folder + "/" + $slug`,
+      filter: `_type == "post" && slug.current == $folder + "/" + $slug && !(slug.current in ${JSON.stringify(ROOT_POST_SLUGS)})`,
+    },
+    {
+      // Posts that keep their live address outside /blog.
+      route: '/customer-stories/:slug',
+      filter: `_type == "post" && slug.current == "customer-stories/" + $slug && slug.current in ${JSON.stringify(ROOT_POST_SLUGS)}`,
     },
     {
       route: '/blog/tag/:tag/:slug',
@@ -419,9 +439,9 @@ export const resolve: DocumentResolver = {
       filter: `_type == "systemPage" && code == "${code}"`,
     })),
     {
-      // General and event pages with a two-part address, e.g. slug "products/rfid". Below every section route.
+      // Pages with a two-part address, e.g. slug "products/rfid" or "fr/commencer". Below every section route.
       route: '/:section/:slug',
-      filter: `slug.current == $section + "/" + $slug && (_type == "eventPage" || (_type == "page" && count(*[_type == "eventPage" && slug.current == $section + "/" + $slug]) == 0))`,
+      filter: twoPartPageFilter,
     },
     {
       route: '/:slug',

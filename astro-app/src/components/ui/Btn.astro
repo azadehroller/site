@@ -1,5 +1,6 @@
 ---
 import { cleanStega } from '@utils/stega';
+import { postPath } from '@utils/postPath';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
 
 interface ContentReference {
@@ -45,14 +46,14 @@ function resolveContentRef(ref: ContentReference | undefined): string {
     competitorsLandingPage: '/competitors',
   };
   if (singletons[ref._type]) return singletons[ref._type];
-  const slug = ref.slug?.current;
+  const slug = cleanStega(ref.slug?.current);
   if (!slug) return '#';
+  if (ref._type === 'post') return postPath(slug);
   const typeMap: Record<string, string> = {
     page: '',
     feature: '/features',
     productPage: '/product-launch',
     industry: '/industries',
-    post: '/blog',
     solution: '/solutions',
     partner: '/partners',
     competitor: '/competitor',

@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from 'astrobook';
 import CtaBandBlock from '@components/CtaBandBlock.astro';
-import { getStartedCtaBandProps } from './ctaBand/fixtures';
+import { getStartedCtaBandProps, guideCtaBandProps, reportCtaBandProps } from './ctaBand/fixtures';
 
 const meta: Meta<typeof CtaBandBlock> = {
   title: 'CTA Band',
@@ -80,3 +80,9 @@ export const WideExtraSpace: Story = {
     extraSpaceBelow: true,
   },
 };
+
+/** Live guide pages: picture on half of the band, buttons under the text. */
+export const Picture: Story = { args: guideCtaBandProps };
+
+/** Picture on the left, with an eyebrow and a separate phone picture. */
+export const PictureLeft: Story = { args: reportCtaBandProps };

@@ -120,3 +120,41 @@ export const featureCardsProps = {
     }
   ]
 };
+
+/** Live /fr/commencer, the opening section. */
+export const largeHeadingCardsProps = {
+  _key: 'frCommencerCards',
+  _type: 'pictureCardsBlock' as const,
+  style: 'feature' as const,
+  headingSize: 'large' as const,
+  headingLevel: 'h1' as const,
+  heading: 'Faites progresser votre site grâce à un logiciel de réservation plus intelligent',
+  text: "Des transactions plus rapides à la vente incitative plus intelligente, en passant par une gestion multisite plus fluide et une meilleure expérience visiteur, la solution de réservation tout-en-un de ROLLER répond aux défis quotidiens de la gestion d'une attraction tout en créant de nouvelles opportunités de croissance.",
+  button: { label: 'Voir ROLLER en action', href: '#demande' },
+  cards: [
+    {
+      _key: 'digital',
+      image: { asset: { url: 'https://www.roller.software/hubfs/image%2091%20copy.webp', metadata: { dimensions: { width: 1280, height: 920 } } }, alt: '' },
+      title: 'Créez des expériences digitales que vos visiteurs adoreront',
+      text: "Offrez à vos visiteurs l'expérience qu'ils attendent grâce à des outils de réservation modernes tels que la commande mobile, les portefeuilles numériques et les agents IA.",
+    },
+    {
+      _key: 'upsell',
+      image: { asset: { url: 'https://www.roller.software/hubfs/image%2089%20(1).webp', metadata: { dimensions: { width: 1280, height: 920 } } }, alt: '' },
+      title: 'Transformez chaque réservation en opportunité de vente',
+      text: 'Maximisez la valeur du panier en intégrant des options complémentaires au parcours de paiement, pour que vos visiteurs puissent facilement ajouter des extras lors de la réservation.',
+    },
+    {
+      _key: 'multisite',
+      image: { asset: { url: 'https://www.roller.software/hubfs/image%2090%20copy.webp', metadata: { dimensions: { width: 1280, height: 920 } } }, alt: '' },
+      title: 'Connectez tous vos établissements via une seule plateforme',
+      text: 'Faites revenir vos clients grâce aux abonnements, cartes cadeaux et réductions dans tous vos établissements — avec, en plus, une vue d’ensemble des performances de votre groupe.',
+    },
+    {
+      _key: 'checkout',
+      image: { asset: { url: 'https://www.roller.software/hubfs/image%2088%20copy.webp', metadata: { dimensions: { width: 1280, height: 920 } } }, alt: '' },
+      title: "Offrez à vos visiteurs un moyen d'achat plus rapide et plus simple",
+      text: "Réduisez l'abandon de panier et simplifiez chaque transaction grâce à des options de paiement pratiques et une réservation en ligne simplifiée",
+    },
+  ],
+};
