@@ -19,6 +19,9 @@ import GatedContentBlock from "@components/GatedContentBlock.astro";
 import ImageBandBlock from "@components/ImageBandBlock.astro";
 import BenefitListBlock from "@components/BenefitListBlock.astro";
 import Divider from "@components/blocks/Divider.astro";
+import EmbedBlock from "@components/EmbedBlock.astro";
+import FeatureIndustrySelectorBlock from "@components/FeatureIndustrySelectorBlock.astro";
+import ReviewBadgesBlock from "@components/ReviewBadgesBlock.astro";
 import LegalTextBlock from "@components/LegalTextBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
 import LandingSections from "@templates/page/LandingSections.astro";
@@ -190,6 +193,14 @@ const headerTheme = page.headerTheme || 'default';
       return <TestimonialCarouselBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "pricingPlansBlock") {
       return <PricingPlansBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "benefitListBlock") {
+      return <BenefitListBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "featureIndustrySelectorBlock") {
+      return <FeatureIndustrySelectorBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "reviewBadges") {
+      return <ReviewBadgesBlock {...section} documentId={documentId} documentType={documentType} />;
+    } else if (section._type === "embedBlock") {
+      return <EmbedBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "legalTextBlock") {
       return <LegalTextBlock {...section} documentId={documentId} documentType={documentType} />;
     } else if (section._type === "standaloneTwoColumnBlock") {

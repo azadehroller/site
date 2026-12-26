@@ -1,0 +1,141 @@
+---
+/**
+ * Embed
+ * A third-party player as a section of its own:
+ *   - Wistia channel, edge to edge (live /the-guest-experience-show). Wistia
+ *     builds it inside the page, so it scrolls with the page; an iframe would
+ *     trap the scroll (the channel is about 9000px tall).
+ *   - Consensus demo in a 16:10 frame, max 1440px (live /demo).
+ * Only the services in embed/options.ts, with a checked id, are ever loaded.
+ */
+import { cleanStega } from '@utils/stega';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import {
+  EMBED_DEFAULTS,
+  isEmbedId,
+  resolveEmbedPadding,
+  resolveEmbedProvider,
+  type EmbedBlockProps,
+} from './embed/options';
+
+export type Props = EmbedBlockProps;
+
+const {
+  _key: blockKey,
+  provider: rawProvider,
+  embedId: rawEmbedId,
+  title: rawTitle,
+  titleIsPageHeading,
+  paddingTop,
+  paddingBottom,
+  documentId,
+  documentType,
+} = Astro.props;
+
+const provider = resolveEmbedProvider(cleanStega(rawProvider));
+const embedId = cleanStega(rawEmbedId).trim();
+const title = cleanStega(rawTitle).trim();
+const sectionKey = cleanStega(blockKey);
+const isChannel = provider === 'wistiaChannel';
+
+const blockInfo =
+  documentId && documentType && sectionKey
+    ? { id: documentId, type: documentType, path: `sections[_key=="${sectionKey}"]` }
+    : null;
+---
+
+{provider && isEmbedId(embedId) && (
+  <section
+    class:list={[
+      'embed',
+      `pt-${resolveEmbedPadding(cleanStega(paddingTop) || EMBED_DEFAULTS.paddingTop)}`,
+      `pb-${resolveEmbedPadding(cleanStega(paddingBottom) || EMBED_DEFAULTS.paddingBottom)}`,
+    ]}
+    aria-label={title || undefined}
+    {...createDataSanityAttrs(blockInfo)}
+  >
+    {titleIsPageHeading && title && <h1 class="sr-only">{title}</h1>}
+    {isChannel ? (
+      <Fragment>
+        <link rel="stylesheet" href={`https://fast.wistia.com/embed/channel/project/${embedId}/font.css`} />
+        <div class={`embed__channel wistia_channel wistia_async_${embedId} mode=inline`} data-wistia-channel></div>
+        <noscript><p class="embed__fallback">Turn on JavaScript to watch these videos.</p></noscript>
+      </Fragment>
+    ) : (
+      <iframe
+        class="embed__frame"
+        src={`https://play.goconsensus.com/${embedId}`}
+        title={title || 'Product demo'}
+        allow="autoplay; fullscreen; clipboard-write"
+        allowfullscreen
+      ></iframe>
+    )}
+  </section>
+)}
+
+<style>
+  .embed {
+    padding-block: var(--spacing-12);
+    background-color: var(--neutral-white);
+  }
+
+  @media (min-width: 768px) {
+    .embed { padding-block: var(--spacing-20); }
+  }
+
+  .embed.pt-small { padding-block-start: var(--spacing-10); }
+  .embed.pt-none  { padding-block-start: 0; }
+  .embed.pb-small { padding-block-end: var(--spacing-10); }
+  .embed.pb-none  { padding-block-end: 0; }
+
+  /* Live: min-height 100vh, so the footer does not jump while it loads. */
+  .embed__channel {
+    position: relative;
+    inline-size: 100%;
+    min-block-size: 100vh;
+  }
+
+  /* Page gutters as in the other blocks; the channel runs edge to edge. */
+  .embed__frame {
+    display: block;
+    inline-size: min(100% - 2 * var(--spacing-8), 90rem); /* live 1440 x 900 */
+    aspect-ratio: 16 / 10;
+    margin-inline: auto;
+    border: 0;
+  }
+
+  @media (min-width: 768px) {
+    .embed__frame { inline-size: min(100% - 2 * var(--spacing-12), 90rem); }
+  }
+
+  @media (min-width: 1024px) {
+    .embed__frame { inline-size: min(100% - 2 * var(--spacing-16), 90rem); }
+  }
+
+  .embed__fallback {
+    margin: 0;
+    text-align: center;
+  }
+</style>
+
+<script>
+  /*
+   * Loads Wistia's channel script once, only on pages with a channel. It also
+   * runs after a client-side navigation; the script then picks up the new
+   * element itself.
+   */
+  const CHANNEL_SCRIPT = 'https://fast.wistia.com/assets/external/channel.js';
+
+  function loadChannel() {
+    if (!document.querySelector('[data-wistia-channel]')) return;
+    if (document.querySelector(`script[src="${CHANNEL_SCRIPT}"]`)) return;
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = CHANNEL_SCRIPT;
+    script.onerror = () => script.remove();
+    document.head.appendChild(script);
+  }
+
+  loadChannel();
+  document.addEventListener('astro:page-load', loadChannel);
+</script>

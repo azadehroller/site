@@ -6,6 +6,7 @@ import {
   defaultStandaloneTwoColumnTextColor,
   resolveStandaloneTwoColumnTheme,
   STANDALONE_TWO_COLUMN_BACKGROUNDS,
+  STANDALONE_TWO_COLUMN_BLOCK_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_EYEBROW_COLORS,
   STANDALONE_TWO_COLUMN_SECTION_EYEBROW_COLORS,
@@ -16,7 +17,10 @@ import {
   type StandaloneTwoColumnTheme,
 } from '../../../astro-app/src/components/standaloneTwoColumn/options'
 import {CTA_BANNER_BACKGROUNDS} from '../../../astro-app/src/components/ctaBanner/options'
-import {STANDALONE_ONE_COLUMN_BACKGROUNDS} from '../../../astro-app/src/components/standaloneOneColumn/options'
+import {
+  STANDALONE_ONE_COLUMN_BACKGROUNDS,
+  STANDALONE_ONE_COLUMN_EYEBROW_COLORS,
+} from '../../../astro-app/src/components/standaloneOneColumn/options'
 import {
   STATS_ROW_BACKGROUNDS,
   defaultStatsRowBackground,
@@ -92,7 +96,13 @@ export const ThemeAwareStatsRowBackgroundInput = createThemeAwareOptionsInput(
   defaultStatsRowBackground,
 )
 
-/** Standalone Two Column backgrounds: the shared list plus soft blue (#EBF2FE). */
+/** Two Column block only: adds soft blue, pale blue and purple. */
+export const ThemeAwareTwoColumnBlockBackgroundInput = createThemeAwareOptionsInput(
+  STANDALONE_TWO_COLUMN_BLOCK_BACKGROUNDS,
+  defaultStandaloneTwoColumnBackground,
+)
+
+/** The shared list plus soft blue (#EBF2FE). */
 export const ThemeAwareTwoColumnBackgroundInput = createThemeAwareOptionsInput(
   STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
   defaultStandaloneTwoColumnBackground,
@@ -102,6 +112,13 @@ export const ThemeAwareTwoColumnBackgroundInput = createThemeAwareOptionsInput(
 export const ThemeAwareOneColumnBackgroundInput = createThemeAwareOptionsInput(
   STANDALONE_ONE_COLUMN_BACKGROUNDS,
   defaultStandaloneTwoColumnBackground,
+)
+
+/** One Column block only: adds bright blue. */
+export const ThemeAwareOneColumnEyebrowColorInput = createThemeAwareOptionsInput(
+  STANDALONE_ONE_COLUMN_EYEBROW_COLORS,
+  defaultStandaloneTwoColumnEyebrowColor,
+  2,
 )
 
 /** Two Column block only: adds the report-page colours. */

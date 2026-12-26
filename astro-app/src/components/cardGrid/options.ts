@@ -53,12 +53,21 @@ export const CARD_GRID_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
  * - image: 32px radius card, white (#032663 on dark blue), a 416 x 220 image
  *   across the top, 24px title, text and a chevron link (live /solutions).
  *   The link style setting does not apply.
+ * - titleBar: white 32px radius card; the label is the text of a navy bar
+ *   across the top, then icon, bold title, text and a red button (live
+ *   /professional-services). The only style that works without a section
+ *   heading.
+ * - resource: the white card, centred, with a 40px navy title and a navy link
+ *   with a red arrow circle before it (live /professional-services "Answers
+ *   to all your questions"). The link style setting does not apply.
  */
 export const CARD_GRID_CARD_STYLES = [
   { title: 'White card, centred', value: 'card' },
   { title: 'Plain, left aligned', value: 'plain' },
   { title: 'Story (logo, headline, link)', value: 'story' },
   { title: 'Image card, left aligned', value: 'image' },
+  { title: 'Card with a navy title bar', value: 'titleBar' },
+  { title: 'Resource card, centred (large navy title)', value: 'resource' },
 ] as const;
 
 /** Cards per row on wide screens. Phones always show one, tablets two. */

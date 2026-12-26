@@ -85,3 +85,20 @@ export const CustomerStoriesMinimal: Story = {
     },
   },
 };
+
+/** Live /professional-services: quotes on navy with some words in bold, and a next button. */
+export const QuotesOnNavy: Story = {
+  args: {
+    ...fecStoriesProps,
+    _key: 'quotesOnNavy',
+    design: 'quotes',
+    closingCard: null,
+    reference: {
+      ...fecStoriesCarousel,
+      testimonials: fecStoriesCarousel.testimonials?.map((item) => ({
+        ...item,
+        boldText: item.content?.split(' ').slice(0, 5).join(' '),
+      })),
+    },
+  },
+};

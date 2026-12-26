@@ -197,3 +197,8 @@ export const CardImageBesideMissingImage: Story = {
     image: undefined,
   },
 };
+
+/** Live /company-facts: 30px section headings (24px on phones). */
+export const SmallHeading: Story = {
+  args: { ...leftIntroProps, _key: 'smallHeading', heading: { text: 'Company overview', size: 'small' } },
+};

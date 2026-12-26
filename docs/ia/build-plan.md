@@ -63,14 +63,14 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/blog` | URL-0021 | Blog | - | - | Already placed |
 | `/business-growth-webinar` | URL-0958 | Built 2026-12-25 | E | CO-18 | Webinars |
 | `/capital-terms-of-service` | URL-0959 | To build | B | CO-05 | Legals |
-| `/centeredge-software-alternative` | URL-0960 | To build | A | CO-02 | General Pages |
+| `/centeredge-software-alternative` | URL-0960 | Built 2026-12-26 | A | CO-02 | General Pages |
 | `/chatgpt-ebook` | URL-0961 | Built 2026-12-25 | C | CO-12b | Reports |
 | `/circustrix` | URL-0962 | Redirect or 404 | - | CO-23 | None (redirect) |
-| `/company-facts` | URL-0964 | To build | A | CO-02 | General Pages |
+| `/company-facts` | URL-0964 | Built 2026-12-26 | A | CO-02 | General Pages |
 | `/contact-us` | URL-0981 | Redirect or 404 | - | CO-23 | None (redirect) |
-| `/cross-site-tracking` | URL-0982 | To build | B | CO-05 | General Pages |
+| `/cross-site-tracking` | URL-0982 | Removed 2026-12-26 (user decision) | B | CO-05 | General Pages |
 | `/customer-stories` | URL-0983 | Redirect or 404 | - | CO-23 | None (redirect) |
-| `/demo` | URL-0991 | To build | A | CO-16 | General Pages |
+| `/demo` | URL-0991 | Built 2026-12-26 | A | CO-16 | General Pages |
 | `/dpa` | URL-0992 | To build | B | CO-04 | Legals |
 | `/expanding-your-business-playbook` | URL-0995 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/features` | URL-0996 | Done | - | - | Already placed |
@@ -78,7 +78,7 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/get-started` | URL-1034 | Done | - | CO-00 | Already placed |
 | `/get-started-2023` | URL-1035 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/get-started-ab` | URL-1036 | Redirect or 404 | - | CO-23 | None (redirect) |
-| `/guest-experience` | URL-1037 | To build | A | CO-14 | General Pages |
+| `/guest-experience` | URL-1037 | Built 2026-12-26 | A | CO-14 | General Pages |
 | `/guest-experience-playbook` | URL-1038 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/gx-score` | URL-1039 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/gx-show-ebook` | URL-1040 | Built 2026-12-25 | C | CO-09 | Reports |
@@ -106,7 +106,7 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/privacy-policy` | URL-1224 | To build | B | CO-04 | Legals |
 | `/pro-service-request` | URL-1225 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/product-launch` | URL-1226 | To build | A | CO-16 | Product |
-| `/professional-services` | URL-1238 | To build | A | CO-14 | General Pages |
+| `/professional-services` | URL-1238 | Built 2026-12-26 | A | CO-14 | General Pages |
 | `/request-a-demo` | URL-1241 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/request-a-demo-roller` | URL-1242 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/reseller-terms-and-conditions` | URL-1243 | Redirect or 404 | - | CO-23 | None (redirect) |
@@ -121,11 +121,11 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/sub-processors` | URL-1256 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/support` | URL-1257 | To build | A | CO-14 | General Pages |
 | `/terms-of-service` | URL-1258 | Redirect or 404 | - | CO-23 | None (redirect) |
-| `/the-guest-experience-show` | URL-1259 | To build | A | CO-16 | General Pages |
+| `/the-guest-experience-show` | URL-1259 | Built 2026-12-26 | A | CO-16 | General Pages |
 | `/venue-launch-checklist` | URL-1260 | Built 2026-12-25 | C | CO-09 | Reports |
-| `/venue-management-software` | URL-1261 | To build | A | CO-14 | General Pages |
+| `/venue-management-software` | URL-1261 | Built 2026-12-26 | A | CO-14 | General Pages |
 | `/visitation-management-platform` | URL-1262 | Redirect or 404 | - | CO-23 | None (redirect) |
-| `/waiver-error` | URL-1263 | To build | A | CO-02 | General Pages |
+| `/waiver-error` | URL-1263 | Removed 2026-12-26 (user decision) | A | CO-02 | General Pages |
 
 ## 2. Templates
 
@@ -136,10 +136,9 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | T-P pricing | A | pricing | Hero, logos, plans and comparison, stats, stories, FAQ, CTA |
 | T-R release index | A | product-launch | Hero, one entry per release |
 | T-DOC fact sheet | A | company-facts | Hero, prose sections |
-| T-U utility/embed | A | demo, the-guest-experience-show, waiver-error | Hero and/or third-party embed, or a short message |
+| T-U utility/embed | A | demo, the-guest-experience-show | Hero and/or third-party embed, or a short message |
 | T-LEG legal | B | 11 of 13 | Centred H1, one rich-text body |
 | T-LEG sidebar | B | master-terms | Same plus a "Legal Information" sidebar |
-| T-BLANK | B | cross-site-tracking | No header, footer or content; tag snippet; noindex |
 | C-T1 ebook split | C | 11 | Text and cover image on a tinted half, form on the right |
 | C-T2 playbook | C | 2 | Full-width heading, image and text left, form right |
 | C-T3 popup ebook | C | chatgpt-ebook | Centred hero; button opens the form |
@@ -190,7 +189,7 @@ One name per block across the section documents and `solutions-pages.md`. "S0 to
 | CX-13 | `bookingFormBlock` | Scheduler-only mode, links by AMER, APAC, EMEA (separate from solutions E8 "Section" layout) | loyalty-matters | CO-12 |
 | CX-14 | `benefitListBlock` | Optional section button (on top of solutions E7) | 2027-benchmark | CO-12 |
 | CX-15 | `statsRowBlock` | Brand name and link per figure (on top of solutions E1, E2) | 3 roll-ups | CO-21 |
-| CX-16 | Page setting | Hide the header menu; or no header and footer | loyalty-matters, cross-site-tracking | CO-01 |
+| CX-16 | Page setting | Hide the header menu | loyalty-matters | CO-01 |
 | CX-17 | Page or section option | Confetti, respects reduced motion | 2024, 2025 roll-ups | CO-21 |
 
 ### 3.3 New blocks
@@ -260,10 +259,10 @@ Run solutions S0, S1, S2 (`solutions-pages.md` section 10a) before CO-07 and lat
 |---|---|---|---|---|
 | CO-00 | - | Readiness check of `/`, `/get-started`, `/industries` | site-editor | you |
 | CO-01 | A | `page` support (GW-1, CX-16) | design-engineer | CR |
-| CO-02 | A | Reuse-only pages: security, company-facts, about-us, waiver-error, centeredge | site-editor, one task per page | code-reviewer |
+| CO-02 | A | Reuse-only pages: security, company-facts, about-us, centeredge | site-editor, one task per page | code-reviewer |
 | CO-03 | B | `legalTextBlock` (done 2026-12-25) | design-engineer | CR |
 | CO-04 | B | Converter and 3 pilot pages (done 2026-12-25) | design-engineer | CR (text diff) |
-| CO-05 | B | Other 9 legal pages (done 2026-12-25) and `/cross-site-tracking` | design-engineer | CR |
+| CO-05 | B | Other 9 legal pages (done 2026-12-25). `/cross-site-tracking` is removed (user decision 2026-12-26) | design-engineer | CR |
 | CO-06 | B | Legal SEO, footer links, checks | site-editor | legal owner, designer |
 | CO-07 | C | `reportPage` route, CX-01, CX-02, CX-03, CX-04 | design-engineer | CR |
 | CO-08 | C | `gatedContentBlock` | design-engineer | CR |
@@ -297,7 +296,7 @@ Paste each brief as its own new task, in order. Start the next only when the rev
 
 > **CO-04. Agent: design-engineer. New task.** Inputs: CO-03 output, live HTML of `/dpa`, `/privacy-policy`, `/master-terms` (or a HubSpot export if the user supplies one). Do: write a repeatable converter to `legalTextBlock`; create `legalPage` drafts only; write a text diff per page (only whitespace and non-breaking spaces normalised) and compare list numbering item by item, reading DPA automatic numbers from the rendered live page. Never retype or correct wording. Acceptance: zero word, number or punctuation differences; link targets identical unless decided in D-12 or D-13; differences listed. Final report: 150 words maximum.
 
-> **CO-05. Agent: design-engineer. New task.** Inputs: the approved converter; the 9 other legal URLs in `legal-pages.md`; live `/cross-site-tracking`. Do: convert the 9 as `legalPage` drafts with the same checks; create a `/cross-site-tracking` draft as a `page` document with no header or footer, noindex, title "test cross site script", and report whether the site's existing tag manager and consent setup can load `GTM-523D5KT` there (do not add a second container without telling the user). Acceptance: as CO-04; blank page matches live. Final report: 150 words maximum.
+> **CO-05. Done; `/cross-site-tracking` is removed (user decision 2026-12-26), so ignore it below. Agent: design-engineer. New task.** Inputs: the approved converter; the 9 other legal URLs in `legal-pages.md`; live `/cross-site-tracking`. Do: convert the 9 as `legalPage` drafts with the same checks; create a `/cross-site-tracking` draft as a `page` document with no header or footer, noindex, title "test cross site script", and report whether the site's existing tag manager and consent setup can load `GTM-523D5KT` there (do not add a second container without telling the user). Acceptance: as CO-04; blank page matches live. Final report: 150 words maximum.
 
 > **CO-07. Agent: design-engineer. New task.** Inputs: `docs/ia/build-plan.md` sections 3.2 (CX-01, 02, 03, 04) and 4 (GW-2); `report-pages.md`; `utils/hubspot-loader.ts`; `[slug].astro`. Do: add `reportPage` to the route and allow-list with GROQ and form reference; CX-01 to CX-04. Acceptance: redirect, message, video and dialog behaviours are fixed options; dialog is keyboard operable and returns focus; existing forms unchanged; never submit a form; build passes; nothing published or committed. Final report: 150 words maximum.
 
@@ -398,7 +397,7 @@ The live sitemap (919 addresses) and the crawl list were compared with published
 
 | Group | Count | Pages | Details |
 |---|---|---|---|
-| General | 9 | `/demo`, `/professional-services`, `/guest-experience`, `/venue-management-software`, `/centeredge-software-alternative`, `/the-guest-experience-show`, `/company-facts`, `/waiver-error`, `/cross-site-tracking` | [general-pages.md](general-pages.md) |
+| General | 7 | `/demo`, `/professional-services`, `/guest-experience`, `/venue-management-software`, `/centeredge-software-alternative`, `/the-guest-experience-show`, `/company-facts` | [general-pages.md](general-pages.md) |
 | Landing | 4 | `/2023-rollup`, `/2024-rollup`, `/2025-roll-up-year-in-review`, `/loyalty-matters` | [landing-pages.md](landing-pages.md) |
 | Events | 4 | `/iaapa-expo-orlando-2026`, `/iaapa-europe-2026`, `/2026-wwa`, `/iaapaexpo2025` | [event-pages.md](event-pages.md) |
 

@@ -255,7 +255,7 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--besid
 
           {headingText && (
             <HeadingTag
-              class:list={['heading', headingSize === 'medium' && 'heading--medium', headingSize === 'section' && 'heading--section', headingSize === 'large' && 'heading--large', headingWrap === 'fill' && 'heading--fill']}
+              class:list={['heading', headingSize === 'small' && 'heading--small', headingSize === 'medium' && 'heading--medium', headingSize === 'section' && 'heading--section', headingSize === 'large' && 'heading--large', headingWrap === 'fill' && 'heading--fill']}
               {...createDataSanityAttrs(fieldInfo('heading'))}>
               {headingText}
             </HeadingTag>
@@ -681,6 +681,7 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--besid
   .eyebrow--dark      { color: var(--blue-10); }
   .eyebrow--lightBlue { color: var(--primary-20); }
   .eyebrow--white     { color: var(--neutral-white); }
+  .eyebrow--brightBlue { color: var(--blue-52); }
   /* Gradient on an inline span, solid red fallback (same as two-column). */
   .eyebrow--gradient {
     color: var(--secondary-50);
@@ -725,6 +726,18 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--besid
     text-wrap: wrap;
   }
 
+  /* Small: live /company-facts sections, 30px / 45px and 24px on phones. */
+  .heading--small {
+    font-size: var(--font-size-24);
+    line-height: 1.5;
+  }
+
+  @media (min-width: 48rem) {
+    .heading--small {
+      font-size: var(--font-size-30);
+    }
+  }
+
   /* Medium: live closing text, 40px from 768px and about 25px on phones. */
   .heading--medium {
     font-size: calc(var(--font-size-28) * var(--phone-rem-scale));
@@ -752,12 +765,12 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--besid
      /features hero): 40px on phones, 48px from 768px, 1.25 line height
      (live 40/50px and 48/60px). Live sets these in px, so unlike most
      tokens here they are not multiplied by --phone-rem-scale. */
-  h1.heading:not(.heading--section, .heading--large) {
+  h1.heading:not(.heading--small, .heading--section, .heading--large) {
     font-size: var(--font-size-40);
   }
 
   @media (min-width: 48rem) {
-    h1.heading:not(.heading--section, .heading--large) {
+    h1.heading:not(.heading--small, .heading--section, .heading--large) {
       font-size: var(--font-size-48);
     }
   }

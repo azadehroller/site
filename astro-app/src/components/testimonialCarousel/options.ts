@@ -8,6 +8,7 @@
 export const TESTIMONIAL_CAROUSEL_DESIGNS = [
   { title: 'Moving row (white cards)', value: 'loop' },
   { title: 'Customer stories (heading, blue cards, arrows)', value: 'stories' },
+  { title: 'Quotes on navy (white cards, arrows)', value: 'quotes' },
 ] as const;
 
 /** Space above the customer stories. Unset is none, as on live after a white section. */
@@ -29,6 +30,7 @@ export const TESTIMONIAL_CAROUSEL_DEFAULTS = {
 
 export const TESTIMONIAL_STORIES_LABELS = {
   link: 'Read the full story',
+  quotesLink: 'Learn more',
   previous: 'Previous stories',
   next: 'Next stories',
 } as const;

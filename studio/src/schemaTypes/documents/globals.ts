@@ -352,6 +352,18 @@ const testimonialItem = {
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'boldText',
+      title: 'Words in bold',
+      type: 'string',
+      description:
+        'Optional. Copy the words from the quote exactly, e.g. "25% increase in sales". Only the "Quotes on navy" design shows them in bold.',
+      validation: (Rule) =>
+        Rule.custom((value, context) => {
+          const content = (context.parent as {content?: string} | undefined)?.content
+          return value && !content?.includes(value) ? 'These words are not in the quote.' : true
+        }).warning(),
+    }),
+    defineField({
       name: 'author',
       title: 'Author',
       type: 'string',

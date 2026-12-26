@@ -25,7 +25,7 @@ import {
 } from '../../../../astro-app/src/components/standaloneOneColumn/options'
 import {
   ThemeAwareOneColumnBackgroundInput,
-  ThemeAwareEyebrowColorInput,
+  ThemeAwareOneColumnEyebrowColorInput,
   ThemeAwareTextColorInput,
 } from '../../components/ThemeAwareOptionsInput'
 import {
@@ -117,7 +117,7 @@ export default defineType({
             layout: 'dropdown',
           },
           initialValue: STANDALONE_ONE_COLUMN_DEFAULTS.eyebrowColor,
-          components: {input: ThemeAwareEyebrowColorInput},
+          components: {input: ThemeAwareOneColumnEyebrowColorInput},
         }),
       ],
     }),

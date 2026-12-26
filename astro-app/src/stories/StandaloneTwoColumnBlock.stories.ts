@@ -287,3 +287,13 @@ export const PortraitQuoteUnderText: Story = {
     quote: { ...portraitQuoteProps.quote, placement: 'content', lineColor: 'red', size: 'normal', bold: false },
   },
 };
+
+/** Live /guest-experience: pale blue behind dark text. */
+export const PaleBlueBackground: Story = {
+  args: { ...baseStandaloneTwoColumnProps, background: 'paleBlue' },
+};
+
+/** Live /guest-experience: brand purple behind white text. */
+export const PurpleBackground: Story = {
+  args: { ...baseStandaloneTwoColumnProps, theme: 'dark', background: 'purple' },
+};

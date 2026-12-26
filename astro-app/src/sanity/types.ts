@@ -14,6 +14,7 @@ import type { StandaloneOneColumnProps } from "../components/standaloneOneColumn
 import type { ComparisonListProps } from "../components/comparisonList/variants";
 import type { LegalNoticeProps } from "../components/legalNotice/variants";
 import type { GatedContentProps } from "../components/gatedContent/variants";
+import type { EmbedBlockProps } from "../components/embed/options";
 import type { ImageBandProps } from "../components/imageBand/variants";
 import type { ReportHeroProps } from "../components/reportHero/variants";
 import type { FormSectionProps, PeopleBlockProps, WebinarHeroProps } from "../components/webinar/variants";
@@ -758,6 +759,8 @@ export interface TestimonialLink {
 export interface TestimonialItem {
   _key?: string;
   content?: string;
+  /** Part of `content` shown in bold ("Quotes on navy" design only). */
+  boldText?: string;
   author?: string;
   position?: string;
   logo?: {
@@ -990,7 +993,7 @@ export interface Page extends SEOFields {
   title?: string;
   slug: Slug;
   headerTheme?: HeaderTheme;
-  sections?: (ColumnsBlock | Divider | Post | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | StatsRowBlock | TestimonialCarouselReference | PricingPlansBlock)[];
+  sections?: (ColumnsBlock | Divider | Post | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | StatsRowBlock | TestimonialCarouselReference | PricingPlansBlock | BenefitListBlock | FeatureIndustrySelectorBlock | ReviewBadgesBlock | EmbedBlock)[];
 }
 
 /** Webinar sign-up or watch page, at the root ("/party-parent-webinar"). */
@@ -1655,6 +1658,11 @@ export interface ReportHeroBlock
 export interface GatedContentBlock
   extends Omit<GatedContentProps, '_type' | 'documentId' | 'documentType'> {
   _type: 'gatedContentBlock';
+}
+
+/** A Wistia channel or a Consensus demo as a section of its own. */
+export interface EmbedBlock extends Omit<EmbedBlockProps, '_type' | 'documentId' | 'documentType'> {
+  _type: 'embedBlock';
 }
 
 /** Report pages: one picture from edge to edge. */

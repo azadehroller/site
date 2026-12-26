@@ -191,3 +191,21 @@ export const PlainDark: Story = {
 export const WhiteCardsDark: Story = {
   args: { ...apiPlansCardGridProps, _key: 'whiteCardsDark', background: 'darkBlue', linkStyle: 'arrow' },
 };
+
+/** Live /professional-services: navy title bar with an icon, text and a red button on white. */
+export const TitleBar: Story = {
+  args: {
+    ...apiPlansCardGridProps,
+    _key: 'titleBar',
+    cardStyle: 'titleBar',
+    // The last card has no label, so no bar.
+    cards: apiPlansCardGridProps.cards?.map((card, index, all) =>
+      index === all.length - 1 ? card : { ...card, label: 'New to ROLLER?' },
+    ),
+  },
+};
+
+/** Live /professional-services: resource cards with a picture on top and an arrow link. */
+export const Resource: Story = {
+  args: { ...adventureParksStoriesCardGridProps, _key: 'resource', cardStyle: 'resource', background: 'softBlue', paddingBottom: 'default' },
+};

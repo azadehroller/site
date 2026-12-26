@@ -9,6 +9,9 @@ import { cardGridFields } from "./cardGrid";
 import { standaloneOneColumnFields } from "./standaloneOneColumn";
 import { formSectionFields, peopleBlockFields, webinarHeroFields } from "./webinar";
 import { benefitListFields } from "./benefitList";
+import { embedBlockFields } from "./embedBlock";
+import { featureIndustrySelectorFields } from "./featureIndustrySelector";
+import { reviewBadgesFields } from "./reviewBadges";
 import { logoCarouselFields } from "./logoCarousel";
 import { itemListFields } from "./itemList";
 import { serviceTableFields } from "./serviceTable";
@@ -57,6 +60,18 @@ export async function getPage(slug: string, request?: Request) {
         },
         _type == 'pricingPlansBlock' => {
           ${pricingPlansFields}
+        },
+        _type == 'benefitListBlock' => {
+          ${benefitListFields}
+        },
+        _type == 'featureIndustrySelectorBlock' => {
+          ${featureIndustrySelectorFields}
+        },
+        _type == 'reviewBadges' => {
+          ${reviewBadgesFields}
+        },
+        _type == 'embedBlock' => {
+          ${embedBlockFields}
         },
         _type == 'columnsBlock' => {
           _type,

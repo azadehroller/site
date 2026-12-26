@@ -20,6 +20,7 @@
  */
 import {
   defaultStandaloneTwoColumnBackground,
+  defaultStandaloneTwoColumnEyebrowColor,
   standaloneTwoColumnOptionsForTheme,
   STANDALONE_TWO_COLUMN_BACKGROUND_POSITIONS,
   STANDALONE_TWO_COLUMN_BACKGROUND_SIZES,
@@ -56,7 +57,11 @@ export const STANDALONE_ONE_COLUMN_BACKGROUNDS = [
 export const STANDALONE_ONE_COLUMN_BACKGROUND_POSITIONS = STANDALONE_TWO_COLUMN_BACKGROUND_POSITIONS;
 export const STANDALONE_ONE_COLUMN_BACKGROUND_SIZES = STANDALONE_TWO_COLUMN_BACKGROUND_SIZES;
 export const STANDALONE_ONE_COLUMN_TEXT_COLORS = STANDALONE_TWO_COLUMN_TEXT_COLORS;
-export const STANDALONE_ONE_COLUMN_EYEBROW_COLORS = STANDALONE_TWO_COLUMN_EYEBROW_COLORS;
+/** The shared list plus the light blue of the live /company-facts and /guest-experience heroes. */
+export const STANDALONE_ONE_COLUMN_EYEBROW_COLORS = [
+  ...STANDALONE_TWO_COLUMN_EYEBROW_COLORS,
+  { title: 'Bright blue', value: 'brightBlue', themes: ['dark'] },
+] as const;
 
 /**
  * The two-column paragraph sizes plus "Extra large": the live hero intro
@@ -99,6 +104,7 @@ export const STANDALONE_ONE_COLUMN_HEADING_WRAPS = STANDALONE_TWO_COLUMN_HEADING
  */
 export const STANDALONE_ONE_COLUMN_HEADING_SIZES = [
   { title: 'Normal (48px)', value: 'normal' },
+  { title: 'Small (30px, fact sheets with many short sections)', value: 'small' },
   { title: 'Medium (40px)', value: 'medium' },
   { title: 'Section (48px, 28px on phones; also on an H1)', value: 'section' },
   { title: 'Large (bigger hero, up to 64px, 36px on phones; also on an H1)', value: 'large' },
@@ -339,12 +345,21 @@ export function resolveStandaloneOneColumnBoxed(raw: string | undefined): Standa
     : STANDALONE_ONE_COLUMN_DEFAULTS.boxed;
 }
 
+export type StandaloneOneColumnEyebrowColor = (typeof STANDALONE_ONE_COLUMN_EYEBROW_COLORS)[number]['value'];
+
+export function resolveStandaloneOneColumnEyebrowColor(
+  raw: string | undefined,
+  theme: StandaloneTwoColumnTheme,
+): StandaloneOneColumnEyebrowColor {
+  const allowed = standaloneTwoColumnOptionsForTheme(STANDALONE_ONE_COLUMN_EYEBROW_COLORS, theme);
+  return allowed.find((option) => option.value === raw)?.value ?? defaultStandaloneTwoColumnEyebrowColor(theme);
+}
+
 // Colours, padding and buttons resolve exactly as in the two-column block.
 export {
   resolveStandaloneTwoColumnTextColor as resolveStandaloneOneColumnTextColor,
   resolveStandaloneTwoColumnBackgroundPosition as resolveStandaloneOneColumnBackgroundPosition,
   resolveStandaloneTwoColumnBackgroundSize as resolveStandaloneOneColumnBackgroundSize,
-  resolveStandaloneTwoColumnEyebrowColor as resolveStandaloneOneColumnEyebrowColor,
   resolveStandaloneTwoColumnHeadingWrap as resolveStandaloneOneColumnHeadingWrap,
   resolveStandaloneTwoColumnPadding as resolveStandaloneOneColumnPadding,
   resolveStandaloneTwoColumnButtonStyle as resolveStandaloneOneColumnButtonStyle,

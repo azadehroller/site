@@ -20,6 +20,7 @@ export const testimonialCarouselReferenceFields = groq`
     testimonials[]{
       _key,
       content,
+      boldText,
       author,
       position,
       logo{ asset->{ _id, url }, alt },

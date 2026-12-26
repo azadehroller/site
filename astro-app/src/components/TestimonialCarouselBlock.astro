@@ -13,6 +13,8 @@
  *
  * Design "Customer stories" renders TestimonialStories instead: an H2, blue
  * story cards, an optional closing card and arrow buttons, on white.
+ * Design "Quotes on navy" is the same row with white cards on navy and no
+ * heading (live /professional-services); a one-column block above titles it.
  */
 import TestimonialCarousel from '@components/globals/TestimonialCarousel.astro';
 import TestimonialStories from '@components/globals/TestimonialStories.astro';
@@ -55,12 +57,13 @@ const globalDocumentType = cleanStega(reference?._type) || 'testimonialCarousel'
     }]}
     {...createDataSanityAttrs(blockInfo)}
   >
-    {design === 'stories' ? (
+    {design !== 'loop' ? (
       <TestimonialStories
         id={stableId('testimonial-stories', sectionKey, globalDocumentId)}
-        heading={heading}
+        variant={design}
+        heading={design === 'stories' ? heading : undefined}
         testimonials={testimonials}
-        closingCard={closingCard}
+        closingCard={design === 'stories' ? closingCard : null}
         blockInfo={blockInfo}
         globalInfo={globalDocumentId ? { id: globalDocumentId, type: globalDocumentType } : null}
       />

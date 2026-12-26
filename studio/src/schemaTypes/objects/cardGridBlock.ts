@@ -48,6 +48,10 @@ function cardGridBlockOf(document: unknown, path: readonly PathSegment[] | undef
 
 const isImageStyle = (parent: unknown) => (parent as {cardStyle?: string} | undefined)?.cardStyle === 'image'
 
+const isTitleBarStyle = (parent: unknown) => (parent as {cardStyle?: string} | undefined)?.cardStyle === 'titleBar'
+
+const isResourceStyle = (parent: unknown) => (parent as {cardStyle?: string} | undefined)?.cardStyle === 'resource'
+
 const isStoryStyle = (parent: unknown) => (parent as {cardStyle?: string} | undefined)?.cardStyle === 'story'
 
 /** Plain text of a Portable Text value, for the length warning. */
@@ -97,8 +101,11 @@ export default defineType({
       title: 'Heading',
       type: 'string',
       group: 'content',
-      description: 'Shown as an H2.',
-      validation: (Rule) => Rule.required().max(CARD_GRID_LIMITS.headingMax),
+      description: 'Shown as an H2. Optional only for cards with a navy title bar that continue the section above.',
+      validation: (Rule) =>
+        Rule.max(CARD_GRID_LIMITS.headingMax).custom((value, context) =>
+          !value?.trim() && !isTitleBarStyle(context.parent) ? 'Add a heading: the section is not shown without one.' : true,
+        ),
     }),
     defineField({
       name: 'text',
@@ -187,7 +194,7 @@ export default defineType({
               name: 'label',
               title: 'Label',
               type: 'string',
-              description: 'Optional small line above the title, e.g. "Most popular".',
+              description: 'Optional small line above the title, e.g. "Most popular". Card with a navy title bar: the text in the bar, e.g. "New to ROLLER?".',
               validation: (Rule) => Rule.max(CARD_GRID_LIMITS.labelMax),
             }),
             defineField({
@@ -319,7 +326,7 @@ export default defineType({
       type: 'string',
       group: 'layout',
       description:
-        'White card: rounded white cards, everything centred (API plans). Plain: no card, left aligned, image in a light blue tile (OTA partners). Story: red rule on the left, customer logo, bold headline and a link with a red arrow (industry pages; use 2 per row and left heading alignment); add a quoter name for a customer quote. Image card: a wide picture on top, title, text and a text link, on a white card or a navy one on dark blue (solution pages; use 3 per row and left heading alignment).',
+        'White card: rounded white cards, everything centred (API plans). Plain: no card, left aligned, image in a light blue tile (OTA partners). Story: red rule on the left, customer logo, bold headline and a link with a red arrow (industry pages; use 2 per row and left heading alignment); add a quoter name for a customer quote. Image card: a wide picture on top, title, text and a text link, on a white card or a navy one on dark blue (solution pages; use 3 per row and left heading alignment). Navy title bar: the label in a bar across the top, then icon, title, text and link. Resource card: centred, with a large title and a red arrow link (professional services page; use 2 per row for both).',
       options: {
         list: toSanityList(CARD_GRID_CARD_STYLES),
         layout: 'radio',
@@ -345,8 +352,8 @@ export default defineType({
       title: 'Link style',
       type: 'string',
       group: 'layout',
-      description: 'How every card link looks. Story cards always use a link with a red arrow circle, image cards a text link with a small arrow.',
-      hidden: ({parent}) => isStoryStyle(parent) || isImageStyle(parent),
+      description: 'How every card link looks. Story and resource cards always use a link with a red arrow circle, image cards a text link with a small arrow.',
+      hidden: ({parent}) => isStoryStyle(parent) || isImageStyle(parent) || isResourceStyle(parent),
       options: {
         list: toSanityList(CARD_GRID_LINK_STYLES),
         layout: 'radio',

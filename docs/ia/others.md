@@ -83,7 +83,7 @@ Three targets differ from live on purpose:
 
 To check after the deploy:
 
-- **`/pro-service-request`** goes to `/professional-services`, which is not built yet.
+- **`/pro-service-request`** goes to `/professional-services`, built on 2026-12-26.
 - **`/industries/mini-golf%20`** has a space at the end of the address, so it needs a test on the deployed site.
 
 ## Old blog listings and French pages, disregarded for now (8)

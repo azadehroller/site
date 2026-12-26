@@ -5,7 +5,7 @@ import {
   STANDALONE_TWO_COLUMN_BACKGROUND_POSITIONS,
   STANDALONE_TWO_COLUMN_BACKGROUND_SIZES,
   STANDALONE_TWO_COLUMN_BUTTON_ACTIONS,
-  STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
+  STANDALONE_TWO_COLUMN_BLOCK_BACKGROUNDS,
   STANDALONE_TWO_COLUMN_BODY_SIZES,
   STANDALONE_TWO_COLUMN_BODY_SPACINGS,
   STANDALONE_TWO_COLUMN_BUTTON_STYLES,
@@ -38,7 +38,7 @@ import {
   toSanityList,
 } from '../../../../astro-app/src/components/standaloneTwoColumn/options'
 import {
-  ThemeAwareTwoColumnBackgroundInput,
+  ThemeAwareTwoColumnBlockBackgroundInput,
   ThemeAwareTwoColumnEyebrowColorInput,
   ThemeAwareTextColorInput,
 } from '../../components/ThemeAwareOptionsInput'
@@ -862,12 +862,12 @@ export default defineType({
       type: 'string',
       group: 'layout',
       options: {
-        list: toSanityList(STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS),
+        list: toSanityList(STANDALONE_TWO_COLUMN_BLOCK_BACKGROUNDS),
         layout: 'radio',
       },
       initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.background,
       validation: (Rule) => Rule.required(),
-      components: {input: ThemeAwareTwoColumnBackgroundInput},
+      components: {input: ThemeAwareTwoColumnBlockBackgroundInput},
     }),
     defineField({
       name: 'backgroundImage',

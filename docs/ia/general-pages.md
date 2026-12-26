@@ -1,21 +1,21 @@
 # General pages
 
-The ten pages in the **General Pages** section in Sanity (`page`). This section already shows on the site. `/pricing` is built (2026-12-25); the other nine are still to build.
+The eight pages in the **General Pages** section in Sanity (`page`). This section already shows on the site. All eight are built: `/pricing` on 2026-12-25, the other seven on 2026-12-26.
+
+`/waiver-error` (URL-1263) and `/cross-site-tracking` (URL-0982) are not part of the new site (user decision, 2026-12-26). Live does not redirect them, so they have no redirect and return the 404 page.
 
 | Page | Crawl ID | In Sanity today | Batch |
 |---|---|---|---|
 | [/pricing](https://www.roller.software/pricing) | URL-1223 | Published | CO-15 |
-| [/demo](https://www.roller.software/demo) | URL-0991 | Empty document | CO-16 |
-| [/professional-services](https://www.roller.software/professional-services) | URL-1238 | None | CO-14 |
-| [/guest-experience](https://www.roller.software/guest-experience) | URL-1037 | None | CO-14 |
-| [/venue-management-software](https://www.roller.software/venue-management-software) | URL-1261 | None | CO-14 |
-| [/centeredge-software-alternative](https://www.roller.software/centeredge-software-alternative) | URL-0960 | None | CO-02 |
-| [/the-guest-experience-show](https://www.roller.software/the-guest-experience-show) | URL-1259 | None | CO-16 |
-| [/company-facts](https://www.roller.software/company-facts) | URL-0964 | None | CO-02 |
-| [/waiver-error](https://www.roller.software/waiver-error) | URL-1263 | None | CO-02 |
-| [/cross-site-tracking](https://www.roller.software/cross-site-tracking) | URL-0982 | None | CO-05 |
+| [/demo](https://www.roller.software/demo) | URL-0991 | Published | CO-16 |
+| [/professional-services](https://www.roller.software/professional-services) | URL-1238 | Published | CO-14 |
+| [/guest-experience](https://www.roller.software/guest-experience) | URL-1037 | Published | CO-14 |
+| [/venue-management-software](https://www.roller.software/venue-management-software) | URL-1261 | Published | CO-14 |
+| [/centeredge-software-alternative](https://www.roller.software/centeredge-software-alternative) | URL-0960 | Published | CO-02 |
+| [/the-guest-experience-show](https://www.roller.software/the-guest-experience-show) | URL-1259 | Published | CO-16 |
+| [/company-facts](https://www.roller.software/company-facts) | URL-0964 | Published | CO-02 |
 
-Checked against live on 2026-12-26: all nine unbuilt pages are still to build. Suggested first: `/professional-services`, because the `/pro-service-request` redirect and a link on `/pricing` depend on it.
+The section tables below are the plan made before building. Where the build differs, "Differences from live" applies.
 
 ## Sections on each page
 
@@ -29,8 +29,6 @@ Checked against live on 2026-12-26: all nine unbuilt pages are still to build. S
 | CenterEdge alternative | Hero; logo strip; customer story; 4 image and text rows; hardware list; data row; closing call to action | None |
 | The Guest Experience Show | Full-page Wistia channel, with no header, footer or H1 | Embed block (CN-04) |
 | Company facts | Hero; 7 text sections | None |
-| Waiver error | One message; hidden from search engines | None |
-| Cross-site tracking | Blank page with a Google Tag Manager snippet; hidden from search engines | Page without header and footer (CX-16), tag snippet |
 
 "None" means the plan reuses existing blocks. Some may still need to be allowed in General Pages.
 
@@ -110,39 +108,29 @@ R = reuse a block, X = extend a block, N = new block. "Bg" is the live backgroun
 |---|---|---|---|
 | 1 | Full-page Wistia channel (2l49v3p0cj), no H1 | channelEmbedBlock | N (CN-04, D-06) |
 
-### /waiver-error (none; dark; noindex)
-| # | Live section | Component | Verdict |
-|---|---|---|---|
-| 1 | "Uh-oh, something's not right!" and text (H2, no H1) | one-column | R |
-
-### /cross-site-tracking (none; noindex)
-
-| Order | Live section | Component | Verdict |
-|---|---|---|---|
-| 1 | No visible content; tag manager snippet; noindex,nofollow; title "test cross site script" | `page` with no sections, header and footer off (CX-16) | Extend |
-
-`/cross-site-tracking` is built like any other page (your later decision; the earlier "retire" proposal is dropped). On live it is a bare document: title "test cross site script", `noindex,nofollow`, a Google Tag Manager snippet (`GTM-523D5KT`), no header, footer or visible content. It is in the sitemap.
-
-## Where to start
-
-`/company-facts`, `/waiver-error` and `/centeredge-software-alternative` need no new blocks, so they can be built first.
-
 ## Decisions still open
 
-- **Demo (D-05):** 8 video cards are hidden on live. Suggestion: leave them out.
-- **The Guest Experience Show (D-06):** suggestion: add the site header, footer and an H1.
 - **Pricing and Demo (D-02):** two unused document types, `pricingPage` and `demoPage`, also exist. Both pages are in General Pages, so those types stay empty.
+
+## Differences from live
+
+- **Demo (D-05):** the 8 video cards hidden on live are left out.
+- **The Guest Experience Show (D-06):** has the site header and footer and a visually hidden H1. Live has none of these.
+- **Professional services:** "Request more information" goes to `/get-started`; on live it leads back to the same page. In "Why ROLLER Professional Services?" the items are centred with dividers and the button is blue, as in the shared block.
+- **Guest experience and Professional services:** the first image on the page is a little larger than on live (530px wide).
+- **Venue management software:** some customer logos beside quotes are smaller than on live.
+- **Old addresses:** links go straight to the final pages.
 
 ## Pricing: differences from live
 
 - **Main heading:** live makes the small "PRICING" line the H1. Here "Invest in your business" is the H1.
-- **"Implementation services" row:** links to `/professional-services/implementation`, because `/professional-services` is not built yet.
+- **"Implementation services" row:** links to `/professional-services/implementation`, because `/professional-services` was not built then. It can now go to `/professional-services`, as on live.
 - **Comparison table:** a real table for screen readers. Ticks and help icons are navy on phones, because live's pale blue is hard to see there. On wide screens they keep live's pale blue, which is below the 3:1 contrast guideline.
 
 ## Problems on the live pages
 
 - **Professional services:** both "Request more information" buttons lead back to the same page.
-- **Waiver error and The Guest Experience Show** have no H1.
+- **The Guest Experience Show** has no H1.
 - **Links to old addresses:** venue management software and the CenterEdge page link to addresses that redirect. Point them to the final pages when building.
 - **Support:** no on-page form; contact goes through external help centre links.
 - **Company facts** repeats the "ROLLER partners" H2.

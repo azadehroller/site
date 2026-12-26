@@ -4,7 +4,6 @@ import type { PortableTextBlock } from '@portabletext/types';
 import type {
   StandaloneTwoColumnBackgroundPosition,
   StandaloneTwoColumnBackgroundSize,
-  StandaloneTwoColumnEyebrowColor,
   StandaloneTwoColumnHeadingWrap,
   StandaloneTwoColumnPadding,
   StandaloneTwoColumnTextColor,
@@ -18,6 +17,7 @@ import type {
   StandaloneOneColumnAlignment,
   StandaloneOneColumnBackground,
   StandaloneOneColumnBodySize,
+  StandaloneOneColumnEyebrowColor,
   StandaloneOneColumnBoxed,
   StandaloneOneColumnButtonPosition,
   StandaloneOneColumnFormLayout,
@@ -59,7 +59,7 @@ export interface StandaloneOneColumnProps {
   paddingBottom?: StandaloneTwoColumnPadding;
   eyebrow?: {
     text?: string;
-    color?: StandaloneTwoColumnEyebrowColor;
+    color?: StandaloneOneColumnEyebrowColor;
   };
   /** Level sets both the outline and the look (H1 hero size, else section size). */
   heading?: {

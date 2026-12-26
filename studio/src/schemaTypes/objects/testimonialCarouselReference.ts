@@ -39,7 +39,7 @@ export default defineType({
       title: 'Design',
       type: 'string',
       description:
-        'Leave empty for the moving row. Customer stories shows the logo, quote and link of each testimonial, not the author. Not used inside a Columns block.',
+        'Leave empty for the moving row. Customer stories shows the logo, quote and link of each testimonial, not the author. Quotes on navy shows the same on white cards; put a navy one-column block above it for the heading. Not used inside a Columns block.',
       options: {list: toSanityList(TESTIMONIAL_CAROUSEL_DESIGNS), layout: 'dropdown'},
     }),
     defineField({

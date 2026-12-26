@@ -38,6 +38,17 @@ export const STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS = [
   { title: 'Soft blue (#EBF2FE)', value: 'softBlue', theme: 'light' },
 ] as const;
 
+/**
+ * Only the Standalone Two Column block has CSS for the last two: pale blue
+ * (#CEDFFD, live /centeredge-software-alternative rows) and purple (#603FF5,
+ * live /guest-experience show promo).
+ */
+export const STANDALONE_TWO_COLUMN_BLOCK_BACKGROUNDS = [
+  ...STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS,
+  { title: 'Pale blue (#CEDFFD)', value: 'paleBlue', theme: 'light' },
+  { title: 'Purple (#603FF5)', value: 'purple', theme: 'dark' },
+] as const;
+
 /** Optional decorative image behind the section (CSS background, no alt text). */
 export const STANDALONE_TWO_COLUMN_BACKGROUND_POSITIONS = [
   { title: 'Center', value: 'center' },
@@ -335,7 +346,7 @@ type OptionValue<T extends readonly { value: string }[]> = T[number]['value'];
 
 export type StandaloneTwoColumnTheme = OptionValue<typeof STANDALONE_TWO_COLUMN_THEMES>;
 export type StandaloneTwoColumnBackground = OptionValue<typeof STANDALONE_TWO_COLUMN_BACKGROUNDS>;
-export type StandaloneTwoColumnSectionBackground = OptionValue<typeof STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS>;
+export type StandaloneTwoColumnSectionBackground = OptionValue<typeof STANDALONE_TWO_COLUMN_BLOCK_BACKGROUNDS>;
 export type StandaloneTwoColumnBackgroundPosition = OptionValue<typeof STANDALONE_TWO_COLUMN_BACKGROUND_POSITIONS>;
 export type StandaloneTwoColumnBackgroundSize = OptionValue<typeof STANDALONE_TWO_COLUMN_BACKGROUND_SIZES>;
 export type StandaloneTwoColumnButtonAction = OptionValue<typeof STANDALONE_TWO_COLUMN_BUTTON_ACTIONS>;
@@ -454,13 +465,13 @@ export function resolveStandaloneTwoColumnBackground(
   return resolveOption(allowed, raw, fallback);
 }
 
-/** Standalone Two Column only: the shared backgrounds plus soft blue. */
+/** Standalone Two Column only: the shared backgrounds plus its own. */
 export function resolveStandaloneTwoColumnSectionBackground(
   raw: string | undefined,
   theme: StandaloneTwoColumnTheme,
 ): StandaloneTwoColumnSectionBackground {
   return resolveOption(
-    standaloneTwoColumnOptionsForTheme(STANDALONE_TWO_COLUMN_SECTION_BACKGROUNDS, theme),
+    standaloneTwoColumnOptionsForTheme(STANDALONE_TWO_COLUMN_BLOCK_BACKGROUNDS, theme),
     raw,
     defaultStandaloneTwoColumnBackground(theme),
   );

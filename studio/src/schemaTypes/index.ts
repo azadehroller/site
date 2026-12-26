@@ -109,6 +109,7 @@ import peopleBlock from './objects/peopleBlock'
 import formSectionBlock from './objects/formSectionBlock'
 import reportHeroBlock from './objects/reportHeroBlock'
 import gatedContentBlock from './objects/gatedContentBlock'
+import embedBlock from './objects/embedBlock'
 import imageBandBlock from './objects/imageBandBlock'
 import legalNoticeBlock from './objects/legalNoticeBlock'
 import legalTextBlock from './objects/legalTextBlock'
@@ -316,6 +317,7 @@ export const schemaTypes = withCustomerCountCheck([
   // Report pages: hero, form that unlocks a report, picture across the page
   reportHeroBlock,
   gatedContentBlock,
+  embedBlock,
   imageBandBlock,
   legalTextBlock,
   // Features index: grouped feature cards with a phone "Show more"

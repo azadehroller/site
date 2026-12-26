@@ -11,6 +11,7 @@
  * when the row overflows and scripting is on. The author is not shown (as on
  * live); the company named by the logo tells the repeated links apart.
  */
+import Button from '@components/foundation/Button.astro';
 import ArrowIcon from '@components/foundation/ArrowIcon.astro';
 import { cleanStega } from '@utils/stega';
 import { safeHref } from '@utils/safeHref';
@@ -21,6 +22,8 @@ import { TESTIMONIAL_STORIES_LABELS } from '../testimonialCarousel/options';
 
 interface Props {
   id: string;
+  /** quotes: white cards on navy, words in bold, "Learn more" links (live /professional-services). */
+  variant?: 'stories' | 'quotes';
   heading?: string;
   testimonials: TestimonialItem[];
   closingCard?: TestimonialCarouselClosingCard | null;
@@ -30,12 +33,23 @@ interface Props {
   globalInfo?: { id: string; type: string } | null;
 }
 
-const { id, heading, testimonials, closingCard, blockInfo, globalInfo } = Astro.props;
+const { id, variant = 'stories', heading, testimonials, closingCard, blockInfo, globalInfo } = Astro.props;
+
+const isQuotes = variant === 'quotes';
+
+/** Splits the quote around the words in bold; no match gives the quote unchanged. */
+function splitQuote(content?: string, boldText?: string): [string, string, string] {
+  const text = cleanStega(content);
+  const bold = cleanStega(boldText);
+  const start = bold ? text.indexOf(bold) : -1;
+  return start < 0 ? [content ?? '', '', ''] : [text.slice(0, start), bold, text.slice(start + bold.length)];
+}
 
 const headingText = cleanStega(heading).trim();
 const cards = testimonials.map((item) => ({
   ...item,
   key: cleanStega(item._key),
+  quote: isQuotes ? splitQuote(item.content, item.boldText) : null,
   company: cleanStega(item.logo?.alt) || cleanStega(item.author),
   logoUrl: cleanStega(item.logo?.asset?.url),
   href: safeHref(toSiteRelativeHref(cleanStega(item.link?.href))),
@@ -54,7 +68,7 @@ const cardAttrs = (key: string) =>
 ---
 
 <section
-  class="stories"
+  class:list={['stories', isQuotes && 'stories--quotes']}
   aria-labelledby={headingText ? `${id}-heading` : undefined}
   aria-label={headingText ? undefined : 'Customer stories'}
   data-testimonial-stories
@@ -67,8 +81,23 @@ const cardAttrs = (key: string) =>
         {card.logoUrl && (
           <img class="stories__logo" src={card.logoUrl} alt={card.company} width="80" height="44" loading="lazy" decoding="async" />
         )}
-        <p class="stories__quote">{card.content}</p>
-        {card.href && (
+        <p class="stories__quote" id={`${id}-${card.key}`}>{card.quote ? <>{card.quote[0]}{card.quote[1] && <strong>{card.quote[1]}</strong>}{card.quote[2]}</> : card.content}</p>
+        {card.href && isQuotes && (
+          <div class="stories__action">
+            <Button
+              label={TESTIMONIAL_STORIES_LABELS.quotesLink}
+              href={card.href}
+              kind="quaternary"
+              tone="navy"
+              icon="outsideTrailing"
+              iconTone="red"
+              openInNewTab={card.link?.openInNewTab === true}
+              noFollow={card.link?.noFollow === true}
+              describedBy={`${id}-${card.key}`}
+            />
+          </div>
+        )}
+        {card.href && !isQuotes && (
           <a class="stories__link" href={card.href} target={card.link?.openInNewTab ? '_blank' : undefined} rel={rel(card.link)}>
             <span>{TESTIMONIAL_STORIES_LABELS.link}{card.company && <span class="sr-only">: {card.company}</span>}{card.link?.openInNewTab && <span class="sr-only"> (opens in a new tab)</span>}</span>
             <svg class="stories__chevron" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -318,6 +347,46 @@ const cardAttrs = (key: string) =>
 
   @media (min-width: 768px) {
     .stories__heading { font-size: var(--font-size-40); }
+  }
+
+  /* ─── Quotes on navy ─────────────────────────────────────────────────────
+     Live /professional-services: 304 x 460px white cards 32px apart, 32px
+     padding, a 2px red line 16px left of the quote. */
+  .stories--quotes {
+    background-color: var(--primary-50);
+  }
+
+  .stories--quotes .stories__track {
+    padding-block-start: 0;
+  }
+
+  .stories--quotes .stories__card {
+    min-block-size: 28.75rem;
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+  }
+
+  .stories--quotes .stories__quote {
+    padding-inline-start: var(--spacing-4);
+    border-inline-start: 2px solid var(--secondary-50);
+  }
+
+  .stories__action {
+    margin-block-start: auto;
+  }
+
+  .stories--quotes .stories__button {
+    border-color: var(--neutral-white);
+    background-color: transparent;
+    color: var(--neutral-white);
+  }
+
+  .stories--quotes .stories__button:hover:not([aria-disabled='true']) {
+    background-color: var(--primary-60);
+  }
+
+  .stories--quotes .stories__button:focus-visible {
+    outline-color: var(--neutral-white);
   }
 
   /* ─── Focus and motion ──────────────────────────────────────────────────── */
