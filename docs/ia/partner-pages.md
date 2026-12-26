@@ -33,7 +33,7 @@
 
 ## Still open
 
-1. **Clash at `/partners`.** The new site already has a Partners landing page at that URL, the same one as the live directory. When the domain moves, `/partners`, `/integrations` and the 113 partner profile and contact pages beneath them must still reach PartnerPage, while the 12 HubSpot pages under `/partners/` come from the new site.
+1. **Clash at `/partners`.** Settle this before the domain moves. The new site already has a Partners landing page at that URL, the same one as the live directory. When the domain moves, `/partners`, `/integrations` and the 113 partner profile and contact pages beneath them must still reach PartnerPage, while the 12 HubSpot pages under `/partners/` come from the new site.
 2. **Campaign Monitor meta description.** The live text describes Groupon. It was copied as is.
 3. **QubicaAMF events.** Copied from live on 2026-12-25; the two dated events (Sep 22, Nov 16) are in the past.
 4. **Publishing refresh.** The Sanity webhook filter must include `partner` for edits to show straight away (see `astro-app/src/pages/api/revalidate.ts`).

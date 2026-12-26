@@ -389,3 +389,23 @@ Pricing table on phones; purple #603FF5 and navy sections; company-facts readabi
 - Coverage of existing block options (CX-02, CX-12, list and link support in one-column, optional card links) is from the inventory, not tested.
 - Legal nesting depth and the number of nested privacy tables were not measured; word counts are from the CSV.
 - The two `/events/*` pages were not fetched.
+
+## Check against live, 2026-12-26
+
+The live sitemap (919 addresses) and the crawl list were compared with published Sanity content and the redirects. The check covers whether each page has published content, not how it looks.
+
+**17 pages with a one-part address are still to build.**
+
+| Group | Count | Pages | Details |
+|---|---|---|---|
+| General | 9 | `/demo`, `/professional-services`, `/guest-experience`, `/venue-management-software`, `/centeredge-software-alternative`, `/the-guest-experience-show`, `/company-facts`, `/waiver-error`, `/cross-site-tracking` | [general-pages.md](general-pages.md) |
+| Landing | 4 | `/2023-rollup`, `/2024-rollup`, `/2025-roll-up-year-in-review`, `/loyalty-matters` | [landing-pages.md](landing-pages.md) |
+| Events | 4 | `/iaapa-expo-orlando-2026`, `/iaapa-europe-2026`, `/2026-wwa`, `/iaapaexpo2025` | [event-pages.md](event-pages.md) |
+
+Other gaps:
+
+- **Two-part event pages:** `/events/iaapaexpo2024`, `/events/iaapafecsummit2025` ([event-pages.md](event-pages.md)).
+- **Blog guide pages:** `/blog/industries/roller-skating-rinks`, `/blog/industries/trampoline-parks` ([blog-pages.md](blog-pages.md)).
+- **`/partners`:** the live service directory and our Partners landing page share the address ([partner-pages.md](partner-pages.md)).
+- **Company pages:** content published, code not on staging ([company-pages.md](company-pages.md)).
+- **`/integrations`:** 30 of 68 partners entered ([landing-pages.md](landing-pages.md)).

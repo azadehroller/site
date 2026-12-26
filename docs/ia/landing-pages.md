@@ -15,6 +15,8 @@ The ten pages in the **Landing Pages** section in Sanity (`landingPage`). Six ar
 | [/support](https://www.roller.software/support) | URL-1257 | Support contacts, stats and FAQ | Published 2026-12-26 | Built |
 | [/integrations](https://www.roller.software/integrations) | URL-1081 | Integration partner directory | Published 2026-12-26 | Built; 30 of 68 partners |
 
+Checked against live on 2026-12-26: the three round-ups and `/loyalty-matters` are still to build.
+
 ## Sections on each page
 
 | Page | Sections, in live order |

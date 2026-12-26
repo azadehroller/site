@@ -11,6 +11,10 @@ The four trade show pages. They go to the **Events** section in Sanity (`eventPa
 
 All four events are over.
 
+Checked on 2026-12-26: all four pages are still live and none is built. `/iaapaexpo2025` is not in the live sitemap.
+
+**To decide:** rebuild, redirect or drop these four pages.
+
 ## Sections on each page
 
 | Page | Sections, in live order |
@@ -74,4 +78,4 @@ Background "-" means none found. Grey = #F5F8FF, navy = #011840.
 
 ## Two more event pages
 
-`/events/iaapaexpo2024` and `/events/iaapafecsummit2025` have two-part addresses. Their sections are still to be analysed.
+`/events/iaapaexpo2024` and `/events/iaapafecsummit2025` have two-part addresses. Their sections are still to be analysed. Both were live on 2026-12-26 and neither is built.

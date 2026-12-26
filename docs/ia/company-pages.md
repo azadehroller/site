@@ -41,3 +41,7 @@ R = reuse a block. "Bg" is the live background; blank means none found.
 ## Problems on the live pages
 
 - **Security** has no H1; its hero headline is an H2.
+
+## Staging status (2026-12-26)
+
+`/about-us`, `/about-us/values` and `/people-and-culture/careers-jobs` are published in Sanity, but their code is on `feat/company-pages`, which is not pushed or on staging. It is awaiting review.

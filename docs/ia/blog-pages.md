@@ -19,7 +19,7 @@ They are in the **Blog** section in Sanity (`blogLandingPage`, `post`, `blogTopi
   - `/blog/tag/venue-management/capacity-management`
   - `/blog/tag/venue-management/how-to-start-a-family-entertainment-buiness` (the spelling is live's)
   - `/blog/customer-stories/prison-island`
-- Not in this set: `/blog/industries/roller-skating-rinks` and `/blog/industries/trampoline-parks`. They are hand-picked guide pages, not posts.
+- Not in this set: `/blog/industries/roller-skating-rinks` and `/blog/industries/trampoline-parks`. They are hand-picked guide pages, not posts. Both are live and not built yet (checked 2026-12-26).
 
 ## Sections on each page
 

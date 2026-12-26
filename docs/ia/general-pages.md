@@ -15,6 +15,8 @@ The ten pages in the **General Pages** section in Sanity (`page`). This section 
 | [/waiver-error](https://www.roller.software/waiver-error) | URL-1263 | None | CO-02 |
 | [/cross-site-tracking](https://www.roller.software/cross-site-tracking) | URL-0982 | None | CO-05 |
 
+Checked against live on 2026-12-26: all nine unbuilt pages are still to build. Suggested first: `/professional-services`, because the `/pro-service-request` redirect and a link on `/pricing` depend on it.
+
 ## Sections on each page
 
 | Page | Sections, in live order | New work needed |
