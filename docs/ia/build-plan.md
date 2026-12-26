@@ -126,7 +126,7 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/venue-launch-checklist` | URL-1260 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/venue-management-software` | URL-1261 | Built 2026-12-26 | A | CO-14 | General Pages |
 | `/visitation-management-platform` | URL-1262 | Redirect or 404 | - | CO-23 | None (redirect) |
-| `/waiver-error` | URL-1263 | Removed 2026-12-26 (user decision) | A | CO-02 | General Pages |
+| `/waiver-error` | URL-1263 | Built 2026-12-26, noindex as on live | A | CO-02 | General Pages |
 
 ## 2. Templates
 
