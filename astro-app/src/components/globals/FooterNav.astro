@@ -124,17 +124,28 @@ const newTabProps = (isExternal?: boolean) =>
    */
   const COUNTRY_KEY = 'visitor-country';
 
+  /*
+   * For when the server does not know the country: only Vercel sends it, so
+   * never on localhost. Covers the countries with their own number.
+   */
+  function countryFromTimeZone(): string {
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
+    if (zone.startsWith('Australia/')) return 'AU';
+    return zone === 'Europe/London' || zone === 'Europe/Belfast' ? 'GB' : '';
+  }
+
   async function visitorCountry(): Promise<string> {
     // `?geo=GB` is for testing under `astro dev`.
     const override = import.meta.env.DEV ? new URLSearchParams(location.search).get('geo') : null;
     if (override) return override.toUpperCase();
     try {
       const stored = sessionStorage.getItem(COUNTRY_KEY);
-      if (stored !== null) return stored;
+      if (stored) return stored;
     } catch { /* storage is blocked: ask the server */ }
-    const response = await fetch('/api/geo');
-    if (!response.ok) return '';
-    const country = String((await response.json()).country ?? '');
+    const country = await fetch('/api/geo')
+      .then(async (response) => (response.ok ? String((await response.json()).country ?? '') : ''))
+      .catch(() => '');
+    if (!country) return countryFromTimeZone();
     try {
       sessionStorage.setItem(COUNTRY_KEY, country);
     } catch { /* storage is blocked: ask again on the next page */ }
