@@ -1,6 +1,6 @@
 # General pages
 
-The pages in the **General Pages** section in Sanity (`page`). The 18 pages below are built. The three yearly round-ups and `/loyalty-matters` are drafts, waiting for review; the others are published.
+The pages in the **General Pages** section in Sanity (`page`). The 18 pages below are built and published.
 
 The former Landing Pages section (`landingPage`) was merged into this one on 2026-12-26. [About Us, Careers and Our Values](company-pages.md) are also `page` documents. Two-part addresses such as `/products/rfid` work: set the slug to both parts, for example `products/rfid`.
 
@@ -16,10 +16,10 @@ The former Landing Pages section (`landingPage`) was merged into this one on 202
 | [/centeredge-software-alternative](https://www.roller.software/centeredge-software-alternative) | URL-0960 | Published | CO-02 |
 | [/the-guest-experience-show](https://www.roller.software/the-guest-experience-show) | URL-1259 | Published | CO-16 |
 | [/company-facts](https://www.roller.software/company-facts) | URL-0964 | Published | CO-02 |
-| [/2023-rollup](https://www.roller.software/2023-rollup) | URL-0002 | Draft | CO-22 |
-| [/2024-rollup](https://www.roller.software/2024-rollup) | URL-0003 | Draft | CO-22 |
-| [/2025-roll-up-year-in-review](https://www.roller.software/2025-roll-up-year-in-review) | URL-0007 | Draft | CO-22 |
-| [/loyalty-matters](https://www.roller.software/loyalty-matters) | URL-1138 | Draft | CO-12b |
+| [/2023-rollup](https://www.roller.software/2023-rollup) | URL-0002 | Published | CO-22 |
+| [/2024-rollup](https://www.roller.software/2024-rollup) | URL-0003 | Published | CO-22 |
+| [/2025-roll-up-year-in-review](https://www.roller.software/2025-roll-up-year-in-review) | URL-0007 | Published | CO-22 |
+| [/loyalty-matters](https://www.roller.software/loyalty-matters) | URL-1138 | Published | CO-12b |
 | [/professional-services/implementation](https://www.roller.software/professional-services/implementation) | URL-1239 | Published |  |
 | [/professional-services/training-and-technical](https://www.roller.software/professional-services/training-and-technical) | URL-1240 | Published |  |
 | [/products/rfid](https://www.roller.software/products/rfid) | URL-1235 | Published |  |

@@ -43,12 +43,12 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | URL | Crawl ID | Status | Group | Batch | Section |
 |---|---|---|---|---|---|
 | `/` | URL-0001 | Done | - | CO-00 | Already placed |
-| `/2023-rollup` | URL-0002 | Built 2026-12-26, draft | D | CO-22 | General Pages |
-| `/2024-rollup` | URL-0003 | Built 2026-12-26, draft | D | CO-22 | General Pages |
+| `/2023-rollup` | URL-0002 | Built 2026-12-26 | D | CO-22 | General Pages |
+| `/2024-rollup` | URL-0003 | Built 2026-12-26 | D | CO-22 | General Pages |
 | `/2025-benchmark-report` | URL-0004 | Built 2026-12-25 | C | CO-11 | Reports |
 | `/2025-pulse-report` | URL-0005 | Built 2026-12-25 | C | CO-11 | Reports |
 | `/2025-pulse-report-webinar-registration` | URL-0006 | Built 2026-12-25 | E | CO-18 | Webinars |
-| `/2025-roll-up-year-in-review` | URL-0007 | Built 2026-12-26, draft | D | CO-22 | General Pages |
+| `/2025-roll-up-year-in-review` | URL-0007 | Built 2026-12-26 | D | CO-22 | General Pages |
 | `/2025-roller-skating-trends-report` | URL-0008 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/2025-water-park-trends-report` | URL-0009 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/2026-benchmark-report` | URL-0010 | Built 2026-12-25 | C | CO-11 | Reports |
@@ -92,7 +92,7 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/integration-partners` | URL-1080 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/integrations` | URL-1081 | Built 2026-12-26 | - | - | Partners |
 | `/job-applicant-privacy-policy` | URL-1137 | To build | B | CO-05 | Legals |
-| `/loyalty-matters` | URL-1138 | Built 2026-12-26, draft | C | CO-12b | General Pages |
+| `/loyalty-matters` | URL-1138 | Built 2026-12-26 | C | CO-12b | General Pages |
 | `/master-terms` | URL-1139 | To build | B | CO-04 | Legals |
 | `/membership-ebook` | URL-1140 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/mystery-shopper-report` | URL-1141 | Built 2026-12-25 | C | CO-09 | Reports |
