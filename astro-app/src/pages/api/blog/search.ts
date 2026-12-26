@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { searchPosts } from '@utils/sanity';
+import { postHref } from '@utils/blog';
 import { cleanStega } from '@utils/stega';
 
 const MIN_LENGTH = 2;
@@ -16,7 +17,7 @@ export const GET: APIRoute = async ({ request, url }) => {
 
   try {
     const { data } = await searchPosts(query, 10, request);
-    return json({ results: data.map(({ title, slug }) => ({ title: cleanStega(title), slug: cleanStega(slug?.current) })) });
+    return json({ results: data.map((post) => ({ title: cleanStega(post.title), url: postHref(post) })) });
   } catch (error) {
     console.error('Blog search failed:', error);
     return json({ results: [] }, 500);

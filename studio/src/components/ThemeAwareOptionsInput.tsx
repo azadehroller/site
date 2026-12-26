@@ -25,6 +25,10 @@ import {
   STATS_ROW_BACKGROUNDS,
   defaultStatsRowBackground,
 } from '../../../astro-app/src/components/statsRow/options'
+import {
+  TRUSTED_BY_BACKGROUNDS,
+  defaultTrustedByBackground,
+} from '../../../astro-app/src/components/trustedBy/options'
 
 function createThemeAwareOptionsInput(
   allOptions: readonly StandaloneTwoColumnThemedOption[],
@@ -94,6 +98,12 @@ export const ThemeAwareCtaBannerBackgroundInput = createThemeAwareOptionsInput(
 export const ThemeAwareStatsRowBackgroundInput = createThemeAwareOptionsInput(
   STATS_ROW_BACKGROUNDS,
   defaultStatsRowBackground,
+)
+
+/** Trusted By backgrounds: the shared list plus the white-to-light-blue fade. */
+export const ThemeAwareTrustedByBackgroundInput = createThemeAwareOptionsInput(
+  TRUSTED_BY_BACKGROUNDS,
+  defaultTrustedByBackground,
 )
 
 /** Two Column block only: adds soft blue, pale blue and purple. */

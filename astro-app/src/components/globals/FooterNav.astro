@@ -9,21 +9,23 @@
  * least 44px tall for touch.
  */
 import type { FooterColumn, QuickLink } from '../../sanity/types';
+import type { FooterLabels } from '@components/globals/footer/footerContent';
 
 interface Props {
   /** Already filtered to safe hrefs (see footer/footerContent.ts). */
   quickLinks?: QuickLink[];
   columns?: FooterColumn[];
+  labels: FooterLabels;
 }
 
-const { quickLinks = [], columns = [] } = Astro.props;
+const { quickLinks = [], columns = [], labels } = Astro.props;
 
 const newTabProps = (isExternal?: boolean) =>
   isExternal ? { target: '_blank', rel: 'noopener' } : {};
 ---
 
 {(quickLinks.length > 0 || columns.length > 0) && (
-  <nav class="footer-nav" aria-label="Footer">
+  <nav class="footer-nav" aria-label={labels.navigation}>
     {quickLinks.length > 0 && (
       <ul class="footer-quick">
         {quickLinks.map((link) => (
@@ -31,7 +33,7 @@ const newTabProps = (isExternal?: boolean) =>
             <a href={link.url} class="footer-quick__link" {...newTabProps(link.isExternal)}>
               {link.icon && <span class="footer-quick__icon" aria-hidden="true" set:html={link.icon} />}
               <span>{link.label}</span>
-              {link.isExternal && <span class="sr-only"> (opens in a new tab)</span>}
+              {link.isExternal && <span class="sr-only"> {labels.newTab}</span>}
             </a>
           </li>
         ))}
@@ -65,7 +67,7 @@ const newTabProps = (isExternal?: boolean) =>
                   <li>
                     <a href={link.url} class="footer-column__link" {...newTabProps(link.isExternal)}>
                       {link.label}
-                      {link.isExternal && <span class="sr-only"> (opens in a new tab)</span>}
+                      {link.isExternal && <span class="sr-only"> {labels.newTab}</span>}
                     </a>
                   </li>
                 ))}

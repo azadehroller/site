@@ -2,7 +2,7 @@ export * from './options';
 
 import type { BlockLink } from '../foundation/blockLink';
 import type { StandaloneTwoColumnImage } from '../standaloneTwoColumn/variants';
-import type { PictureCardsPadding, PictureCardsStyle } from './options';
+import type { PictureCardsHeadingLevel, PictureCardsHeadingSize, PictureCardsPadding, PictureCardsStyle } from './options';
 
 export interface PictureCardsCard {
   _key?: string;
@@ -21,7 +21,13 @@ export interface PictureCardsProps {
   _key?: string;
   anchorId?: string;
   heading?: string;
+  /** Unset counts as 'normal'. */
+  headingSize?: PictureCardsHeadingSize;
+  /** Unset counts as 'h2'. */
+  headingLevel?: PictureCardsHeadingLevel;
   text?: string;
+  /** Blue button under the heading and text. */
+  button?: BlockLink | null;
   cards?: PictureCardsCard[] | null;
   style?: PictureCardsStyle;
   paddingTop?: PictureCardsPadding;

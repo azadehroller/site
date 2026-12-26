@@ -28,6 +28,15 @@ import {DocumentTextIcon} from '@sanity/icons/DocumentText'
 import {DocumentVideoIcon} from '@sanity/icons/DocumentVideo'
 import {PlugIcon} from '@sanity/icons/Plug'
 
+const DESK_API_VERSION = '2025-02-19'
+
+/** The French pages have their own list; documents without an address stay in their type's list. */
+const FRENCH_FILTER = 'string::startsWith(coalesce(slug.current, ""), "fr/")'
+
+/** Guide pages are listed under Resources, story posts under Customer Stories. */
+const GUIDE_FILTER = 'string::startsWith(coalesce(slug.current, ""), "blog/industries/")'
+const STORY_POST_FILTER = 'string::startsWith(coalesce(slug.current, ""), "customer-stories/")'
+
 export const deskStructure: StructureResolver = (S) =>
   S.list()
     .title('Content')
@@ -146,6 +155,8 @@ export const deskStructure: StructureResolver = (S) =>
         .child(
           S.documentTypeList('page')
             .title('General Pages')
+            .filter(`_type == "page" && !${FRENCH_FILTER} && !${GUIDE_FILTER}`)
+            .apiVersion(DESK_API_VERSION)
         ),
 
       // ==========================================
@@ -286,6 +297,16 @@ export const deskStructure: StructureResolver = (S) =>
                   S.documentTypeList('customerStory')
                     .title('Customer Stories')
                 ),
+              S.listItem()
+                .title('Stories from the Blog')
+                .icon(DocumentsIcon)
+                .child(
+                  S.documentTypeList('post')
+                    .title('Stories from the Blog')
+                    .filter(`_type == "post" && ${STORY_POST_FILTER}`)
+                    .apiVersion(DESK_API_VERSION)
+                    .initialValueTemplates([S.initialValueTemplateItem('post-story')])
+                ),
             ])
         ),
 
@@ -306,6 +327,16 @@ export const deskStructure: StructureResolver = (S) =>
                   S.document()
                     .schemaType('resourcesLandingPage')
                     .documentId('resourcesLandingPage')
+                ),
+              S.listItem()
+                .title('Guide Pages')
+                .icon(DocumentsIcon)
+                .child(
+                  S.documentTypeList('page')
+                    .title('Guide Pages')
+                    .filter(`_type == "page" && ${GUIDE_FILTER}`)
+                    .apiVersion(DESK_API_VERSION)
+                    .initialValueTemplates([S.initialValueTemplateItem('page-guide')])
                 ),
             ])
         ),
@@ -341,6 +372,26 @@ export const deskStructure: StructureResolver = (S) =>
         .child(
           S.documentTypeList('webinarPage')
             .title('Webinars')
+            .filter(`_type == "webinarPage" && !${FRENCH_FILTER}`)
+            .apiVersion(DESK_API_VERSION)
+        ),
+
+      // ==========================================
+      // FRENCH - Every page whose address starts with "fr/", until localisation is decided
+      // ==========================================
+      S.listItem()
+        .title('French')
+        .icon(EarthGlobeIcon)
+        .child(
+          S.documentList()
+            .id('french')
+            .title('French')
+            .apiVersion(DESK_API_VERSION)
+            .filter(`_type in ["page", "webinarPage"] && ${FRENCH_FILTER}`)
+            .initialValueTemplates([
+              S.initialValueTemplateItem('page-french'),
+              S.initialValueTemplateItem('webinarPage-french'),
+            ])
         ),
 
       // ==========================================
@@ -365,6 +416,8 @@ export const deskStructure: StructureResolver = (S) =>
         .child(
           S.documentTypeList('post')
             .title('Blog Posts')
+            .filter(`_type == "post" && !${STORY_POST_FILTER}`)
+            .apiVersion(DESK_API_VERSION)
         ),
 
       S.divider(),

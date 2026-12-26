@@ -6,11 +6,12 @@ import {
   CTA_BAND_DEFAULTS,
   CTA_BAND_HEADING_SIZES,
   CTA_BAND_HEADING_WRAPS,
+  CTA_BAND_IMAGE_SIDES,
   CTA_BAND_LIMITS,
   CTA_BAND_THEMES,
   toSanityList,
 } from '../../../../astro-app/src/components/ctaBand/options'
-import {blockLinkField} from './blockFields'
+import {blockImageField, blockLinkField} from './blockFields'
 
 const THEME_LABELS: Record<string, string> = Object.fromEntries(
   CTA_BAND_THEMES.map(({title, value}) => [value, title]),
@@ -36,6 +37,13 @@ export default defineType({
   type: 'object',
   icon: LaunchIcon,
   fields: [
+    defineField({
+      name: 'eyebrow',
+      title: 'Eyebrow',
+      type: 'string',
+      description: 'Optional. Small capitals above the heading.',
+      validation: (Rule) => Rule.max(CTA_BAND_LIMITS.eyebrowMax),
+    }),
     defineField({
       name: 'heading',
       title: 'Heading',
@@ -130,6 +138,28 @@ export default defineType({
       },
       initialValue: CTA_BAND_DEFAULTS.theme,
       validation: (Rule) => Rule.required(),
+    }),
+    blockImageField({
+      name: 'image',
+      title: 'Picture',
+      description:
+        'Optional. Fills half of the band and moves the buttons under the text. Below 1024px it sits on top. At least 1440px wide; the edges are cropped to fit.',
+      altHelp: 'Describe the picture if it adds information. Leave empty if it is decoration.',
+    }),
+    blockImageField({
+      name: 'phoneImage',
+      title: 'Picture on phones',
+      description: 'Optional. Replaces the picture on screens under 768px.',
+      altHelp: 'Not used: the alt text of the picture above applies.',
+      hidden: ({parent}) => !parent?.image?.asset,
+    }),
+    defineField({
+      name: 'imageSide',
+      title: 'Picture side',
+      type: 'string',
+      options: {list: toSanityList(CTA_BAND_IMAGE_SIDES), layout: 'radio', direction: 'horizontal'},
+      initialValue: CTA_BAND_DEFAULTS.imageSide,
+      hidden: ({parent}) => !parent?.image?.asset,
     }),
     // No initial value on the optional looks below: unset is the usual look.
     defineField({

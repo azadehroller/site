@@ -6,8 +6,8 @@
  * /partner-program) and "feature" with product pictures (live
  * /partners/qubicaamf "How the solution works"). No client JS.
  *
- * Card titles are H3 under the section heading, or H2 without one, so the
- * page outline never skips a level.
+ * Card titles are one level under the section heading (H3, or H2 under an H1),
+ * or H2 without one, so the page outline never skips a level.
  */
 import { cleanStega } from '@utils/stega';
 import { stableId } from '@utils/stableId';
@@ -18,22 +18,30 @@ import ChevronRightIcon from '@components/foundation/ChevronRightIcon.astro';
 import { resolveAnchorId, resolveBlockLink } from '@components/foundation/blockLink';
 import { buildResponsiveImage, hotspotObjectPosition } from './standaloneTwoColumn/image';
 import type { PictureCardsProps } from './pictureCards/variants';
-import { resolvePictureCardsPadding, resolvePictureCardsStyle } from './pictureCards/variants';
+import {
+  resolvePictureCardsHeadingLevel,
+  resolvePictureCardsHeadingSize,
+  resolvePictureCardsPadding,
+  resolvePictureCardsStyle,
+} from './pictureCards/variants';
 
 export type Props = PictureCardsProps;
 
 const props = Astro.props;
 const { heading, text } = props;
 const style = resolvePictureCardsStyle(cleanStega(props.style));
+const headingSize = resolvePictureCardsHeadingSize(cleanStega(props.headingSize));
 const paddingTop = resolvePictureCardsPadding(cleanStega(props.paddingTop));
 const paddingBottom = resolvePictureCardsPadding(cleanStega(props.paddingBottom));
 const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
 
 const hasHeading = Boolean(cleanStega(heading).trim());
 const hasText = Boolean(cleanStega(text).trim());
+const button = resolveBlockLink(props.button);
 const idBase = stableId('picture-cards', cleanStega(props._key) || cleanStega(heading));
 const headingId = `${idBase}-heading`;
-const TitleTag = hasHeading ? 'h3' : 'h2';
+const HeadingTag = resolvePictureCardsHeadingLevel(cleanStega(props.headingLevel));
+const TitleTag = hasHeading && HeadingTag === 'h2' ? 'h3' : 'h2';
 
 const cards = (props.cards ?? [])
   .filter((card) => cleanStega(card?.title).trim())
@@ -56,10 +64,17 @@ const cards = (props.cards ?? [])
     aria-labelledby={hasHeading ? headingId : undefined}
     {...createDataSanityAttrs(edit.block)}
   >
-    {hasHeading && (
+    {(hasHeading || button) && (
       <div class="picture-cards__header">
-        <h2 id={headingId} class="picture-cards__heading" {...createDataSanityAttrs(edit.field('heading'))}>{heading}</h2>
-        {hasText && <p class="picture-cards__text" {...createDataSanityAttrs(edit.field('text'))}>{text}</p>}
+        {hasHeading && (
+          <HeadingTag id={headingId} class:list={['picture-cards__heading', { 'picture-cards__heading--large': headingSize === 'large' }]} {...createDataSanityAttrs(edit.field('heading'))}>{heading}</HeadingTag>
+        )}
+        {hasHeading && hasText && <p class="picture-cards__text" {...createDataSanityAttrs(edit.field('text'))}>{text}</p>}
+        {button && (
+          <div class="picture-cards__header-action">
+            <Button {...button} kind="primary" tone="blue" editAttrs={createDataSanityAttrs(edit.field('button'))} />
+          </div>
+        )}
       </div>
     )}
     <ul class="picture-cards__list" role="list">
@@ -190,6 +205,14 @@ const cards = (props.cards ?? [])
     letter-spacing: var(--letter-spacing-snug);
   }
 
+  .picture-cards__heading--large {
+    font-size: var(--font-size-40);
+    text-wrap: wrap;
+  }
+
+  /* 32px from the text on phones, 48px above: the header gap is 16px. */
+  .picture-cards__header-action { margin-block-start: var(--spacing-4); }
+
   .picture-cards__text,
   .picture-cards__card-text {
     font-size: var(--font-size-16);
@@ -267,6 +290,13 @@ const cards = (props.cards ?? [])
 
   @media (min-width: 768px) {
     .picture-cards__heading { font-size: var(--font-size-48); }
+
+    .picture-cards__heading--large {
+      font-size: var(--font-size-64);
+      line-height: var(--line-height-18);
+    }
+
+    .picture-cards__header-action { margin-block-start: var(--spacing-8); }
     .picture-cards__text { font-size: var(--font-size-18); }
 
     .picture-cards__list {

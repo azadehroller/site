@@ -90,7 +90,7 @@ export default defineType({
       title: 'Slug',
       type: 'slug',
       description:
-        'The address after /blog/. A few older posts hold a longer path, such as "tag/company-updates/iaapa-2023".',
+        'The address after /blog/. A few older posts hold a longer path, such as "tag/company-updates/iaapa-2023". Two customer stories keep their live address outside the blog: the slug is their full address, and a developer sets which ones (astro-app/src/utils/postPath.ts).',
       validation: (rule) => rule.required(),
       options: {
         source: 'title',

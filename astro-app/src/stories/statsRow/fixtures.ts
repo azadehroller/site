@@ -64,3 +64,19 @@ export const globeStatsRowProps: StatsRowProps = {
     { _key: 'countries', number: '30+ countries', label: 'trusted by venues around the globe' },
   ],
 };
+
+/** Live roller.software/fr/commencer: small heading, compact figures. */
+export const compactStatsRowProps: StatsRowProps = {
+  _key: 'frCommencerStats',
+  heading: 'Pourquoi les meilleures attractions choisissent ROLLER',
+  figureSize: 'compact',
+  theme: 'light',
+  background: 'softBlueFade',
+  noSpaceAboveOnPhones: false,
+  items: [
+    { _key: 'basket', number: '1,5x', label: 'Taille du panier' },
+    { _key: 'admin', number: '50 %', label: 'Réduction du temps administratif' },
+    { _key: 'guest', number: '+27 %', label: 'Expérience visiteur' },
+    { _key: 'labour', number: '-40 %', label: "Coûts de main-d'œuvre administrative" },
+  ],
+};

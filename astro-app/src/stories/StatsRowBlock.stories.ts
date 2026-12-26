@@ -5,6 +5,7 @@ import {
   getStartedStatsRowProps,
   globeStatsRowProps,
   growStatsRowProps,
+  compactStatsRowProps,
 } from './statsRow/fixtures';
 
 const meta: Meta<typeof StatsRowBlock> = {
@@ -94,4 +95,9 @@ export const StackedLight: Story = {
 /** Stacked on bright blue: the figures turn white, blue would not show. */
 export const StackedBrightBlue: Story = {
   args: { ...globeStatsRowProps, _key: 'stackedBlue', background: 'brightBlue', backgroundImage: undefined },
+};
+
+/** Live /fr/commencer: small blue heading, 48px figures without rules. */
+export const CompactWithHeading: Story = {
+  args: compactStatsRowProps,
 };

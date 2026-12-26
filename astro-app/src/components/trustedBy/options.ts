@@ -18,7 +18,6 @@ import {
   resolveStandaloneTwoColumnTheme,
   standaloneTwoColumnOptionsForTheme,
   toSanityList,
-  type StandaloneTwoColumnBackground,
   type StandaloneTwoColumnPadding,
   type StandaloneTwoColumnTheme,
 } from '../standaloneTwoColumn/options';
@@ -26,7 +25,20 @@ import {
 export { toSanityList };
 
 export const TRUSTED_BY_THEMES = STANDALONE_TWO_COLUMN_THEMES;
-export const TRUSTED_BY_BACKGROUNDS = STANDALONE_TWO_COLUMN_BACKGROUNDS;
+export const TRUSTED_BY_BACKGROUNDS = [
+  ...STANDALONE_TWO_COLUMN_BACKGROUNDS,
+  { title: 'White to light blue', value: 'whiteToLightBlue', theme: 'light' },
+] as const;
+
+/**
+ * bold: red line, bold quote, company logo (live /get-started).
+ * light: blue line, regular quote, round photo of the person (live
+ * /fr/commencer).
+ */
+export const TRUSTED_BY_QUOTE_STYLES = [
+  { title: 'Bold, red line, company logo', value: 'bold' },
+  { title: 'Light, blue line, photo of the person', value: 'light' },
+] as const;
 export const TRUSTED_BY_PADDINGS = STANDALONE_TWO_COLUMN_PADDINGS;
 
 /** Editor limits, shared by schema validation and the component. */
@@ -34,11 +46,13 @@ export const TRUSTED_BY_LIMITS = {
   headingMax: 90,
   /** Soft limit: longer quotes still render. */
   quoteRecommendedMax: 400,
+  phoneLogosMax: 12,
 } as const;
 
 export const TRUSTED_BY_DEFAULTS = {
   theme: 'light',
   background: 'lightBlue',
+  quoteStyle: 'bold',
   paddingTop: 'default',
   paddingBottom: 'none',
   /** Live hides the logo wall below 768px. */
@@ -46,8 +60,16 @@ export const TRUSTED_BY_DEFAULTS = {
 } as const;
 
 export type TrustedByTheme = StandaloneTwoColumnTheme;
-export type TrustedByBackground = StandaloneTwoColumnBackground;
+export type TrustedByBackground = (typeof TRUSTED_BY_BACKGROUNDS)[number]['value'];
+export type TrustedByQuoteStyle = (typeof TRUSTED_BY_QUOTE_STYLES)[number]['value'];
 export type TrustedByPadding = StandaloneTwoColumnPadding;
+
+export function resolveTrustedByQuoteStyle(raw: string | undefined): TrustedByQuoteStyle {
+  return (
+    TRUSTED_BY_QUOTE_STYLES.find((option) => option.value === raw)?.value ??
+    TRUSTED_BY_DEFAULTS.quoteStyle
+  );
+}
 
 export const resolveTrustedByTheme = resolveStandaloneTwoColumnTheme;
 export const resolveTrustedByPadding = resolveStandaloneTwoColumnPadding;

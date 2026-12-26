@@ -1,7 +1,8 @@
 export * from './options';
 
 import type { BlockLink } from '../foundation/blockLink';
-import type { CtaBandButtonColour, CtaBandCopyWidth, CtaBandHeadingSize, CtaBandHeadingWrap, CtaBandTheme } from './options';
+import type { StandaloneTwoColumnImage } from '../standaloneTwoColumn/variants';
+import type { CtaBandButtonColour, CtaBandCopyWidth, CtaBandHeadingSize, CtaBandHeadingWrap, CtaBandImageSide, CtaBandTheme } from './options';
 
 export interface CtaBandButton {
   label?: string;
@@ -15,6 +16,8 @@ export interface CtaBandProps {
   _key?: string;
   /** Sets background, text colour and button together. */
   theme?: CtaBandTheme;
+  /** Optional small capitals above the heading. */
+  eyebrow?: string;
   /** Always rendered as an H2. */
   heading?: string;
   /** Optional plain paragraph under the heading. */
@@ -32,6 +35,15 @@ export interface CtaBandProps {
   copyWidth?: CtaBandCopyWidth;
   /** 48px more under the text from 768px (live industry sub-pages). */
   extraSpaceBelow?: boolean;
+  /**
+   * Optional picture filling half of the band, edge to edge (live guide pages,
+   * e.g. /blog/industries/trampoline-parks). The buttons move under the text.
+   */
+  image?: StandaloneTwoColumnImage | null;
+  /** Replaces the picture below 768px. */
+  phoneImage?: StandaloneTwoColumnImage | null;
+  /** Right (default) or left, from 1024px. */
+  imageSide?: CtaBandImageSide;
   /**
    * Set in code by the product launch pages (LaunchPage.astro), not a Studio
    * option: live's smaller heading and tighter spacing on those pages.

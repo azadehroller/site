@@ -8,6 +8,7 @@ import AnnouncementBar from '@components/globals/AnnouncementBar.astro';
 import ChatWidget from '@components/chat/ChatWidget.astro';
 import { getLayoutData, type AnnouncementBarSettings, type HeaderTheme, type LayoutSanityResult } from '@utils/sanity';
 import { isProductionHost, PRODUCTION_BASE } from '@utils/host';
+import { frenchHeaderButton, isFrenchPath } from '@utils/french';
 import { isPreviewRequest } from '@utils/previewSession';
 
 // Visual Editing: Only load for authenticated Sanity editors (via preview cookie)
@@ -62,6 +63,9 @@ interface Props {
 }
 
 const { title, headDocument, headerTheme, hideHeaderMenu, announcementBar, seo, lcpImage, layoutSanity } = Astro.props;
+
+// Pages under /fr/: French language, logo-only header with one button, French footer.
+const isFrench = isFrenchPath(Astro.url.pathname);
 
 // SEO values with fallbacks
 const pageTitle = seo?.seoTitle || title;
@@ -165,7 +169,7 @@ const organizationJsonLd = {
 ---
 
 <!DOCTYPE html>
-<html lang="en">
+<html lang={isFrench ? 'fr' : 'en'}>
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -386,7 +390,7 @@ const organizationJsonLd = {
         </script>
 
         <meta name="google-site-verification" content="8gRa8N41J52kOXwPTGI_PXAQk-OkWhwvxDfxFOCSsiM">
-        <meta http-equiv="content-language" content="en">
+        <meta http-equiv="content-language" content={isFrench ? 'fr' : 'en'}>
 
       </>
     )}
@@ -418,13 +422,15 @@ const organizationJsonLd = {
         megaMenus={headerData?.megaMenus}
         buttons={headerData?.buttons}
         headerTheme={headerTheme ?? 'light'}
-        hideMenu={hideHeaderMenu === true}
+        hideMenu={isFrench || hideHeaderMenu === true}
+        simpleButton={isFrench ? frenchHeaderButton(Astro.url.pathname) : undefined}
+        skipLabel={isFrench ? 'Aller au contenu' : undefined}
       />
       <main id="main-content">
         <slot />
       </main>
     </div>
-    <Footer data={footerData} showFloatingButton={false} />
+    <Footer data={footerData} showFloatingButton={false} french={isFrench} />
     {chatbotConfig?.enabled && <ChatWidget config={chatbotConfig} />}
     {/* View Transitions at end of body so script doesn't block head / above-the-fold parse */}
     {viewTransitionsEnabled && <ClientRouter />}

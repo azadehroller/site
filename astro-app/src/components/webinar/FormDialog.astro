@@ -11,6 +11,7 @@
  * hosts only, a placeholder elsewhere, so tests never reach the CRM.
  */
 import { isProductionHost } from '@utils/host';
+import { isFrenchPath } from '@utils/french';
 import ThanksMessageTemplate from '../gatedContent/ThanksMessage.astro';
 import type { ThanksMessage } from '../gatedContent/variants';
 import '../blocks/hubspot-form.css';
@@ -31,6 +32,7 @@ interface Props {
 }
 
 const { id, label, portalId, formId, region = 'na1', formName, redirectTo, videoId, thanks, floatingOnPhones } = Astro.props;
+const isFrench = isFrenchPath(Astro.url.pathname);
 const isProdHost = isProductionHost(Astro.url.hostname);
 ---
 
@@ -46,7 +48,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
 >
   {/* Takes the first focus, so no field or button lights up on open. */}
   <div class="panel" tabindex="-1" autofocus>
-    <button type="button" class="close" aria-label="Close form" data-dialog-close>
+    <button type="button" class="close" aria-label={isFrench ? 'Fermer le formulaire' : 'Close form'} data-dialog-close>
       <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
         <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2"></path>
       </svg>
@@ -68,7 +70,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
 {videoId && (
   <dialog id={`${id}-video`} class="video-dialog" aria-label={label}>
     <div class="video-panel">
-      <button type="button" class="video-close" aria-label="Close video" data-dialog-close>
+      <button type="button" class="video-close" aria-label={isFrench ? 'Fermer la vidéo' : 'Close video'} data-dialog-close>
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2"></path>
         </svg>

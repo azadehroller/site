@@ -3,7 +3,7 @@
  * Form Section
  * A HubSpot form across the full page width on dark blue, as on live
  * /party-parent-webinar, or with a heading on bright blue, as on the live 2026
- * event pages. The anchor ID lets a hero button jump to it.
+ * event pages and, with a line of text, /fr/commencer. The anchor ID lets a hero button jump to it.
  */
 import { cleanStega } from '@utils/stega';
 import { createBlockEditInfo, createDataSanityAttrs } from '@utils/visualEditing';
@@ -12,17 +12,23 @@ import type { FormSectionProps } from './webinar/variants';
 
 export type Props = FormSectionProps;
 
-const { _key, anchorId, heading, background, form, redirectTo, documentId, documentType } = Astro.props;
+const { _key, anchorId, heading, text, background, form, redirectTo, documentId, documentType } = Astro.props;
 
 const sectionKey = cleanStega(_key);
 const editInfo =
   documentId && documentType && sectionKey ? createBlockEditInfo(documentId, documentType, sectionKey) : null;
+const hasHeading = Boolean(cleanStega(heading).trim());
+const hasText = hasHeading && Boolean(cleanStega(text).trim());
+const headingId = hasHeading ? `form-section-${sectionKey || 'heading'}` : undefined;
 const isBright = cleanStega(background) === 'brightBlue';
 ---
 
 {form?.portalId && form.formId && (
-  <section class:list={['form-section', { 'form-section--bright': isBright }]} id={cleanStega(anchorId) || undefined} {...createDataSanityAttrs(editInfo)}>
-    {cleanStega(heading).trim() && <h2 class="form-section__heading">{heading}</h2>}
+  <section class:list={['form-section', { 'form-section--bright': isBright }]} id={cleanStega(anchorId) || undefined} aria-labelledby={headingId} {...createDataSanityAttrs(editInfo)}>
+    {hasHeading && (
+      <h2 id={headingId} class:list={['form-section__heading', { 'form-section__heading--intro': hasText }]}>{heading}</h2>
+    )}
+    {hasText && <p class="form-section__text">{text}</p>}
     <HubspotForm
       portalId={form.portalId}
       formId={form.formId}
@@ -105,6 +111,13 @@ const isBright = cleanStega(background) === 'brightBlue';
     text-wrap: wrap;
   }
 
+  .form-section__text {
+    margin: 0 0 var(--spacing-8);
+    color: inherit;
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
   /* Live 2026 event pages: white lines, white button with blue text. */
   .form-section--bright {
     padding-block: var(--spacing-20);
@@ -132,6 +145,12 @@ const isBright = cleanStega(background) === 'brightBlue';
 
   @media (min-width: 768px) {
     .form-section__heading { font-size: var(--font-size-40); }
+    .form-section__text { font-size: var(--font-size-18); }
+  }
+
+  .form-section__heading.form-section__heading--intro {
+    margin-block-end: var(--spacing-6);
+    font-size: clamp(var(--font-size-32), 3.5vw, var(--font-size-48));
   }
 
   @media (min-width: 1408px) {

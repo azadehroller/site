@@ -2,6 +2,8 @@ import {defineArrayMember, defineField, defineType, type PreviewValue} from 'san
 import {ImagesIcon} from '@sanity/icons/Images'
 import {
   PICTURE_CARDS_DEFAULTS,
+  PICTURE_CARDS_HEADING_LEVELS,
+  PICTURE_CARDS_HEADING_SIZES,
   PICTURE_CARDS_LIMITS,
   PICTURE_CARDS_STYLES,
   toSanityList,
@@ -35,6 +37,24 @@ export default defineType({
       validation: (Rule) => Rule.max(PICTURE_CARDS_LIMITS.headingMax),
     }),
     defineField({
+      name: 'headingSize',
+      title: 'Heading size',
+      type: 'string',
+      description: 'Large is for the first section of a page.',
+      options: {list: toSanityList(PICTURE_CARDS_HEADING_SIZES), layout: 'radio', direction: 'horizontal'},
+      initialValue: PICTURE_CARDS_DEFAULTS.headingSize,
+      hidden: ({parent}) => !parent?.heading,
+    }),
+    defineField({
+      name: 'headingLevel',
+      title: 'Heading level',
+      type: 'string',
+      description: 'Choose H1 only when this is the first section and the page has no other H1. It does not change the look.',
+      options: {list: toSanityList(PICTURE_CARDS_HEADING_LEVELS), layout: 'radio', direction: 'horizontal'},
+      initialValue: PICTURE_CARDS_DEFAULTS.headingLevel,
+      hidden: ({parent}) => !parent?.heading,
+    }),
+    defineField({
       name: 'text',
       title: 'Text',
       type: 'text',
@@ -46,6 +66,7 @@ export default defineType({
           `Keep it under ${PICTURE_CARDS_LIMITS.textRecommendedMax} characters.`,
         ),
     }),
+    blockLinkField({name: 'button', title: 'Button', description: 'Optional blue button above the cards.'}),
     defineField({
       name: 'cards',
       title: 'Cards',

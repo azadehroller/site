@@ -145,10 +145,10 @@
       try {
         const response = await fetch(`/api/blog/search?q=${encodeURIComponent(query)}`, { signal });
         if (!response.ok) throw new Error(String(response.status));
-        const { results } = (await response.json()) as { results: { title: string; slug: string }[] };
-        const items = results.map(({ title, slug }) => {
+        const { results } = (await response.json()) as { results: { title: string; url: string }[] };
+        const items = results.map(({ title, url }) => {
           const link = document.createElement('a');
-          link.href = `/blog/${slug}`;
+          link.href = url;
           link.textContent = title;
           const item = document.createElement('li');
           item.append(link);

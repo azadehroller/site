@@ -1,0 +1,34 @@
+---
+/**
+ * Guide pages, e.g. /blog/industries/trampoline-parks: a `page` document whose
+ * slug is the whole address ("blog/industries/trampoline-parks"). They are not
+ * blog posts, but keep their live address under /blog. Wins over /blog/[...slug].
+ */
+import PageSections from "@templates/page/PageSections.astro";
+import Layout from "@layouts/Layout.astro";
+import { pageSeo } from "@utils/seo";
+import { getLayoutData, getPage } from "@utils/sanity";
+import { cleanStega } from "@utils/stega";
+import { markResponseVariesByGeo } from "@utils/geo";
+import { logoCarouselUsesVisitorRegion } from "@components/logoCarousel/options";
+
+// SSR enabled for preview/draft mode
+export const prerender = false;
+
+const [{ data: page }, layoutSanity] = await Promise.all([
+  getPage(`blog/industries/${Astro.params.slug}`, Astro.request),
+  getLayoutData(Astro.request),
+]);
+
+if (!page) {
+  return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+
+if ((page.sections ?? []).some((item) => logoCarouselUsesVisitorRegion(item, cleanStega))) {
+  markResponseVariesByGeo(Astro.locals);
+}
+---
+
+<Layout title={page.title || "Guide"} seo={pageSeo(page)} headerTheme={page.headerTheme} hideHeaderMenu={page.hideHeaderMenu} announcementBar={page.announcementBar} layoutSanity={layoutSanity}>
+  <PageSections page={page} />
+</Layout>

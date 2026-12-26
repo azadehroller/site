@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { clearQueryCache } from '@utils/loadQuery';
+import { postPath } from '@utils/postPath';
 import { isValidSanityWebhookSignature, SIGNATURE_HEADER_NAME } from '@utils/webhookSignature';
 import {
   SANITY_WEBHOOK_SECRET,
@@ -55,7 +56,7 @@ function getUrlsForDocument(doc: any): string[] {
   switch (doc._type) {
     case 'post':
       if (doc.slug?.current) {
-        urls.push(`${baseUrl}/blog/${doc.slug.current}`);
+        urls.push(`${baseUrl}${postPath(doc.slug.current)}`);
         // Also invalidate blog listing pages
         urls.push(`${baseUrl}/blog`);
         urls.push(`${baseUrl}/blog/page/*`);

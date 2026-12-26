@@ -7,6 +7,9 @@
  * too narrow the button drops under the text (flex-wrap, no breakpoint), and
  * on phones it spans the row. No client JS.
  *
+ * With a picture, it fills half of the band and the buttons sit under the
+ * text on the other half; below 1024px the picture is on top.
+ *
  * One `theme` sets background, text colour and focus ring together
  * (ctaBand/options.ts). Default: live roller.software/get-started closing
  * section, soft blue #CEDFFC with navy text; the button is navy (#033180,
@@ -16,6 +19,7 @@ import { cleanStega } from '@utils/stega';
 import { safeHref } from '@utils/safeHref';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
 import Button from '@components/foundation/Button.astro';
+import { buildResponsiveImage, hotspotObjectPosition } from './standaloneTwoColumn/image';
 import { resolveBlockLink } from '@components/foundation/blockLink';
 import type { CtaBandProps } from './ctaBand/variants';
 import {
@@ -25,6 +29,7 @@ import {
   resolveCtaBandCopyWidth,
   resolveCtaBandHeadingSize,
   resolveCtaBandHeadingWrap,
+  resolveCtaBandImageSide,
   resolveCtaBandTheme,
 } from './ctaBand/variants';
 
@@ -33,6 +38,7 @@ export type Props = CtaBandProps;
 const {
   _key: blockKey,
   theme: rawTheme,
+  eyebrow,
   heading,
   text,
   button,
@@ -42,6 +48,9 @@ const {
   headingWrap: rawHeadingWrap,
   copyWidth: rawCopyWidth,
   extraSpaceBelow,
+  image: rawImage,
+  phoneImage: rawPhoneImage,
+  imageSide,
   design,
   documentId,
   documentType,
@@ -64,6 +73,10 @@ const buttonHref = safeHref(cleanStega(button?.href));
 const hasButton = Boolean(cleanStega(button?.label)) && Boolean(buttonHref);
 
 const second = resolveBlockLink(secondButton);
+
+const image = buildResponsiveImage(rawImage ?? undefined, [480, 768, 1024, 1440, 2048]);
+const objectPosition = hotspotObjectPosition(rawImage ?? undefined);
+const phoneImage = image && buildResponsiveImage(rawPhoneImage ?? undefined, [480, 768, 1024, 1440]);
 
 const sectionKey = cleanStega(blockKey);
 const idBase = `cta-band-${
@@ -90,39 +103,61 @@ const sectionClass = [
   // GROQ returns null for unset fields: only an explicit `true` adds the space.
   extraSpaceBelow === true && 'cta-band--space-below',
   isLaunch && 'cta-band--launch',
+  image && `cta-band--picture cta-band--picture-${resolveCtaBandImageSide(cleanStega(imageSide))}`,
 ].filter(Boolean).join(' ');
 ---
 
 {hasHeading && (
   <section class={sectionClass} aria-labelledby={headingId} {...createDataSanityAttrs(blockInfo)}>
-    <div class="cta-band__copy">
-      <h2 id={headingId} class="cta-band__heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
-        {heading}
-      </h2>
-      {hasText && (
-        <p class="cta-band__text" {...createDataSanityAttrs(fieldInfo('text'))}>{text}</p>
+    {image && (
+      <picture class="cta-band__picture" {...createDataSanityAttrs(fieldInfo('image'))}>
+        {phoneImage && <source media="(max-width: 767.98px)" srcset={phoneImage.srcset ?? phoneImage.src} sizes="100vw" />}
+        <img
+          src={image.src}
+          srcset={image.srcset}
+          sizes="(min-width: 1024px) 50vw, 100vw"
+          width={image.width}
+          height={image.height}
+          alt={cleanStega(rawImage?.alt)}
+          style={objectPosition && `object-position: ${objectPosition}`}
+          loading="lazy"
+          decoding="async"
+        />
+      </picture>
+    )}
+    <div class="cta-band__body">
+      <div class="cta-band__copy">
+        {cleanStega(eyebrow) && (
+          <p class="cta-band__eyebrow" {...createDataSanityAttrs(fieldInfo('eyebrow'))}>{eyebrow}</p>
+        )}
+        <h2 id={headingId} class="cta-band__heading" {...createDataSanityAttrs(fieldInfo('heading'))}>
+          {heading}
+        </h2>
+        {hasText && (
+          <p class="cta-band__text" {...createDataSanityAttrs(fieldInfo('text'))}>{text}</p>
+        )}
+      </div>
+      {hasButton && (
+        <Button
+          label={button?.label}
+          href={buttonHref}
+          kind="primary"
+          tone={buttonTone}
+          stretch
+          openInNewTab={button?.openInNewTab === true}
+          editAttrs={createDataSanityAttrs(fieldInfo('button'))}
+        />
+      )}
+      {second && (
+        <Button
+          {...second}
+          kind="tertiary"
+          tone={isDark ? 'white' : 'navy'}
+          stretch
+          editAttrs={createDataSanityAttrs(fieldInfo('secondButton'))}
+        />
       )}
     </div>
-    {hasButton && (
-      <Button
-        label={button?.label}
-        href={buttonHref}
-        kind="primary"
-        tone={buttonTone}
-        stretch
-        openInNewTab={button?.openInNewTab === true}
-        editAttrs={createDataSanityAttrs(fieldInfo('button'))}
-      />
-    )}
-    {second && (
-      <Button
-        {...second}
-        kind="tertiary"
-        tone={isDark ? 'white' : 'navy'}
-        stretch
-        editAttrs={createDataSanityAttrs(fieldInfo('secondButton'))}
-      />
-    )}
   </section>
 )}
 
@@ -321,6 +356,85 @@ const sectionClass = [
 
   @media (min-width: 1362px) {
     .cta-band--launch :global(.btn) { margin-inline-start: var(--spacing-12); }
+  }
+
+  /* ─── Eyebrow ─────────────────────────────────────────────────────────── */
+  .cta-band__eyebrow {
+    margin: 0 0 var(--spacing-4);
+    color: var(--cta-band-eyebrow);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  .cta-band.light { --cta-band-eyebrow: var(--blue-50); }
+  .cta-band.dark { --cta-band-eyebrow: var(--blue-52); }
+  /* The blues above are under 4.5:1 on these themes. */
+  .cta-band:is(.cta-band--softBlue, .cta-band--navy, .cta-band--brightBlue) { --cta-band-eyebrow: var(--cta-band-fg); }
+
+  /* ─── Picture ─────────────────────────────────────────────────────────────
+     The wrapper only takes part in the layout with a picture. Live guide
+     pages: a 323px strip on top, then half of the band from 1024px. */
+  .cta-band__body { display: contents; }
+
+  .cta-band--picture {
+    position: relative;
+    display: block;
+    padding: 0;
+  }
+
+  .cta-band--picture .cta-band__picture {
+    display: block;
+    block-size: 20.1875rem;
+  }
+
+  .cta-band--picture .cta-band__picture img {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .cta-band--picture .cta-band__body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--spacing-4);
+    padding: var(--spacing-8) var(--spacing-6) var(--spacing-12);
+  }
+
+  .cta-band.cta-band--picture .cta-band__copy {
+    flex: 1 1 100%;
+    padding-block-end: var(--spacing-8);
+  }
+
+  .cta-band--picture .cta-band__heading { font-size: var(--font-size-24); }
+
+  @media (min-width: 1024px) {
+    .cta-band--picture .cta-band__picture {
+      position: absolute;
+      inset-block: 0;
+      inset-inline: 50% 0;
+      block-size: auto;
+    }
+
+    .cta-band--picture-left .cta-band__picture { inset-inline: 0 50%; }
+
+    .cta-band--picture .cta-band__body {
+      align-content: center;
+      box-sizing: border-box;
+      min-block-size: 20.625rem;
+      inline-size: 50%;
+      padding-block: var(--spacing-20);
+      padding-inline: calc(max(0px, (100cqi - var(--container-xl)) / 2) + var(--cta-band-gutter)) var(--spacing-8);
+    }
+
+    .cta-band--picture-left .cta-band__body {
+      margin-inline-start: auto;
+      padding-inline: var(--spacing-8) calc(max(0px, (100cqi - var(--container-xl)) / 2) + var(--cta-band-gutter));
+    }
+
+    .cta-band--picture .cta-band__heading { font-size: var(--font-size-32); }
   }
 
   /* ─── Button ──────────────────────────────────────────────────────────────

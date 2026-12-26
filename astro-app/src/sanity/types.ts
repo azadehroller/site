@@ -1011,7 +1011,7 @@ export interface Page extends SEOFields {
   headerTheme?: HeaderTheme;
   hideHeaderMenu?: boolean;
   announcementBar?: AnnouncementBarSettings;
-  sections?: (ColumnsBlock | Divider | Post | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | StatsRowBlock | TestimonialCarouselReference | PricingPlansBlock | BenefitListBlock | FeatureIndustrySelectorBlock | ReviewBadgesBlock | EmbedBlock | ItemListBlock | ServiceTableBlock | GuideGroupsBlock | PartnerDirectoryBlock | PhotoStripBlock | LetterBlock | ContentTabsBlock | LocationsBlock | OpenPositionsBlock | TrustedByBlock | RollupHeroBlock | MonthlyFeaturesBlock | ImageCardsBlock | StoryStatsBlock | RollupBandBlock | BookingCalendarBlock)[];
+  sections?: (ColumnsBlock | Divider | Post | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | StatsRowBlock | TestimonialCarouselReference | PricingPlansBlock | BenefitListBlock | FeatureIndustrySelectorBlock | ReviewBadgesBlock | EmbedBlock | ItemListBlock | ServiceTableBlock | GuideGroupsBlock | PartnerDirectoryBlock | PhotoStripBlock | LetterBlock | ContentTabsBlock | LocationsBlock | OpenPositionsBlock | TrustedByBlock | RollupHeroBlock | MonthlyFeaturesBlock | ImageCardsBlock | StoryStatsBlock | RollupBandBlock | BookingCalendarBlock | PictureCardsBlock | FormSectionBlock)[];
 }
 
 /** Webinar sign-up or watch page, at the root ("/party-parent-webinar"). */

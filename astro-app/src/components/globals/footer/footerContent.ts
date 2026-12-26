@@ -22,16 +22,37 @@ import type {
 import { cleanStega } from '@utils/stega';
 import { safeHref } from '@utils/safeHref';
 
-const ICON_PRICING = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill="currentColor" fill-rule="evenodd" d="M1.333 8A6.67 6.67 0 0 1 8 1.333 6.67 6.67 0 0 1 14.667 8 6.669 6.669 0 0 1 8 14.667 6.669 6.669 0 0 1 1.333 8Zm7.607 5.333V12.06c1.16-.22 2.074-.887 2.08-2.107 0-1.68-1.44-2.26-2.787-2.606-1.346-.347-1.78-.714-1.78-1.274 0-.64.6-1.093 1.6-1.093 1.054 0 1.447.507 1.48 1.247h1.307c-.04-1.02-.66-1.96-1.9-2.26v-1.3H7.16v1.286c-1.147.247-2.073.994-2.073 2.14 0 1.367 1.133 2.047 2.787 2.447 1.486.353 1.78.873 1.78 1.427 0 .406-.294 1.06-1.6 1.06-1.22 0-1.7-.547-1.767-1.247H4.98c.073 1.293 1.04 2.027 2.18 2.267v1.286h1.78Z" clip-rule="evenodd"/></svg>`;
+export const ICON_PRICING = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill="currentColor" fill-rule="evenodd" d="M1.333 8A6.67 6.67 0 0 1 8 1.333 6.67 6.67 0 0 1 14.667 8 6.669 6.669 0 0 1 8 14.667 6.669 6.669 0 0 1 1.333 8Zm7.607 5.333V12.06c1.16-.22 2.074-.887 2.08-2.107 0-1.68-1.44-2.26-2.787-2.606-1.346-.347-1.78-.714-1.78-1.274 0-.64.6-1.093 1.6-1.093 1.054 0 1.447.507 1.48 1.247h1.307c-.04-1.02-.66-1.96-1.9-2.26v-1.3H7.16v1.286c-1.147.247-2.073.994-2.073 2.14 0 1.367 1.133 2.047 2.787 2.447 1.486.353 1.78.873 1.78 1.427 0 .406-.294 1.06-1.6 1.06-1.22 0-1.7-.547-1.767-1.247H4.98c.073 1.293 1.04 2.027 2.18 2.267v1.286h1.78Z" clip-rule="evenodd"/></svg>`;
 
-const ICON_GET_STARTED = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill="currentColor" fill-rule="evenodd" d="M14.667 10.666c0 .734-.6 1.334-1.334 1.334H16v1.333H0V12h2.667c-.734 0-1.334-.6-1.334-1.334V4c0-.733.6-1.333 1.334-1.333h10.666c.734 0 1.334.6 1.334 1.333v6.666ZM13.333 4H2.667v6.666h10.666V4Z" clip-rule="evenodd"/></svg>`;
+export const ICON_GET_STARTED = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill="currentColor" fill-rule="evenodd" d="M14.667 10.666c0 .734-.6 1.334-1.334 1.334H16v1.333H0V12h2.667c-.734 0-1.334-.6-1.334-1.334V4c0-.733.6-1.333 1.334-1.333h10.666c.734 0 1.334.6 1.334 1.333v6.666ZM13.333 4H2.667v6.666h10.666V4Z" clip-rule="evenodd"/></svg>`;
 
 const ICON_DEMO = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill="currentColor" fill-rule="evenodd" d="M8 1.333A6.667 6.667 0 1 0 8 14.667 6.667 6.667 0 0 0 8 1.333ZM6.4 5.2v5.6L11.2 8 6.4 5.2Z" clip-rule="evenodd"/></svg>`;
 
 /** Phone icon: Contact Support, and the region "Contact Sales" link (live clones Contact Support). */
 export const FOOTER_PHONE_ICON = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" fill="none"><path fill="currentColor" d="M4.413 7.193a10.1 10.1 0 0 0 4.394 4.394l1.466-1.467c.18-.18.447-.24.68-.16.747.247 1.554.38 2.38.38.367 0 .667.3.667.667v2.326c0 .367-.3.667-.667.667C7.073 14 2 8.927 2 2.667 2 2.3 2.3 2 2.667 2H5c.367 0 .667.3.667.667 0 .833.133 1.633.38 2.38a.669.669 0 0 1-.167.68L4.413 7.193Z"/></svg>`;
 
-const link = (label: string, url: string, isExternal = false): FooterLink => ({ label, url, isExternal });
+export const link = (label: string, url: string, isExternal = false): FooterLink => ({ label, url, isExternal });
+
+/** Footer wording and form that are not in Sanity. French: footerFrench.ts. */
+export interface FooterLabels {
+  newsletterFormId: string;
+  emailField: string;
+  navigation: string;
+  legal: string;
+  cookies: string;
+  newTab: string;
+  follow: string;
+}
+
+export const FOOTER_LABELS: FooterLabels = {
+  newsletterFormId: 'efa7bd0a-929a-4ea4-8480-1c6f77843cf2',
+  emailField: 'Email address',
+  navigation: 'Footer',
+  legal: 'Legal',
+  cookies: 'Cookie Settings',
+  newTab: '(opens in a new tab)',
+  follow: 'Follow us on',
+};
 
 export const FOOTER_FALLBACK: FooterGlobal = {
   _type: 'footerGlobal',

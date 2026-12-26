@@ -10,6 +10,8 @@
  * columns become an accordion (phones) or a 3-column grid (tablets), with
  * 44px touch targets; live's small-screen layout is not copied.
  *
+ * French pages (/fr/) get the French footer kept in footer/footerFrench.ts.
+ *
  * Region: a "Contact Sales" phone link is added for US, GB and AU visitors,
  * as on live, but only on pages that call markResponseVariesByGeo (others
  * get the cache-safe "unknown" region and no link, like live's default).
@@ -19,11 +21,13 @@ import FooterBottom from '@components/globals/FooterBottom.astro';
 import FooterFloatingButton from '@components/globals/FooterFloatingButton.astro';
 import {
   FOOTER_FALLBACK,
+  FOOTER_LABELS,
   safeColumns,
   safeLinks,
   safeSocialLinks,
   salesQuickLink,
 } from '@components/globals/footer/footerContent';
+import { FOOTER_FRENCH, FOOTER_LABELS_FRENCH } from '@components/globals/footer/footerFrench';
 import type { FooterGlobal } from '../../sanity/types';
 import { isProductionHost } from '@utils/host';
 import { getCacheSafeGeo } from '@utils/geo';
@@ -32,10 +36,12 @@ interface Props {
   /** The footerGlobal document; null or undefined renders the fallback. */
   data?: FooterGlobal | null;
   showFloatingButton?: boolean;
+  french?: boolean;
 }
 
-const { data, showFloatingButton = false } = Astro.props;
-const footer = data ?? FOOTER_FALLBACK;
+const { data, showFloatingButton = false, french = false } = Astro.props;
+const footer = french ? FOOTER_FRENCH : (data ?? FOOTER_FALLBACK);
+const labels = french ? FOOTER_LABELS_FRENCH : FOOTER_LABELS;
 
 const salesLink = salesQuickLink(
   footer.salesContacts,
@@ -67,7 +73,12 @@ const isProdHost = isProductionHost(Astro.url.hostname);
           )}
         </div>
         {isProdHost ? (
-          <div class="footer-form" id="footer-newsletter-form"></div>
+          <div
+            class="footer-form"
+            id="footer-newsletter-form"
+            data-form-id={labels.newsletterFormId}
+            data-email-label={labels.emailField}
+          ></div>
         ) : (
           <div class="footer-form" data-staging-placeholder>
             <p class="footer-form__placeholder">Newsletter form disabled on non-production hosts.</p>
@@ -76,7 +87,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
       </div>
     )}
 
-    <FooterNav quickLinks={quickLinks} columns={columns} />
+    <FooterNav quickLinks={quickLinks} columns={columns} labels={labels} />
 
     <FooterBottom
       copyrightText={footer.copyrightText ?? FOOTER_FALLBACK.copyrightText}
@@ -84,6 +95,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
       legalLinks={legalLinks}
       socialLinks={socialLinks}
       socialText={footer.socialText}
+      labels={labels}
     />
   </div>
 </footer>
@@ -418,14 +430,14 @@ const isProdHost = isProductionHost(Astro.url.hostname);
 
         window.hbspt.forms.create({
           portalId: "3375779",
-          formId: "efa7bd0a-929a-4ea4-8480-1c6f77843cf2",
+          formId: formContainer.dataset.formId,
           region: "na1",
           target: "#footer-newsletter-form",
           onFormReady: function() {
             // The form's label is empty (placeholder only): name the field.
             var email = formContainer.querySelector('input[type="email"]');
             if (email && !email.getAttribute('aria-label')) {
-              email.setAttribute('aria-label', 'Email address');
+              email.setAttribute('aria-label', formContainer.dataset.emailLabel);
             }
           }
         });

@@ -1,7 +1,13 @@
 export * from './options';
 
 import type { StandaloneTwoColumnImage } from '../standaloneTwoColumn/variants';
-import type { StatsRowBackground, StatsRowLayout, StatsRowPadding, StatsRowTheme } from './options';
+import type {
+  StatsRowBackground,
+  StatsRowFigureSize,
+  StatsRowLayout,
+  StatsRowPadding,
+  StatsRowTheme,
+} from './options';
 
 /** One stat. Both values are plain text, shown as typed. */
 export interface StatsRowItem {
@@ -15,6 +21,10 @@ export interface StatsRowItem {
 export interface StatsRowProps {
   _type?: 'statsRowBlock';
   _key?: string;
+  /** Small blue capitals above the figures, an H2. */
+  heading?: string;
+  /** Unset counts as 'large'. Side by side layout only. */
+  figureSize?: StatsRowFigureSize;
   /** Unset counts as 'row'. */
   layout?: StatsRowLayout;
   theme?: StatsRowTheme;

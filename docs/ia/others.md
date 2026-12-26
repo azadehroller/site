@@ -7,7 +7,8 @@ Live addresses that sit outside the page sections. Checked on 2026-12-25 against
 | Pages with their own place | 4 | No, all built |
 | Pages for the General Pages section | 4 | No, all built |
 | Redirects | 37 | No, never |
-| Old blog listings and French pages | 8 | No, disregarded for now |
+| Old blog listings | 4 | No, disregarded for now |
+| Built from the set-aside list | 6 | Built; code not deployed |
 
 ## Pages with their own place (4)
 
@@ -86,20 +87,29 @@ To check after the deploy:
 - **`/pro-service-request`** goes to `/professional-services`, built on 2026-12-26.
 - **`/industries/mini-golf%20`** has a space at the end of the address, so it needs a test on the deployed site.
 
-## Old blog listings and French pages, disregarded for now (8)
+## Built from the set-aside list (2026-12-26)
+
+| URL | Where it sits in Sanity |
+|---|---|
+| `/fr/commencer` | French |
+| `/fr/webinar-bowling-first-nikito-multi-activites` | French |
+| `/customer-stories/rockstar-climbing-increases-online-sales-by-over-25-after-switching-to-roller` | Customer Stories, Stories from the Blog |
+| `/customer-stories/rolling-on-over-to-jump-giants` | Customer Stories, Stories from the Blog |
+| `/blog/industries/roller-skating-rinks` | Resources, Guide Pages |
+| `/blog/industries/trampoline-parks` | Resources, Guide Pages |
+
+The content is published; the code is on `feat/french-guides-stories` and not deployed. The other listings below stay disregarded, `/circustrix/blog` included. Localisation is still undecided.
+
+## Old blog listings, disregarded for now (4)
 
 A 404 on the new site is fine for these.
 
 | URL | Why |
 |---|---|
 | `/circustrix/blog` | Empty blog listing |
-| `/customer-stories/rockstar-climbing-increases-online-sales-by-over-25-after-switching-to-roller` | Blog post |
-| `/customer-stories/rolling-on-over-to-jump-giants` | Blog post |
 | `/customer-stories/author/roller-software` | Blog listing |
 | `/customer-stories/tag/customer-stories` | Blog listing |
 | `/customer-stories/tag/trampoline-parks` | Blog listing |
-| `/fr/commencer` | French page; localisation is out of scope |
-| `/fr/webinar-bowling-first-nikito-multi-activites` | French page; localisation is out of scope |
 
 ## Empty Sanity documents, deleted (7)
 

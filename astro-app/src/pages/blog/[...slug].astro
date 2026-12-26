@@ -1,24 +1,16 @@
 ---
 /** A post. A few old posts have a longer address, such as /blog/customer-stories/prison-island. */
 import BlogPost from '@templates/blog/BlogPost.astro';
-import { getLayoutData, getPost, getRelatedPosts } from '@utils/sanity';
-import { mainTopic, notFound } from '@utils/blog';
+import { notFound } from '@utils/blog';
+import { loadPostPage } from '@utils/postPage';
+import { isRootPost } from '@utils/postPath';
 
 const slug = Astro.params.slug;
-if (!slug) return notFound();
+// A post with its own address outside /blog has no second one here.
+if (!slug || isRootPost(slug)) return notFound();
 
-const [{ data }, layoutSanity] = await Promise.all([
-  getPost(slug, Astro.request),
-  getLayoutData(Astro.request),
-]);
-const { post } = data;
-if (!post) return notFound();
-
-const topicId = mainTopic(post)?._id;
-const relatedPosts = topicId
-  ? (await getRelatedPosts(topicId, post._id.replace(/^drafts\./, ''), 3, Astro.request)).data
-  : [];
-const popularPosts = (data.popularPosts ?? []).filter(Boolean);
+const postPage = await loadPostPage(slug, Astro.request);
+if (!postPage) return notFound();
 ---
 
-<BlogPost post={post} relatedPosts={relatedPosts} popularPosts={popularPosts} layoutSanity={layoutSanity} />
+<BlogPost {...postPage} />

@@ -1,9 +1,11 @@
-import {defineField, defineType} from 'sanity'
+import {defineField, defineType, type ConditionalProperty} from 'sanity'
 import {EnvelopeIcon} from '@sanity/icons/Envelope'
-import {notOnEventPage} from './blockFields'
 import {redirectToField} from './webinarFields'
 
-/** Form Section: a HubSpot form across the page width on dark blue, or bright blue on event pages. */
+/** The webinar pages only use the dark blue form without a heading. */
+const onWebinarPage: ConditionalProperty = ({document}) => document?._type === 'webinarPage'
+
+/** Form Section: a HubSpot form across the page width on dark blue, or bright blue on event and general pages. */
 export default defineType({
   name: 'formSectionBlock',
   title: 'Form Section',
@@ -14,15 +16,24 @@ export default defineType({
       name: 'heading',
       title: 'Heading',
       type: 'string',
-      hidden: notOnEventPage,
+      hidden: onWebinarPage,
       validation: (Rule) => Rule.max(120),
+    }),
+    defineField({
+      name: 'text',
+      title: 'Text',
+      type: 'text',
+      rows: 2,
+      description: 'Optional, under the heading.',
+      hidden: ({document, parent}) => document?._type === 'webinarPage' || !parent?.heading,
+      validation: (Rule) => Rule.max(300).warning('Keep it under 300 characters.'),
     }),
     defineField({
       name: 'background',
       title: 'Background',
       type: 'string',
       description: 'Leave empty for dark blue.',
-      hidden: notOnEventPage,
+      hidden: onWebinarPage,
       options: {
         list: [
           {title: 'Dark blue', value: 'darkBlue'},

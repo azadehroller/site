@@ -10,6 +10,7 @@
 import { sanityClient } from 'sanity:client';
 import groq from 'groq';
 import { withCustomerCount } from '@utils/loadQuery';
+import { ROOT_POST_SLUGS } from '@utils/postPath';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -94,7 +95,7 @@ const ALL_CONTENT_QUERY = groq`{
   "posts": *[_type == "post" && defined(slug.current)] | order(publishedAt desc) {
     "type": "blog post",
     "title": title,
-    "url": "/blog/" + slug.current,
+    "url": select(slug.current in ${JSON.stringify(ROOT_POST_SLUGS)} => "/", "/blog/") + slug.current,
     "description": coalesce(excerpt, "")
   },
   "articles": *[_type == "article" && defined(slug.current)] {
