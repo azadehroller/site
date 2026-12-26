@@ -34,7 +34,7 @@ const copies = [0, 1, 2];
 
 {photos.length > 0 && (
   <section
-    class={`photo-strip pt-${paddingTop} pb-${paddingBottom}`}
+    class:list={['photo-strip', `pt-${paddingTop}`, `pb-${paddingBottom}`, { 'photo-strip--dark': cleanStega(props.background) === 'darkBlue' }]}
     aria-label={label}
     data-photo-strip
     {...createDataSanityAttrs(edit.block)}
@@ -97,6 +97,15 @@ const copies = [0, 1, 2];
 
   @media (min-width: 768px) {
     .photo-strip { padding-block: var(--spacing-20); }
+  }
+
+  .photo-strip--dark { background-color: var(--blue-10); }
+
+  /* Live's roll-up pages, where the strip ends the page. */
+  .photo-strip.pb-default { padding-block-end: var(--spacing-20); }
+
+  @media (min-width: 768px) {
+    .photo-strip.pb-default { padding-block-end: 8rem; }
   }
 
   .photo-strip.pt-small { padding-block-start: var(--spacing-7); }
@@ -174,11 +183,11 @@ const copies = [0, 1, 2];
     transition: opacity 200ms ease;
   }
 
-  .photo-strip.pb-default .photo-strip__toggle { inset-block-end: calc(var(--spacing-12) + var(--spacing-4)); }
+  .photo-strip.pb-default .photo-strip__toggle { inset-block-end: calc(var(--spacing-20) + var(--spacing-4)); }
   .photo-strip.pb-small .photo-strip__toggle { inset-block-end: calc(var(--spacing-7) + var(--spacing-4)); }
 
   @media (min-width: 768px) {
-    .photo-strip.pb-default .photo-strip__toggle { inset-block-end: calc(var(--spacing-20) + var(--spacing-4)); }
+    .photo-strip.pb-default .photo-strip__toggle { inset-block-end: calc(8rem + var(--spacing-4)); }
   }
 
   .photo-strip__toggle[hidden] {

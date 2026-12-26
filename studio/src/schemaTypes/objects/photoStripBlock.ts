@@ -1,6 +1,7 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {ImagesIcon} from '@sanity/icons/Images'
-import {PHOTO_STRIP_LIMITS} from '../../../../astro-app/src/components/photoStrip/options'
+import {PHOTO_STRIP_BACKGROUNDS, PHOTO_STRIP_LIMITS} from '../../../../astro-app/src/components/photoStrip/options'
+import {toSanityList} from '../../../../astro-app/src/components/standaloneTwoColumn/options'
 import {sectionSpaceFields} from './blockFields'
 
 /** Photo Strip: rounded photos that drift past, edge to edge. Live /people-and-culture/careers-jobs. */
@@ -40,6 +41,13 @@ export default defineType({
         }),
       ],
       options: {layout: 'grid'},
+    }),
+    defineField({
+      name: 'background',
+      title: 'Background',
+      type: 'string',
+      options: {list: toSanityList(PHOTO_STRIP_BACKGROUNDS), layout: 'radio', direction: 'horizontal'},
+      initialValue: 'white',
     }),
     ...sectionSpaceFields(),
   ],

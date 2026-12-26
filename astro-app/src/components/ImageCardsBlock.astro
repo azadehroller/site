@@ -1,0 +1,199 @@
+---
+/**
+ * Image Cards
+ * Ready-made picture cards in two columns, with full-width cards below them
+ * (live /2025-roll-up-year-in-review). On phones the cards stack in the order
+ * of the list. The cards fade in as they scroll into view, and the section
+ * can set off a burst of confetti; neither happens with reduced motion.
+ */
+import { cleanStega } from '@utils/stega';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import { resolveStandaloneTwoColumnPadding } from './standaloneTwoColumn/options';
+import SectionCopy from './landing/SectionCopy.astro';
+import { IMAGE_CARD_COLUMNS, resolveOption, type ImageCardsProps } from './landing/variants';
+
+export type Props = ImageCardsProps;
+
+const props = Astro.props;
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const paddingTop = resolveStandaloneTwoColumnPadding(cleanStega(props.paddingTop));
+const paddingBottom = resolveStandaloneTwoColumnPadding(cleanStega(props.paddingBottom));
+const headingId = stableId('image-cards', cleanStega(props._key), cleanStega(props.documentId));
+const hasHeading = Boolean(cleanStega(props.heading).trim());
+
+const cards = (props.cards ?? []).flatMap((card) => {
+  const column = resolveOption(IMAGE_CARD_COLUMNS, cleanStega(card?.column));
+  const image = buildResponsiveImage(card?.image, column === 'full' ? [652, 1312, 1968, 2624] : [326, 652, 978, 1312]);
+  if (!image) return [];
+  return [{ key: card._key, column, image, mobile: buildResponsiveImage(card.mobileImage, [326, 652, 978]), alt: cleanStega(card.image?.alt) }];
+});
+const groups = IMAGE_CARD_COLUMNS
+  .map(({ value }) => ({ column: value, cards: cards.filter((card) => card.column === value) }))
+  .filter((group) => group.cards.length > 0);
+---
+
+{cards.length > 0 && (
+  <section
+    class={`image-cards pt-${paddingTop} pb-${paddingBottom}`}
+    aria-labelledby={hasHeading ? headingId : undefined}
+    data-image-cards
+    data-confetti={props.confetti === true ? '' : undefined}
+    {...createDataSanityAttrs(edit.block)}
+  >
+    <div class="image-cards__inner">
+      <SectionCopy
+        eyebrow={props.eyebrow}
+        heading={props.heading}
+        headingId={headingId}
+        body={props.body}
+        centred
+        field={edit.field}
+      />
+      <div class="image-cards__grid">
+        {groups.map((group) => (
+          <div class={`image-cards__column image-cards__column--${group.column}`}>
+            {group.cards.map((card) => (
+              <picture class="image-cards__card" data-image-card {...createDataSanityAttrs(edit.item('cards', card.key))}>
+                {card.mobile && (
+                  <source
+                    media="(max-width: 767.98px)"
+                    srcset={card.mobile.srcset ?? card.mobile.src}
+                    sizes="calc(100vw - 4rem)"
+                    width={card.mobile.width}
+                    height={card.mobile.height}
+                  />
+                )}
+                <img
+                  src={card.image.src}
+                  srcset={card.image.srcset}
+                  sizes={card.column === 'full'
+                    ? '(min-width: 1440px) 1312px, calc(100vw - 4rem)'
+                    : '(min-width: 1440px) 644px, (min-width: 768px) 46vw, calc(100vw - 4rem)'}
+                  width={card.image.width}
+                  height={card.image.height}
+                  alt={card.alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </picture>
+            ))}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .image-cards {
+    padding-block: var(--spacing-12);
+    background-color: var(--neutral-white);
+    font-family: var(--font-family-brand);
+  }
+
+  .image-cards__inner {
+    display: grid;
+    gap: var(--spacing-12);
+    max-inline-size: var(--container-xl);
+    margin-inline: auto;
+    padding-inline: var(--spacing-8);
+  }
+
+  .image-cards__grid {
+    --image-cards-gap: 1.8125rem;
+
+    display: grid;
+    gap: var(--image-cards-gap) var(--spacing-6);
+  }
+
+  .image-cards__column {
+    display: grid;
+    align-content: start;
+    gap: var(--image-cards-gap);
+    min-inline-size: 0;
+  }
+
+  .image-cards__card,
+  .image-cards__card img {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  /* The script adds data-animate, so nothing stays hidden without it. */
+  .image-cards[data-animate] .image-cards__card {
+    opacity: 0;
+    scale: 0.9;
+    translate: 0 0.625rem;
+    transition: opacity 600ms ease-in-out, scale 600ms ease-in-out, translate 600ms ease-in-out;
+  }
+
+  .image-cards[data-animate] .image-cards__card[data-shown] {
+    opacity: 1;
+    scale: 1;
+    translate: 0;
+  }
+
+  @media (min-width: 768px) {
+    .image-cards { padding-block: var(--spacing-20); }
+    .image-cards__inner { padding-inline: var(--spacing-12); }
+    .image-cards__grid { grid-template-columns: 1fr 1fr; }
+    .image-cards__column--left { grid-column: 1; }
+    .image-cards__column--right { grid-column: 2; }
+    .image-cards__column--full { grid-column: 1 / -1; }
+  }
+
+  @media (min-width: 1440px) {
+    .image-cards__inner { padding-inline: 0; }
+  }
+
+  .image-cards.pt-small { padding-block-start: var(--spacing-7); }
+  .image-cards.pt-none  { padding-block-start: 0; }
+  .image-cards.pb-small { padding-block-end: var(--spacing-7); }
+  .image-cards.pb-none  { padding-block-end: 0; }
+</style>
+
+<script>
+  import { launchConfetti } from './landing/confetti';
+
+  let page = new AbortController();
+
+  function initImageCards() {
+    page.abort();
+    page = new AbortController();
+    const { signal } = page;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const shown = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.setAttribute('data-shown', '');
+        shown.unobserve(entry.target);
+      });
+    }, { threshold: 0.1 });
+
+    // Live starts the confetti each time the top of the section comes into view.
+    const confetti = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) launchConfetti(signal);
+    });
+
+    document.querySelectorAll<HTMLElement>('[data-image-cards]').forEach((block) => {
+      block.setAttribute('data-animate', '');
+      block.querySelectorAll('[data-image-card]').forEach((card) => shown.observe(card));
+      if (block.hasAttribute('data-confetti')) confetti.observe(block.querySelector('.copy') ?? block);
+    });
+
+    signal.addEventListener('abort', () => {
+      shown.disconnect();
+      confetti.disconnect();
+    });
+  }
+
+  initImageCards();
+  // Again after each page change made without a full reload.
+  document.addEventListener('astro:page-load', initImageCards);
+  document.addEventListener('astro:before-swap', () => page.abort());
+</script>

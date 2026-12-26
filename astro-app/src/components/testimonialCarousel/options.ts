@@ -10,6 +10,14 @@ export const TESTIMONIAL_CAROUSEL_DESIGNS = [
   { title: 'Customer stories (heading, blue cards, arrows)', value: 'stories' },
 ] as const;
 
+/** Behind the moving row on landing pages. Unset is the gradient, as on every other page. */
+export const TESTIMONIAL_CAROUSEL_BACKGROUNDS = [
+  { title: 'Light blue gradient', value: 'gradient' },
+  { title: 'Light blue', value: 'lightBlue' },
+  { title: 'White', value: 'white' },
+] as const;
+export type TestimonialCarouselBackground = (typeof TESTIMONIAL_CAROUSEL_BACKGROUNDS)[number]['value'];
+
 /** Space above the customer stories. Unset is none, as on live after a white section. */
 export const TESTIMONIAL_STORIES_PADDING_TOPS = [
   { title: 'None', value: 'none' },

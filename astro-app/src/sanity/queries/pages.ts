@@ -14,6 +14,8 @@ import { itemListFields } from "./itemList";
 import { serviceTableFields } from "./serviceTable";
 import { partnerDirectoryFields } from "./partnerDirectory";
 import { photoStripFields, letterFields, contentTabsFields, locationsFields, openPositionsFields } from "./company";
+import { bookingCalendarFields, imageCardsFields, monthlyFeaturesFields, rollupBandFields, rollupHeroFields, storyStatsFields } from "./landing";
+import { trustedByFields } from "./trustedBy";
 import { statsRowFields } from "./statsRow";
 import { pricingPlansFields } from "./pricingPlans";
 import { guideGroupsFields } from "./guideGroups";
@@ -1052,6 +1054,27 @@ export async function getLandingPage(slug: string, request?: Request) {
         _type == 'partnerDirectoryBlock' => {
           ${partnerDirectoryFields}
         },
+        _type == 'trustedByBlock' => {
+          ${trustedByFields}
+        },
+        _type == 'rollupHeroBlock' => {
+          ${rollupHeroFields}
+        },
+        _type == 'monthlyFeaturesBlock' => {
+          ${monthlyFeaturesFields}
+        },
+        _type == 'imageCardsBlock' => {
+          ${imageCardsFields}
+        },
+        _type == 'storyStatsBlock' => {
+          ${storyStatsFields}
+        },
+        _type == 'rollupBandBlock' => {
+          ${rollupBandFields}
+        },
+        _type == 'bookingCalendarBlock' => {
+          ${bookingCalendarFields}
+        },
         _type == 'photoStripBlock' => {
           ${photoStripFields}
         },
@@ -2052,6 +2075,7 @@ export async function getLandingPage(slug: string, request?: Request) {
         }
       },
       headerTheme,
+      hideHeaderMenu,
       announcementBar
     }`,
     params: { slug },

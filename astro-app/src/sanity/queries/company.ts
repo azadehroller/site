@@ -13,6 +13,7 @@ export const photoStripFields = groq`
   _type,
   _key,
   label,
+  background,
   "photos": photos[defined(asset)]{ _key, ${image} },
   paddingTop,
   paddingBottom

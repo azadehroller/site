@@ -28,7 +28,7 @@ export interface Props extends Partial<Omit<TestimonialCarouselReference, '_type
   documentType?: string;
 }
 
-const { _key: blockKey, reference, design: rawDesign, heading, closingCard, paddingTop, documentId, documentType } = Astro.props;
+const { _key: blockKey, reference, design: rawDesign, background, heading, closingCard, paddingTop, documentId, documentType } = Astro.props;
 
 const design = resolveTestimonialCarouselDesign(cleanStega(rawDesign));
 
@@ -51,6 +51,8 @@ const globalDocumentType = cleanStega(reference?._type) || 'testimonialCarousel'
   <div
     class:list={['testimonial-carousel-block', {
       'testimonial-carousel-block--loop': design === 'loop',
+      'testimonial-carousel-block--light-blue': cleanStega(background) === 'lightBlue',
+      'testimonial-carousel-block--white': cleanStega(background) === 'white',
       'testimonial-carousel-block--space-above': design === 'stories' && cleanStega(paddingTop) === 'default',
     }]}
     {...createDataSanityAttrs(blockInfo)}
@@ -81,6 +83,23 @@ const globalDocumentType = cleanStega(reference?._type) || 'testimonialCarousel'
      no row padding. */
   .testimonial-carousel-block--loop {
     background-image: linear-gradient(to bottom, var(--blue-99), var(--blue-95));
+  }
+
+  /* Landing pages only: the row continues the Story Stats section above it. */
+  .testimonial-carousel-block--light-blue {
+    padding-block: 1.333rem var(--spacing-12);
+    background-image: none;
+    background-color: var(--blue-99);
+  }
+
+  .testimonial-carousel-block--white {
+    margin-block-start: -1.4375rem;
+    background-image: none;
+    background-color: var(--neutral-white);
+  }
+
+  @media (min-width: 768px) {
+    .testimonial-carousel-block--light-blue { padding-block: var(--spacing-6) var(--spacing-20); }
   }
 
   .testimonial-carousel-block--space-above { padding-block-start: var(--spacing-12); }

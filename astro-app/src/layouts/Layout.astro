@@ -49,6 +49,8 @@ interface Props {
   headDocument?: string;
   /** The page document's "Header Theme" field, passed as is (null when empty). */
   headerTheme?: HeaderTheme | null;
+  /** Only the logo in the header (landing page setting). */
+  hideHeaderMenu?: boolean | null;
   announcementBar?: AnnouncementBarSettings;
   seo?: SEOProps;
   /** URL of the LCP image to preload for faster rendering */
@@ -59,7 +61,7 @@ interface Props {
   layoutSanity?: LayoutSanityResult;
 }
 
-const { title, headDocument, headerTheme, announcementBar, seo, lcpImage, layoutSanity } = Astro.props;
+const { title, headDocument, headerTheme, hideHeaderMenu, announcementBar, seo, lcpImage, layoutSanity } = Astro.props;
 
 // SEO values with fallbacks
 const pageTitle = seo?.seoTitle || title;
@@ -416,6 +418,7 @@ const organizationJsonLd = {
         megaMenus={headerData?.megaMenus}
         buttons={headerData?.buttons}
         headerTheme={headerTheme ?? 'light'}
+        hideMenu={hideHeaderMenu === true}
       />
       <main id="main-content">
         <slot />

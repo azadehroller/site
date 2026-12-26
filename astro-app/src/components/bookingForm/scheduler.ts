@@ -124,7 +124,7 @@ async function lookupCountry(timeoutMs: number): Promise<string> {
   }
 }
 
-async function detectRegion(config: BookingSchedulerConfig): Promise<SchedulerRegionResult> {
+export async function detectRegion(config: BookingSchedulerConfig): Promise<SchedulerRegionResult> {
   const override = readUrlOverride(window.location.search, config);
   if (override) return override;
   const country = await lookupCountry(BOOKING_SCHEDULER_DEFAULTS.geoTimeoutMs);
@@ -140,7 +140,7 @@ function calendlyReady(): boolean {
 }
 
 /** Loads widget.js once per page session; a failed load can be retried. */
-function loadCalendly(): Promise<void> {
+export function loadCalendly(): Promise<void> {
   if (calendlyReady()) return Promise.resolve();
   if (calendlyPromise) return calendlyPromise;
 

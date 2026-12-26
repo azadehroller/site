@@ -1,0 +1,240 @@
+---
+/**
+ * Roll-up Band
+ * Left-aligned eyebrow, heading and text on a colour or a picture, with award
+ * badges or a button beside them (live roll-up pages: the awards, "The Year
+ * of ChatGPT" and the benchmark report). On phones the badges go above the
+ * text and the button below it.
+ */
+import { cleanStega } from '@utils/stega';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import { resolveBlockLink } from '@components/foundation/blockLink';
+import Button from '@components/foundation/Button.astro';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import SectionCopy from './landing/SectionCopy.astro';
+import {
+  LANDING_BLOCK_LIMITS,
+  ROLLUP_BAND_BACKGROUNDS,
+  ROLLUP_BAND_BUTTON_COLOURS,
+  resolveOption,
+  type RollupBandProps,
+} from './landing/variants';
+
+export type Props = RollupBandProps;
+
+const props = Astro.props;
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const background = resolveOption(ROLLUP_BAND_BACKGROUNDS, cleanStega(props.background));
+const picture = buildResponsiveImage(props.backgroundImage, [1440, 2000, 2880]);
+const badges = (props.badges ?? []).slice(0, LANDING_BLOCK_LIMITS.badges).flatMap((badge) => {
+  const source = buildResponsiveImage(badge, [270, 540, 1080]);
+  return source ? [{ ...source, key: badge._key, alt: cleanStega(badge.alt) }] : [];
+});
+const button = resolveBlockLink(props.button);
+const phoneButton = button ? resolveBlockLink(props.phoneButton) : null;
+const tone = resolveOption(ROLLUP_BAND_BUTTON_COLOURS, cleanStega(props.buttonColour));
+const isPortrait = ({ width, height }: { width?: number; height?: number }) => Boolean(width && height && width / height < 0.8);
+const hasHeading = Boolean(cleanStega(props.heading).trim());
+const headingId = stableId('rollup-band', cleanStega(props._key), cleanStega(props.documentId));
+---
+
+{hasHeading && (
+  <section
+    class:list={[
+      'rollup-band',
+      `rollup-band--${background}`,
+      {
+        'rollup-band--badges': badges.length > 0 && props.centred !== true,
+        'rollup-band--button-beside': button && props.buttonBelow !== true && props.centred !== true,
+        'rollup-band--centred': props.centred === true,
+        'rollup-band--button-below': props.buttonBelow === true,
+        'rollup-band--plain-phones': props.hideBackgroundImageOnPhones === true,
+      },
+    ]}
+    aria-labelledby={headingId}
+    {...createDataSanityAttrs(edit.block)}
+  >
+    {picture && (
+      <img
+        class="rollup-band__picture"
+        src={picture.src}
+        srcset={picture.srcset}
+        sizes="(max-width: 767.98px) 1440px, 100vw"
+        alt=""
+        loading="lazy"
+        decoding="async"
+      />
+    )}
+    <div class="rollup-band__inner">
+      <SectionCopy
+        eyebrow={props.eyebrow}
+        heading={props.heading}
+        phoneHeading={props.phoneHeading}
+        headingId={headingId}
+        body={props.body}
+        field={edit.field}
+      />
+      {badges.length > 0 && (
+        <div class:list={['rollup-band__badges', { 'rollup-band__badges--several': badges.length > 1 }]}>
+          {badges.map((badge) => (
+            <img
+              class:list={{ 'rollup-band__badge--portrait': isPortrait(badge) }}
+              src={badge.src}
+              srcset={badge.srcset}
+              sizes={props.centred === true ? '213px' : '(max-width: 767.98px) 240px, 530px'}
+              width={badge.width}
+              height={badge.height}
+              alt={badge.alt}
+              loading="lazy"
+              decoding="async"
+              {...createDataSanityAttrs(edit.item('badges', badge.key))}
+            />
+          ))}
+        </div>
+      )}
+      {button && (
+        <div class:list={['rollup-band__button', { 'rollup-band__button--wide-only': phoneButton }]}>
+          <Button {...button} kind="primary" tone={tone} stretch editAttrs={createDataSanityAttrs(edit.field('button'))} />
+        </div>
+      )}
+      {phoneButton && (
+        <div class="rollup-band__button rollup-band__button--phone-only">
+          <Button {...phoneButton} kind="primary" tone={tone} stretch editAttrs={createDataSanityAttrs(edit.field('phoneButton'))} />
+        </div>
+      )}
+    </div>
+  </section>
+)}
+
+<style>
+  .rollup-band {
+    position: relative;
+    padding-block: var(--spacing-12);
+    overflow: hidden;
+    font-family: var(--font-family-brand);
+  }
+
+  .rollup-band--paleBlue { background-color: var(--blue-99); }
+  .rollup-band--lightBlue { background-color: var(--blue-95); }
+  .rollup-band--softBlue { background-color: var(--blue-90); }
+
+  .rollup-band--darkBlue {
+    --copy-text: var(--neutral-white);
+    --copy-eyebrow: var(--blue-52);
+
+    background-color: var(--blue-10);
+  }
+
+  .rollup-band__picture {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    max-inline-size: none;
+    object-fit: cover;
+  }
+
+  @media (max-width: 767.98px) {
+    .rollup-band--plain-phones .rollup-band__picture { display: none; }
+    .rollup-band--plain-phones { padding-block: var(--spacing-20); }
+    .rollup-band__button--wide-only { display: none; }
+    /* The button measures its container to fill the row. */
+    .rollup-band__button { container-type: inline-size; }
+    .rollup-band--button-beside .rollup-band__inner { row-gap: 2.223rem; }
+    .rollup-band--button-below .rollup-band__inner { row-gap: 1.25rem; }
+  }
+
+  .rollup-band__inner {
+    position: relative;
+    display: grid;
+    gap: var(--spacing-6);
+    max-inline-size: var(--container-xl);
+    margin-inline: auto;
+    padding-inline: var(--spacing-8);
+  }
+
+  .rollup-band--badges { --copy-eyebrow-size: calc(var(--font-size-16) * var(--phone-rem-scale)); }
+  .rollup-band--badges .rollup-band__inner { gap: 0; }
+
+  .rollup-band__badges { order: -1; }
+
+  .rollup-band__badges img {
+    display: block;
+    inline-size: 15rem;
+    max-inline-size: 100%;
+    block-size: auto;
+  }
+
+  .rollup-band__badges--several {
+    display: grid;
+    justify-items: center;
+    gap: 1.778rem;
+  }
+
+  .rollup-band__badges--several img { inline-size: 6.125rem; }
+  .rollup-band__badges--several .rollup-band__badge--portrait { inline-size: 4.375rem; }
+
+  @media (min-width: 768px) {
+    .rollup-band { padding-block: var(--spacing-20); }
+    .rollup-band__button--phone-only { display: none; }
+
+    .rollup-band__inner {
+      grid-template-columns: minmax(0, 61.0625rem) auto;
+      align-items: center;
+      gap: 1.75rem;
+      padding-inline: var(--spacing-12);
+    }
+
+    .rollup-band--badges .rollup-band__inner {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 40.42%);
+      gap: 1.75rem;
+    }
+
+    .rollup-band__badges { order: 0; }
+    .rollup-band__badges img { inline-size: 100%; }
+
+    .rollup-band__badges--several {
+      display: flex;
+      align-items: center;
+      justify-content: end;
+      gap: 1.875rem;
+    }
+
+    .rollup-band__badges--several img { inline-size: 57.5%; }
+    .rollup-band__badges--several .rollup-band__badge--portrait { inline-size: 27.7%; }
+
+    .rollup-band--button-below .rollup-band__inner {
+      grid-template-columns: minmax(0, 49%);
+      justify-items: start;
+      gap: 1.875rem;
+    }
+
+    /* Live has an empty line under the button. */
+    .rollup-band--button-beside .rollup-band__inner { padding-block-end: var(--spacing-12); }
+  }
+
+  .rollup-band--centred .rollup-band__inner {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-6);
+  }
+
+  .rollup-band--centred .rollup-band__badges { order: 0; }
+  .rollup-band--centred .rollup-band__badges img { inline-size: 13.3125rem; }
+
+  @media (min-width: 768px) {
+    .rollup-band--centred {
+      --copy-body-size: var(--font-size-18);
+      --copy-body-spacing: -0.01em;
+
+      text-align: center;
+    }
+
+    .rollup-band--centred .rollup-band__inner { justify-items: center; }
+  }
+
+  @media (min-width: 1440px) {
+    .rollup-band__inner { padding-inline: 0; }
+  }
+</style>

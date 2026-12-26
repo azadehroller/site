@@ -1,0 +1,117 @@
+---
+/**
+ * Eyebrow, heading and text at the top of the landing-only blocks. Colours
+ * come from the section through `--copy-text` and `--copy-eyebrow`.
+ */
+import { PortableText } from 'astro-portabletext';
+import type { PortableTextBlock } from '@portabletext/types';
+import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import { cleanStega } from '@utils/stega';
+import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
+import type { LandingHeadingLevel } from './options';
+
+interface Props {
+  eyebrow?: string;
+  heading?: string;
+  /** Another heading below 768px, as live's benchmark report band has. */
+  phoneHeading?: string;
+  headingId?: string;
+  level?: LandingHeadingLevel;
+  body?: PortableTextBlock[] | null;
+  centred?: boolean;
+  field: (path: string) => SanityEditInfo | null;
+}
+
+const { eyebrow, heading, phoneHeading, headingId, level = 'h2', body, centred = false, field } = Astro.props;
+const Heading = level;
+const has = (value?: string) => Boolean(cleanStega(value).trim());
+const blocks = Array.isArray(body) ? body : [];
+const components = { mark: { link: PortableTextLink } };
+---
+
+{(has(eyebrow) || has(heading) || blocks.length > 0) && (
+  <div class:list={['copy', { 'copy--centred': centred }]}>
+    {has(eyebrow) && <p class="copy__eyebrow" {...createDataSanityAttrs(field('eyebrow'))}>{eyebrow}</p>}
+    {has(heading) && (
+      <Heading id={headingId} class="copy__heading" {...createDataSanityAttrs(field('heading'))}>
+        {has(phoneHeading) ? (
+          <Fragment>
+            <span class="copy__wide-only">{heading}</span>
+            <span class="copy__phone-only">{phoneHeading}</span>
+          </Fragment>
+        ) : heading}
+      </Heading>
+    )}
+    {blocks.length > 0 && (
+      <div class="copy__body" {...createDataSanityAttrs(field('body'))}>
+        <PortableText value={blocks} components={components} onMissingComponent={false} />
+      </div>
+    )}
+  </div>
+)}
+
+<style>
+  /* Live: red eyebrow (18px, or 16px in the award bands), 48px heading
+     (28.45px on phones), 16px text (body copy is never scaled on phones),
+     24px apart (21.3px on phones). Lines wrap where live's do, so the site's
+     balanced headings are switched off. */
+  .copy {
+    display: grid;
+    gap: calc(var(--spacing-6) * var(--phone-rem-scale));
+    color: var(--copy-text, var(--primary-50));
+  }
+
+  .copy--centred { text-align: center; }
+
+  .copy__eyebrow,
+  .copy__heading {
+    margin: 0;
+    color: inherit;
+  }
+
+  .copy__eyebrow {
+    color: var(--copy-eyebrow, var(--secondary-50));
+    font-size: var(--copy-eyebrow-size, var(--font-size-18));
+    font-weight: var(--font-weight-800);
+    line-height: 1.375;
+    text-transform: uppercase;
+  }
+
+  .copy__heading {
+    font-size: var(--copy-heading-size, var(--font-size-fluid-48));
+    font-weight: var(--font-weight-800);
+    letter-spacing: var(--letter-spacing-snug);
+    line-height: 1.25;
+    text-wrap: wrap;
+  }
+
+  .copy__phone-only { display: none; }
+
+  @media (max-width: 767.98px) {
+    .copy__wide-only { display: none; }
+    .copy__phone-only { display: inline; }
+  }
+
+  .copy__body {
+    font-size: var(--copy-body-size, var(--font-size-16));
+    line-height: 1.5;
+  }
+
+  .copy__body :global(p) {
+    margin: 0;
+    color: inherit;
+    font-size: inherit;
+    letter-spacing: var(--copy-body-spacing, normal);
+    line-height: inherit;
+    text-wrap: wrap;
+  }
+
+  .copy__body :global(p + p) { margin-block-start: calc(var(--spacing-4) * var(--phone-rem-scale)); }
+
+  .copy__body :global(a) {
+    color: var(--copy-link, var(--cyan-40));
+    text-decoration: underline;
+  }
+
+  .copy__body :global(a:hover) { text-decoration: none; }
+</style>

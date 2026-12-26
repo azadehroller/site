@@ -30,6 +30,8 @@ interface Props {
   megaMenus?: HeaderMegaMenu[];
   buttons?: HeaderButton[];
   headerTheme?: HeaderTheme;
+  /** Only the logo, for campaign pages. */
+  hideMenu?: boolean;
   /** Link at the foot of the mobile menu. Hardcoded on live, so not in Sanity. */
   contactLabel?: string;
   contactHref?: string;
@@ -44,6 +46,7 @@ const {
   megaMenus = [],
   buttons = [],
   headerTheme = "light",
+  hideMenu = false,
   contactLabel = "Contact sales",
   contactHref = "/get-started",
 } = Astro.props;
@@ -86,7 +89,7 @@ const defaultLogo = "https://www.roller.software/hubfs/ROLLER%20Logo.svg";
 const defaultLogoDark = "https://www.roller.software/hubfs/ROLLER%20Logo%20-%20White.svg";
 ---
 
-<header id="header" class:list={["header", themeClass]}>
+<header id="header" class:list={["header", themeClass, { "header--logo-only": hideMenu }]}>
   <a href="#main-content" class="header__skip">Skip to content</a>
 
   <div class="inner-header">
@@ -104,6 +107,8 @@ const defaultLogoDark = "https://www.roller.software/hubfs/ROLLER%20Logo%20-%20W
       </a>
     </div>
 
+    {!hideMenu && (
+    <Fragment>
     <div class="header__main">
       <button
         type="button"
@@ -183,6 +188,8 @@ const defaultLogoDark = "https://www.roller.software/hubfs/ROLLER%20Logo%20-%20W
           ))}
         </ul>
       </div>
+    )}
+    </Fragment>
     )}
   </div>
 </header>
@@ -279,6 +286,13 @@ const defaultLogoDark = "https://www.roller.software/hubfs/ROLLER%20Logo%20-%20W
 
   @media (min-width: 1440px) {
     .inner-header { padding-inline: 0; }
+  }
+
+  /* Without the menu, keep the height the menu gives the bar (live: 92.5px, 91px on phones). */
+  .header--logo-only .inner-header { min-height: 5.6875rem; }
+
+  @media (min-width: 992px) {
+    .header--logo-only .inner-header { min-height: 5.78125rem; }
   }
 
   /* ─── Logo ─────────────────────────────────────────────────────────── */
