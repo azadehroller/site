@@ -60,7 +60,7 @@ Source: `studio/deskStructure.ts`, wired by `studio/sanity.config.ts` (`structur
 | # | Desk item (in order) | What it opens | Status |
 |---|---|---|---|
 | 1 | Singles | 12 singletons: Homepage, Get Started, **Demo (NEW, built)**, Blog Landing, Pricing, Features, Industries, Product, Partners, Competitors, Test Page (Not Found Page became the System Pages section, 2026-12-25) | unchanged |
-| 2 | Landing Pages | All `landingPage` documents | unchanged |
+| 2 | Landing Pages | All `landingPage` documents | removed 2026-12-26: merged into General Pages (`page`) |
 | 3 | General Pages | All `page` documents | unchanged |
 | | divider | | unchanged |
 | 4 | Features | `feature` list | unchanged |

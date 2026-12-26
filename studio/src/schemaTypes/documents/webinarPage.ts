@@ -4,7 +4,7 @@ import {headerThemeField} from '../objects/headerThemeField'
 
 /**
  * Webinar Page document type - For webinar sign-up and on-demand pages (listed under Webinars)
- * Slugs are stored as live today, with no prefix added (e.g., /page-slug), same as landingPage.
+ * Slugs are stored as live today, with no prefix added (e.g., /page-slug), same as page.
  */
 
 export default defineType({

@@ -8,7 +8,7 @@
 
 **Summary.** 85 single-segment URLs: 17 to build, 47 done, 18 redirects, 2 out of scope, 1 blog. They need 9 new blocks (plus 1 optional), 17 extensions, and route support for `page`, `reportPage`, `eventPage` and `landingPage`. Build the solutions batches S0 to S2 first: several extensions sit on the same blocks.
 
-Section documents: [company](company-pages.md), [reports](report-pages.md), [legals](legal-pages.md), [general](general-pages.md), [product](product-pages.md), [partners](partner-pages.md), [webinars](webinar-pages.md), [events](event-pages.md), [landing](landing-pages.md), [competitors](competitor.md), [system](system-pages.md), [others](others.md).
+Section documents: [company](company-pages.md), [reports](report-pages.md), [legals](legal-pages.md), [general](general-pages.md), [product](product-pages.md), [partners](partner-pages.md), [webinars](webinar-pages.md), [events](event-pages.md), [competitors](competitor.md), [system](system-pages.md), [others](others.md).
 
 ## 1. Status
 
@@ -43,12 +43,12 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | URL | Crawl ID | Status | Group | Batch | Section |
 |---|---|---|---|---|---|
 | `/` | URL-0001 | Done | - | CO-00 | Already placed |
-| `/2023-rollup` | URL-0002 | To build | D | CO-22 | Landing Pages |
-| `/2024-rollup` | URL-0003 | To build | D | CO-22 | Landing Pages |
+| `/2023-rollup` | URL-0002 | Built 2026-12-26, draft | D | CO-22 | General Pages |
+| `/2024-rollup` | URL-0003 | Built 2026-12-26, draft | D | CO-22 | General Pages |
 | `/2025-benchmark-report` | URL-0004 | Built 2026-12-25 | C | CO-11 | Reports |
 | `/2025-pulse-report` | URL-0005 | Built 2026-12-25 | C | CO-11 | Reports |
 | `/2025-pulse-report-webinar-registration` | URL-0006 | Built 2026-12-25 | E | CO-18 | Webinars |
-| `/2025-roll-up-year-in-review` | URL-0007 | To build | D | CO-22 | Landing Pages |
+| `/2025-roll-up-year-in-review` | URL-0007 | Built 2026-12-26, draft | D | CO-22 | General Pages |
 | `/2025-roller-skating-trends-report` | URL-0008 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/2025-water-park-trends-report` | URL-0009 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/2026-benchmark-report` | URL-0010 | Built 2026-12-25 | C | CO-11 | Reports |
@@ -92,7 +92,7 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/integration-partners` | URL-1080 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/integrations` | URL-1081 | Built 2026-12-26 | - | - | Partners |
 | `/job-applicant-privacy-policy` | URL-1137 | To build | B | CO-05 | Legals |
-| `/loyalty-matters` | URL-1138 | To build | C | CO-12b | Landing Pages |
+| `/loyalty-matters` | URL-1138 | Built 2026-12-26, draft | C | CO-12b | General Pages |
 | `/master-terms` | URL-1139 | To build | B | CO-04 | Legals |
 | `/membership-ebook` | URL-1140 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/mystery-shopper-report` | URL-1141 | Built 2026-12-25 | C | CO-09 | Reports |
@@ -120,7 +120,7 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/security` | URL-1251 | To build | A | CO-02 | Company |
 | `/self-service-experiences-webinar` | URL-1252 | Built 2026-12-25 | E | CO-18 | Webinars |
 | `/sub-processors` | URL-1256 | Redirect or 404 | - | CO-23 | None (redirect) |
-| `/support` | URL-1257 | To build | A | CO-14 | General Pages |
+| `/support` | URL-1257 | Built 2026-12-26 | A | CO-14 | General Pages |
 | `/terms-of-service` | URL-1258 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/the-guest-experience-show` | URL-1259 | Built 2026-12-26 | A | CO-16 | General Pages |
 | `/venue-launch-checklist` | URL-1260 | Built 2026-12-25 | C | CO-09 | Reports |
@@ -236,7 +236,7 @@ Other facts: `pricingPage` and `demoPage` singletons have no route and are not p
 | `legalPage` | Built 2026-12-25: type, Legals desk item, `legalTextBlock`, route and cache case | Empty `page` documents for `api-terms-of-service` and `dpa` deleted 2026-12-25. `legalPage` added to the Sanity webhook filter 2026-12-25 |
 | `webinarPage` | Built 2026-12-25: type, desk item, blocks, route and cache case. `webinarPage` added to the Sanity webhook filter 2026-12-25 | Empty pulse webinar `landingPage` deleted 2026-12-25 |
 | `eventPage` | Built 2026-12-26: blocks, routes and cache case. No date or type fields: nothing on the pages needs them. `eventPage` added to the Sanity webhook filter 2026-12-26 | None; the empty pulse webinar `landingPage` was deleted 2026-12-25 |
-| `landingPage` | Add sections for loyalty and year in review | None |
+| `landingPage` | Merged into `page` 2026-12-26; the type no longer exists | None |
 | `pricingPage`, `demoPage` | Not used; retire later (D-02) | None |
 | `testimonialCarousel`, `featureIndustryList`, `logoSetGlobal` | New sets where a page needs one | New documents |
 | `hubspotForm` | No type change; new documents (26 form IDs, Get Started one corrected) | New documents, drafts |
@@ -247,7 +247,7 @@ No effective-date or version fields for legal pages: dates are part of the copy.
 
 - Portable Text for legal prose; sanitised HTML only for tables. Typed clause numbers stay typed; automatic numbers are compared clause by clause.
 - One responsive section replaces each desktop/mobile duplicate pair.
-- `page` for company pages, `legalPage` for legal pages, the Product types for `/product-launch`, `reportPage` for reports, `eventPage` for events, `webinarPage` for webinars, `landingPage` for year in review and loyalty.
+- `page` for company pages, `legalPage` for legal pages, the Product types for `/product-launch`, `reportPage` for reports, `eventPage` for events, `webinarPage` for webinars, `page` for year in review and loyalty.
 - One form-behaviour change (CX-01) serves reports and webinars.
 
 Decisions are in section 9; designer items in section 8b.
@@ -305,7 +305,7 @@ Paste each brief as its own new task, in order. Start the next only when the rev
 
 > **CO-10. Agent: design-engineer. New task.** Inputs: section 3.2 (CX-06); `report-pages.md` (`/2026-benchmark-report`); live page. Do: two-figure column stat; check visually whether rows 4 to 6 are dark (not verified) and report. Acceptance: matches at 1440 and 390; single-stat uses unchanged. Final report: 150 words maximum.
 
-> **CO-12. Agent: design-engineer. New task.** Inputs: section 3; `report-pages.md` (`/2027-benchmark-report`), `landing-pages.md` (`/loyalty-matters`); live pages. Do: CN-06, CX-13, CX-14, and `landingPage` allow-list and rendering for bookingForm, trustedBy, statsRow, testimonialCarouselReference. Acceptance: matches live at 1440 and 390; reduced motion respected; Get Started and benefit lists unchanged; nothing published or committed. Final report: 150 words maximum.
+> **CO-12. Agent: design-engineer. New task.** Inputs: section 3; `report-pages.md` (`/2027-benchmark-report`), `general-pages.md` (`/loyalty-matters`); live pages. Do: CN-06, CX-13, CX-14, and `landingPage` allow-list and rendering for bookingForm, trustedBy, statsRow, testimonialCarouselReference. Acceptance: matches live at 1440 and 390; reduced motion respected; Get Started and benefit lists unchanged; nothing published or committed. Final report: 150 words maximum.
 
 > **CO-13. Agent: design-engineer. New task, after solutions S1.** Inputs: section 3.2; `general-pages.md`, `partner-pages.md`; live `/support`, `/partner-program`, `/guest-experience`, `/professional-services`. Do: check what already exists, then CX-05, 08, 09 (second link), 11, 12. Acceptance: options are fixed lists; existing content unchanged; matches live at three widths; keyboard operable. Final report: 150 words maximum.
 
@@ -317,7 +317,7 @@ Paste each brief as its own new task, in order. Start the next only when the rev
 
 > **CO-19. Agent: design-engineer. New task.** Inputs: section 3; `event-pages.md`; live event pages. Do: CN-08, CN-09 (accordion and slider), CX-10. Acceptance: matches at 1440 and 390; keyboard operable; images have alt; an ended state only if D-20 asks for it. Final report: 150 words maximum.
 
-> **CO-21. Agent: design-engineer. New task.** Inputs: section 3; `landing-pages.md`; live roll-ups. Do: CN-07, CX-09 (image-only wide cards; confirm the masonry look), CX-15, CX-17, and `landingPage` allow-list and rendering for the group D blocks (GW-4). Acceptance: matches at 1440 and 390; reduced motion stops confetti and animation; drafts only. Final report: 150 words maximum.
+> **CO-21. Agent: design-engineer. New task.** Inputs: section 3; `general-pages.md`; live roll-ups. Do: CN-07, CX-09 (image-only wide cards; confirm the masonry look), CX-15, CX-17, and `landingPage` allow-list and rendering for the group D blocks (GW-4). Acceptance: matches at 1440 and 390; reduced motion stops confetti and animation; drafts only. Final report: 150 words maximum.
 
 > **CO-24. Agent: design-engineer. New task, after CO-23 is approved.** Inputs: the approved redirect table. Do: add the redirects. Acceptance: each returns 301 to its target on a preview deploy, no chains; nothing committed without approval. Final report: 150 words maximum.
 
@@ -399,10 +399,10 @@ The live sitemap (919 addresses) and the crawl list were compared with published
 | Group | Count | Pages | Details |
 |---|---|---|---|
 | General | 7 | `/demo`, `/professional-services`, `/guest-experience`, `/venue-management-software`, `/centeredge-software-alternative`, `/the-guest-experience-show`, `/company-facts` | [general-pages.md](general-pages.md) |
-| Landing | 4 | `/2023-rollup`, `/2024-rollup`, `/2025-roll-up-year-in-review`, `/loyalty-matters` | [landing-pages.md](landing-pages.md) |
+| Landing | 4 | `/2023-rollup`, `/2024-rollup`, `/2025-roll-up-year-in-review`, `/loyalty-matters` | [general-pages.md](general-pages.md) |
 
 Other gaps:
 
 - **Blog guide pages:** `/blog/industries/roller-skating-rinks`, `/blog/industries/trampoline-parks` ([blog-pages.md](blog-pages.md)).
 - **`/partners`:** the live service directory and our Partners landing page share the address ([partner-pages.md](partner-pages.md)).
-- **`/integrations`:** 30 of 68 partners entered ([landing-pages.md](landing-pages.md)).
+- **`/integrations`:** 30 of 68 partners entered ([general-pages.md](general-pages.md)).

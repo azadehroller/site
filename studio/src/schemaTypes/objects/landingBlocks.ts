@@ -18,7 +18,7 @@ import {LINK_PATTERN, blockImageField, blockLinkField, sectionSpaceFields} from 
 import {standaloneTwoColumnBodyMember} from './standaloneTwoColumnBlock'
 
 /**
- * Blocks only landing pages can use: the yearly roll-ups (/2023-rollup,
+ * Blocks only general pages can use: the yearly roll-ups (/2023-rollup,
  * /2024-rollup, /2025-roll-up-year-in-review) and /loyalty-matters. Do not add
  * them to other document types.
  */

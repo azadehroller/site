@@ -22,7 +22,7 @@ function presentationSlug(doc: {slug?: unknown} | null | undefined): string | un
 }
 
 /** Types served at /:slug, in the order `[slug].astro` picks one when a slug is used twice. */
-const SLUG_PAGE_TYPES = ['webinarPage', 'reportPage', 'legalPage', 'landingPage', 'eventPage', 'page']
+const SLUG_PAGE_TYPES = ['webinarPage', 'reportPage', 'legalPage', 'eventPage', 'page']
 
 /** Matches only the document the site shows: no type earlier in the list has the same slug. */
 const slugPageFilter = `slug.current == $slug && (${SLUG_PAGE_TYPES.map((type, index) => {
@@ -272,15 +272,6 @@ export const locations = {
       }
     },
   }),
-  landingPage: defineLocations({
-    select: {title: 'title', slug: 'slug.current'},
-    resolve: (doc) => {
-      const slug = presentationSlug(doc)
-      return {
-        locations: slug ? [{title: doc?.title || 'Landing Page', href: `/${slug}`}] : [],
-      }
-    },
-  }),
   integrationPartner: defineLocations({
     select: {name: 'name'},
     resolve: () => ({locations: [{title: 'Integrations', href: '/integrations'}]}),
@@ -428,9 +419,9 @@ export const resolve: DocumentResolver = {
       filter: `_type == "systemPage" && code == "${code}"`,
     })),
     {
-      // Landing and event pages with a two-part address, e.g. slug "products/rfid". Below every section route.
+      // General and event pages with a two-part address, e.g. slug "products/rfid". Below every section route.
       route: '/:section/:slug',
-      filter: `slug.current == $section + "/" + $slug && (_type == "landingPage" || (_type == "eventPage" && count(*[_type == "landingPage" && slug.current == $section + "/" + $slug]) == 0))`,
+      filter: `slug.current == $section + "/" + $slug && (_type == "eventPage" || (_type == "page" && count(*[_type == "eventPage" && slug.current == $section + "/" + $slug]) == 0))`,
     },
     {
       route: '/:slug',

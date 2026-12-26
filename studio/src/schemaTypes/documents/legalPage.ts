@@ -4,7 +4,7 @@ import {headerThemeField} from '../objects/headerThemeField'
 
 /**
  * Legal Page document type - For terms, policies and other legal pages (listed under Legals)
- * Slugs are stored as live today, with no prefix added (e.g., /page-slug), same as landingPage.
+ * Slugs are stored as live today, with no prefix added (e.g., /page-slug), same as page.
  */
 
 export default defineType({

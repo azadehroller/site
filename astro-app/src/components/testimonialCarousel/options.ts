@@ -23,7 +23,7 @@ export const TESTIMONIAL_LOOP_BACKGROUNDS = [
   { title: 'Left to right', value: 'across' },
 ] as const;
 
-/** Behind the moving row on landing pages. Unset is the gradient, as on every other page. */
+/** Behind the moving row on general pages. Unset is the gradient, as on every other page. */
 export const TESTIMONIAL_CAROUSEL_BACKGROUNDS = [
   { title: 'Light blue gradient', value: 'gradient' },
   { title: 'Light blue', value: 'lightBlue' },

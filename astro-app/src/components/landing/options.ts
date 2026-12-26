@@ -1,5 +1,5 @@
 /**
- * Options and limits for the blocks that only landing pages can use (the
+ * Options and limits for the blocks that only general pages can use (the
  * yearly roll-ups and /loyalty-matters). Used by the blocks and by the Studio
  * schemas.
  */

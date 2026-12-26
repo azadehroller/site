@@ -91,7 +91,6 @@ const contentReferences = [
   {type: 'solution'},
   {type: 'partner'},
   {type: 'competitor'},
-  {type: 'landingPage'},
   {type: 'eventPage'},
   {type: 'rawHtmlPage'},
   {type: 'homepage'},

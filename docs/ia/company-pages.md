@@ -5,15 +5,15 @@ The five items in the **Company** section.
 | Page | Live URL | Crawl ID | In Sanity today | Batch |
 |---|---|---|---|---|
 | About Us | [/about-us](https://www.roller.software/about-us) | URL-0016 | Published `page` | CO-02 |
-| Careers | [/people-and-culture/careers-jobs](https://www.roller.software/people-and-culture/careers-jobs) | | Published `landingPage` | |
-| Our Values | [/about-us/values](https://www.roller.software/about-us/values) | | Published `landingPage` | |
+| Careers | [/people-and-culture/careers-jobs](https://www.roller.software/people-and-culture/careers-jobs) | | Published `page` | |
+| Our Values | [/about-us/values](https://www.roller.software/about-us/values) | | Published `page` | |
 | Security | [/security](https://www.roller.software/security) | URL-1251 | Published `legalPage` | CO-02 |
 | Modern Slavery Statements | [PDF](https://www.roller.software/hubfs/PDFs/ROLLER%20Modern%20Slavery%20Statement%20FY2025.pdf) | | Footer link to a PDF | |
 
 ## How the pages are built
 
 - **About Us and Security** use existing blocks.
-- **Careers** and **Our Values** are `landingPage` documents, which allow two-part addresses.
+- **Careers** and **Our Values** are `page` documents with two-part addresses.
 - **Careers** has five blocks of its own: Photo Strip, Letter, Content Tabs, Locations and Open Positions. Open Positions reads the jobs from the ROLLER job board on Greenhouse.
 - **Modern Slavery Statements** is a link in the footer.
 
@@ -29,14 +29,14 @@ R = reuse a block, N = new block, E = existing block with a new option. "Bg" is 
 | 3 | "Careers: We're hiring!", button -> `/people-and-culture/careers-jobs` | two-column, image bg | R | image `pink map.png` |
 | 4-5 | "Our People" intro, then wide team photo | one-column with image below | R | |
 
-### /about-us/values (document: `landingPage`; dark header)
+### /about-us/values (document: `page`; dark header)
 | # | Live section | Component | Verdict | Bg |
 |---|---|---|---|---|
 | 1 | Hero "Join a values-driven community", two buttons | one-column | R | dark blue |
 | 2 | Nine values, each with a sticker, lines between them | two-column, "Lines between the rows" | E | |
 | 3 | "Help us shape the future of venue experiences" -> job board | ctaBand bright blue | R | bright blue |
 
-### /people-and-culture/careers-jobs (document: `landingPage`; light header)
+### /people-and-culture/careers-jobs (document: `page`; light header)
 | # | Live section | Component | Verdict | Bg |
 |---|---|---|---|---|
 | 1 | Moving row of team photos | photoStrip | N | |

@@ -3,6 +3,28 @@ import {orderRankField, orderRankOrdering} from '@sanity/orderable-document-list
 import {seoFields, seoGroup} from '../objects/seoFields'
 import {headerThemeField} from '../objects/headerThemeField'
 
+/**
+ * General page. The slug is the full address: one part (/pricing) or two
+ * (/products/rfid).
+ */
+
+const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*(?:\/[a-z0-9]+(?:-[a-z0-9]+)*)?$/
+
+/** Folders in astro-app/src/pages: their routes win over a general page. Keep in step. */
+const RESERVED_SECTIONS = [
+  'api',
+  'blog',
+  'competitor',
+  'competitors',
+  'customers',
+  'debug',
+  'features',
+  'industries',
+  'partners',
+  'product-launch',
+  'solutions',
+]
+
 export default defineType({
   name: 'page',
   title: 'Page',
@@ -30,13 +52,33 @@ export default defineType({
       name: 'slug',
       title: 'Slug',
       type: 'slug',
-      group: 'settings',
-      validation: (Rule) => Rule.required(),
+      group: 'content',
+      validation: (Rule) =>
+        Rule.required().custom((slug: {current?: string} | undefined) => {
+          const value = slug?.current
+          if (!value) return true
+          if (!SLUG_PATTERN.test(value)) {
+            return 'Use lowercase letters, numbers and hyphens, in one part or two parts split by one slash. No slash at the start or end.'
+          }
+          const [section, page] = value.split('/')
+          return page && RESERVED_SECTIONS.includes(section)
+            ? `/${section} has its own pages, so a general page cannot use an address under it.`
+            : true
+        }),
+      description: 'The full address without the first slash: "my-page" for /my-page, or two parts, "products/rfid" for /products/rfid. The first part cannot be a section with its own pages, such as blog, features or partners.',
       options: {
         source: 'title',
         maxLength: 96,
       },
       hidden: ({document}) => document?.isHome === true,
+    }),
+
+    defineField({
+      name: 'description',
+      title: 'Description',
+      type: 'text',
+      group: 'content',
+      rows: 3,
     }),
 
     defineField({
@@ -59,6 +101,23 @@ export default defineType({
         { type: 'statsRowBlock' },
         { type: 'testimonialCarouselReference' },
         { type: 'globalStatsBlock' },
+        { type: 'itemListBlock' },
+        { type: 'serviceTableBlock' },
+        { type: 'guideGroupsBlock' },
+        { type: 'partnerDirectoryBlock' },
+        { type: 'photoStripBlock' },
+        { type: 'letterBlock' },
+        { type: 'contentTabsBlock' },
+        { type: 'locationsBlock' },
+        { type: 'openPositionsBlock' },
+        { type: 'trustedByBlock' },
+        // Only general pages can use these (objects/landingBlocks.ts).
+        { type: 'rollupHeroBlock' },
+        { type: 'monthlyFeaturesBlock' },
+        { type: 'imageCardsBlock' },
+        { type: 'storyStatsBlock' },
+        { type: 'rollupBandBlock' },
+        { type: 'bookingCalendarBlock' },
         { type: 'divider' },
         {
           type: 'reference',
@@ -128,6 +187,20 @@ export default defineType({
     }),
 
     headerThemeField(),
+    defineField({
+      name: 'hideHeaderMenu',
+      title: 'Hide the header menu',
+      type: 'boolean',
+      group: 'settings',
+      description: 'Shows only the logo in the header, for campaign pages.',
+      initialValue: false,
+    }),
+    defineField({
+      name: 'announcementBar',
+      title: 'Announcement Bar',
+      type: 'announcementBarSettings',
+      group: 'settings',
+    }),
     // SEO
     ...seoFields,
   ],

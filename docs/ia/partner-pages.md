@@ -1,6 +1,6 @@
 # Partner pages
 
-`/partner-program` and the 12 live HubSpot pages under `/partners/` were built in Sanity, in the **Partners** section, on 2026-12-25. The service directory stays on PartnerPage, and the new site links to it. The integration directory page is built in Landing Pages (2026-12-26); its partner profiles stay on PartnerPage.
+`/partner-program` and the 12 live HubSpot pages under `/partners/` were built in Sanity, in the **Partners** section, on 2026-12-25. The service directory stays on PartnerPage, and the new site links to it. The integration directory page is built in General Pages (2026-12-26); its partner profiles stay on PartnerPage.
 
 | Page | Live URL | Crawl ID | What it is | Status |
 |---|---|---|---|---|

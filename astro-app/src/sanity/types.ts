@@ -1007,8 +1007,11 @@ export interface Page extends SEOFields {
   _id: string;
   title?: string;
   slug: Slug;
+  description?: string;
   headerTheme?: HeaderTheme;
-  sections?: (ColumnsBlock | Divider | Post | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | StatsRowBlock | TestimonialCarouselReference | PricingPlansBlock | BenefitListBlock | FeatureIndustrySelectorBlock | ReviewBadgesBlock | EmbedBlock)[];
+  hideHeaderMenu?: boolean;
+  announcementBar?: AnnouncementBarSettings;
+  sections?: (ColumnsBlock | Divider | Post | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | StatsRowBlock | TestimonialCarouselReference | PricingPlansBlock | BenefitListBlock | FeatureIndustrySelectorBlock | ReviewBadgesBlock | EmbedBlock | ItemListBlock | ServiceTableBlock | GuideGroupsBlock | PartnerDirectoryBlock | PhotoStripBlock | LetterBlock | ContentTabsBlock | LocationsBlock | OpenPositionsBlock | TrustedByBlock | RollupHeroBlock | MonthlyFeaturesBlock | ImageCardsBlock | StoryStatsBlock | RollupBandBlock | BookingCalendarBlock)[];
 }
 
 /** Webinar sign-up or watch page, at the root ("/party-parent-webinar"). */
@@ -1384,7 +1387,6 @@ export interface HeaderGlobal {
  * Returns the header configuration from Sanity
  */
 
-// Landing Page type for root-level landing pages
 /** Event pages only: the programme, day by day. */
 export interface EventAgendaBlock extends Omit<EventAgendaProps, 'documentId' | 'documentType'> {
   _type: 'eventAgendaBlock';
@@ -1407,17 +1409,6 @@ export interface EventPage extends SEOFields {
   description?: string;
   sections?: (EventAgendaBlock | EventPartnerCardsBlock | EventSignupBlock | PhotoStripBlock | StandaloneOneColumnBlock | StandaloneTwoColumnBlock | LogoCarouselBlock | TestimonialCarouselReference | FormSectionBlock | GlobalStatsBlock | Divider)[];
   headerTheme?: HeaderTheme;
-  announcementBar?: AnnouncementBarSettings;
-}
-
-export interface LandingPage extends SEOFields {
-  _id: string;
-  title: string;
-  slug: { current: string };
-  description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | ItemListBlock | ServiceTableBlock | GuideGroupsBlock | TestimonialCarouselReference | StatsRowBlock | BenefitListBlock | PartnerDirectoryBlock | PhotoStripBlock | LetterBlock | ContentTabsBlock | LocationsBlock | OpenPositionsBlock | TrustedByBlock | RollupHeroBlock | MonthlyFeaturesBlock | ImageCardsBlock | StoryStatsBlock | RollupBandBlock | BookingCalendarBlock)[];
-  headerTheme?: HeaderTheme;
-  hideHeaderMenu?: boolean;
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -1946,7 +1937,7 @@ export interface GlobalStatsBlock {
   backgroundImage?: StandaloneTwoColumnImage;
 }
 
-/* Blocks only landing pages can use. */
+/* Blocks only general pages can use. */
 export interface RollupHeroBlock extends Omit<RollupHeroProps, 'documentId' | 'documentType'> {
   _type: 'rollupHeroBlock';
 }

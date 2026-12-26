@@ -41,7 +41,6 @@ import partner from './documents/partner'
 import competitor from './documents/competitor'
 import solution from './documents/solution'
 import roller from './documents/roller'
-import landingPage from './documents/landingPage'
 import integrationPartner from './documents/integrationPartner'
 import customerStory from './documents/customerStory'
 import customerStoriesLandingPage from './documents/customerStoriesLandingPage'
@@ -188,7 +187,6 @@ export const schemaTypes = withCustomerCountCheck([
   competitor,
   solution,
   roller,
-  landingPage,
   integrationPartner,
   post,
   page,

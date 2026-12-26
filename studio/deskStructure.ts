@@ -18,7 +18,6 @@ import {BlockElementIcon} from '@sanity/icons/BlockElement'
 import {CloseCircleIcon} from '@sanity/icons/CloseCircle'
 import {UsersIcon} from '@sanity/icons/Users'
 import {LinkIcon} from '@sanity/icons/Link'
-import {PresentationIcon} from '@sanity/icons/Presentation'
 import {EditIcon} from '@sanity/icons/Edit'
 import {CommentIcon} from '@sanity/icons/Comment'
 import {BookIcon} from '@sanity/icons/Book'
@@ -127,17 +126,6 @@ export const deskStructure: StructureResolver = (S) =>
         ),
 
       // ==========================================
-      // LANDING PAGES - One-part (/page) or two-part (/products/page) addresses
-      // ==========================================
-      S.listItem()
-        .title('Landing Pages')
-        .icon(PresentationIcon)
-        .child(
-          S.documentTypeList('landingPage')
-            .title('Landing Pages')
-        ),
-
-      // ==========================================
       // INTEGRATION PARTNERS - The cards of /integrations (Partner Directory block)
       // ==========================================
       S.listItem()
@@ -150,7 +138,7 @@ export const deskStructure: StructureResolver = (S) =>
         ),
 
       // ==========================================
-      // GENERAL PAGES - General pages with root-level slugs
+      // GENERAL PAGES - One-part (/page) or two-part (/products/page) addresses
       // ==========================================
       S.listItem()
         .title('General Pages')

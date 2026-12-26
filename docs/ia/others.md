@@ -5,7 +5,7 @@ Live addresses that sit outside the page sections. Checked on 2026-12-25 against
 | Group | Pages | Build needed |
 |---|---|---|
 | Pages with their own place | 4 | No, all built |
-| Pages for the Landing Pages section | 4 | No, all built |
+| Pages for the General Pages section | 4 | No, all built |
 | Redirects | 37 | No, never |
 | Old blog listings and French pages | 8 | No, disregarded for now |
 
@@ -20,9 +20,9 @@ All four are published on the new blocks, with no legacy sections, no waiting dr
 | `/industries` | Built | 2026-12-24 | 7 |
 | `/features` | Built | 2026-12-17 | 8 |
 
-## Pages for the Landing Pages section (4)
+## Pages for the General Pages section (4)
 
-All four are built and published in the **Landing Pages** section in Sanity (`landingPage`), with the same text, links and search titles as live.
+All four are built and published in the **General Pages** section in Sanity (`page`), with the same text, links and search titles as live.
 
 | URL | Crawl ID | Status | Published | Sections |
 |---|---|---|---|---|

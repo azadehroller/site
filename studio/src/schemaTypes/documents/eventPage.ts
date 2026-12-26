@@ -4,7 +4,7 @@ import {headerThemeField} from '../objects/headerThemeField'
 
 /**
  * Event Page document type - For trade-show pages (listed under Resources)
- * Slugs are stored as live today, with no prefix added (e.g., /page-slug), same as landingPage.
+ * Slugs are stored as live today, with no prefix added (e.g., /page-slug), same as page.
  */
 
 export default defineType({

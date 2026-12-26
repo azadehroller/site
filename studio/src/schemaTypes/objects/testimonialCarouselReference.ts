@@ -49,8 +49,8 @@ export default defineType({
       name: 'background',
       title: 'Background',
       type: 'string',
-      description: 'Behind the moving row. Landing pages only; leave empty for the light blue gradient.',
-      hidden: ({document, parent}) => document?._type !== 'landingPage' || isStories(parent),
+      description: 'Behind the moving row. General pages only; leave empty for the light blue gradient.',
+      hidden: ({document, parent}) => document?._type !== 'page' || isStories(parent),
       options: {list: toSanityList(TESTIMONIAL_CAROUSEL_BACKGROUNDS), layout: 'dropdown'},
     }),
     defineField({

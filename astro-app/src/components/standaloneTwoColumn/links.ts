@@ -33,7 +33,6 @@ export function resolveStandaloneContentRef(ref: StandaloneTwoColumnContentRefer
     solution: '/solutions',
     partner: '/partners',
     competitor: '/competitor',
-    landingPage: '',
     eventPage: '',
     rawHtmlPage: '',
   };

@@ -1,15 +1,15 @@
 ---
 /**
- * Landing and event pages with a two-part address, e.g. /products/rfid and
- * /events/iaapaexpo2024: a `landingPage` or `eventPage` document whose slug
- * holds both parts (landing wins). Sections with their own folder
+ * General and event pages with a two-part address, e.g. /products/rfid and
+ * /events/iaapaexpo2024: a `page` or `eventPage` document whose slug holds
+ * both parts (the event page wins, as in /[slug]). Sections with their own folder
  * (/blog, /features, /partners...) win over this route.
  */
 import EventSections from "@templates/page/EventSections.astro";
-import LandingSections from "@templates/page/LandingSections.astro";
+import PageSections from "@templates/page/PageSections.astro";
 import Layout from "@layouts/Layout.astro";
 import { pageSeo } from "@utils/seo";
-import { getEventPage, getLandingPage, getLayoutData } from "@utils/sanity";
+import { getEventPage, getLayoutData, getPage } from "@utils/sanity";
 import { cleanStega } from "@utils/stega";
 import { markResponseVariesByGeo } from "@utils/geo";
 import { logoCarouselUsesVisitorRegion } from "@components/logoCarousel/options";
@@ -18,14 +18,14 @@ import { logoCarouselUsesVisitorRegion } from "@components/logoCarousel/options"
 export const prerender = false;
 
 const { section, slug } = Astro.params;
-const [{ data: landingPage }, { data: event }, layoutSanity] = await Promise.all([
-  getLandingPage(`${section}/${slug}`, Astro.request),
+const [{ data: regular }, { data: eventPage }, layoutSanity] = await Promise.all([
+  getPage(`${section}/${slug}`, Astro.request),
   getEventPage(`${section}/${slug}`, Astro.request),
   getLayoutData(Astro.request),
 ]);
 
-const eventPage = landingPage ? null : event;
-const page = landingPage || eventPage;
+const regularPage = eventPage ? null : regular;
+const page = eventPage || regularPage;
 
 if (!page) {
   return new Response(null, { status: 404, statusText: 'Not Found' });
@@ -38,7 +38,7 @@ if ((page.sections ?? []).some((item) => logoCarouselUsesVisitorRegion(item, cle
 }
 ---
 
-<Layout title={page.title || "Page"} seo={pageSeo(page)} headerTheme={page.headerTheme} hideHeaderMenu={landingPage?.hideHeaderMenu} announcementBar={page.announcementBar} layoutSanity={layoutSanity}>
-  {landingPage && <LandingSections page={landingPage} />}
+<Layout title={page.title || "Page"} seo={pageSeo(page)} headerTheme={page.headerTheme} hideHeaderMenu={regularPage?.hideHeaderMenu} announcementBar={page.announcementBar} layoutSanity={layoutSanity}>
+  {regularPage && <PageSections page={regularPage} />}
   {eventPage && <EventSections page={eventPage} />}
 </Layout>

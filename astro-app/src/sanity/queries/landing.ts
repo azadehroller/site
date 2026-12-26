@@ -1,6 +1,6 @@
 import groq from 'groq'
 
-/** Fields of the blocks only landing pages can use (components/landing). */
+/** Fields of the blocks only general pages can use (components/landing). */
 
 const image = groq`
     asset->{ _id, url, metadata { dimensions { width, height } } },
