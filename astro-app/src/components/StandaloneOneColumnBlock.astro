@@ -31,6 +31,8 @@ import type { PortableTextBlock } from '@portabletext/types';
 import { cleanStega } from '@utils/stega';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
 import WistiaTrigger from '@components/ui/WistiaTrigger.astro';
+import ConsensusTrigger from '@components/ui/ConsensusTrigger.astro';
+import { buttonConsensusDemo } from '@components/consensus/demo';
 import PortableTextLink from '@components/ui/PortableTextLink.astro';
 import Button from '@components/foundation/Button.astro';
 import HubspotForm from '@components/blocks/HubspotForm.astro';
@@ -184,6 +186,7 @@ const imageAttrs = hasImage
 const hasVideoButton = visibleButtons.some(
   (btn) => resolveStandaloneOneColumnButtonAction(cleanStega(btn.action)) === 'wistia' && cleanStega(btn.wistiaId),
 );
+const demos = visibleButtons.flatMap((btn) => buttonConsensusDemo(btn) ?? []);
 const portableTextComponents = { mark: { link: PortableTextLink } };
 
 const blockPath = documentId && documentType && blockKey ? `sections[_key=="${blockKey}"]` : null;
@@ -279,7 +282,9 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--besid
             const style = resolveStandaloneOneColumnButtonStyle(cleanStega(btn.style));
             const action = resolveStandaloneOneColumnButtonAction(cleanStega(btn.action));
             const videoId = action === 'wistia' ? cleanStega(btn.wistiaId) : '';
-            const href = videoId ? undefined : standaloneButtonHref(btn);
+            const demo = buttonConsensusDemo(btn);
+            const opensDialog = Boolean(videoId || demo);
+            const href = opensDialog ? undefined : standaloneButtonHref(btn);
             const appearance = standaloneOneColumnButtonAppearance(style, theme);
             const btnEdit = blockPath && btn._key
               ? { id: documentId!, type: documentType!, path: `${blockPath}.buttons[_key=="${btn._key}"]` }
@@ -289,11 +294,11 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--besid
               <Button
                 label={btn.label}
                 href={href}
-                openInNewTab={videoId ? false : (btn.link?.openInNewTab ?? false)}
-                noFollow={videoId ? false : (btn.link?.noFollow ?? false)}
+                openInNewTab={opensDialog ? false : (btn.link?.openInNewTab ?? false)}
+                noFollow={opensDialog ? false : (btn.link?.noFollow ?? false)}
                 editAttrs={createDataSanityAttrs(btnEdit)}
                 /* In visual editing the button stays a plain click-to-edit target (no video). */
-                extraAttrs={videoId ? { 'data-video': videoId, 'aria-haspopup': 'dialog' } : undefined}
+                extraAttrs={videoId ? { 'data-video': videoId, 'aria-haspopup': 'dialog' } : demo?.attrs}
                 {...appearance}
               />
             );
@@ -319,6 +324,7 @@ const surfaceClass = ['surface', ...(isBoxed ? ['card', isBeside && 'card--besid
 )}
 
 {hasVideoButton && <WistiaTrigger />}
+{demos.length > 0 && <ConsensusTrigger demos={demos} />}
 
 <style>
   /* ─── Section root (same padding steps as the two-column block) ───────────

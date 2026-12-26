@@ -94,6 +94,9 @@ export const standaloneTwoColumnRowFields = groq`
     style,
     action,
     wistiaId,
+    consensusId,
+    consensusTitle,
+    consensusDescription,
     link {
       urlType,
       href,

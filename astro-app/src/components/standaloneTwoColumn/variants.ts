@@ -1,6 +1,7 @@
 export * from './options';
 
 import type { PortableTextBlock } from '@portabletext/types';
+import type { ConsensusDemoFields } from '../consensus/options';
 import type {
   StandaloneTwoColumnBackground,
   StandaloneTwoColumnBackgroundPosition,
@@ -64,11 +65,11 @@ export interface StandaloneTwoColumnButtonLink {
   noFollow?: boolean;
 }
 
-export interface StandaloneTwoColumnButton {
+export interface StandaloneTwoColumnButton extends ConsensusDemoFields {
   _key?: string;
   label?: string;
   style?: StandaloneTwoColumnSectionButtonStyle;
-  /** Unset means a normal link. `wistia` opens the video in a popover. */
+  /** Unset means a normal link. `wistia` opens the video in a popover, `consensus` the demo in a dialog. */
   action?: StandaloneTwoColumnButtonAction;
   wistiaId?: string;
   link?: StandaloneTwoColumnButtonLink;

@@ -5,7 +5,7 @@
  * (or two: the second is outlined).
  * Heading and text sit on the left, the button on the right; when the row is
  * too narrow the button drops under the text (flex-wrap, no breakpoint), and
- * on phones it spans the row. No client JS.
+ * on phones it spans the row. Client JS only when a button opens a Consensus demo.
  *
  * With a picture, it fills half of the band and the buttons sit under the
  * text on the other half; below 1024px the picture is on top.
@@ -19,6 +19,8 @@ import { cleanStega } from '@utils/stega';
 import { safeHref } from '@utils/safeHref';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
 import Button from '@components/foundation/Button.astro';
+import ConsensusTrigger from '@components/ui/ConsensusTrigger.astro';
+import { buttonConsensusDemo } from '@components/consensus/demo';
 import { buildResponsiveImage, hotspotObjectPosition } from './standaloneTwoColumn/image';
 import { resolveBlockLink } from '@components/foundation/blockLink';
 import type { CtaBandProps } from './ctaBand/variants';
@@ -70,9 +72,14 @@ const buttonTone =
 const hasHeading = Boolean(cleanStega(heading));
 const hasText = Boolean(cleanStega(text));
 const buttonHref = safeHref(cleanStega(button?.href));
-const hasButton = Boolean(cleanStega(button?.label)) && Boolean(buttonHref);
+const demo = buttonConsensusDemo(button);
+const hasButton = Boolean(cleanStega(button?.label)) && Boolean(demo || buttonHref);
 
-const second = resolveBlockLink(secondButton);
+const secondDemo = cleanStega(secondButton?.label) ? buttonConsensusDemo(secondButton) : undefined;
+const second = secondDemo
+  ? { label: secondButton?.label ?? '', extraAttrs: secondDemo.attrs }
+  : resolveBlockLink(secondButton);
+const demos = [hasButton && demo, secondDemo].flatMap((item) => item || []);
 
 const image = buildResponsiveImage(rawImage ?? undefined, [480, 768, 1024, 1440, 2048]);
 const objectPosition = hotspotObjectPosition(rawImage ?? undefined);
@@ -140,11 +147,12 @@ const sectionClass = [
       {hasButton && (
         <Button
           label={button?.label}
-          href={buttonHref}
+          href={demo ? undefined : buttonHref}
+          extraAttrs={demo?.attrs}
           kind="primary"
           tone={buttonTone}
           stretch
-          openInNewTab={button?.openInNewTab === true}
+          openInNewTab={!demo && button?.openInNewTab === true}
           editAttrs={createDataSanityAttrs(fieldInfo('button'))}
         />
       )}
@@ -160,6 +168,8 @@ const sectionClass = [
     </div>
   </section>
 )}
+
+{hasHeading && demos.length > 0 && <ConsensusTrigger demos={demos} />}
 
 <style>
   /* ─── Band ────────────────────────────────────────────────────────────────

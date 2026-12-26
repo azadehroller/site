@@ -75,7 +75,7 @@ const footerProjection = groq`
   _type,
   newsletterTitle,
   newsletterDescription,
-  quickLinks[defined(label) && defined(url)]{ _key, label, url, icon, isExternal },
+  quickLinks[defined(label) && defined(url)]{ _key, label, url, icon, isExternal, consensusId, consensusTitle },
   salesContactLabel,
   salesContacts[defined(country) && defined(phoneNumber)]{ _key, country, phoneNumber },
   columns[defined(title)]{

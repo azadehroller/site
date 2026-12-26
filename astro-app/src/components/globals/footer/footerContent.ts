@@ -63,8 +63,14 @@ export const FOOTER_FALLBACK: FooterGlobal = {
   quickLinks: [
     { label: 'Pricing', url: '/pricing', icon: ICON_PRICING },
     { label: 'Get started', url: '/get-started', icon: ICON_GET_STARTED },
-    // Live opens the Consensus demo in a pop-up; /demo has the same demo on the page.
-    { label: 'See a demo', url: '/demo', icon: ICON_DEMO },
+    // Opens the Consensus demo in a dialog; /demo has the same demo on the page.
+    {
+      label: 'See a demo',
+      url: '/demo',
+      icon: ICON_DEMO,
+      consensusId: 's6aa88137',
+      consensusTitle: 'Roller’s Interactive Demo and Product Tour Walkthrough',
+    },
     {
       label: 'Contact Support',
       url: 'https://mysupport.roller.software/docs/contact-roller-support',
@@ -187,20 +193,40 @@ export function safeSocialLinks(links: readonly SocialLink[] | null | undefined)
   });
 }
 
+/** A quick link plus the attributes FooterNav puts on it. */
+export interface FooterQuickLink extends QuickLink {
+  attrs?: Record<string, string>;
+}
+
+/** Visitors from a country without its own number get this one. (Live shows them no link.) */
+const DEFAULT_SALES_COUNTRY = 'US';
+
 /**
- * The "Contact Sales" quick link for the visitor's country, or undefined.
+ * The "Contact Sales" quick link, or undefined when no number is set.
+ *
  * `countryCode` must come from getCacheSafeGeo so a cached page never carries
- * another visitor's region (it is "XX" unless the page opted in).
+ * another visitor's region. When it is "XX" (most pages) the link has the
+ * default number and `data-sales-numbers`, which FooterNav's script uses to
+ * put in the visitor's own number.
  */
 export function salesQuickLink(
   contacts: readonly FooterSalesContact[] | null | undefined,
   label: string | null | undefined,
   countryCode: string,
-): QuickLink | undefined {
-  const contact = (contacts ?? []).find((item) => cleanStega(item.country) === countryCode);
-  const digits = cleanStega(contact?.phoneNumber).replace(/[^+\d]/g, '');
-  if (!contact || !digits) return undefined;
-  return { label: label || 'Contact Sales', url: `tel:${digits}`, icon: FOOTER_PHONE_ICON };
+): FooterQuickLink | undefined {
+  const numbers: Record<string, string> = {};
+  for (const contact of contacts ?? []) {
+    const digits = cleanStega(contact.phoneNumber).replace(/[^+\d]/g, '');
+    if (digits) numbers[cleanStega(contact.country)] = `tel:${digits}`;
+  }
+  const url = numbers[countryCode] ?? numbers[DEFAULT_SALES_COUNTRY] ?? Object.values(numbers)[0];
+  if (!url) return undefined;
+  return {
+    label: label || 'Contact Sales',
+    url,
+    icon: FOOTER_PHONE_ICON,
+    attrs: countryCode === 'XX' ? { 'data-sales-numbers': JSON.stringify(numbers) } : undefined,
+  };
 }
 
 export const SOCIAL_PLATFORM_NAMES: Record<SocialPlatform, string> = {

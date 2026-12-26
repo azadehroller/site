@@ -12,6 +12,8 @@ import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing
 import FigurePair from './standaloneTwoColumn/FigurePair.astro';
 import MediaVideo from '@components/ui/MediaVideo.astro';
 import WistiaTrigger from '@components/ui/WistiaTrigger.astro';
+import ConsensusTrigger from '@components/ui/ConsensusTrigger.astro';
+import { buttonConsensusDemo } from '@components/consensus/demo';
 import Button from '@components/foundation/Button.astro';
 import StandaloneTwoColumnBlock from './StandaloneTwoColumnBlock.astro';
 import { buildResponsiveImage } from './standaloneTwoColumn/image';
@@ -241,6 +243,7 @@ const showImageButton = mediaType === 'image' && Boolean(imageSrc) && Boolean(im
 const hasVideoButton = visibleButtons.some(
   (btn) => resolveStandaloneTwoColumnButtonAction(cleanStega(btn.action)) === 'wistia' && cleanStega(btn.wistiaId),
 );
+const demos = visibleButtons.flatMap((btn) => buttonConsensusDemo(btn) ?? []);
 
 // Optional review awards under the buttons. A badge needs an image and a description.
 const badgeSet = reviewBadges?.badgeSet;
@@ -456,7 +459,9 @@ const sectionClass = [
             const style = resolveStandaloneTwoColumnSectionButtonStyle(cleanStega(btn.style));
             const action = resolveStandaloneTwoColumnButtonAction(cleanStega(btn.action));
             const videoId = action === 'wistia' ? cleanStega(btn.wistiaId) : '';
-            const href = videoId ? undefined : buttonHref(btn);
+            const demo = buttonConsensusDemo(btn);
+            const opensDialog = Boolean(videoId || demo);
+            const href = opensDialog ? undefined : buttonHref(btn);
             const appearance = standaloneTwoColumnSectionButtonAppearance(style, theme);
             const btnEdit = fieldInfo('buttons') && btn._key
               ? { id: documentId!, type: documentType!, path: `${blockPath}.buttons[_key=="${btn._key}"]` }
@@ -466,11 +471,11 @@ const sectionClass = [
               <Button
                 label={btn.label}
                 href={href}
-                openInNewTab={videoId ? false : (btn.link?.openInNewTab ?? false)}
-                noFollow={videoId ? false : (btn.link?.noFollow ?? false)}
+                openInNewTab={opensDialog ? false : (btn.link?.openInNewTab ?? false)}
+                noFollow={opensDialog ? false : (btn.link?.noFollow ?? false)}
                 editAttrs={createDataSanityAttrs(btnEdit)}
                 /* In visual editing the button stays a plain click-to-edit target (no video). */
-                extraAttrs={videoId ? { 'data-video': videoId, 'aria-haspopup': 'dialog' } : undefined}
+                extraAttrs={videoId ? { 'data-video': videoId, 'aria-haspopup': 'dialog' } : demo?.attrs}
                 {...appearance}
               />
             );
@@ -608,6 +613,7 @@ const sectionClass = [
 </section>
 
 {hasVideoButton && <WistiaTrigger />}
+{demos.length > 0 && <ConsensusTrigger demos={demos} />}
 
 <style>
   /* ─── Section root ──────────────────────────────────────────────────────────

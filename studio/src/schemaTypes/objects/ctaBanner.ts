@@ -14,6 +14,8 @@ import {
   CTA_BANNER_THEMES,
   toSanityList,
 } from '../../../../astro-app/src/components/ctaBanner/options'
+import {LINK_OR_CONSENSUS_ACTIONS} from '../../../../astro-app/src/components/consensus/options'
+import {consensusFields, opensConsensusDemo} from './consensusFields'
 import {
   ThemeAwareCtaBannerBackgroundInput,
   ThemeAwareEyebrowColorInput,
@@ -132,10 +134,23 @@ export default defineType({
               validation: (Rule) => Rule.required().max(CTA_BANNER_LIMITS.buttonLabelMax),
             }),
             defineField({
+              name: 'action',
+              title: 'Action',
+              type: 'string',
+              description: 'Leave empty for a link.',
+              options: {list: toSanityList(LINK_OR_CONSENSUS_ACTIONS), layout: 'radio'},
+            }),
+            ...consensusFields(),
+            defineField({
               name: 'link',
               title: 'Link',
               type: 'object',
               options: {collapsible: false},
+              hidden: ({parent}) => opensConsensusDemo(parent),
+              validation: (Rule) =>
+                Rule.custom((value: {href?: string} | undefined, context) =>
+                  value?.href || opensConsensusDemo(context.parent) ? true : 'Add a URL.',
+                ),
               fields: [
                 defineField({
                   name: 'href',
@@ -144,7 +159,7 @@ export default defineType({
                   description:
                     'Full URL (https://www.roller.software/pricing) or a path (/pricing). No trailing slash on our own pages.',
                   validation: (Rule) =>
-                    Rule.required().uri({allowRelative: true, scheme: ['http', 'https', 'mailto', 'tel']}),
+                    Rule.uri({allowRelative: true, scheme: ['http', 'https', 'mailto', 'tel']}),
                 }),
                 defineField({
                   name: 'openInNewTab',

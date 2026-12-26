@@ -1,0 +1,155 @@
+---
+/**
+ * Opens a Consensus demo in a dialog for every `[data-consensus="<id>"]`
+ * element on the page (attributes from consensus/demo.ts). The iframe loads on
+ * open and is removed on close, so a page that nobody clicks loads nothing.
+ * Safe to render more than once per page: Astro outputs the script and the
+ * styles once.
+ *
+ * Native <dialog>: Escape, focus containment and focus return come with it.
+ * A link keeps working without JavaScript and in a new tab. A URL ending in
+ * `#consensus-<id>` opens the demo on load, as on live.
+ *
+ * `demos` outputs VideoObject structured data for the page's own buttons.
+ */
+import { jsonLd } from '@utils/structuredData';
+import type { ConsensusDemo } from '@components/consensus/demo';
+
+interface Props {
+  demos?: ConsensusDemo[];
+}
+
+const { demos = [] } = Astro.props;
+const uniqueDemos = [...new Map(demos.map((demo) => [demo.id, demo])).values()];
+---
+
+{uniqueDemos.map((demo) => (
+  <script is:inline type="application/ld+json" set:html={jsonLd({
+    '@context': 'https://schema.org',
+    '@type': 'VideoObject',
+    name: demo.title,
+    description: demo.description,
+    isPartOf: { '@type': 'WebSite', name: 'Consensus' },
+    publisher: { '@type': 'Organization', name: 'ROLLER' },
+    url: demo.url,
+  })} />
+))}
+
+<script>
+  import { consensusDemoUrl, parseConsensusId } from '@components/consensus/options';
+
+  let dialog: HTMLDialogElement | undefined;
+
+  function createDialog(): HTMLDialogElement {
+    const element = document.createElement('dialog');
+    element.className = 'consensus-dialog';
+    element.innerHTML = `
+      <button type="button" class="consensus-dialog__close" aria-label="Close demo">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2"></path>
+        </svg>
+      </button>
+      <div class="consensus-dialog__frame"></div>`;
+    element.addEventListener('click', (event) => {
+      const target = event.target as Element;
+      // The dialog has no padding, so a click on the element itself is its backdrop.
+      if (target === element || target.closest('.consensus-dialog__close')) element.close();
+    });
+    // Runs for every way of closing: stops the video.
+    element.addEventListener('close', () => {
+      element.querySelector('.consensus-dialog__frame')?.replaceChildren();
+    });
+    document.body.append(element);
+    return element;
+  }
+
+  function open(trigger: HTMLElement): boolean {
+    const id = parseConsensusId(trigger.dataset.consensus);
+    if (!id) return false;
+    // A page change removes the dialog with the rest of the body.
+    if (!dialog?.isConnected) dialog = createDialog();
+    if (dialog.open) return true;
+
+    const title = trigger.dataset.consensusTitle || 'Product demo';
+    const iframe = document.createElement('iframe');
+    iframe.title = title;
+    iframe.allow = 'autoplay; fullscreen';
+    iframe.allowFullscreen = true;
+    iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-popups allow-forms allow-downloads');
+    iframe.src = consensusDemoUrl(id);
+    dialog.setAttribute('aria-label', title);
+    dialog.querySelector('.consensus-dialog__frame')?.replaceChildren(iframe);
+    dialog.showModal();
+    return true;
+  }
+
+  // Delegated once per full page load, so it survives view transitions. In the
+  // capture phase: Astro's router also listens for link clicks on the document,
+  // and must see this one as handled.
+  document.addEventListener(
+    'click',
+    (event) => {
+      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      const trigger =
+        event.target instanceof Element ? event.target.closest<HTMLElement>('[data-consensus]') : null;
+      if (trigger && open(trigger)) event.preventDefault();
+    },
+    { capture: true },
+  );
+
+  const hashId = /^#consensus-([a-z0-9]+)$/i.exec(window.location.hash)?.[1];
+  if (hashId) {
+    const trigger = document.querySelector<HTMLElement>(`[data-consensus="${hashId}"]`);
+    if (trigger) open(trigger);
+  }
+</script>
+
+<style is:global>
+  /* Built in the browser, so global. Live: a 1440 × 900 frame on black. */
+  .consensus-dialog {
+    /* 64px: the close button above the frame, and the space around both. */
+    width: min(1440px, 100vw - 32px, (100dvh - 64px) * 1440 / 900);
+    max-width: none;
+    max-height: none;
+    margin: auto;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background-color: #000;
+    color: var(--neutral-white);
+  }
+
+  .consensus-dialog[open] { inset-block-start: 32px; }
+
+  .consensus-dialog::backdrop { background-color: rgb(0 0 0 / 0.85); }
+
+  .consensus-dialog__close {
+    position: absolute;
+    inset-block-end: 100%;
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    padding: var(--spacing-2);
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  /* `:focus`: reset.css draws a navy ring on every focused button. */
+  .consensus-dialog__close:focus {
+    outline: 2px solid var(--neutral-white);
+    outline-offset: -2px;
+  }
+
+  .consensus-dialog__frame { aspect-ratio: 1440 / 900; }
+
+  .consensus-dialog__frame iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  html:has(.consensus-dialog[open]) { overflow: hidden; }
+</style>

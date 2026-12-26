@@ -1,11 +1,14 @@
 export * from './options';
 
+import type { ConsensusDemoFields, LinkOrConsensusAction } from '../consensus/options';
 import type { BlockLink } from '../foundation/blockLink';
 import type { StandaloneTwoColumnImage } from '../standaloneTwoColumn/variants';
 import type { CtaBandButtonColour, CtaBandCopyWidth, CtaBandHeadingSize, CtaBandHeadingWrap, CtaBandImageSide, CtaBandTheme } from './options';
 
-export interface CtaBandButton {
+export interface CtaBandButton extends ConsensusDemoFields {
   label?: string;
+  /** Unset means a link. `consensus` opens the demo in a dialog. */
+  action?: LinkOrConsensusAction;
   /** Full URL, site path (/pricing) or in-page anchor (#book-a-demo). */
   href?: string;
   openInNewTab?: boolean;
@@ -24,7 +27,7 @@ export interface CtaBandProps {
   text?: string;
   button?: CtaBandButton;
   /** Optional outlined button beside the first (live /partners/qubicaamf). */
-  secondButton?: BlockLink | null;
+  secondButton?: (BlockLink & CtaBandButton) | null;
   /** Navy by default (white on the dark themes), or red. */
   buttonColour?: CtaBandButtonColour;
   /** 48px (default) or 40px heading. */

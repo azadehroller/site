@@ -15,6 +15,8 @@
  * share one text colour — they are not picked separately.
  */
 
+import { CONSENSUS_ACTION } from '../consensus/options';
+
 export const STANDALONE_TWO_COLUMN_THEMES = [
   { title: 'Light', value: 'light' },
   { title: 'Dark', value: 'dark' },
@@ -61,10 +63,11 @@ export const STANDALONE_TWO_COLUMN_BACKGROUND_SIZES = [
   { title: 'Contain', value: 'contain' },
 ] as const;
 
-/** What a button does: open a link, or open a Wistia video in a popover. */
+/** What a button does: open a link, a Wistia video in a popover, or a Consensus demo in a dialog. */
 export const STANDALONE_TWO_COLUMN_BUTTON_ACTIONS = [
   { title: 'Open a link', value: 'link' },
   { title: 'Play a Wistia video', value: 'wistia' },
+  CONSENSUS_ACTION,
 ] as const;
 
 export const STANDALONE_TWO_COLUMN_TEXT_COLORS = [

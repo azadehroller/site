@@ -86,3 +86,12 @@ export const Picture: Story = { args: guideCtaBandProps };
 
 /** Picture on the left, with an eyebrow and a separate phone picture. */
 export const PictureLeft: Story = { args: reportCtaBandProps };
+
+/** The second button opens a Consensus demo in a dialog. */
+export const ConsensusButton: Story = {
+  args: {
+    ...getStartedCtaBandProps,
+    _key: 'consensusButton',
+    secondButton: { label: 'See a demo', action: 'consensus', consensusId: 's6aa88137' },
+  },
+};

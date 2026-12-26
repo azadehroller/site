@@ -208,7 +208,7 @@ export default defineType({
       type: 'array',
       group: 'content',
       description:
-        'Optional. Up to two buttons. Each opens a link or plays a Wistia video in a popover. Centred alignment centres them too.',
+        'Optional. Up to two buttons. Each opens a link, plays a Wistia video or opens a Consensus demo. Centred alignment centres them too.',
       validation: (Rule) => Rule.max(STANDALONE_ONE_COLUMN_LIMITS.buttonsMax),
       of: [standaloneTwoColumnButtonMember()],
     }),

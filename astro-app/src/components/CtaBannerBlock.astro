@@ -6,11 +6,13 @@
  * platform": copy above, product dashboard below, on a white-to-light-blue fade).
  *
  * Buttons use the same editor styles as the Standalone Two Column hero, mapped
- * onto the foundation Button. No client JS.
+ * onto the foundation Button. Client JS only when a button opens a Consensus demo.
  */
 import { cleanStega } from '@utils/stega';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
 import Button from '@components/foundation/Button.astro';
+import ConsensusTrigger from '@components/ui/ConsensusTrigger.astro';
+import { buttonConsensusDemo } from '@components/consensus/demo';
 import { buildResponsiveImage } from './standaloneTwoColumn/image';
 import type { CtaBannerButton, CtaBannerProps } from './ctaBanner/variants';
 import {
@@ -65,6 +67,7 @@ const hasText = Boolean(cleanStega(text));
 const visibleButtons = (buttons || [])
   .filter((btn): btn is CtaBannerButton => Boolean(cleanStega(btn?.label)))
   .slice(0, CTA_BANNER_LIMITS.maxButtons);
+const demos = visibleButtons.flatMap((btn) => buttonConsensusDemo(btn) ?? []);
 
 /** Full content width (1312px) at 1x and 2x; never upscaled past the original. */
 const IMAGE_WIDTHS = [640, 960, 1312, 1920, 2624] as const;
@@ -121,12 +124,14 @@ const sectionClass = [
         <div class="actions">
           {visibleButtons.map((btn) => {
             const style = resolveCtaBannerButtonStyle(cleanStega(btn.style));
+            const demo = buttonConsensusDemo(btn);
             return (
               <Button
                 label={btn.label}
-                href={cleanStega(btn.link?.href) || undefined}
-                openInNewTab={btn.link?.openInNewTab ?? false}
-                noFollow={btn.link?.noFollow ?? false}
+                href={demo ? undefined : cleanStega(btn.link?.href) || undefined}
+                openInNewTab={!demo && (btn.link?.openInNewTab ?? false)}
+                noFollow={!demo && (btn.link?.noFollow ?? false)}
+                extraAttrs={demo?.attrs}
                 editAttrs={btn._key ? editAttrs(`buttons[_key=="${btn._key}"]`) : {}}
                 {...ctaBannerButtonAppearance(style, theme)}
               />
@@ -154,6 +159,8 @@ const sectionClass = [
     </div>
   </section>
 )}
+
+{demos.length > 0 && <ConsensusTrigger demos={demos} />}
 
 <style>
   /* ─── Section root ──────────────────────────────────────────────────────── */

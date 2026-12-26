@@ -11,7 +11,9 @@ import {
   CTA_BAND_THEMES,
   toSanityList,
 } from '../../../../astro-app/src/components/ctaBand/options'
+import {LINK_OR_CONSENSUS_ACTIONS} from '../../../../astro-app/src/components/consensus/options'
 import {blockImageField, blockLinkField} from './blockFields'
+import {consensusFields, opensConsensusDemo} from './consensusFields'
 
 const THEME_LABELS: Record<string, string> = Object.fromEntries(
   CTA_BAND_THEMES.map(({title, value}) => [value, title]),
@@ -77,17 +79,28 @@ export default defineType({
           validation: (Rule) => Rule.required().max(CTA_BAND_LIMITS.buttonLabelMax),
         }),
         defineField({
+          name: 'action',
+          title: 'Action',
+          type: 'string',
+          description: 'Leave empty for a link.',
+          options: {list: toSanityList(LINK_OR_CONSENSUS_ACTIONS), layout: 'radio'},
+        }),
+        ...consensusFields(),
+        defineField({
           name: 'href',
           title: 'Link',
           type: 'string',
           description:
             'A section on this page (#book-a-demo), a path (/pricing, no trailing slash) or a full URL.',
+          hidden: ({parent}) => opensConsensusDemo(parent),
           validation: (Rule) => [
-            Rule.required().custom((value: string | undefined) =>
-              !value || LINK_PATTERN.test(value)
+            Rule.custom((value: string | undefined, context) => {
+              if (opensConsensusDemo(context.parent)) return true
+              if (!value) return 'Add a link.'
+              return LINK_PATTERN.test(value)
                 ? true
-                : 'Use #section-id, a path starting with /, https://…, mailto: or tel:.',
-            ),
+                : 'Use #section-id, a path starting with /, https://…, mailto: or tel:.'
+            }),
             Rule.custom((value: string | undefined) =>
               value && value.length > 1 && /^\/[^?#]*\/([?#]|$)/.test(value)
                 ? 'Our pages have no trailing slash: remove the last /.'
@@ -99,6 +112,7 @@ export default defineType({
           name: 'openInNewTab',
           title: 'Open in new tab',
           type: 'boolean',
+          hidden: ({parent}) => opensConsensusDemo(parent),
           initialValue: false,
           validation: (Rule) =>
             Rule.custom((value, context) => {
@@ -114,6 +128,7 @@ export default defineType({
       name: 'secondButton',
       title: 'Second button',
       description: 'Optional. Outlined, beside the first button.',
+      consensus: true,
     }),
     defineField({
       name: 'buttonColour',

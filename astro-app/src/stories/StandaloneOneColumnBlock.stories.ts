@@ -59,6 +59,19 @@ export const WithVideoButton: Story = {
   args: videoButtonProps,
 };
 
+/** Second button opens a Consensus demo in a dialog. */
+export const WithConsensusButton: Story = {
+  args: {
+    ...videoButtonProps,
+    _key: 'consensusButton',
+    heading: { text: 'See ROLLER in action', level: 'h2' },
+    buttons: [
+      ...(videoButtonProps.buttons?.slice(0, 1) ?? []),
+      { _key: 'demo', label: 'See a demo', style: 'outlined', action: 'consensus', consensusId: 's6aa88137' },
+    ],
+  },
+};
+
 /**
  * Live /features hero: centred, navy gradient (`--gradient-hero-navy`), H1 (40px, 48px
  * from 768px), extra large intro (24px), red "Get started" and white

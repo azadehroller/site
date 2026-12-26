@@ -1,5 +1,6 @@
 import {defineType, defineField, defineArrayMember} from 'sanity'
 import {LINK_PATTERN} from './blockFields'
+import {consensusFields, opensConsensusDemo} from './consensusFields'
 import {ImageIcon} from '@sanity/icons/Image'
 import {
   STANDALONE_TWO_COLUMN_BACKGROUND_POSITIONS,
@@ -211,7 +212,7 @@ export function standaloneTwoColumnBodyMember({headings = true}: {headings?: boo
 }
 
 /**
- * One button (label, action: link or Wistia popover, link, style). Shared with
+ * One button (label, action: link, Wistia popover or Consensus demo, link, style). Shared with
  * the Standalone One Column block, so both store the same `standaloneTwoColumnButton`
  * objects. Fresh object per call.
  */
@@ -236,11 +237,10 @@ export function standaloneTwoColumnButtonMember({
         name: 'action',
         title: 'Action',
         type: 'string',
-        description: 'Open a link, or play a Wistia video in a popover (for example "Watch a demo").',
+        description: 'Open a link, play a Wistia video in a popover, or open an interactive Consensus demo in a pop-up (for example "See a demo").',
         options: {
           list: toSanityList(STANDALONE_TWO_COLUMN_BUTTON_ACTIONS),
           layout: 'radio',
-          direction: 'horizontal',
         },
         initialValue: STANDALONE_TWO_COLUMN_DEFAULTS.buttonAction,
       }),
@@ -257,12 +257,13 @@ export function standaloneTwoColumnButtonMember({
               : true,
           ),
       }),
+      ...consensusFields(),
       defineField({
         name: 'link',
         title: 'Link',
         type: 'object',
         fields: linkFields,
-        hidden: ({parent}) => parent?.action === 'wistia',
+        hidden: ({parent}) => parent?.action === 'wistia' || opensConsensusDemo(parent),
       }),
       defineField({
         name: 'style',

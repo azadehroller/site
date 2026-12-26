@@ -23,6 +23,10 @@ export const ctaBannerFields = groq`
     _key,
     label,
     style,
+    action,
+    consensusId,
+    consensusTitle,
+    consensusDescription,
     link {
       href,
       openInNewTab,

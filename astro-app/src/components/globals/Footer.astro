@@ -12,10 +12,12 @@
  *
  * French pages (/fr/) get the French footer kept in footer/footerFrench.ts.
  *
- * Region: a "Contact Sales" phone link is added for US, GB and AU visitors,
- * as on live, but only on pages that call markResponseVariesByGeo (others
- * get the cache-safe "unknown" region and no link, like live's default).
+ * Region: the "Contact Sales" phone number follows the visitor's country (US,
+ * GB, AU; US for everyone else). Pages that call markResponseVariesByGeo render
+ * it; on the others FooterNav swaps it in the browser, so they stay cacheable.
  */
+import ConsensusTrigger from '@components/ui/ConsensusTrigger.astro';
+import { consensusDemo } from '@components/consensus/demo';
 import FooterNav from '@components/globals/FooterNav.astro';
 import FooterBottom from '@components/globals/FooterBottom.astro';
 import FooterFloatingButton from '@components/globals/FooterFloatingButton.astro';
@@ -26,6 +28,7 @@ import {
   safeLinks,
   safeSocialLinks,
   salesQuickLink,
+  type FooterQuickLink,
 } from '@components/globals/footer/footerContent';
 import { FOOTER_FRENCH, FOOTER_LABELS_FRENCH } from '@components/globals/footer/footerFrench';
 import type { FooterGlobal } from '../../sanity/types';
@@ -48,9 +51,13 @@ const salesLink = salesQuickLink(
   footer.salesContactLabel,
   getCacheSafeGeo(Astro.locals).countryCode,
 );
-// When a regional sales link applies, drop any static tel: quick link so Contact Sales never shows twice.
+// When the Contact Sales link applies, drop any static tel: quick link so Contact Sales never shows twice.
 const staticQuickLinks = (footer.quickLinks ?? []).filter((l) => !(salesLink && /^\s*tel:/i.test(String(l?.href ?? l?.url ?? ''))));
-const quickLinks = safeLinks([...staticQuickLinks, ...(salesLink ? [salesLink] : [])]);
+const quickLinks = safeLinks<FooterQuickLink>([
+  ...staticQuickLinks.map((item) => ({ ...item, attrs: consensusDemo(item, item.label)?.attrs })),
+  ...(salesLink ? [salesLink] : []),
+]);
+const hasDemoLink = quickLinks.some((item) => item.attrs?.['data-consensus']);
 const columns = safeColumns(footer.columns);
 const legalLinks = safeLinks(footer.legalLinks);
 const socialLinks = safeSocialLinks(footer.socialLinks);
@@ -96,6 +103,8 @@ const showNewsletterForm = showsHubSpotForms(Astro.url.hostname);
     />
   </div>
 </footer>
+
+{hasDemoLink && <ConsensusTrigger />}
 
 {showFloatingButton && footer.floatingButtonUrl && (
   <FooterFloatingButton

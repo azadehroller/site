@@ -1241,6 +1241,9 @@ export interface FooterLink {
 export interface QuickLink extends FooterLink {
   /** Raw SVG markup, decorative. */
   icon?: string;
+  /** Opens this Consensus demo in a dialog; `url` stays the link without JavaScript. */
+  consensusId?: string;
+  consensusTitle?: string;
 }
 
 export interface FooterColumn {

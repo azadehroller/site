@@ -1,4 +1,5 @@
 import {defineType, defineField, type StringRule} from 'sanity'
+import {consensusFields} from './consensusFields'
 
 /**
  * Footer Global Document
@@ -78,6 +79,7 @@ export const quickLink = defineType({
       description: URL_DESCRIPTION,
       validation: (Rule) => [validateFooterUrl(Rule), warnTrailingSlash(Rule)],
     }),
+    ...consensusFields({optional: true}),
     defineField({
       name: 'icon',
       title: 'Icon (SVG)',
@@ -208,7 +210,7 @@ export const footerSalesContact = defineType({
       name: 'country',
       title: 'Visitor Country',
       type: 'string',
-      description: 'Visitors from this country see the Contact Sales link with this number.',
+      description: 'Visitors from this country get this number.',
       options: {
         list: Object.entries(salesCountryNames).map(([value, title]) => ({title, value})),
         layout: 'radio',
@@ -293,7 +295,7 @@ export const footerGlobal = defineType({
     defineField({
       name: 'salesContactLabel',
       title: 'Contact Sales Label',
-      description: 'Text of the extra quick link shown to visitors from the countries below.',
+      description: 'Text of the phone link after the quick links.',
       type: 'string',
       group: 'quickLinks',
       initialValue: 'Contact Sales',
@@ -302,7 +304,7 @@ export const footerGlobal = defineType({
       name: 'salesContacts',
       title: 'Contact Sales Phone Numbers',
       description:
-        'Adds a Contact Sales phone link after the quick links for visitors from these countries. Only shown on pages that vary by country (others show no link).',
+        'Adds a Contact Sales phone link after the quick links. Visitors from these countries get their own number; everyone else gets the United States number.',
       type: 'array',
       of: [{type: 'footerSalesContact'}],
       group: 'quickLinks',

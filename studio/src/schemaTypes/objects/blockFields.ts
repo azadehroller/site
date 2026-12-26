@@ -1,8 +1,10 @@
 import {defineField, type ConditionalProperty} from 'sanity'
+import {LINK_OR_CONSENSUS_ACTIONS} from '../../../../astro-app/src/components/consensus/options'
 import {
   STANDALONE_TWO_COLUMN_PADDINGS,
   toSanityList,
 } from '../../../../astro-app/src/components/standaloneTwoColumn/options'
+import {consensusFields, opensConsensusDemo} from './consensusFields'
 
 /**
  * Fields shared by the partner page blocks (Picture Cards, Metric Cards,
@@ -28,12 +30,15 @@ export const blockLinkField = ({
   description,
   group,
   hidden,
+  consensus = false,
 }: {
   name: string
   title: string
   description?: string
   group?: string
   hidden?: ConditionalProperty
+  /** Also offer a Consensus demo. Only for a block that renders it. */
+  consensus?: boolean
 }) =>
   defineField({
     name,
@@ -51,16 +56,32 @@ export const blockLinkField = ({
         validation: (Rule) =>
           Rule.max(40).custom((value, context) => {
             const parent = context.parent as {href?: string} | undefined
-            return parent?.href && !value ? 'Add a label, or remove the link.' : true
+            if (value) return true
+            if (opensConsensusDemo(parent)) return 'Add a label.'
+            return parent?.href ? 'Add a label, or remove the link.' : true
           }),
       }),
+      ...(consensus
+        ? [
+            defineField({
+              name: 'action',
+              title: 'Action',
+              type: 'string',
+              description: 'Leave empty for a link.',
+              options: {list: LINK_OR_CONSENSUS_ACTIONS.map((option) => ({...option})), layout: 'radio'},
+            }),
+            ...consensusFields(),
+          ]
+        : []),
       defineField({
         name: 'href',
         title: 'Link',
         type: 'string',
         description: 'A section on this page (#events), a path (/get-started, no trailing slash) or a full URL.',
+        hidden: ({parent}) => opensConsensusDemo(parent),
         validation: (Rule) => [
           Rule.custom((value: string | undefined, context) => {
+            if (opensConsensusDemo(context.parent)) return true
             const parent = context.parent as {label?: string} | undefined
             if (!value) return parent?.label ? 'Add a link, or remove the label.' : true
             return LINK_PATTERN.test(value)
@@ -79,6 +100,7 @@ export const blockLinkField = ({
         title: 'Open in new tab',
         type: 'boolean',
         initialValue: false,
+        hidden: ({parent}) => opensConsensusDemo(parent),
       }),
     ],
   })

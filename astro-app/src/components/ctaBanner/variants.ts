@@ -1,5 +1,6 @@
 export * from './options';
 
+import type { ConsensusDemoFields, LinkOrConsensusAction } from '../consensus/options';
 import type { StandaloneTwoColumnImage } from '../standaloneTwoColumn/variants';
 import type {
   CtaBannerAlignment,
@@ -13,9 +14,11 @@ import type {
   CtaBannerTheme,
 } from './options';
 
-export interface CtaBannerButton {
+export interface CtaBannerButton extends ConsensusDemoFields {
   _key?: string;
   label?: string;
+  /** Unset means a link. `consensus` opens the demo in a dialog. */
+  action?: LinkOrConsensusAction;
   style?: CtaBannerButtonStyle;
   link?: {
     href?: string;

@@ -8,12 +8,12 @@
  * and desktops (1024px+) live's 5 columns. Below 1024px every link is at
  * least 44px tall for touch.
  */
-import type { FooterColumn, QuickLink } from '../../sanity/types';
-import type { FooterLabels } from '@components/globals/footer/footerContent';
+import type { FooterColumn } from '../../sanity/types';
+import type { FooterLabels, FooterQuickLink } from '@components/globals/footer/footerContent';
 
 interface Props {
   /** Already filtered to safe hrefs (see footer/footerContent.ts). */
-  quickLinks?: QuickLink[];
+  quickLinks?: FooterQuickLink[];
   columns?: FooterColumn[];
   labels: FooterLabels;
 }
@@ -30,7 +30,7 @@ const newTabProps = (isExternal?: boolean) =>
       <ul class="footer-quick">
         {quickLinks.map((link) => (
           <li>
-            <a href={link.url} class="footer-quick__link" {...newTabProps(link.isExternal)}>
+            <a href={link.url} class="footer-quick__link" {...newTabProps(link.isExternal)} {...link.attrs}>
               {link.icon && <span class="footer-quick__icon" aria-hidden="true" set:html={link.icon} />}
               <span>{link.label}</span>
               {link.isExternal && <span class="sr-only"> {labels.newTab}</span>}
@@ -116,6 +116,52 @@ const newTabProps = (isExternal?: boolean) =>
   syncFooterColumns();
   // View transitions swap the footer without re-running this module.
   document.addEventListener('astro:after-swap', syncFooterColumns);
+
+  /*
+   * Contact Sales: the page is cached without a region, so the link starts with
+   * the default number. The visitor's country is looked up once per tab, when
+   * the footer comes near the screen.
+   */
+  const COUNTRY_KEY = 'visitor-country';
+
+  async function visitorCountry(): Promise<string> {
+    // `?geo=GB` is for testing under `astro dev`.
+    const override = import.meta.env.DEV ? new URLSearchParams(location.search).get('geo') : null;
+    if (override) return override.toUpperCase();
+    try {
+      const stored = sessionStorage.getItem(COUNTRY_KEY);
+      if (stored !== null) return stored;
+    } catch { /* storage is blocked: ask the server */ }
+    const response = await fetch('/api/geo');
+    if (!response.ok) return '';
+    const country = String((await response.json()).country ?? '');
+    try {
+      sessionStorage.setItem(COUNTRY_KEY, country);
+    } catch { /* storage is blocked: ask again on the next page */ }
+    return country;
+  }
+
+  function watchSalesLink(): void {
+    const link = document.querySelector<HTMLAnchorElement>('a[data-sales-numbers]');
+    if (!link) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        visitorCountry()
+          .then((country) => {
+            const numbers = JSON.parse(link.dataset.salesNumbers ?? '{}') as Record<string, string>;
+            if (numbers[country]) link.href = numbers[country];
+          })
+          .catch(() => { /* the default number stays */ });
+      },
+      { rootMargin: '600px' },
+    );
+    observer.observe(link);
+  }
+
+  watchSalesLink();
+  document.addEventListener('astro:after-swap', watchSalesLink);
 </script>
 
 <style>
@@ -137,7 +183,7 @@ const newTabProps = (isExternal?: boolean) =>
     text-decoration: underline;
   }
 
-  /* ─── Quick links (Pricing, Get started, Contact Support) ────────── */
+  /* ─── Quick links (Pricing to Contact Sales) ────────── */
   .footer-quick {
     border-block-start: 1px solid var(--neutral-white);
     display: grid;

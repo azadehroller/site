@@ -52,3 +52,12 @@ export const LongCopy: Story = {
     text: 'ROLLER wurde speziell für wachsende Freizeitunternehmen entwickelt: eine cloudbasierte Lösung, die zahlreiche Einzeltools ersetzt, die Sie für einen effizienten Betrieb benötigen, und bessere Gästeerlebnisse ermöglicht.',
   },
 };
+
+/** The button opens a Consensus demo in a dialog. */
+export const ConsensusButton: Story = {
+  args: {
+    ...homepageCtaBannerProps,
+    _key: 'consensusButton',
+    buttons: [{ _key: 'demo', label: 'See a demo', action: 'consensus', consensusId: 's6aa88137' }],
+  },
+};
