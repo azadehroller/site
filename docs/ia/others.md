@@ -8,7 +8,7 @@ Live addresses that sit outside the page sections. Checked on 2026-12-25 against
 | Pages for the General Pages section | 4 | No, all built |
 | Redirects | 37 | No, never |
 | Old blog listings | 4 | No, disregarded for now |
-| Built from the set-aside list | 6 | Built; code not deployed |
+| Built from the set-aside list | 6 | No, all built |
 
 ## Pages with their own place (4)
 
@@ -98,7 +98,7 @@ To check after the deploy:
 | `/blog/industries/roller-skating-rinks` | Resources, Guide Pages |
 | `/blog/industries/trampoline-parks` | Resources, Guide Pages |
 
-The content is published; the code is on `feat/french-guides-stories` and not deployed. The other listings below stay disregarded, `/circustrix/blog` included. Localisation is still undecided.
+The content is published and the code is deployed. The other listings below stay disregarded, `/circustrix/blog` included. Localisation is still undecided.
 
 ## Old blog listings, disregarded for now (4)
 
