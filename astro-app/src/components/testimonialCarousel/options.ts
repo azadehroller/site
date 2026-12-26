@@ -10,6 +10,18 @@ export const TESTIMONIAL_CAROUSEL_DESIGNS = [
   { title: 'Customer stories (heading, blue cards, arrows)', value: 'stories' },
 ] as const;
 
+/** Look of the customer story cards. Unset is blue. */
+export const TESTIMONIAL_STORIES_CARD_STYLES = [
+  { title: 'Blue cards', value: 'blue' },
+  { title: 'White cards with a blue outline', value: 'outlined' },
+] as const;
+
+/** Background of the moving row. Unset runs light to darker, top to bottom. */
+export const TESTIMONIAL_LOOP_BACKGROUNDS = [
+  { title: 'Top to bottom', value: 'down' },
+  { title: 'Left to right', value: 'across' },
+] as const;
+
 /** Space above the customer stories. Unset is none, as on live after a white section. */
 export const TESTIMONIAL_STORIES_PADDING_TOPS = [
   { title: 'None', value: 'none' },

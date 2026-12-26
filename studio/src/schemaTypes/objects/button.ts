@@ -88,6 +88,7 @@ export default defineType({
                 {type: 'partner'},
                 {type: 'competitor'},
                 {type: 'landingPage'},
+                {type: 'eventPage'},
                 {type: 'rawHtmlPage'},
                 // Singleton pages (no slugs, accessed via fixed routes)
                 {type: 'homepage'},

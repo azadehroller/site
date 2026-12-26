@@ -3,7 +3,7 @@ import {seoFields, seoGroup} from '../objects/seoFields'
 import {headerThemeField} from '../objects/headerThemeField'
 
 /**
- * Event Page document type - For trade-show and webinar pages (listed under Resources)
+ * Event Page document type - For trade-show pages (listed under Resources)
  * Slugs are stored as live today, with no prefix added (e.g., /page-slug), same as landingPage.
  */
 
@@ -38,7 +38,7 @@ export default defineType({
           }
           return true
         }),
-      description: 'The URL path for this page (e.g., "my-page" will be accessible at /my-page)',
+      description: 'The URL path for this page (e.g., "my-page" will be accessible at /my-page). It may have two parts: "events/iaapaexpo2024".',
       options: {
         source: 'title',
         maxLength: 96,
@@ -59,7 +59,31 @@ export default defineType({
       description: 'Add and arrange sections for this event page',
       of: [
         {
+          type: 'eventAgendaBlock',
+        },
+        {
+          type: 'eventPartnerCardsBlock',
+        },
+        {
+          type: 'eventSignupBlock',
+        },
+        {
+          type: 'photoStripBlock',
+        },
+        {
+          type: 'standaloneOneColumnBlock',
+        },
+        {
           type: 'standaloneTwoColumnBlock',
+        },
+        {
+          type: 'logoCarousel',
+        },
+        {
+          type: 'testimonialCarouselReference',
+        },
+        {
+          type: 'formSectionBlock',
         },
         {
           type: 'globalStatsBlock',

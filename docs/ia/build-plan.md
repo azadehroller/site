@@ -6,7 +6,7 @@
 - **Status:** Planned. The Legals section (`legalPage`) is built in the Studio code since 2026-12-25; no pages built.
 - **Rules applied:** like-for-like (same sections, order, copy, visuals and behaviour as live). Nothing is retired. No trailing slash. All live slugs kept. /fr and /de not worked on. Partner directory (/partners, /integrations) was out of scope; since 2026-12-25 it is confirmed that both stay on PartnerPage (`partner-pages.md`). Blog ignored for now. Old legacy blocks are not used. Numbers are text fields. Drafts only when building; nothing published or committed without your go-ahead. Header theme comes from the per-page Header Theme field, never hard-coded.
 
-**Summary.** 85 single-segment URLs: 21 to build, 43 done, 18 redirects, 2 out of scope, 1 blog. They need 9 new blocks (plus 1 optional), 17 extensions, and route support for `page`, `reportPage`, `eventPage` and `landingPage`. Build the solutions batches S0 to S2 first: several extensions sit on the same blocks.
+**Summary.** 85 single-segment URLs: 17 to build, 47 done, 18 redirects, 2 out of scope, 1 blog. They need 9 new blocks (plus 1 optional), 17 extensions, and route support for `page`, `reportPage`, `eventPage` and `landingPage`. Build the solutions batches S0 to S2 first: several extensions sit on the same blocks.
 
 Section documents: [company](company-pages.md), [reports](report-pages.md), [legals](legal-pages.md), [general](general-pages.md), [product](product-pages.md), [partners](partner-pages.md), [webinars](webinar-pages.md), [events](event-pages.md), [landing](landing-pages.md), [competitors](competitor.md), [system](system-pages.md), [others](others.md).
 
@@ -20,7 +20,8 @@ The groups used in the tables and batches: A company, service, conversion and to
 | Done | 12 | Legal pages built 2026-12-25 |
 | Done | 20 | Report pages built 2026-12-25 |
 | Done | 7 | 5 webinar pages, `/partner-program`, `/product-launch` |
-| To build | 21 | 11 general, 4 landing, 4 event pages, `/about-us`, `/security` |
+| Done | 4 | Event pages built 2026-12-26 |
+| To build | 17 | 11 general, 4 landing, `/about-us`, `/security` |
 | Redirect | 18 | Not built; listed in `others.md` |
 | Out of scope | 2 | `/partners`, `/integrations` |
 | Blog | 1 | `/blog`, see [blog-pages.md](blog-pages.md) |
@@ -28,7 +29,7 @@ The groups used in the tables and batches: A company, service, conversion and to
 
 | Work | Count |
 |---|---|
-| To build, by group | A company, service, conversion, topic: 14; B legal: 13; C loyalty-matters: 1 (the 20 reports are built); D year in review: 3; E events: 4 (the 5 webinars are built) |
+| To build, by group | A company, service, conversion, topic: 14; B legal: 13; C loyalty-matters: 1 (the 20 reports are built); D year in review: 3; E: 0 (the 4 events and 5 webinars are built) |
 | New blocks | 9, plus 1 optional (section 3.3) |
 | Extensions to existing blocks and settings | 17 (section 3.2) |
 | Route and type groundwork | 4 (section 4) |
@@ -54,7 +55,7 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/2026-bowling-trends` | URL-0011 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/2026-industry-benchmark-report-pre-register` | URL-0012 | Built 2026-12-25 | C | CO-11 | Reports |
 | `/2026-pulse-report` | URL-0013 | Built 2026-12-25 | C | CO-11 | Reports |
-| `/2026-wwa` | URL-0014 | To build | E | CO-20 | Events |
+| `/2026-wwa` | URL-0014 | Done | E | CO-20 | Events |
 | `/2027-benchmark-report` | URL-0015 | Built 2026-12-25 | C | CO-12b | Reports |
 | `/about-us` | URL-0016 | To build | A | CO-02 | Company |
 | `/advanced-channel-management-supplemental-terms` | URL-0018 | To build | B | CO-05 | Legals |
@@ -83,9 +84,9 @@ The batch column refers to section 7. Redirect targets are in `others.md`.
 | `/gx-score` | URL-1039 | Redirect or 404 | - | CO-23 | None (redirect) |
 | `/gx-show-ebook` | URL-1040 | Built 2026-12-25 | C | CO-09 | Reports |
 | `/hq-accounts` | URL-1041 | Redirect or 404 | - | CO-23 | None (redirect) |
-| `/iaapa-europe-2026` | URL-1042 | To build | E | CO-20 | Events |
-| `/iaapa-expo-orlando-2026` | URL-1043 | To build | E | CO-20 | Events |
-| `/iaapaexpo2025` | URL-1044 | To build | E | CO-20 | Events |
+| `/iaapa-europe-2026` | URL-1042 | Done | E | CO-20 | Events |
+| `/iaapa-expo-orlando-2026` | URL-1043 | Done | E | CO-20 | Events |
+| `/iaapaexpo2025` | URL-1044 | Done | E | CO-20 | Events |
 | `/industries` | URL-1045 | Done | - | CO-00 | Already placed |
 | `/instant-cashout-terms-of-service` | URL-1079 | To build | B | CO-05 | Legals |
 | `/integration-partners` | URL-1080 | Redirect or 404 | - | CO-23 | None (redirect) |
@@ -184,7 +185,7 @@ One name per block across the section documents and `solutions-pages.md`. "S0 to
 | CX-07 | `standaloneTwoColumnBlock` | Icon list in a row, aurora background (only if CN-05 is rejected) | product-launch | CO-16 |
 | CX-08 | `featureSliderBlock` | Navy #011840 background, added beside solutions E5 dark #032663 | support | CO-13 |
 | CX-09 | `cardGridBlock` | On top of solutions E3 image card: second link; image-only cards with wide span | partner-program, 2025 roll-up | CO-13, CO-21 |
-| CX-10 | `cardsCarousel` | Logo card (logo, text, external link), sliding row | Orlando 2026 | CO-19 |
+| CX-10 | `cardsCarousel` | Logo card (logo, text, external link), sliding row | Orlando 2026 | Built 2026-12-26 as a new block, `eventPartnerCardsBlock` |
 | CX-11 | `testimonialCarousel` global | Quote slider design with logo, quote, highlight and story link; check existing designs first | professional-services, 3 EV-A | CO-13 |
 | CX-12 | `featureIndustrySelectorBlock` | Full-width navy with industry dropdown; verify the built dark style covers it | guest-experience, venue-management-software | CO-13 |
 | CX-13 | `bookingFormBlock` | Scheduler-only mode, links by AMER, APAC, EMEA (separate from solutions E8 "Section" layout) | loyalty-matters | CO-12 |
@@ -205,7 +206,7 @@ One name per block across the section documents and `solutions-pages.md`. "S0 to
 | CN-06 | Card showcase hero (name to agree) | Eyebrow, H1, intro, button, 7 report card images in a track | 2027-benchmark | CO-12 |
 | CN-07 | `monthlyFeaturesBlock` | Swiper of month, icon, label, link (15, 16, 18 items) | 3 roll-ups | CO-21 |
 | CN-08 | `photoStripBlock` | Full-bleed image row | 3 EV-A, 2024, 2025 | CO-19 |
-| CN-09 | `eventAgendaBlock` | Days and items; accordion (EV-A) or slider (EV-B); base on unrendered `eventProgramme` | 4 events | CO-19 |
+| CN-09 | `eventAgendaBlock` | Days and items; accordion (EV-A) or slider (EV-B); base on unrendered `eventProgramme` | 6 events | Built 2026-12-26 (not based on `eventProgramme`) |
 | CN-10 | `peopleBlock` | Name, role, company, photo, group heading; base on unrendered `speakerList` | 4 webinars, 2 watch pages | Built 2026-12-25 (not based on `speakerList`) |
 
 **Shared with solutions (built there, not counted here):** `planSummaryBlock` (S2), extensions E1 to E8 (S1, S2).
@@ -222,7 +223,7 @@ One name per block across the section documents and `solutions-pages.md`. "S0 to
 |---|---|---|---|
 | GW-1 | `page` | Allows only set B, `twoColumnSection` and a post reference; `[slug].astro` does not render divider, logoCarousel, reviewBadges or other new blocks; `getPage` does not expand them; announcement bar only from `landingPage`. Noindex field on `page` not verified | CO-01 |
 | GW-2 | `reportPage` | 0 published; allows only `columnsBlock`, two-column, global stats, divider; `[slug].astro` does not query it. 9 slugs already hold empty `landingPage` or `page` documents that would shadow it | CO-07 |
-| GW-3 | `eventPage` | 0 published; same narrow allow-list; no query or route; no date or location fields | CO-17 |
+| GW-3 | `eventPage` | Closed 2026-12-26: route, query, cache case and blocks added | CO-17 |
 | GW-4 | `landingPage` | Needs bookingForm, trustedBy, statsRow, testimonialCarouselReference (loyalty) and the year-in-review blocks, plus rendering. 4 empty documents for years and pulse webinar | CO-12, CO-21 |
 
 Other facts: `pricingPage` and `demoPage` singletons have no route and are not published. `page` documents exist for `about-us` and `demo` (empty). Published `hubspotForm` documents: get-started (`ff528f56`) and newsletter (`efa7bd0a`, on every fetched page footer, footer use inferred). HubSpot forms render on the live domain and local Get Started only, so after-submit cannot be checked on previews. `vercel.json` has only the `/admin` redirect. 
@@ -235,7 +236,7 @@ Other facts: `pricingPage` and `demoPage` singletons have no route and are not p
 | `reportPage` | Add one-column, `gatedContentBlock`, benefit list, CN-06; add route | Empty `landingPage` and `page` documents on 9 slugs must be removed or unpublished, with your go-ahead |
 | `legalPage` | Built 2026-12-25: type, Legals desk item, `legalTextBlock`, route and cache case | Empty `page` documents for `api-terms-of-service` and `dpa` deleted 2026-12-25. `legalPage` added to the Sanity webhook filter 2026-12-25 |
 | `webinarPage` | Built 2026-12-25: type, desk item, blocks, route and cache case. `webinarPage` added to the Sanity webhook filter 2026-12-25 | Empty pulse webinar `landingPage` deleted 2026-12-25 |
-| `eventPage` | Add blocks used in group E; add `eventStartDate`, `eventEndDate`, `eventType`; add to `[slug].astro` | None; the empty pulse webinar `landingPage` was deleted 2026-12-25 |
+| `eventPage` | Built 2026-12-26: blocks, routes and cache case. No date or type fields: nothing on the pages needs them. `eventPage` added to the Sanity webhook filter 2026-12-26 | None; the empty pulse webinar `landingPage` was deleted 2026-12-25 |
 | `landingPage` | Add sections for loyalty and year in review | None |
 | `pricingPage`, `demoPage` | Not used; retire later (D-02) | None |
 | `testimonialCarousel`, `featureIndustryList`, `logoSetGlobal` | New sets where a page needs one | New documents |
@@ -394,17 +395,15 @@ Pricing table on phones; purple #603FF5 and navy sections; company-facts readabi
 
 The live sitemap (919 addresses) and the crawl list were compared with published Sanity content and the redirects. The check covers whether each page has published content, not how it looks.
 
-**17 pages with a one-part address are still to build.**
+**13 pages with a one-part address are still to build.** The 4 event pages were built later the same day.
 
 | Group | Count | Pages | Details |
 |---|---|---|---|
 | General | 9 | `/demo`, `/professional-services`, `/guest-experience`, `/venue-management-software`, `/centeredge-software-alternative`, `/the-guest-experience-show`, `/company-facts`, `/waiver-error`, `/cross-site-tracking` | [general-pages.md](general-pages.md) |
 | Landing | 4 | `/2023-rollup`, `/2024-rollup`, `/2025-roll-up-year-in-review`, `/loyalty-matters` | [landing-pages.md](landing-pages.md) |
-| Events | 4 | `/iaapa-expo-orlando-2026`, `/iaapa-europe-2026`, `/2026-wwa`, `/iaapaexpo2025` | [event-pages.md](event-pages.md) |
 
 Other gaps:
 
-- **Two-part event pages:** `/events/iaapaexpo2024`, `/events/iaapafecsummit2025` ([event-pages.md](event-pages.md)).
 - **Blog guide pages:** `/blog/industries/roller-skating-rinks`, `/blog/industries/trampoline-parks` ([blog-pages.md](blog-pages.md)).
 - **`/partners`:** the live service directory and our Partners landing page share the address ([partner-pages.md](partner-pages.md)).
 - **`/integrations`:** 30 of 68 partners entered ([landing-pages.md](landing-pages.md)).

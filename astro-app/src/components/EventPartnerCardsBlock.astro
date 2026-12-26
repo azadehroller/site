@@ -1,0 +1,243 @@
+---
+/**
+ * Event Partner Cards (event pages only)
+ * "Come meet our partners" (live /iaapa-expo-orlando-2026): partner logos with
+ * one line of text, in a row that drifts left without end on dark blue. Each
+ * card links to the partner. On phones and with reduced motion the cards are a
+ * plain list. The drift pauses on hover, on keyboard focus and with the Pause
+ * button (WCAG 2.2.2).
+ */
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import { safeHref } from '@utils/safeHref';
+import { stableId } from '@utils/stableId';
+import { cleanStega } from '@utils/stega';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import type { EventPartnerCardsProps } from './event/variants';
+
+export type Props = EventPartnerCardsProps;
+
+const props = Astro.props;
+const { heading } = props;
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const id = stableId('event-partners', cleanStega(props._key), cleanStega(heading));
+const hasHeading = Boolean(cleanStega(heading).trim());
+
+const partners = (props.partners ?? []).flatMap((partner) => {
+  const logoUrl = cleanStega(partner.logo?.asset?.url);
+  if (!logoUrl) return [];
+  return [{ ...partner, logoUrl, name: cleanStega(partner.logo?.alt), href: safeHref(cleanStega(partner.href)) }];
+});
+
+// Hidden copies keep the row full on wide screens while it moves.
+const copies = [0, 1, 2];
+---
+
+{partners.length > 0 && (
+  <section
+    class="partners"
+    aria-labelledby={hasHeading ? `${id}-heading` : undefined}
+    aria-label={hasHeading ? undefined : 'Partners'}
+    data-event-partners
+    {...createDataSanityAttrs(edit.block)}
+  >
+    {hasHeading && <h2 class="partners__heading" id={`${id}-heading`} {...createDataSanityAttrs(edit.field('heading'))}>{heading}</h2>}
+    <div class="partners__frame">
+      <div class="partners__track">
+        {copies.map((copy) => (
+          <ul class="partners__group" role="list" aria-hidden={copy > 0 ? 'true' : undefined}>
+            {partners.map((partner) => {
+              const Tag = partner.href ? 'a' : 'div';
+              return (
+                <li class="partners__item" {...(copy === 0 ? createDataSanityAttrs(edit.item('partners', partner._key)) : {})}>
+                  <Tag
+                    class="partners__card"
+                    {...(partner.href ? { href: partner.href, target: '_blank', rel: 'nofollow noopener' } : {})}
+                    tabindex={copy > 0 && partner.href ? '-1' : undefined}
+                  >
+                    <img class="partners__logo" src={partner.logoUrl} alt={copy === 0 ? partner.name : ''} width="200" height="64" loading="lazy" decoding="async" />
+                    {cleanStega(partner.text) && <span class="partners__text">{partner.text}</span>}
+                    {partner.href && <span class="sr-only"> (opens in a new tab)</span>}
+                  </Tag>
+                </li>
+              );
+            })}
+          </ul>
+        ))}
+      </div>
+      <button class="partners__toggle" type="button" aria-pressed="false" hidden data-event-partners-toggle>
+        <svg class="partners__pause" viewBox="0 0 12 12" aria-hidden="true"><rect x="2" y="1.5" width="2.5" height="9" rx="0.5" /><rect x="7.5" y="1.5" width="2.5" height="9" rx="0.5" /></svg>
+        <svg class="partners__play" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" /></svg>
+        <span class="sr-only">Pause partners</span>
+      </button>
+    </div>
+  </section>
+)}
+
+<style>
+  /* Values are live's at 1440px: cards 320px wide, 32px apart, one lap in 75 seconds. */
+  .partners {
+    padding-block: var(--spacing-16);
+    padding-inline: var(--spacing-8);
+    background-color: var(--blue-10);
+    color: var(--neutral-white);
+    font-family: var(--font-family-brand);
+  }
+
+  .partners__heading,
+  .partners__frame {
+    max-inline-size: var(--container-xl);
+    margin-inline: auto;
+  }
+
+  .partners__heading {
+    margin-block: 0 var(--spacing-8);
+    color: var(--blue-52);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    letter-spacing: normal;
+    text-transform: uppercase;
+  }
+
+  .partners__frame { position: relative; }
+
+  .partners__group {
+    display: grid;
+    gap: var(--spacing-8);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .partners__group[aria-hidden] { display: none; }
+
+  .partners__item { margin: 0; }
+
+  .partners__card {
+    display: grid;
+    gap: var(--spacing-4);
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .partners__logo {
+    inline-size: 10rem;
+    block-size: 3.2rem;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  .partners__text {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+    letter-spacing: -0.01em;
+  }
+
+  a.partners__card:hover .partners__text { text-decoration: underline; }
+
+  .partners__card:focus-visible,
+  .partners__toggle:focus-visible {
+    outline: 2px solid var(--neutral-white);
+    outline-offset: 2px;
+  }
+
+  .partners__toggle {
+    position: absolute;
+    inset-block-end: calc(var(--spacing-10) * -1);
+    inset-inline-end: 0;
+    display: grid;
+    place-items: center;
+    inline-size: var(--spacing-8);
+    block-size: var(--spacing-8);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+    cursor: pointer;
+    transition: opacity 200ms ease;
+  }
+
+  .partners__toggle[hidden],
+  .partners__toggle[aria-pressed='false'] .partners__play,
+  .partners__toggle[aria-pressed='true'] .partners__pause { display: none; }
+
+  .partners__toggle svg {
+    inline-size: 0.75rem;
+    block-size: 0.75rem;
+    fill: currentColor;
+  }
+
+  @media (hover: hover) {
+    .partners:not(:hover) .partners__toggle:not(:focus-visible) { opacity: 0; }
+  }
+
+  @media (min-width: 721px) {
+    .partners { padding-inline: var(--spacing-12); }
+  }
+
+  @media (min-width: 768px) {
+    .partners { padding-block: var(--spacing-20); }
+    .partners__heading { margin-block-end: var(--spacing-6); }
+    .partners__logo { inline-size: 12.5rem; block-size: 4rem; }
+  }
+
+  @media (min-width: 1408px) {
+    .partners { padding-inline: 0; }
+  }
+
+  /* The moving row: only with room, motion and script (for the Pause button). */
+  @media (min-width: 433px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+    .partners__track {
+      display: flex;
+      overflow: hidden;
+      mask-image: linear-gradient(to right, transparent, #000 80px, #000 calc(100% - 80px), transparent);
+    }
+
+    .partners__group,
+    .partners__group[aria-hidden] {
+      display: flex;
+      flex: none;
+      padding-inline-end: var(--spacing-8);
+      animation: partners-drift 75s linear infinite;
+    }
+
+    .partners__item { flex: 0 0 20rem; }
+
+    .partners:hover .partners__group,
+    .partners:has(.partners__card:focus-visible) .partners__group,
+    .partners[data-paused] .partners__group { animation-play-state: paused; }
+  }
+
+  @media (min-width: 433px) and (prefers-reduced-motion: reduce), (min-width: 433px) and (scripting: none) {
+    .partners__group:not([aria-hidden]) { grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+  }
+
+  @media (max-width: 432.98px), (prefers-reduced-motion: reduce) {
+    .partners__toggle { display: none; }
+  }
+
+  @keyframes partners-drift {
+    to { transform: translateX(-100%); }
+  }
+</style>
+
+<script>
+  const setup = () =>
+    document.querySelectorAll<HTMLElement>('[data-event-partners]:not([data-ready])').forEach((root) => {
+      root.dataset.ready = '';
+      const toggle = root.querySelector<HTMLButtonElement>('[data-event-partners-toggle]');
+      const track = root.querySelector<HTMLElement>('.partners__track');
+      if (!toggle) return;
+      toggle.hidden = false;
+      toggle.addEventListener('click', () => {
+        const paused = root.toggleAttribute('data-paused');
+        toggle.setAttribute('aria-pressed', String(paused));
+      });
+      // Focus scrolls a card that has drifted out into the frame: undo that when focus leaves.
+      root.addEventListener('focusout', () => track?.scrollTo({ left: 0 }));
+    });
+
+  setup();
+  document.addEventListener('astro:page-load', setup);
+</script>

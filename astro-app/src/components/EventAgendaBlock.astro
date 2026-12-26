@@ -1,0 +1,412 @@
+---
+/**
+ * Event Agenda (event pages only)
+ * The programme of an event, day by day, in two designs:
+ * - accordion: rows on dark blue that open per day (live 2026 event pages).
+ *   Native <details>, so it works without JS.
+ * - cards: a sideways scrolling row of day cards on light blue (live
+ *   /iaapaexpo2025, `events-agenda`), with previous and next buttons.
+ */
+import Button from '@components/foundation/Button.astro';
+import ChevronRightIcon from '@components/foundation/ChevronRightIcon.astro';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import { toSiteRelativeHref } from '@utils/host';
+import { stableId } from '@utils/stableId';
+import { cleanStega } from '@utils/stega';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { EVENT_AGENDA_LABELS, resolveEventAgendaDesign, type EventAgendaProps } from './event/variants';
+
+export type Props = EventAgendaProps;
+
+const props = Astro.props;
+const { eyebrow, heading, intro, note, button } = props;
+const design = resolveEventAgendaDesign(cleanStega(props.design));
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const id = stableId('event-agenda', cleanStega(props._key), cleanStega(heading));
+const anchorId = cleanStega(props.anchorId).trim() || undefined;
+const hasHeading = Boolean(cleanStega(heading).trim());
+const mapUrl = cleanStega(props.backgroundImage?.asset?.url);
+
+const days = (props.days ?? []).flatMap((day) => {
+  const label = cleanStega(day.label).trim();
+  const weekday = cleanStega(day.weekday).trim();
+  const date = cleanStega(day.date).trim();
+  if (!label && !weekday && !date) return [];
+  const items = (day.items ?? []).filter((item) => cleanStega(item.text).trim() || cleanStega(item.time).trim());
+  const name = [[label, weekday].filter(Boolean).join(' '), date].filter(Boolean).join(', ');
+  return [{ ...day, items, name }];
+});
+---
+
+{days.length > 0 && (
+  <section
+    class={`agenda agenda--${design}`}
+    id={anchorId}
+    aria-labelledby={hasHeading ? `${id}-heading` : undefined}
+    aria-label={hasHeading ? undefined : 'Agenda'}
+    style={design === 'accordion' && mapUrl ? `--agenda-map: url("${mapUrl}")` : undefined}
+    {...createDataSanityAttrs(edit.block)}
+  >
+    <div class="agenda__header">
+      {cleanStega(eyebrow) && <p class="agenda__eyebrow" {...createDataSanityAttrs(edit.field('eyebrow'))}>{eyebrow}</p>}
+      {hasHeading && <h2 class="agenda__heading" id={`${id}-heading`} {...createDataSanityAttrs(edit.field('heading'))}>{heading}</h2>}
+      {cleanStega(intro) && <p class="agenda__intro" {...createDataSanityAttrs(edit.field('intro'))}>{intro}</p>}
+      {design === 'cards' && cleanStega(note) && <p class="agenda__note" {...createDataSanityAttrs(edit.field('note'))}>{note}</p>}
+    </div>
+
+    {design === 'accordion' ? (
+      <Fragment>
+        <div class="agenda__days">
+          {days.map((day) => (
+            <details class="agenda__day" {...createDataSanityAttrs(edit.item('days', day._key))}>
+              <summary class="agenda__summary">
+                <span>{day.name}</span>
+                <svg class="agenda__icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M8 12h8" />
+                  <path class="agenda__icon-bar" d="M12 8v8" />
+                </svg>
+              </summary>
+              {day.items.length > 0 && (
+                <ul class="agenda__lines" role="list">
+                  {day.items.map((item) => (
+                    <li>{item.time}{cleanStega(item.time) && cleanStega(item.text) && ' — '}{item.text}</li>
+                  ))}
+                </ul>
+              )}
+            </details>
+          ))}
+        </div>
+        {cleanStega(button?.label) && cleanStega(button?.href) && (
+          <div class="agenda__action">
+            <Button
+              label={button?.label}
+              href={toSiteRelativeHref(cleanStega(button?.href))}
+              openInNewTab={Boolean(button?.openInNewTab)}
+              tone="blue"
+              stretch
+              editAttrs={createDataSanityAttrs(edit.field('button'))}
+            />
+          </div>
+        )}
+      </Fragment>
+    ) : (
+      <div class="agenda__slider" data-agenda-slider>
+        <ul class="agenda__track" id={`${id}-track`} role="list" data-agenda-track>
+          {days.map((day) => (
+            <li class="agenda__card" {...createDataSanityAttrs(edit.item('days', day._key))}>
+              {cleanStega(day.label) && <p class="agenda__card-label">{day.label}</p>}
+              <h3 class="agenda__card-date"><strong>{day.weekday}</strong> <span>{day.date}</span></h3>
+              {day.items.length > 0 && (
+                <ul class="agenda__rows" role="list">
+                  {day.items.map((item) => (
+                    <li class="agenda__row"><strong>{item.time}</strong> <span>{item.text}</span></li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          ))}
+        </ul>
+        <div class="agenda__nav" data-agenda-nav>
+          <button class="agenda__arrow agenda__arrow--previous" type="button" aria-controls={`${id}-track`} aria-label={EVENT_AGENDA_LABELS.previous} aria-disabled="true" data-agenda-previous>
+            <ChevronRightIcon />
+          </button>
+          <button class="agenda__arrow" type="button" aria-controls={`${id}-track`} aria-label={EVENT_AGENDA_LABELS.next} data-agenda-next>
+            <ChevronRightIcon />
+          </button>
+        </div>
+      </div>
+    )}
+  </section>
+)}
+
+<style>
+  /* Values in comments are live at 1440px (390px). */
+  .agenda {
+    --agenda-gutter: var(--spacing-8);
+    --agenda-inset: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--agenda-gutter));
+
+    font-family: var(--font-family-brand);
+    letter-spacing: normal;
+    scroll-margin-block-start: var(--content-offset-sm);
+  }
+
+  @media (min-width: 721px) {
+    .agenda { --agenda-gutter: var(--spacing-12); }
+  }
+
+  @media (min-width: 1408px) {
+    .agenda { --agenda-gutter: 0px; }
+  }
+
+  .agenda p,
+  .agenda ul,
+  .agenda li {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    letter-spacing: normal;
+  }
+
+  .agenda__header { padding-inline: var(--agenda-inset); }
+
+  .agenda__heading {
+    margin: 0;
+    font-size: calc(var(--font-size-32) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    text-wrap: wrap;
+  }
+
+  .agenda__eyebrow {
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-24);
+    text-transform: uppercase;
+  }
+
+  .agenda__intro {
+    font-size: calc(var(--font-size-18) * var(--phone-rem-scale));
+    line-height: var(--line-height-24);
+  }
+
+  @media (min-width: 768px) {
+    .agenda__heading { font-size: var(--font-size-48); }
+  }
+
+  /* ─── Accordion: up to 976px wide, white rules, 92px rows ───────────────── */
+  .agenda--accordion {
+    padding-block-end: var(--spacing-16);
+    background-color: var(--blue-10);
+    color: var(--neutral-white);
+  }
+
+  .agenda--accordion .agenda__header {
+    display: grid;
+    justify-items: start;
+  }
+
+  .agenda--accordion .agenda__eyebrow {
+    margin-block-end: var(--spacing-6);
+    color: var(--blue-52);
+  }
+
+  .agenda--accordion .agenda__intro { margin-block-start: calc(var(--spacing-7) * var(--phone-rem-scale)); }
+
+  .agenda--accordion .agenda__intro,
+  .agenda--accordion .agenda__heading { max-inline-size: 61rem; }
+
+  .agenda__days {
+    margin-block-start: var(--spacing-12);
+    margin-inline: var(--agenda-inset);
+    max-inline-size: 61rem; /* 976px */
+    border-block-start: 1px solid currentColor;
+  }
+
+  .agenda__day { border-block-end: 1px solid currentColor; }
+
+  .agenda__summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--spacing-4);
+    padding-block: var(--spacing-8);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-600);
+    line-height: var(--line-height-24);
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .agenda__summary::-webkit-details-marker { display: none; }
+  .agenda__icon { flex: none; }
+  .agenda__day[open] .agenda__icon-bar { display: none; }
+
+  .agenda__lines {
+    padding-block-end: var(--spacing-8) !important;
+    font-size: calc(var(--font-size-18) * var(--phone-rem-scale));
+    line-height: var(--line-height-24);
+  }
+
+  .agenda__action {
+    container-type: inline-size;
+    margin-block-start: var(--spacing-8);
+    padding-inline: var(--agenda-inset);
+  }
+
+  @media (min-width: 768px) {
+    .agenda--accordion { padding-block-end: var(--spacing-20); }
+    .agenda__action { margin-block-start: var(--spacing-12); }
+  }
+
+  /* World map behind the right side of the rows. */
+  @media (min-width: 1024px) {
+    .agenda--accordion {
+      background-image: var(--agenda-map, none);
+      background-position: right 200px;
+      background-repeat: no-repeat;
+      background-size: auto 459px;
+    }
+  }
+
+  @media (min-width: 1312px) {
+    .agenda--accordion { background-size: auto 600px; }
+  }
+
+  /* ─── Cards: 416px (368px) wide, 40px (36px) apart ──────────────────────── */
+  .agenda--cards {
+    padding-block: var(--spacing-12);
+    background-color: var(--blue-99);
+    color: var(--primary-50);
+  }
+
+  .agenda--cards .agenda__header {
+    display: grid;
+    gap: var(--spacing-6);
+  }
+
+  .agenda--cards .agenda__eyebrow { color: var(--secondary-50); }
+
+  .agenda__note {
+    font-size: var(--font-size-16);
+    line-height: var(--line-height-24);
+  }
+
+  .agenda__track {
+    position: relative;
+    display: flex;
+    gap: calc(var(--spacing-10) * var(--phone-rem-scale));
+    /* The space also keeps the card shadow, which the scroll container would clip. */
+    padding-block: calc(var(--spacing-12) * var(--phone-rem-scale)) var(--spacing-12) !important;
+    padding-inline: var(--agenda-card-inset) !important;
+    overflow-x: auto;
+    scroll-padding-inline: var(--agenda-card-inset);
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+
+    --agenda-card-inset: calc(var(--agenda-inset) - 2px);
+  }
+
+  .agenda__track::-webkit-scrollbar { display: none; }
+
+  .agenda__card {
+    display: flex;
+    /* Runs past the edge at 390px, as live; narrower on smaller phones. */
+    flex: 0 0 min(23rem, 100vw - 22px);
+    flex-direction: column;
+    padding: var(--spacing-6) !important;
+    border-radius: var(--radius-xl);
+    background-color: var(--neutral-white);
+    box-shadow: 0 8px 16px rgba(18, 77, 178, 0.05), 0 24px 40px rgba(18, 77, 178, 0.1);
+    scroll-snap-align: start;
+  }
+
+  .agenda__card-label {
+    margin-block-end: var(--spacing-4) !important;
+    color: var(--secondary-50);
+    font-size: calc(var(--font-size-18) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: calc(28 / 18);
+  }
+
+  .agenda__card-date {
+    display: grid;
+    margin: 0;
+    padding-block-end: calc(var(--spacing-8) * var(--phone-rem-scale));
+    border-block-end: 1px solid currentColor;
+    color: inherit;
+    font-size: calc(var(--font-size-30) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-400);
+    line-height: 1.2;
+    letter-spacing: normal;
+  }
+
+  .agenda__card-date strong { font-weight: var(--font-weight-800); }
+
+  .agenda__rows {
+    display: grid;
+    gap: calc(var(--spacing-4) * var(--phone-rem-scale));
+    padding-block-start: calc(var(--spacing-8) * var(--phone-rem-scale)) !important;
+  }
+
+  .agenda__row {
+    display: grid;
+    grid-template-columns: calc(5.4375rem * var(--phone-rem-scale)) minmax(0, 1fr);
+    gap: var(--spacing-1);
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    line-height: var(--line-height-22);
+  }
+
+  .agenda__nav {
+    display: flex;
+    gap: calc(var(--spacing-8) * var(--phone-rem-scale));
+    margin-block-start: calc(21px * var(--phone-rem-scale));
+    padding-inline: var(--agenda-inset);
+    position: relative;
+  }
+
+  .agenda__nav[data-fits] { visibility: hidden; }
+
+  .agenda__arrow {
+    display: grid;
+    place-items: center;
+    inline-size: var(--spacing-12);
+    block-size: var(--spacing-12);
+    padding: 0;
+    border: 0;
+    border-radius: var(--radius-pill);
+    background-color: var(--secondary-50);
+    color: var(--neutral-white);
+    cursor: pointer;
+  }
+
+  .agenda__arrow[aria-disabled='true'] {
+    background-color: var(--primary-50);
+    cursor: default;
+  }
+
+  .agenda__arrow :global(svg) {
+    inline-size: var(--spacing-7);
+    block-size: var(--spacing-7);
+  }
+
+  .agenda__arrow--previous :global(svg) { transform: rotate(180deg); }
+
+  @media (scripting: none) {
+    .agenda__nav { visibility: hidden; }
+  }
+
+  @media (min-width: 768px) {
+    .agenda--cards { padding-block: var(--spacing-20); }
+    .agenda__card { flex-basis: 26rem; padding: var(--spacing-8) !important; }
+  }
+
+  @media (min-width: 1408px) {
+    .agenda__track { --agenda-card-inset: calc(var(--agenda-inset) + 32px); }
+  }
+
+  /* ─── Focus ─────────────────────────────────────────────────────────────── */
+  .agenda__summary:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
+
+  .agenda__arrow:focus-visible {
+    outline: 2px solid var(--blue-50);
+    outline-offset: 2px;
+  }
+</style>
+
+<script>
+  /* Day cards: the arrows scroll by one card, turn off at each end and hide while every card fits. */
+  import { initCardSlider } from './event/slider';
+
+  const setup = () =>
+    document.querySelectorAll<HTMLElement>('[data-agenda-slider]:not([data-ready])').forEach((root) => {
+      root.dataset.ready = '';
+      initCardSlider(root);
+    });
+
+  setup();
+  document.addEventListener('astro:page-load', setup);
+</script>

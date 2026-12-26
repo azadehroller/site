@@ -1,14 +1,37 @@
 import {defineField, defineType} from 'sanity'
 import {EnvelopeIcon} from '@sanity/icons/Envelope'
+import {notOnEventPage} from './blockFields'
 import {redirectToField} from './webinarFields'
 
-/** Form Section: a HubSpot form across the page width on dark blue. */
+/** Form Section: a HubSpot form across the page width on dark blue, or bright blue on event pages. */
 export default defineType({
   name: 'formSectionBlock',
   title: 'Form Section',
   type: 'object',
   icon: EnvelopeIcon,
   fields: [
+    defineField({
+      name: 'heading',
+      title: 'Heading',
+      type: 'string',
+      hidden: notOnEventPage,
+      validation: (Rule) => Rule.max(120),
+    }),
+    defineField({
+      name: 'background',
+      title: 'Background',
+      type: 'string',
+      description: 'Leave empty for dark blue.',
+      hidden: notOnEventPage,
+      options: {
+        list: [
+          {title: 'Dark blue', value: 'darkBlue'},
+          {title: 'Bright blue', value: 'brightBlue'},
+        ],
+        layout: 'radio',
+        direction: 'horizontal',
+      },
+    }),
     defineField({
       name: 'form',
       title: 'HubSpot form',
@@ -29,7 +52,7 @@ export default defineType({
     }),
   ],
   preview: {
-    select: {title: 'form.name'},
-    prepare: ({title}) => ({title: title || 'Form Section', subtitle: 'Form section', media: EnvelopeIcon}),
+    select: {heading: 'heading', title: 'form.name'},
+    prepare: ({heading, title}) => ({title: heading || title || 'Form Section', subtitle: 'Form section', media: EnvelopeIcon}),
   },
 })

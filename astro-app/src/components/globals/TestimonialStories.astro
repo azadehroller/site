@@ -24,13 +24,16 @@ interface Props {
   heading?: string;
   testimonials: TestimonialItem[];
   closingCard?: TestimonialCarouselClosingCard | null;
+  /** White cards with a blue outline (live event pages). */
+  outlined?: boolean;
+  italicQuotes?: boolean;
   /** The page block, for click-to-edit on the heading and closing card. */
   blockInfo?: SanityEditInfo | null;
   /** The global carousel document, for click-to-edit on the cards. */
   globalInfo?: { id: string; type: string } | null;
 }
 
-const { id, heading, testimonials, closingCard, blockInfo, globalInfo } = Astro.props;
+const { id, heading, testimonials, closingCard, outlined = false, italicQuotes = false, blockInfo, globalInfo } = Astro.props;
 
 const headingText = cleanStega(heading).trim();
 const cards = testimonials.map((item) => ({
@@ -54,7 +57,7 @@ const cardAttrs = (key: string) =>
 ---
 
 <section
-  class="stories"
+  class:list={['stories', { 'stories--outlined': outlined, 'stories--italic': italicQuotes }]}
   aria-labelledby={headingText ? `${id}-heading` : undefined}
   aria-label={headingText ? undefined : 'Customer stories'}
   data-testimonial-stories
@@ -75,6 +78,15 @@ const cardAttrs = (key: string) =>
               <path d="m10 6-1.4 1.4 4.6 4.6-4.6 4.6L10 18l6-6-6-6Z" fill="currentColor" />
             </svg>
           </a>
+        )}
+        {/* Live shows the link on cards without a story too. It goes nowhere, so screen readers skip it. */}
+        {!card.href && outlined && (
+          <span class="stories__link stories__link--none" aria-hidden="true">
+            {TESTIMONIAL_STORIES_LABELS.link}
+            <svg class="stories__chevron" width="24" height="24" viewBox="0 0 24 24" fill="none">
+              <path d="m10 6-1.4 1.4 4.6 4.6-4.6 4.6L10 18l6-6-6-6Z" fill="currentColor" />
+            </svg>
+          </span>
         )}
       </li>
     ))}
@@ -318,6 +330,51 @@ const cardAttrs = (key: string) =>
 
   @media (min-width: 768px) {
     .stories__heading { font-size: var(--font-size-40); }
+  }
+
+  /* ─── White cards with a blue outline: live 2026 event pages ────────────── */
+  .stories--italic .stories__quote { color: var(--primary-50); font-style: italic; }
+
+  .stories--outlined { padding-block-end: calc(var(--spacing-16) * 2); }
+
+  .stories--outlined .stories__card {
+    border: 1px solid var(--blue-50);
+    border-radius: var(--radius-xl);
+    background-color: var(--neutral-white);
+    color: var(--blue-10);
+  }
+
+  .stories--outlined .stories__card:hover {
+    border-color: #053d9e; /* live, no token */
+    background-color: var(--blue-99);
+  }
+
+  .stories--outlined .stories__link {
+    margin-block-end: 0;
+    color: var(--blue-50);
+  }
+
+  .stories__link--none:hover { text-decoration: none; }
+  .stories--outlined .stories__link:focus-visible { outline-color: var(--blue-50); }
+
+  /* Live phone card: 334px wide at 390px. */
+  @media (max-width: 432px) {
+    .stories--outlined .stories__card { flex-basis: min(23rem, 100% + var(--spacing-2)); }
+  }
+
+  @media (min-width: 768px) {
+    .stories--outlined .stories__quote { font-size: var(--font-size-18); }
+  }
+
+  /* Live hides the arrows where the row of four fits. */
+  @media (min-width: 1440px) {
+    .stories--outlined .stories__nav { visibility: hidden; }
+
+    .stories--outlined {
+      --stories-inset: calc(max(0px, (100% - var(--container-xl)) / 2) + var(--spacing-8));
+
+      padding-block-end: var(--spacing-12);
+    }
   }
 
   /* ─── Focus and motion ──────────────────────────────────────────────────── */

@@ -2,7 +2,8 @@
 /**
  * Form Section
  * A HubSpot form across the full page width on dark blue, as on live
- * /party-parent-webinar. The anchor ID lets a hero button jump to it.
+ * /party-parent-webinar, or with a heading on bright blue, as on the live 2026
+ * event pages. The anchor ID lets a hero button jump to it.
  */
 import { cleanStega } from '@utils/stega';
 import { createBlockEditInfo, createDataSanityAttrs } from '@utils/visualEditing';
@@ -11,15 +12,17 @@ import type { FormSectionProps } from './webinar/variants';
 
 export type Props = FormSectionProps;
 
-const { _key, anchorId, form, redirectTo, documentId, documentType } = Astro.props;
+const { _key, anchorId, heading, background, form, redirectTo, documentId, documentType } = Astro.props;
 
 const sectionKey = cleanStega(_key);
 const editInfo =
   documentId && documentType && sectionKey ? createBlockEditInfo(documentId, documentType, sectionKey) : null;
+const isBright = cleanStega(background) === 'brightBlue';
 ---
 
 {form?.portalId && form.formId && (
-  <section class="form-section" id={cleanStega(anchorId) || undefined} {...createDataSanityAttrs(editInfo)}>
+  <section class:list={['form-section', { 'form-section--bright': isBright }]} id={cleanStega(anchorId) || undefined} {...createDataSanityAttrs(editInfo)}>
+    {cleanStega(heading).trim() && <h2 class="form-section__heading">{heading}</h2>}
     <HubspotForm
       portalId={form.portalId}
       formId={form.formId}
@@ -91,6 +94,44 @@ const editInfo =
     }
 
     .form-section :global(form input[type='submit']) { margin-block-start: var(--spacing-8); }
+  }
+
+  .form-section__heading {
+    margin: 0 0 var(--spacing-8);
+    color: inherit;
+    font-size: var(--font-size-32);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    text-wrap: wrap;
+  }
+
+  /* Live 2026 event pages: white lines, white button with blue text. */
+  .form-section--bright {
+    padding-block: var(--spacing-20);
+    background-color: var(--blue-50);
+    scroll-margin-block-start: var(--content-offset-sm);
+  }
+
+  .form-section--bright :global(form :is(input:not([type='submit'], [type='checkbox'], [type='radio']), select, textarea):is(*, .invalid, :focus)) {
+    border-color: var(--neutral-white) !important; /* over the shared dark rules */
+  }
+
+  .form-section--bright :global(form ::placeholder) { color: var(--primary-10) !important; }
+
+  .form-section--bright :global(form input[type='submit']) {
+    background-color: var(--neutral-white);
+    color: var(--blue-50);
+  }
+
+  .form-section--bright :global(form input[type='submit']:hover) {
+    background-color: #ebebeb; /* as the white Button */
+    color: var(--blue-50);
+  }
+
+  .form-section--bright :global(form :is(.hs-error-msg, .hs-error-msgs label)) { color: var(--neutral-white); }
+
+  @media (min-width: 768px) {
+    .form-section__heading { font-size: var(--font-size-40); }
   }
 
   @media (min-width: 1408px) {

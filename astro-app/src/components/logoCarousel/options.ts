@@ -82,6 +82,7 @@ export const LOGO_CAROUSEL_LOGO_COLOURS = [
 export const LOGO_CAROUSEL_STYLES = [
   { title: 'Homepage', value: 'default' },
   { title: 'Feature page', value: 'feature' },
+  { title: 'Event page', value: 'event' },
 ] as const;
 
 export const LOGO_CAROUSEL_LIMITS = {

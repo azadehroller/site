@@ -1,0 +1,104 @@
+---
+/**
+ * Event Sign-up (event pages only)
+ * Eyebrow, heading and text with a button that opens a HubSpot form in a popup
+ * (live /events/iaapaexpo2024, "Your chance to win guest passes").
+ */
+import FormButton from './webinar/FormButton.astro';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import { stableId } from '@utils/stableId';
+import { cleanStega } from '@utils/stega';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { resolveStandaloneTwoColumnPadding } from './standaloneTwoColumn/options';
+import type { EventSignupProps } from './event/variants';
+
+export type Props = EventSignupProps;
+
+const props = Astro.props;
+const { eyebrow, heading, text, button } = props;
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const id = stableId('event-signup', cleanStega(props._key), cleanStega(heading));
+const hasHeading = Boolean(cleanStega(heading).trim());
+const paddingTop = resolveStandaloneTwoColumnPadding(cleanStega(props.paddingTop));
+const paddingBottom = resolveStandaloneTwoColumnPadding(cleanStega(props.paddingBottom));
+---
+
+{(hasHeading || cleanStega(text) || cleanStega(button?.label)) && (
+  <section
+    class={`signup pt-${paddingTop} pb-${paddingBottom}`}
+    id={cleanStega(props.anchorId).trim() || undefined}
+    aria-labelledby={hasHeading ? `${id}-heading` : undefined}
+    {...createDataSanityAttrs(edit.block)}
+  >
+    <div class="signup__inner">
+      {cleanStega(eyebrow) && <p class="signup__eyebrow" {...createDataSanityAttrs(edit.field('eyebrow'))}>{eyebrow}</p>}
+      {hasHeading && <h2 class="signup__heading" id={`${id}-heading`} {...createDataSanityAttrs(edit.field('heading'))}>{heading}</h2>}
+      {cleanStega(text) && <p class="signup__text" {...createDataSanityAttrs(edit.field('text'))}>{text}</p>}
+      <FormButton button={button} dialogId={`${id}-form`} editInfo={edit.field('button')} />
+    </div>
+  </section>
+)}
+
+<style>
+  /* Same page margins and padding steps as StandaloneOneColumnBlock. */
+  .signup {
+    padding-block: var(--spacing-12);
+    padding-inline: var(--spacing-8);
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+    font-family: var(--font-family-brand);
+    scroll-margin-block-start: var(--content-offset-sm);
+  }
+
+  .signup__inner {
+    container-type: inline-size;
+    display: grid;
+    gap: var(--spacing-6);
+    justify-items: start;
+    max-inline-size: var(--container-xl);
+    margin-inline: auto;
+  }
+
+  .signup__eyebrow,
+  .signup__heading,
+  .signup__text { margin: 0; }
+
+  .signup__eyebrow {
+    color: var(--secondary-50);
+    font-size: var(--font-size-18);
+    font-weight: var(--font-weight-800);
+    line-height: calc(24.75 / 18);
+    letter-spacing: normal;
+    text-transform: uppercase;
+  }
+
+  .signup__heading {
+    color: inherit;
+    font-size: var(--font-size-28);
+    font-weight: var(--font-weight-800);
+    line-height: var(--line-height-20);
+    text-wrap: wrap;
+  }
+
+  .signup__text {
+    font-size: calc(var(--font-size-18) * var(--phone-rem-scale));
+    line-height: var(--line-height-24);
+    letter-spacing: normal;
+  }
+
+  .signup__inner > :global(:last-child:not(.signup__text)) { margin-block-start: calc(var(--spacing-4) * var(--phone-rem-scale)); }
+
+  @media (min-width: 721px) {
+    .signup { padding-inline: var(--spacing-12); }
+  }
+
+  @media (min-width: 768px) {
+    .signup { padding-block: var(--spacing-20); padding-inline: var(--spacing-16); }
+    .signup__heading { font-size: var(--font-size-48); }
+  }
+
+  .signup.pt-small { padding-block-start: var(--spacing-10); }
+  .signup.pt-none { padding-block-start: 0; }
+  .signup.pb-small { padding-block-end: var(--spacing-10); }
+  .signup.pb-none { padding-block-end: 0; }
+</style>

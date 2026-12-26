@@ -34,6 +34,7 @@ export function resolveStandaloneContentRef(ref: StandaloneTwoColumnContentRefer
     partner: '/partners',
     competitor: '/competitor',
     landingPage: '',
+    eventPage: '',
     rawHtmlPage: '',
   };
   // The partner program page lives at the site root.

@@ -16,6 +16,7 @@ import type { LegalNoticeProps } from "../components/legalNotice/variants";
 import type { GatedContentProps } from "../components/gatedContent/variants";
 import type { ImageBandProps } from "../components/imageBand/variants";
 import type { ReportHeroProps } from "../components/reportHero/variants";
+import type { EventAgendaProps, EventPartnerCardsProps, EventSignupProps } from "../components/event/variants";
 import type { FormSectionProps, PeopleBlockProps, WebinarHeroProps } from "../components/webinar/variants";
 import type {
   LaunchFeatureProps,
@@ -792,6 +793,10 @@ export interface TestimonialCarouselReference {
   /** "Customer stories" design only. */
   heading?: string;
   paddingTop?: "none" | "default";
+  /** Event pages only. */
+  cardStyle?: "blue" | "outlined";
+  italicQuotes?: boolean;
+  loopBackground?: "down" | "across";
   closingCard?: TestimonialCarouselClosingCard | null;
   reference?: TestimonialCarousel;
 }
@@ -1367,6 +1372,31 @@ export interface HeaderGlobal {
  */
 
 // Landing Page type for root-level landing pages
+/** Event pages only: the programme, day by day. */
+export interface EventAgendaBlock extends Omit<EventAgendaProps, 'documentId' | 'documentType'> {
+  _type: 'eventAgendaBlock';
+}
+
+/** Event pages only: partner logos with a line of text. */
+export interface EventPartnerCardsBlock extends Omit<EventPartnerCardsProps, 'documentId' | 'documentType'> {
+  _type: 'eventPartnerCardsBlock';
+}
+
+/** Event pages only: text with a form in a popup. */
+export interface EventSignupBlock extends Omit<EventSignupProps, 'documentId' | 'documentType'> {
+  _type: 'eventSignupBlock';
+}
+
+export interface EventPage extends SEOFields {
+  _id: string;
+  title: string;
+  slug: { current: string };
+  description?: string;
+  sections?: (EventAgendaBlock | EventPartnerCardsBlock | EventSignupBlock | PhotoStripBlock | StandaloneOneColumnBlock | StandaloneTwoColumnBlock | LogoCarouselBlock | TestimonialCarouselReference | FormSectionBlock | GlobalStatsBlock | Divider)[];
+  headerTheme?: HeaderTheme;
+  announcementBar?: AnnouncementBarSettings;
+}
+
 export interface LandingPage extends SEOFields {
   _id: string;
   title: string;

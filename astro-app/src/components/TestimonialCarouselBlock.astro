@@ -28,7 +28,7 @@ export interface Props extends Partial<Omit<TestimonialCarouselReference, '_type
   documentType?: string;
 }
 
-const { _key: blockKey, reference, design: rawDesign, heading, closingCard, paddingTop, documentId, documentType } = Astro.props;
+const { _key: blockKey, reference, design: rawDesign, heading, closingCard, paddingTop, cardStyle, italicQuotes, loopBackground, documentId, documentType } = Astro.props;
 
 const design = resolveTestimonialCarouselDesign(cleanStega(rawDesign));
 
@@ -51,7 +51,10 @@ const globalDocumentType = cleanStega(reference?._type) || 'testimonialCarousel'
   <div
     class:list={['testimonial-carousel-block', {
       'testimonial-carousel-block--loop': design === 'loop',
-      'testimonial-carousel-block--space-above': design === 'stories' && cleanStega(paddingTop) === 'default',
+      'testimonial-carousel-block--across': design === 'loop' && cleanStega(loopBackground) === 'across',
+      // The plain moving row has its own fixed spacing.
+      'testimonial-carousel-block--space-above':
+        (design === 'stories' || cleanStega(loopBackground) === 'across') && cleanStega(paddingTop) === 'default',
     }]}
     {...createDataSanityAttrs(blockInfo)}
   >
@@ -61,6 +64,8 @@ const globalDocumentType = cleanStega(reference?._type) || 'testimonialCarousel'
         heading={heading}
         testimonials={testimonials}
         closingCard={closingCard}
+        outlined={cleanStega(cardStyle) === 'outlined'}
+        italicQuotes={Boolean(italicQuotes)}
         blockInfo={blockInfo}
         globalInfo={globalDocumentId ? { id: globalDocumentId, type: globalDocumentType } : null}
       />
@@ -83,7 +88,21 @@ const globalDocumentType = cleanStega(reference?._type) || 'testimonialCarousel'
     background-image: linear-gradient(to bottom, var(--blue-99), var(--blue-95));
   }
 
+  /* Live event pages: 40px or 80px above ("Space above"), 80px (49px) below. */
+  .testimonial-carousel-block--across {
+    padding-block: var(--spacing-10) var(--spacing-12);
+    background-image: linear-gradient(to right, var(--blue-95), var(--blue-99));
+  }
+
+  .testimonial-carousel-block--across :global(.testimonial-carousel--section .testimonial-carousel__eyebrow) { font-size: var(--font-size-18); }
+
   .testimonial-carousel-block--space-above { padding-block-start: var(--spacing-12); }
+  .testimonial-carousel-block--space-above:has(> :global(.stories--outlined)) { padding-block-start: var(--spacing-20); }
+  .testimonial-carousel-block--across.testimonial-carousel-block--space-above { padding-block-start: var(--spacing-20); }
+
+  @media (min-width: 768px) {
+    .testimonial-carousel-block--across { padding-block-end: var(--spacing-20); }
+  }
 
   @media (min-width: 768px) {
     .testimonial-carousel-block--space-above { padding-block-start: var(--spacing-20); }

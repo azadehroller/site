@@ -89,6 +89,10 @@ export interface PeopleBlockProps extends EditableBlock {
 
 export interface FormSectionProps extends EditableBlock {
   _type?: 'formSectionBlock';
+  /** Event pages only: H2 above the form. */
+  heading?: string;
+  /** Event pages only. Unset is dark blue. */
+  background?: 'darkBlue' | 'brightBlue';
   anchorId?: string;
   form?: HubspotFormRef | null;
   redirectTo?: string;

@@ -21,13 +21,14 @@ import BenefitListBlock from "@components/BenefitListBlock.astro";
 import Divider from "@components/blocks/Divider.astro";
 import LegalTextBlock from "@components/LegalTextBlock.astro";
 import ColumnContent from "@components/blocks/ColumnContent.astro";
+import EventSections from "@templates/page/EventSections.astro";
 import LandingSections from "@templates/page/LandingSections.astro";
 import Layout from "@layouts/Layout.astro";
 import { pageSeo } from "@utils/seo";
 import { cleanStega } from "@utils/stega";
 import { markResponseVariesByGeo } from "@utils/geo";
 import { logoCarouselUsesVisitorRegion } from "@components/logoCarousel/options";
-import { getPage, getLandingPage, getLegalPage, getReportPage, getWebinarPage, getLayoutData, type ColumnsBlock } from "@utils/sanity";
+import { getPage, getEventPage, getLandingPage, getLegalPage, getReportPage, getWebinarPage, getLayoutData, type ColumnsBlock } from "@utils/sanity";
 
 // SSR enabled for preview/draft mode
 export const prerender = false;
@@ -35,21 +36,23 @@ export const prerender = false;
 const { slug } = Astro.params;
 
 // Every type of this route in parallel; regular page only if none matches.
-// When a slug exists in more than one type: webinar, report, legal, landing, then page.
-const [{ data: webinarPage }, { data: report }, { data: legal }, { data: landing }, layoutSanity] = await Promise.all([
+// When a slug exists in more than one type: webinar, report, legal, landing, event, then page.
+const [{ data: webinarPage }, { data: report }, { data: legal }, { data: landing }, { data: event }, layoutSanity] = await Promise.all([
   getWebinarPage(slug as string, Astro.request),
   getReportPage(slug as string, Astro.request),
   getLegalPage(slug as string, Astro.request),
   getLandingPage(slug as string, Astro.request),
+  getEventPage(slug as string, Astro.request),
   getLayoutData(Astro.request),
 ]);
 const reportPage = webinarPage ? null : report;
 const legalPage = webinarPage || reportPage ? null : legal;
 const landingPage = webinarPage || reportPage || legalPage ? null : landing;
+const eventPage = webinarPage || reportPage || legalPage || landingPage ? null : event;
 const { data: regularPage } =
-  webinarPage || reportPage || legalPage || landingPage ? { data: null } : await getPage(slug as string, Astro.request);
+  webinarPage || reportPage || legalPage || landingPage || eventPage ? { data: null } : await getPage(slug as string, Astro.request);
 
-const page = webinarPage || reportPage || legalPage || landingPage || regularPage;
+const page = webinarPage || reportPage || legalPage || landingPage || eventPage || regularPage;
 
 if (!page) {
   // Return a real 404 status instead of redirecting to /404. A redirect would
@@ -59,18 +62,18 @@ if (!page) {
 }
 
 // A Logo Carousel set to the visitor's region makes the HTML differ by country (see utils/geo.ts).
-if (((landingPage || regularPage)?.sections ?? []).some((section) => logoCarouselUsesVisitorRegion(section, cleanStega))) {
+if (((landingPage || eventPage || regularPage)?.sections ?? []).some((section) => logoCarouselUsesVisitorRegion(section, cleanStega))) {
   markResponseVariesByGeo(Astro.locals);
 }
 
 // Document info for visual editing
 const documentId = page?._id || '';
-const documentType = webinarPage ? 'webinarPage' : reportPage ? 'reportPage' : legalPage ? 'legalPage' : landingPage ? 'landingPage' : 'page';
+const documentType = webinarPage ? 'webinarPage' : reportPage ? 'reportPage' : legalPage ? 'legalPage' : landingPage ? 'landingPage' : eventPage ? 'eventPage' : 'page';
 // Get header theme from page data (available on every page type of this route)
 const headerTheme = page.headerTheme || 'default';
 ---
 
-<Layout title={page?.title || "Page"} seo={pageSeo(page)} headerTheme={headerTheme} announcementBar={(webinarPage || reportPage || legalPage || landingPage)?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={page?.title || "Page"} seo={pageSeo(page)} headerTheme={headerTheme} announcementBar={(webinarPage || reportPage || legalPage || landingPage || eventPage)?.announcementBar} layoutSanity={layoutSanity}>
   {webinarPage?.sections?.map((section) => {
     if (section._type === "webinarHeroBlock") {
       return <WebinarHeroBlock {...section} documentId={documentId} documentType={documentType} />;
@@ -117,6 +120,7 @@ const headerTheme = page.headerTheme || 'default';
     }
   })}
   {landingPage && <LandingSections page={landingPage} />}
+  {eventPage && <EventSections page={eventPage} />}
   {(legalPage || regularPage)?.sections?.map((section) => {
     if (section._type === "columnsBlock") {
       const columnsBlock = section as ColumnsBlock;
