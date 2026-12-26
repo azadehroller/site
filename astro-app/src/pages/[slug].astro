@@ -76,7 +76,7 @@ const documentType = webinarPage ? 'webinarPage' : reportPage ? 'reportPage' : l
 const headerTheme = page.headerTheme || 'default';
 ---
 
-<Layout title={page?.title || "Page"} seo={pageSeo(page)} headerTheme={headerTheme} announcementBar={(webinarPage || reportPage || legalPage || landingPage || eventPage)?.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={page?.title || "Page"} seo={pageSeo(page)} headerTheme={headerTheme} hideHeaderMenu={landingPage?.hideHeaderMenu} announcementBar={(webinarPage || reportPage || legalPage || landingPage || eventPage)?.announcementBar} layoutSanity={layoutSanity}>
   {webinarPage?.sections?.map((section) => {
     if (section._type === "webinarHeroBlock") {
       return <WebinarHeroBlock {...section} documentId={documentId} documentType={documentType} />;

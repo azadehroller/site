@@ -1,8 +1,8 @@
 export * from './options';
 
 import type { StandaloneTwoColumnImage } from '../standaloneTwoColumn/variants';
-import type { PhotoStripBackground } from './options';
 import type { StandaloneTwoColumnPadding } from '../standaloneTwoColumn/options';
+import type { PhotoStripBackground } from './options';
 
 export interface PhotoStripPhoto extends StandaloneTwoColumnImage {
   _key?: string;

@@ -43,6 +43,14 @@ import type { MetricCardsProps } from '../components/metricCards/variants';
 import type { EventsListProps } from '../components/eventsList/variants';
 import type { PartnerDirectoryProps } from '../components/partnerDirectory/variants';
 import type { PhotoStripProps } from '../components/photoStrip/variants';
+import type {
+  BookingCalendarProps,
+  ImageCardsProps,
+  MonthlyFeaturesProps,
+  RollupBandProps,
+  RollupHeroProps,
+  StoryStatsProps,
+} from '../components/landing/variants';
 import type { LetterProps } from '../components/letter/variants';
 import type { ContentTabsProps } from '../components/contentTabs/variants';
 import type { LocationsProps } from '../components/locations/variants';
@@ -51,7 +59,7 @@ import type { ItemListProps } from '../components/itemList/variants';
 import type { ServiceTableProps } from '../components/serviceTable/variants';
 import type { PricingPlansProps } from '../components/pricingPlans/variants';
 import type { GuideGroupsProps } from "../components/guideGroups/variants";
-import type { TestimonialCarouselDesign } from "../components/testimonialCarousel/options";
+import type { TestimonialCarouselBackground, TestimonialCarouselDesign } from "../components/testimonialCarousel/options";
 import type { ReviewBadgesProps } from "../components/reviewBadges/variants";
 import type { FeatureIndustrySelectorProps } from "../components/featureIndustrySelector/variants";
 import type { FeatureSliderProps } from "../components/featureSlider/variants";
@@ -793,6 +801,8 @@ export interface TestimonialCarouselReference {
   _key?: string;
   /** Page sections only; unset is the moving row. */
   design?: TestimonialCarouselDesign;
+  /** Moving row only; unset is the light blue gradient. */
+  background?: TestimonialCarouselBackground;
   /** "Customer stories" design only. */
   heading?: string;
   paddingTop?: "none" | "default";
@@ -1405,8 +1415,9 @@ export interface LandingPage extends SEOFields {
   title: string;
   slug: { current: string };
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | ItemListBlock | ServiceTableBlock | GuideGroupsBlock | TestimonialCarouselReference | StatsRowBlock | BenefitListBlock | PartnerDirectoryBlock | PhotoStripBlock | LetterBlock | ContentTabsBlock | LocationsBlock | OpenPositionsBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | ItemListBlock | ServiceTableBlock | GuideGroupsBlock | TestimonialCarouselReference | StatsRowBlock | BenefitListBlock | PartnerDirectoryBlock | PhotoStripBlock | LetterBlock | ContentTabsBlock | LocationsBlock | OpenPositionsBlock | TrustedByBlock | RollupHeroBlock | MonthlyFeaturesBlock | ImageCardsBlock | StoryStatsBlock | RollupBandBlock | BookingCalendarBlock)[];
   headerTheme?: HeaderTheme;
+  hideHeaderMenu?: boolean;
   announcementBar?: AnnouncementBarSettings;
 }
 
@@ -1933,4 +1944,29 @@ export interface GlobalStatsBlock {
   background?: GlobalStatsBackground | string;
   /** Industry sub-page card only: decorative image behind the card. */
   backgroundImage?: StandaloneTwoColumnImage;
+}
+
+/* Blocks only landing pages can use. */
+export interface RollupHeroBlock extends Omit<RollupHeroProps, 'documentId' | 'documentType'> {
+  _type: 'rollupHeroBlock';
+}
+
+export interface MonthlyFeaturesBlock extends Omit<MonthlyFeaturesProps, 'documentId' | 'documentType'> {
+  _type: 'monthlyFeaturesBlock';
+}
+
+export interface ImageCardsBlock extends Omit<ImageCardsProps, 'documentId' | 'documentType'> {
+  _type: 'imageCardsBlock';
+}
+
+export interface StoryStatsBlock extends Omit<StoryStatsProps, 'documentId' | 'documentType'> {
+  _type: 'storyStatsBlock';
+}
+
+export interface RollupBandBlock extends Omit<RollupBandProps, 'documentId' | 'documentType'> {
+  _type: 'rollupBandBlock';
+}
+
+export interface BookingCalendarBlock extends Omit<BookingCalendarProps, 'documentId' | 'documentType'> {
+  _type: 'bookingCalendarBlock';
 }

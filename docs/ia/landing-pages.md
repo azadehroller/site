@@ -1,21 +1,19 @@
 # Landing pages
 
-The ten pages in the **Landing Pages** section in Sanity (`landingPage`). Six are built and published; the three yearly round-ups and `/loyalty-matters` are still to build.
+The ten pages in the **Landing Pages** section in Sanity (`landingPage`). All ten are built. Six are published; the three yearly round-ups and `/loyalty-matters` are drafts, waiting for review.
 
 | Page | Crawl ID | What it is | In Sanity today | Batch |
 |---|---|---|---|---|
-| [/2023-rollup](https://www.roller.software/2023-rollup) | URL-0002 | 2023 year in review | Empty document | CO-22 |
-| [/2024-rollup](https://www.roller.software/2024-rollup) | URL-0003 | 2024 year in review | Empty document | CO-22 |
-| [/2025-roll-up-year-in-review](https://www.roller.software/2025-roll-up-year-in-review) | URL-0007 | 2025 year in review | Empty document | CO-22 |
-| [/loyalty-matters](https://www.roller.software/loyalty-matters) | URL-1138 | Book a loyalty demo; hidden from search engines | None | CO-12b |
+| [/2023-rollup](https://www.roller.software/2023-rollup) | URL-0002 | 2023 year in review | Draft 2026-12-26 | Built, in review |
+| [/2024-rollup](https://www.roller.software/2024-rollup) | URL-0003 | 2024 year in review | Draft 2026-12-26 | Built, in review |
+| [/2025-roll-up-year-in-review](https://www.roller.software/2025-roll-up-year-in-review) | URL-0007 | 2025 year in review | Draft 2026-12-26 | Built, in review |
+| [/loyalty-matters](https://www.roller.software/loyalty-matters) | URL-1138 | Book a loyalty demo; hidden from search engines | Draft 2026-12-26 | Built, in review |
 | [/professional-services/implementation](https://www.roller.software/professional-services/implementation) | URL-1239 | Implementation services | Published 2026-12-25 | Built |
 | [/professional-services/training-and-technical](https://www.roller.software/professional-services/training-and-technical) | URL-1240 | Training and technical services | Published 2026-12-25 | Built |
 | [/products/rfid](https://www.roller.software/products/rfid) | URL-1235 | RFID wristbands, lanyards and passes | Published 2026-12-25 | Built |
 | [/resources/featured](https://www.roller.software/resources/featured) | URL-1244 | Top resources from 2025 | Published 2026-12-25 | Built |
 | [/support](https://www.roller.software/support) | URL-1257 | Support contacts, stats and FAQ | Published 2026-12-26 | Built |
 | [/integrations](https://www.roller.software/integrations) | URL-1081 | Integration partner directory | Published 2026-12-26 | Built; 30 of 68 partners |
-
-Checked against live on 2026-12-26: the three round-ups and `/loyalty-matters` are still to build.
 
 ## Sections on each page
 
@@ -99,21 +97,30 @@ Live has 29 row sections; spacers/dividers omitted. Rows 17-18, 20-21, 26-27 are
 - **Request more information** goes to `/pro-service-request`, as on live. That address redirects to `/professional-services`, which was built on 2026-12-26.
 - **The form on `/resources/featured`** only loads on the live domain, so it still needs a test at go-live.
 
-## What has to be built first
+## The round-ups and /loyalty-matters
 
-- **Year in review:** `monthlyFeaturesBlock` (CN-07), `photoStripBlock` (CN-08), image-only bands (CX-04), wide image cards (CX-09), stats with a brand name and link (CX-15), and optional confetti (CX-17).
-- **Loyalty:** a calendar-only version of the booking block (CX-13) and a setting to hide the header menu (CX-16).
-- More blocks allowed in Landing Pages, such as stats, quotes and "Trusted by".
+Built on 2026-12-26 to match live, including its mistakes.
+
+New blocks, only available in Landing Pages:
+
+| Block | Type | Used on |
+|---|---|---|
+| Roll-up Hero | `rollupHeroBlock` | 2023, 2024, 2025 |
+| Monthly Features | `monthlyFeaturesBlock` | 2023, 2024, 2025 |
+| Image Cards, with optional confetti | `imageCardsBlock` | 2025 |
+| Story Stats | `storyStatsBlock` | 2023, 2024, 2025 |
+| Roll-up Band | `rollupBandBlock` | 2023, 2024, 2025 |
+| Booking Calendar | `bookingCalendarBlock` | Loyalty |
+
+- **Other sections** use the common blocks. The Photo Strip gained a dark blue background, and the testimonial carousel gained background options.
+- **Hide the header menu** is a new setting on Landing Pages, used by `/loyalty-matters`.
+- **Small differences from live:** the 2023 numbers picture is 1312px wide instead of 1161px, and body text on phones is 16px, as on the rest of the site.
 
 ## Problems on the live pages
 
 - **Loyalty:** "Get started now" points to a part of the page that does not exist, and the FAQ is about demos.
 - **2024 and 2025** share the same H1, "Features we launched this year".
-- **Year-in-review figures are inside images.** The plan is to keep the images and write the figures out in the alt text (D-23).
-
-## Decisions still open
-
-- **Monthly features and confetti (D-22):** suggestion: build once, with confetti last, as an option.
+- **Year-in-review figures are inside images.** The images are kept and the figures are written out in the alt text (D-23).
 
 ## /support and /integrations
 

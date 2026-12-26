@@ -136,10 +136,40 @@ export default defineType({
         {
           type: 'globalStatsBlock',
         },
+        {
+          type: 'trustedByBlock',
+        },
+        // Only landing pages can use these (objects/landingBlocks.ts).
+        {
+          type: 'rollupHeroBlock',
+        },
+        {
+          type: 'monthlyFeaturesBlock',
+        },
+        {
+          type: 'imageCardsBlock',
+        },
+        {
+          type: 'storyStatsBlock',
+        },
+        {
+          type: 'rollupBandBlock',
+        },
+        {
+          type: 'bookingCalendarBlock',
+        },
       ],
     }),
     // Settings
     headerThemeField(),
+    defineField({
+      name: 'hideHeaderMenu',
+      title: 'Hide the header menu',
+      type: 'boolean',
+      group: 'settings',
+      description: 'Shows only the logo in the header, for campaign pages.',
+      initialValue: false,
+    }),
     defineField({
       name: 'announcementBar',
       title: 'Announcement Bar',

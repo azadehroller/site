@@ -1,0 +1,124 @@
+---
+/**
+ * Roll-up Hero
+ * The key visual at the top of a year-in-review page (live /2023-rollup,
+ * /2024-rollup, /2025-roll-up-year-in-review). The page title follows in
+ * Monthly Features, so there is no heading here.
+ *
+ * Image and background image: the image sits on the background, in the
+ * container. Image only: edge to edge.
+ */
+import { cleanStega } from '@utils/stega';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import type { RollupHeroProps } from './landing/variants';
+
+export type Props = RollupHeroProps;
+
+const props = Astro.props;
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const image = buildResponsiveImage(props.image, [780, 1312, 1920, 2624, 3840]);
+const mobileImage = buildResponsiveImage(props.mobileImage, [432, 864, 1296]);
+const background = buildResponsiveImage(props.backgroundImage, [1440, 2000, 2880]);
+---
+
+{image && (
+  <section
+    class:list={['rollup-hero', { 'rollup-hero--on-background': background, 'rollup-hero--cropped': props.cropped === true && !background }]}
+    {...createDataSanityAttrs(edit.block)}
+  >
+    {props.strip === true && <div class="rollup-hero__strip"></div>}
+    <div class="rollup-hero__stage">
+      {background && (
+        <img class="rollup-hero__background" src={background.src} srcset={background.srcset} sizes="100vw" alt="" decoding="async" />
+      )}
+      <picture {...createDataSanityAttrs(edit.field('image'))}>
+        {mobileImage && (
+          <source
+            media="(max-width: 767.98px)"
+            srcset={mobileImage.srcset ?? mobileImage.src}
+            sizes="100vw"
+            width={mobileImage.width}
+            height={mobileImage.height}
+          />
+        )}
+        <img
+          class="rollup-hero__image"
+          src={image.src}
+          srcset={image.srcset}
+          sizes={background ? '(min-width: 1440px) 1312px, calc(100vw - 4rem)' : '100vw'}
+          width={image.width}
+          height={image.height}
+          alt={cleanStega(props.image?.alt)}
+          fetchpriority="high"
+          decoding="async"
+        />
+      </picture>
+    </div>
+  </section>
+)}
+
+<style>
+  .rollup-hero__strip {
+    position: relative;
+    z-index: 1;
+    block-size: calc(var(--spacing-6) * var(--phone-rem-scale));
+    background-image: linear-gradient(90deg, var(--blue-50), var(--secondary-50));
+  }
+
+  .rollup-hero__stage {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .rollup-hero__image {
+    display: block;
+    inline-size: 100%;
+    block-size: auto;
+  }
+
+  /* From tablet the strip lies over the top of the picture, as on live. */
+  @media (min-width: 768px) {
+    .rollup-hero__strip + .rollup-hero__stage { margin-block-start: calc(1px - var(--spacing-6)); }
+  }
+
+  /* Live /2025-roll-up-year-in-review is a background image with these heights. */
+  .rollup-hero--cropped { padding-block-end: 3.5rem; }
+  .rollup-hero--cropped .rollup-hero__image { block-size: 225px; object-fit: fill; }
+
+  @media (min-width: 433px) { .rollup-hero--cropped .rollup-hero__image { block-size: 280px; } }
+  @media (min-width: 556px) { .rollup-hero--cropped .rollup-hero__image { block-size: 320px; } }
+  @media (min-width: 620px) { .rollup-hero--cropped .rollup-hero__image { block-size: 350px; } }
+
+  @media (min-width: 768px) {
+    .rollup-hero--cropped { padding-block-end: var(--spacing-20); }
+    .rollup-hero--cropped .rollup-hero__image { block-size: 433px; object-fit: cover; }
+  }
+
+  @media (min-width: 1414px) { .rollup-hero--cropped .rollup-hero__image { block-size: 591px; } }
+  @media (min-width: 2500px) { .rollup-hero--cropped .rollup-hero__image { block-size: 920px; } }
+
+  .rollup-hero__background {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+
+  .rollup-hero--on-background picture {
+    position: relative;
+    display: block;
+    max-inline-size: var(--container-xl);
+    margin-inline: auto;
+  }
+
+  @media (max-width: 767.98px) {
+    .rollup-hero--on-background .rollup-hero__stage { padding: 1.778rem var(--spacing-8); }
+  }
+
+  @media (min-width: 768px) and (max-width: 1439.98px) {
+    .rollup-hero--on-background .rollup-hero__stage { padding-inline: var(--spacing-12); }
+  }
+</style>

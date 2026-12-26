@@ -1,5 +1,6 @@
 import {defineType, defineField} from 'sanity'
 import {
+  TESTIMONIAL_CAROUSEL_BACKGROUNDS,
   TESTIMONIAL_CAROUSEL_DESIGNS,
   TESTIMONIAL_CAROUSEL_LIMITS,
   TESTIMONIAL_LOOP_BACKGROUNDS,
@@ -43,6 +44,14 @@ export default defineType({
       description:
         'Leave empty for the moving row. Customer stories shows the logo, quote and link of each testimonial, not the author. Quotes on navy shows the same on white cards; put a navy one-column block above it for the heading. Not used inside a Columns block.',
       options: {list: toSanityList(TESTIMONIAL_CAROUSEL_DESIGNS), layout: 'dropdown'},
+    }),
+    defineField({
+      name: 'background',
+      title: 'Background',
+      type: 'string',
+      description: 'Behind the moving row. Landing pages only; leave empty for the light blue gradient.',
+      hidden: ({document, parent}) => document?._type !== 'landingPage' || isStories(parent),
+      options: {list: toSanityList(TESTIMONIAL_CAROUSEL_BACKGROUNDS), layout: 'dropdown'},
     }),
     defineField({
       name: 'heading',

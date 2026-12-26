@@ -1,0 +1,191 @@
+---
+/**
+ * Story Stats
+ * One figure per customer story: the venue's name, a large figure and a link
+ * to the story (live roll-up pages, "Customer stories"). One row with rules
+ * between the stats from 768px, stacked below that.
+ */
+import { cleanStega } from '@utils/stega';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import { resolveBlockLink } from '@components/foundation/blockLink';
+import { resolveStandaloneTwoColumnPadding } from './standaloneTwoColumn/options';
+import SectionCopy from './landing/SectionCopy.astro';
+import { STORY_STATS_BACKGROUNDS, resolveOption, type StoryStatsProps } from './landing/variants';
+
+export type Props = StoryStatsProps;
+
+const props = Astro.props;
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const background = resolveOption(STORY_STATS_BACKGROUNDS, cleanStega(props.background));
+const paddingTop = resolveStandaloneTwoColumnPadding(cleanStega(props.paddingTop));
+const paddingBottom = resolveStandaloneTwoColumnPadding(cleanStega(props.paddingBottom));
+const headingId = stableId('story-stats', cleanStega(props._key), cleanStega(props.documentId));
+const hasHeading = Boolean(cleanStega(props.heading).trim());
+
+const items = (props.items ?? [])
+  .filter((item) => cleanStega(item?.number).trim())
+  .map((item) => ({ ...item, link: resolveBlockLink(item.link) }));
+---
+
+{items.length > 0 && (
+  <section
+    class={`story-stats story-stats--${background} pt-${paddingTop} pb-${paddingBottom}`}
+    aria-labelledby={hasHeading ? headingId : undefined}
+    {...createDataSanityAttrs(edit.block)}
+  >
+    <div class="story-stats__inner">
+      <SectionCopy
+        eyebrow={props.eyebrow}
+        heading={props.heading}
+        headingId={headingId}
+        body={props.body}
+        centred
+        field={edit.field}
+      />
+      <ul class="story-stats__list" role="list">
+        {items.map((item) => (
+          <li class="story-stats__item" {...createDataSanityAttrs(edit.item('items', item._key))}>
+            {cleanStega(item.brand) && <span class="story-stats__brand">{item.brand}</span>}
+            <strong class="story-stats__number">{item.number}</strong>
+            {item.link && (
+              <a
+                class="story-stats__link"
+                href={item.link.href}
+                target={item.link.openInNewTab ? '_blank' : undefined}
+                rel={item.link.openInNewTab ? 'noopener' : undefined}
+              >{item.link.label}{item.link.openInNewTab && <span class="sr-only"> (opens in a new tab)</span>}</a>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+)}
+
+<style>
+  .story-stats {
+    --copy-body-size: var(--font-size-16);
+
+    padding-block: var(--spacing-12);
+    font-family: var(--font-family-brand);
+  }
+
+  .story-stats--lightBlue { background-color: var(--blue-99); }
+  .story-stats--white { background-color: var(--neutral-white); }
+
+  .story-stats__inner {
+    display: grid;
+    gap: var(--spacing-6);
+    max-inline-size: var(--container-xl);
+    margin-inline: auto;
+    padding-inline: var(--spacing-8);
+  }
+
+  .story-stats__list {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .story-stats__item {
+    display: grid;
+    align-content: start;
+    justify-items: center;
+    gap: var(--spacing-2);
+    margin: 0;
+    padding: 2.625rem 1.333rem;
+    color: var(--primary-50);
+    text-align: center;
+  }
+
+  .story-stats--white .story-stats__item { padding: 1.778rem 0; }
+
+  /* Live leaves room under the figures and links of the 2023 and 2024 pages. */
+  .story-stats--lightBlue .story-stats__list { margin-block-start: 2.125rem; }
+  .story-stats--lightBlue .story-stats__item { padding-block-end: 4.875rem; }
+  .story-stats--lightBlue .story-stats__number { margin-block-end: 1.25rem; }
+
+  .story-stats__item + .story-stats__item,
+  .story-stats--white .story-stats__item { border-block-start: 2px solid var(--primary-20); }
+
+  .story-stats__brand {
+    padding: calc(var(--spacing-1) * var(--phone-rem-scale)) calc(var(--spacing-2) * var(--phone-rem-scale));
+    background-color: var(--neutral-white);
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-700);
+    line-height: 1.375;
+    text-transform: uppercase;
+  }
+
+  .story-stats__number {
+    font-size: calc(var(--font-size-40) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-700);
+    line-height: 1.375;
+  }
+
+  .story-stats__link {
+    color: var(--cyan-40);
+    font-size: var(--font-size-16);
+    letter-spacing: var(--letter-spacing-snug);
+    line-height: 1.4;
+    text-decoration: underline;
+    /* Labels can hold a typed line break. */
+    white-space: pre-line;
+  }
+
+  .story-stats--white .story-stats__link { line-height: 1.5; }
+  .story-stats__link:hover { text-decoration: none; }
+
+  .story-stats__link:focus-visible {
+    outline: 2px solid var(--blue-50);
+    outline-offset: 2px;
+  }
+
+  @media (min-width: 768px) {
+    .story-stats {
+      --copy-body-size: var(--font-size-18);
+
+      padding-block: var(--spacing-20);
+    }
+
+    .story-stats__inner { padding-inline: var(--spacing-12); }
+
+    .story-stats__list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .story-stats__item,
+    .story-stats--white .story-stats__item {
+      padding: var(--spacing-8) var(--spacing-6);
+      border-block-start: 0;
+    }
+
+    .story-stats--lightBlue .story-stats__list { margin-block-start: 2.5625rem; }
+    .story-stats--lightBlue .story-stats__item { padding-block: 0 var(--spacing-10); }
+    .story-stats--lightBlue .story-stats__number { margin-block-end: var(--spacing-6); }
+
+    .story-stats__item + .story-stats__item {
+      border-block-start: 0;
+      border-inline-start: 2px solid var(--primary-20);
+    }
+
+    .story-stats__number {
+      font-size: var(--font-size-64);
+      line-height: 1.125;
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .story-stats__inner { padding-inline: 0; }
+  }
+
+  .story-stats.pt-small { padding-block-start: var(--spacing-7); }
+  .story-stats.pt-none  { padding-block-start: 0; }
+  .story-stats.pb-small { padding-block-end: var(--spacing-7); }
+  .story-stats.pb-none  { padding-block-end: 0; }
+</style>

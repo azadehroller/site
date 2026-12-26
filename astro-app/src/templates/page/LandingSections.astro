@@ -22,6 +22,13 @@ import LetterBlock from "@components/LetterBlock.astro";
 import ContentTabsBlock from "@components/ContentTabsBlock.astro";
 import LocationsBlock from "@components/LocationsBlock.astro";
 import OpenPositionsBlock from "@components/OpenPositionsBlock.astro";
+import TrustedByBlock from "@components/TrustedByBlock.astro";
+import RollupHeroBlock from "@components/RollupHeroBlock.astro";
+import MonthlyFeaturesBlock from "@components/MonthlyFeaturesBlock.astro";
+import ImageCardsBlock from "@components/ImageCardsBlock.astro";
+import StoryStatsBlock from "@components/StoryStatsBlock.astro";
+import RollupBandBlock from "@components/RollupBandBlock.astro";
+import BookingCalendarBlock from "@components/BookingCalendarBlock.astro";
 import type { LandingPage } from "@utils/sanity";
 
 interface Props {
@@ -70,6 +77,20 @@ const documentType = 'landingPage';
     return <LocationsBlock {...section} documentId={documentId} documentType={documentType} />;
   } else if (section._type === "openPositionsBlock") {
     return <OpenPositionsBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "trustedByBlock") {
+    return <TrustedByBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "rollupHeroBlock") {
+    return <RollupHeroBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "monthlyFeaturesBlock") {
+    return <MonthlyFeaturesBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "imageCardsBlock") {
+    return <ImageCardsBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "storyStatsBlock") {
+    return <StoryStatsBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "rollupBandBlock") {
+    return <RollupBandBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "bookingCalendarBlock") {
+    return <BookingCalendarBlock {...section} documentId={documentId} documentType={documentType} />;
   } else if (section._type === "globalStatsBlock") {
     return <GlobalStatsBlock language={section.language} design={section.design} paddingTop={section.paddingTop} background={section.background} backgroundImage={section.backgroundImage} />;
   }

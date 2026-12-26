@@ -1,0 +1,380 @@
+---
+/**
+ * Monthly Features
+ * The features released in a year: heading, text and a row of cards, each
+ * with its month, an icon and a link to the help centre. Six cards show from
+ * 1024px, two below that (live's Swiper settings). The row is a scroll-snap
+ * list, so it also works by touch, by keyboard and without JavaScript; the
+ * arrows show from 768px while there is more to see.
+ */
+import { cleanStega } from '@utils/stega';
+import { safeHref } from '@utils/safeHref';
+import { stableId } from '@utils/stableId';
+import { createDataSanityAttrs } from '@utils/visualEditing';
+import { createBlockEditInfo } from '@utils/blockEditInfo';
+import { buildResponsiveImage } from './standaloneTwoColumn/image';
+import SectionCopy from './landing/SectionCopy.astro';
+import { HEADING_LEVELS, MONTHLY_FEATURES_LOOKS, resolveOption, type MonthlyFeaturesProps } from './landing/variants';
+
+export type Props = MonthlyFeaturesProps;
+
+const props = Astro.props;
+const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
+const look = resolveOption(MONTHLY_FEATURES_LOOKS, cleanStega(props.look));
+const headingId = stableId('monthly-features', cleanStega(props._key), cleanStega(props.documentId));
+const hasHeading = Boolean(cleanStega(props.heading).trim());
+
+const items = (props.items ?? []).filter((item) => cleanStega(item?.title).trim()).map((item) => ({
+  ...item,
+  href: safeHref(cleanStega(item.href)),
+  iconSource: buildResponsiveImage(item.icon, [64]),
+}));
+---
+
+{items.length > 0 && (
+  <section
+    class={`monthly monthly--${look}`}
+    aria-labelledby={hasHeading ? headingId : undefined}
+    data-monthly-features
+    {...createDataSanityAttrs(edit.block)}
+  >
+    <div class="monthly__copy">
+      <SectionCopy
+        heading={props.heading}
+        headingId={headingId}
+        level={resolveOption(HEADING_LEVELS, cleanStega(props.headingLevel))}
+        body={props.body}
+        centred
+        field={edit.field}
+      />
+    </div>
+    <div class="monthly__stage">
+      <ul class="monthly__row" role="list" data-monthly-row>
+        {items.map((item) => {
+          const Card = item.href ? 'a' : 'div';
+          return (
+            <li class="monthly__item" {...createDataSanityAttrs(edit.item('items', item._key))}>
+              <Card
+                class="monthly__card"
+                href={item.href || undefined}
+                target={item.href ? '_blank' : undefined}
+                rel={item.href ? 'nofollow noopener' : undefined}
+              >
+                <span class="monthly__month"><span>{item.month}</span></span>
+                <span class="monthly__content">
+                  {item.iconSource && (
+                    <img class="monthly__icon" src={item.iconSource.src} alt="" width="32" height="32" loading="lazy" decoding="async" />
+                  )}
+                  <span class="monthly__title">{item.title}</span>
+                </span>
+                {item.href && <span class="sr-only"> (opens in a new tab)</span>}
+              </Card>
+            </li>
+          );
+        })}
+      </ul>
+      {(['previous', 'next'] as const).map((direction) => (
+        <button
+          class={`monthly__arrow monthly__arrow--${direction}`}
+          type="button"
+          hidden
+          data-monthly-arrow={direction}
+        >
+          <span class="sr-only">{direction === 'next' ? 'Next features' : 'Previous features'}</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+            <path d={direction === 'next' ? 'M9 5l7 7-7 7' : 'M15 5l-7 7 7 7'} />
+          </svg>
+        </button>
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .monthly {
+    --monthly-shown: 2;
+    --monthly-gap: 1.875rem;
+    --monthly-line: var(--neutral-white);
+    /* Live leaves 78px for the title on phones. */
+    --monthly-card-gutter: 2.125rem;
+
+    padding-block: var(--spacing-12);
+    font-family: var(--font-family-brand);
+  }
+
+  .monthly--gradient {
+    --copy-text: var(--neutral-white);
+    --copy-heading-size: var(--font-size-40);
+
+    background-image: linear-gradient(to right, var(--blue-50), #ff490c);
+  }
+
+  .monthly--light {
+    --monthly-line: var(--primary-50);
+    --copy-heading-size: calc(var(--font-size-40) * var(--phone-rem-scale));
+
+    /* The space above comes from the hero. */
+    padding-block: 0 6.25rem;
+    background-color: var(--neutral-white);
+  }
+
+  .monthly__copy,
+  .monthly__stage {
+    max-inline-size: calc(var(--container-xl) + 2 * var(--monthly-gutter));
+    margin-inline: auto;
+    padding-inline: var(--monthly-gutter);
+  }
+
+  .monthly { --monthly-gutter: var(--spacing-8); }
+
+  .monthly__stage {
+    position: relative;
+    margin-block-start: calc(var(--spacing-10) * var(--phone-rem-scale));
+  }
+
+  .monthly--light .monthly__stage { margin-block-start: var(--spacing-12); }
+
+  .monthly__row {
+    display: flex;
+    gap: var(--monthly-gap);
+    margin: 0;
+    padding: 0;
+    overflow-x: auto;
+    list-style: none;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  /* The edges fade where cards continue; the script sets the attributes. */
+  .monthly__row {
+    --fade-start: 0px;
+    --fade-end: 0px;
+
+    mask-image: linear-gradient(to right, transparent, #000 var(--fade-start), #000 calc(100% - var(--fade-end)), transparent);
+  }
+
+  /* Live fades the first card on the gradient too. */
+  .monthly--gradient .monthly__row,
+  .monthly__stage[data-more-before] .monthly__row { --fade-start: 5%; }
+  .monthly__stage[data-more-after] .monthly__row { --fade-end: 10%; }
+  .monthly--light .monthly__stage[data-more-after] .monthly__row { --fade-end: 2%; }
+
+  .monthly__item {
+    flex: 0 0 calc((100% - (var(--monthly-shown) - 1) * var(--monthly-gap)) / var(--monthly-shown));
+    margin: 0;
+    scroll-snap-align: start;
+  }
+
+  .monthly__card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    box-sizing: border-box;
+    block-size: 100%;
+    min-block-size: 10.3125rem;
+    overflow: hidden;
+    border: 1px solid var(--monthly-line);
+    border-radius: calc(var(--spacing-4) * var(--phone-rem-scale));
+    color: var(--copy-text, var(--primary-50));
+    text-align: center;
+    text-decoration: none;
+    transition: background-color 300ms ease;
+  }
+
+  .monthly--light .monthly__card { background-color: var(--neutral-white); }
+
+  .monthly__card:focus-visible {
+    outline: 2px solid var(--monthly-line);
+    outline-offset: -5px;
+  }
+
+  @media (hover: hover) {
+    .monthly--gradient a.monthly__card:hover { background-color: var(--primary-40); }
+    .monthly--light a.monthly__card:hover { background-color: var(--blue-95); }
+  }
+
+  .monthly__month {
+    padding-block: calc(var(--spacing-2) * var(--phone-rem-scale));
+    background-color: var(--monthly-line);
+    font-size: calc(var(--font-size-18) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-800);
+    line-height: 1.5556;
+  }
+
+  .monthly--gradient .monthly__month span {
+    background-image: linear-gradient(276deg, var(--secondary-50), var(--primary-40));
+    background-clip: text;
+    color: transparent;
+  }
+
+  .monthly--light .monthly__month {
+    color: var(--neutral-white);
+    text-transform: uppercase;
+  }
+
+  @media (forced-colors: active) {
+    .monthly--gradient .monthly__month span {
+      background-image: none;
+      color: CanvasText;
+    }
+  }
+
+  .monthly__content {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--spacing-1);
+    padding: calc(1.6125rem * var(--phone-rem-scale)) var(--monthly-card-gutter) var(--spacing-3);
+  }
+
+  .monthly--light .monthly__content { padding-block-start: calc(0.9375rem * var(--phone-rem-scale)); }
+
+  .monthly__icon {
+    inline-size: 2rem;
+    block-size: 2rem;
+    object-fit: contain;
+  }
+
+  .monthly__title {
+    font-size: calc(var(--font-size-16) * var(--phone-rem-scale));
+    font-weight: var(--font-weight-600);
+    line-height: 1.25;
+  }
+
+  .monthly__arrow {
+    position: absolute;
+    inset-block-start: 50%;
+    z-index: 1;
+    display: none;
+    place-items: center;
+    inline-size: 2.5rem;
+    block-size: 2.5rem;
+    padding: 0;
+    border: 1px solid var(--primary-50);
+    border-radius: var(--radius-pill);
+    background-color: var(--primary-50);
+    color: var(--neutral-white);
+    cursor: pointer;
+    translate: 0 -50%;
+  }
+
+  .monthly--light .monthly__arrow {
+    background-color: var(--neutral-white);
+    color: var(--primary-50);
+  }
+
+  .monthly__arrow:focus-visible {
+    outline: 2px solid var(--neutral-white);
+    outline-offset: 2px;
+  }
+
+  .monthly--light .monthly__arrow:focus-visible { outline-color: var(--blue-50); }
+
+  .monthly__arrow--previous { inset-inline-start: var(--monthly-gutter); }
+  .monthly__arrow--next { inset-inline-end: var(--monthly-gutter); }
+
+  .monthly__arrow svg {
+    inline-size: 1.5rem;
+    block-size: 1.5rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2;
+  }
+
+  @media (min-width: 640px) {
+    .monthly { --monthly-gap: 1.25rem; }
+  }
+
+  @media (min-width: 768px) {
+    .monthly {
+      --monthly-gap: 2.5rem;
+      --monthly-gutter: var(--spacing-12);
+
+      --monthly-card-gutter: var(--spacing-4);
+
+      padding-block: var(--spacing-20);
+    }
+
+    .monthly--gradient { --copy-heading-size: var(--font-size-fluid-48); }
+
+    .monthly--light {
+      --copy-heading-size: var(--font-size-fluid-48);
+      --monthly-card-gutter: 1.375rem;
+
+      padding-block: 0 10rem;
+    }
+
+    .monthly--light :global(.copy__heading) { line-height: 1.12; }
+    .monthly__arrow:not([hidden]) { display: grid; }
+  }
+
+  @media (min-width: 1024px) {
+    .monthly {
+      --monthly-shown: 6;
+      --monthly-gap: 1.875rem;
+    }
+  }
+
+  @media (min-width: 1440px) {
+    .monthly { --monthly-gutter: var(--spacing-16); }
+    .monthly--gradient .monthly__arrow--previous { inset-inline-start: 6.5rem; }
+    .monthly--gradient .monthly__arrow--next { inset-inline-end: 6.5rem; }
+  }
+</style>
+
+<script>
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let page = new AbortController();
+
+  function initMonthlyFeatures() {
+    page.abort();
+    page = new AbortController();
+    const { signal } = page;
+
+    document.querySelectorAll<HTMLElement>('[data-monthly-features]').forEach((block) => {
+      const row = block.querySelector<HTMLElement>('[data-monthly-row]');
+      const stage = row?.parentElement;
+      if (!row || !stage) return;
+      const arrows = [...block.querySelectorAll<HTMLButtonElement>('[data-monthly-arrow]')];
+
+      const update = () => {
+        const before = row.scrollLeft > 2;
+        const after = row.scrollLeft + row.clientWidth < row.scrollWidth - 2;
+        stage.toggleAttribute('data-more-before', before);
+        stage.toggleAttribute('data-more-after', after);
+        arrows.forEach((arrow) => {
+          const show = arrow.dataset.monthlyArrow === 'next' ? after : before;
+          // A hidden button loses focus: hand it to the other arrow.
+          const hadFocus = !show && document.activeElement === arrow;
+          arrow.hidden = !show;
+          if (hadFocus) arrows.find((other) => other !== arrow)?.focus({ preventScroll: true });
+        });
+      };
+
+      arrows.forEach((arrow) => {
+        arrow.addEventListener('click', () => {
+          const card = row.firstElementChild;
+          if (!card) return;
+          const step = card.getBoundingClientRect().width + (parseFloat(getComputedStyle(row).columnGap) || 0);
+          row.scrollBy({
+            left: arrow.dataset.monthlyArrow === 'next' ? step : -step,
+            behavior: reducedMotion.matches ? 'auto' : 'smooth',
+          });
+        }, { signal });
+      });
+      row.addEventListener('scroll', update, { signal, passive: true });
+      const resize = new ResizeObserver(update);
+      resize.observe(row);
+      signal.addEventListener('abort', () => resize.disconnect());
+      update();
+    });
+  }
+
+  initMonthlyFeatures();
+  // Again after each page change made without a full reload.
+  document.addEventListener('astro:page-load', initMonthlyFeatures);
+  document.addEventListener('astro:before-swap', () => page.abort());
+</script>

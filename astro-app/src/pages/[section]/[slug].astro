@@ -38,7 +38,7 @@ if ((page.sections ?? []).some((item) => logoCarouselUsesVisitorRegion(item, cle
 }
 ---
 
-<Layout title={page.title || "Page"} seo={pageSeo(page)} headerTheme={page.headerTheme} announcementBar={page.announcementBar} layoutSanity={layoutSanity}>
+<Layout title={page.title || "Page"} seo={pageSeo(page)} headerTheme={page.headerTheme} hideHeaderMenu={landingPage?.hideHeaderMenu} announcementBar={page.announcementBar} layoutSanity={layoutSanity}>
   {landingPage && <LandingSections page={landingPage} />}
   {eventPage && <EventSections page={eventPage} />}
 </Layout>

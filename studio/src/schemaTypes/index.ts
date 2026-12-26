@@ -142,6 +142,14 @@ import metricCardsBlock from './objects/metricCardsBlock'
 import eventsListBlock from './objects/eventsListBlock'
 import partnerDirectoryBlock from './objects/partnerDirectoryBlock'
 import photoStripBlock from './objects/photoStripBlock'
+import {
+  bookingCalendarBlock,
+  imageCardsBlock,
+  monthlyFeaturesBlock,
+  rollupBandBlock,
+  rollupHeroBlock,
+  storyStatsBlock,
+} from './objects/landingBlocks'
 import letterBlock from './objects/letterBlock'
 import contentTabsBlock from './objects/contentTabsBlock'
 import locationsBlock from './objects/locationsBlock'
@@ -362,6 +370,12 @@ export const schemaTypes = withCustomerCountCheck([
   eventsListBlock,
   partnerDirectoryBlock,
   photoStripBlock,
+  rollupHeroBlock,
+  monthlyFeaturesBlock,
+  imageCardsBlock,
+  storyStatsBlock,
+  rollupBandBlock,
+  bookingCalendarBlock,
   letterBlock,
   contentTabsBlock,
   locationsBlock,
