@@ -72,7 +72,7 @@ export async function getBlogLandingData(page: number, perPage: number, request?
 export async function getTopicPage(slug: string, page: number, perPage: number, request?: Request) {
   return await loadQuery<{ topic: BlogTopic | null; posts: PostCard[]; total: number }>({
     query: groq`{
-      "topic": *[_type == "blogTopic" && slug.current == $slug][0]{ _id, _type, name, slug, description, headerTheme },
+      "topic": *[_type == "blogTopic" && slug.current == $slug][0]{ _id, _type, name, slug, description, headerTheme, ${seoFields} },
       "posts": *[${ALL_POSTS} && $slug in topics[]->slug.current] | ${NEWEST_FIRST} [$start...$end] { ${postCard} },
       "total": count(*[${ALL_POSTS} && $slug in topics[]->slug.current])
     }`,
@@ -85,7 +85,7 @@ export async function getTopicPage(slug: string, page: number, perPage: number, 
 export async function getAuthorPage(slug: string, page: number, perPage: number, request?: Request) {
   return await loadQuery<{ author: BlogAuthor | null; posts: PostCard[]; total: number; topics: BlogTopic[] }>({
     query: groq`{
-      "author": *[_type == "blogAuthor" && slug.current == $slug][0]{ _id, _type, name, slug, bio, avatar, headerTheme },
+      "author": *[_type == "blogAuthor" && slug.current == $slug][0]{ _id, _type, name, slug, bio, avatar, headerTheme, ${seoFields} },
       "posts": *[${ALL_POSTS} && author->slug.current == $slug] | ${NEWEST_FIRST} [$start...$end] { ${postCard} },
       "total": count(*[${ALL_POSTS} && author->slug.current == $slug]),
       "topics": ${browseTopics}
@@ -106,7 +106,7 @@ export async function getPost(slug: string, request?: Request) {
         title,
         slug,
         excerpt,
-        featuredImage{ asset, alt, hotspot, crop },
+        featuredImage{ asset, alt, hotspot, crop, "url": asset->url },
         publishedAt,
         updatedAt,
         body,

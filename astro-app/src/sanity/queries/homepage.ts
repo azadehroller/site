@@ -17,7 +17,6 @@ export async function getHomepage(request?: Request, experimentParams?: { experi
     query: groq`*[_type == "homepage"][0]{
       _id,
       ${seoFields}
-      _updatedAt,
       "title": coalesce(
         newTitle.variants[experimentId == $experiment && variantId == $variant][0].value,
         newTitle.default,

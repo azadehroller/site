@@ -10,6 +10,10 @@ import { getLayoutData, type AnnouncementBarSettings, type HeaderTheme, type Lay
 import { isProductionHost, PRODUCTION_BASE } from '@utils/host';
 import { frenchHeaderButton, isFrenchPath } from '@utils/french';
 import { isPreviewRequest } from '@utils/previewSession';
+import { robotsContent } from '@utils/indexing';
+import { shareImage, type ShareImage } from '@utils/shareImage';
+import { jsonLd, pageGraph } from '@utils/structuredData';
+import type { PageSeo } from '@utils/seo';
 
 // Visual Editing: Only load for authenticated Sanity editors (via preview cookie)
 // This keeps React/Sanity out of main bundle for normal users (performance optimization)
@@ -20,30 +24,12 @@ const isPreview = isPreviewRequest(cookieHeader);
 const visualEditingEnabled = import.meta.env.PUBLIC_SANITY_VISUAL_EDITING_ENABLED === 'true' && isPreview;
 const VisualEditingIdle = visualEditingEnabled ? (await import('@components/ui/VisualEditingIdle.astro')).default : null;
 
-const DEFAULT_OG_IMAGE_PATH = '/images/og-default.png';
-
-interface SEOImage {
-  asset?: {
-    _ref?: string;
-    url?: string;
-  };
-  alt?: string;
-}
-
-interface SEOProps {
-  seoTitle?: string;
-  seoDescription?: string;
-  seoImage?: SEOImage;
-  noIndex?: boolean;
-  canonicalUrl?: string;
-  // For blog posts - fallback image from featured image
-  fallbackImage?: {
-    url?: string;
-    alt?: string;
-  };
-  // Fallback description (e.g., excerpt for blog posts)
-  fallbackDescription?: string;
-}
+/** public/images/og-default.png, the image live uses. For every page without a featured image. */
+const DEFAULT_SHARE_IMAGE: ShareImage = {
+  url: new URL('/images/og-default.png', Astro.url.origin).href,
+  width: 1200,
+  height: 630,
+};
 
 interface Props {
   title: string;
@@ -53,7 +39,8 @@ interface Props {
   /** Only the logo in the header (general page setting). */
   hideHeaderMenu?: boolean | null;
   announcementBar?: AnnouncementBarSettings;
-  seo?: SEOProps;
+  /** From `pageSeo(doc)` (`@utils/seo`). */
+  seo?: PageSeo;
   /** URL of the LCP image to preload for faster rendering */
   lcpImage?: string;
   /**
@@ -70,23 +57,21 @@ const isFrench = isFrenchPath(Astro.url.pathname);
 // SEO values with fallbacks
 const pageTitle = seo?.seoTitle || title;
 const metaDescription = seo?.seoDescription || seo?.fallbackDescription;
-// Use seoImage if set, otherwise fall back to fallbackImage (e.g., featured image for blog posts)
-// Last resort is one site-wide default (public/images/og-default.png, the image live uses on its pages),
-// so every page that goes through this layout has og:image and twitter:image.
-const ogImage = seo?.seoImage?.asset?.url || seo?.fallbackImage?.url || new URL(DEFAULT_OG_IMAGE_PATH, Astro.url.origin).href;
-const ogImageAlt = seo?.seoImage?.alt || seo?.fallbackImage?.alt || pageTitle;
-const noIndex = seo?.noIndex;
+// The page's featured image, then the page's own fallback (a post's main image), then the default.
+const ownImage = shareImage(seo?.seoImage?.asset.url);
+const fallbackImage = ownImage ? undefined : shareImage(seo?.fallbackImage?.url);
+const ogImage = ownImage ?? fallbackImage ?? DEFAULT_SHARE_IMAGE;
+const ogImageAlt = (ownImage && seo?.seoImage?.alt) || (fallbackImage && seo?.fallbackImage?.alt) || pageTitle;
+const article = seo?.article;
 
 // Only fire third-party trackers on the production hostname; staging Netlify deploys
 // are PROD builds but must not phone home to HubSpot, Facebook, Clarity, etc.
 // Use PUBLIC_ENABLE_THIRD_PARTY_SCRIPTS=true in .env to enable locally for testing.
 const isProdHost = isProductionHost(Astro.url.hostname);
 
-// On non-production hosts (staging, deploy previews) rebase canonicals to production
-// so an accidental noindex removal would never canonicalise staging URLs.
-const canonicalUrl = seo?.canonicalUrl || (isProdHost
-  ? Astro.url.href
-  : `${PRODUCTION_BASE}${Astro.url.pathname}${Astro.url.search}`);
+// Always the live domain and never a query string, so staging, tracking links
+// (?utm_source=...) and filters all name one address.
+const canonicalUrl = seo?.canonicalUrl || new URL(Astro.url.pathname, PRODUCTION_BASE).href;
 
 // Show announcement bar if enabled and has text
 const showAnnouncementBar = announcementBar?.enabled && announcementBar?.text;
@@ -118,54 +103,16 @@ if (import.meta.env.DEV) {
   });
 }
 
-/** Site-wide Organization schema (JSON-LD). Built in frontmatter and stringified for safe output. */
-const organizationJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'Organization',
-  legalName: 'ROLLER Networks Pty Ltd',
-  name: 'ROLLER',
-  description:
-    'Software for attractions, leisure, and entertainment venues — ticketing, POS, memberships, and more.',
-  logo: 'https://3375779.fs1.hubspotusercontent-na1.net/hubfs/3375779/ROLLER%20Logo.svg',
-  url: 'https://www.roller.software/',
-  foundingDate: '2010',
-  sameAs: [
-    'https://www.facebook.com/ROLLERSOFTWARE/',
-    'https://www.youtube.com/channel/UC7k0OBldm_7etXYmUrJopvA',
-    'https://www.instagram.com/rollersoftware/',
-    'https://www.linkedin.com/company/roller/',
-  ],
-  contactPoint: [
-    {
-      '@type': 'ContactPoint',
-      contactType: 'customer support',
-      areaServed: 'Worldwide',
-      url: 'https://www.roller.software/support',
-    },
-    {
-      '@type': 'ContactPoint',
-      contactType: 'customer support',
-      areaServed: 'US',
-      telephone: '+1 855 939 3313',
-      url: 'https://www.roller.software/support',
-    },
-    {
-      '@type': 'ContactPoint',
-      contactType: 'customer support',
-      areaServed: 'UK',
-      telephone: '+44 808 258 0167',
-      url: 'https://www.roller.software/support',
-    },
-    {
-      '@type': 'ContactPoint',
-      contactType: 'customer support',
-      areaServed: 'AU',
-      telephone: '+61 3 8592 6384',
-      url: 'https://www.roller.software/support',
-    },
-  ],
-} as const;
-
+const structuredData = pageGraph({
+  path: Astro.url.pathname,
+  url: canonicalUrl,
+  title: pageTitle,
+  description: metaDescription,
+  image: ogImage,
+  language: isFrench ? 'fr' : 'en',
+  modified: seo?.modified,
+  breadcrumbName: seo?.breadcrumbName,
+});
 ---
 
 <!DOCTYPE html>
@@ -173,7 +120,6 @@ const organizationJsonLd = {
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="generator" content={Astro.generator} />
 
     <!-- Usercentrics CMP disabled. Do not restore the stub or loader scripts until consent should load again. -->
 
@@ -208,29 +154,40 @@ const organizationJsonLd = {
     )}
 
     <!-- SEO Meta Tags -->
-    <!-- Staging site: always block indexing. The X-Robots-Tag header in vercel.json
-         provides a second layer, and robots.txt disallows all crawling. -->
-    <meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
-    
+    <!-- Closed on staging and previews, see utils/indexing.ts. -->
+    <meta name="robots" content={robotsContent(Astro.url.hostname, seo?.noIndex)} />
+
     <title>{pageTitle}</title>
     {metaDescription && <meta name="description" content={metaDescription} />}
     <link rel="canonical" href={canonicalUrl} />
-    
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website" />
+    <link rel="alternate" type="application/rss+xml" title="ROLLER Blog" href={`${PRODUCTION_BASE}/blog/rss.xml`} />
+
+    <!-- Open Graph: link previews in Facebook, LinkedIn, Slack, WhatsApp and others -->
+    <meta property="og:site_name" content="ROLLER" />
+    <meta property="og:locale" content={isFrench ? 'fr_FR' : 'en_US'} />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
     <meta property="og:title" content={pageTitle} />
     {metaDescription && <meta property="og:description" content={metaDescription} />}
     <meta property="og:url" content={canonicalUrl} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
-    {ogImage && <meta property="og:image:alt" content={ogImageAlt} />}
-    
+    <meta property="og:image" content={ogImage.url} />
+    {ogImage.width && <meta property="og:image:width" content={String(ogImage.width)} />}
+    {ogImage.height && <meta property="og:image:height" content={String(ogImage.height)} />}
+    <meta property="og:image:alt" content={ogImageAlt} />
+    {article?.published && <meta property="article:published_time" content={article.published} />}
+    {article?.modified && <meta property="article:modified_time" content={article.modified} />}
+    {article?.author && <meta property="article:author" content={article.author} />}
+    {article?.section && <meta property="article:section" content={article.section} />}
+    {article?.tags?.map((tag) => <meta property="article:tag" content={tag} />)}
+
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:site" content="@ROLLERSoftware" />
     <meta name="twitter:title" content={pageTitle} />
     {metaDescription && <meta name="twitter:description" content={metaDescription} />}
-    {ogImage && <meta name="twitter:image" content={ogImage} />}
+    <meta name="twitter:image" content={ogImage.url} />
+    <meta name="twitter:image:alt" content={ogImageAlt} />
 
-    <script type="application/ld+json" set:html={JSON.stringify(organizationJsonLd)} />
+    <script is:inline type="application/ld+json" set:html={jsonLd(structuredData)} />
 
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="shortcut icon" href="https://www.roller.software/hubfs/ROLLER%20Chevron%20(1).png">

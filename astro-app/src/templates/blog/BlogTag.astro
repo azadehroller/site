@@ -21,10 +21,12 @@ const name = cleanStega(topic.name);
 <BlogListing
   title={`${BLOG_TITLE} | ${name}`}
   description={`${name} | ${BLOG_INTRO}`}
+  name={name}
   base={topicHref(topic)}
   page={page}
   posts={posts}
   total={total}
+  seo={topic}
   headerTheme={topic.headerTheme}
   layoutSanity={layoutSanity}
 >

@@ -10,6 +10,12 @@ export interface PageSeo {
   canonicalUrl?: string;
   fallbackDescription?: string;
   fallbackImage?: { url?: string; alt?: string };
+  /** When the document last changed, for the structured data. */
+  modified?: string;
+  /** Name in the breadcrumb, when the title does not start with it. */
+  breadcrumbName?: string;
+  /** Blog posts only: makes the page an "article" in link previews. */
+  article?: { published?: string; modified?: string; author?: string; section?: string; tags?: string[] };
 }
 
 interface PageSeoFallbacks {
@@ -26,9 +32,9 @@ interface PageSeoFallbacks {
  * prints no tag rather than an empty one.
  *
  * `noIndex` here is the per-page switch for after go-live. It does not control the staging
- * lock, which `Layout.astro`, `vercel.json` and `robots.txt` apply to every page.
+ * lock (`utils/indexing.ts` and `vercel.json`), which applies to every page.
  */
-export function pageSeo(doc: Partial<SEOFields> | null | undefined, fallbacks: PageSeoFallbacks = {}): PageSeo {
+export function pageSeo(doc: (Partial<SEOFields> & { _updatedAt?: string }) | null | undefined, fallbacks: PageSeoFallbacks = {}): PageSeo {
   const imageUrl = doc?.seoImage?.asset?.url;
   return {
     seoTitle: cleanStega(doc?.seoTitle) || undefined,
@@ -40,5 +46,6 @@ export function pageSeo(doc: Partial<SEOFields> | null | undefined, fallbacks: P
     canonicalUrl: cleanStega(doc?.canonicalUrl) || undefined,
     fallbackDescription: fallbacks.description ? cleanStega(fallbacks.description) || undefined : undefined,
     fallbackImage: fallbacks.image?.url ? fallbacks.image : undefined,
+    modified: doc?._updatedAt,
   };
 }

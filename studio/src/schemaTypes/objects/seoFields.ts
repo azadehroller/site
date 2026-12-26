@@ -46,10 +46,11 @@ const seoOtherFields = [
   }),
   defineField({
     name: 'seoImage',
-    title: 'Social Share Image',
+    title: 'Featured Image',
     type: 'image',
     group: 'seo',
-    description: 'Image used when sharing on social media (Open Graph / Twitter). Recommended size: 1200x630 pixels',
+    description:
+      'Optional. Shown when the page is shared (LinkedIn, Facebook, X, Slack) and to search engines. Empty: the default ROLLER image is used. Recommended size: 1200 x 630 pixels, PNG or JPG (an SVG is ignored).',
     options: {
       hotspot: true,
     },

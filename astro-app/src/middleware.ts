@@ -80,6 +80,10 @@ const VERCEL_CACHE_TAG = 'sanity';
 
 const ASSET_RE = /\.(js|css|png|jpg|jpeg|gif|webp|avif|svg|woff|woff2|ttf|eot)$/;
 
+// sitemap.xml, rss.xml, robots.txt, llms.txt: the same for every visitor, so no A/B
+// cookies (a response that sets a cookie is not kept by the CDN).
+const SITE_FILE_RE = /\.(xml|txt)$/;
+
 const handle: MiddlewareHandler = async (context, next) => {
   const url = new URL(context.request.url);
 
@@ -105,7 +109,7 @@ const handle: MiddlewareHandler = async (context, next) => {
   }
 
   // Resolve A/B test data BEFORE rendering so pages can read it from locals
-  if (!url.pathname.startsWith('/api/') && !url.pathname.match(/\.(js|css|png|jpg|jpeg|gif|webp|avif|svg|woff|woff2|ttf|eot)$/)) {
+  if (!url.pathname.startsWith('/api/') && !ASSET_RE.test(url.pathname) && !SITE_FILE_RE.test(url.pathname)) {
     const { userGroup, userId, isNew } = resolveAbTest(context.request);
     context.locals.abTest = { userGroup, userId, isNew };
 

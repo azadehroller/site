@@ -21,7 +21,6 @@ export async function getFeaturesLandingPage(request?: Request) {
     query: groq`*[_type == "featuresLandingPage"][0]{
       _id,
       ${seoFields}
-      _updatedAt,
       title,
       description,
       sections[]{

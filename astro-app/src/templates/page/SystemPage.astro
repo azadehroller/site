@@ -36,7 +36,7 @@ const link = resolveBlockLink({ label: page?.linkLabel, href: page?.linkHref }) 
 const field = (path: string) => createDataSanityAttrs(page ? { id: page._id, type: "systemPage", path } : null);
 ---
 
-<Layout title={defaults.title} headerTheme={page?.headerTheme} layoutSanity={layoutSanity}>
+<Layout title={defaults.title} seo={{ noIndex: true }} headerTheme={page?.headerTheme} layoutSanity={layoutSanity}>
   <section class="system-page" data-code={code}>
     <h1 class="system-page__heading" {...field("heading")}>{heading}</h1>
     <a class="system-page__link" href={link.href} {...field("linkLabel")}>{link.label}</a>

@@ -1,6 +1,6 @@
 # Report pages
 
-All twenty reports, ebooks, playbooks and guides are built and published in Sanity (2026-12-25). Each offers a PDF in return for a form. They match the live pages, including the live problems listed below. They were tested and approved on 2026-12-25.
+The twenty main reports, ebooks, playbooks and guides are built and published in Sanity (2026-12-25). Each offers a PDF in return for a form. They match the live pages, including the live problems listed below. They were tested and approved on 2026-12-25.
 
 They are in the **Reports** section in Sanity (`reportPage`).
 
@@ -26,6 +26,15 @@ They are in the **Reports** section in Sanity (`reportPage`).
 | [/party-parent-report](https://www.roller.software/party-parent-report) | URL-1219 | Short |
 | [/school-vacation-optimization-guide](https://www.roller.software/school-vacation-optimization-guide) | URL-1250 | Short |
 | [/venue-launch-checklist](https://www.roller.software/venue-launch-checklist) | URL-1260 | Short |
+
+## Other ebooks
+
+Built and published on 2026-12-26 from existing blocks.
+
+| Page | Ebook | Hidden from search |
+|---|---|---|
+| [/buyers-guide-ebook](https://www.roller.software/buyers-guide-ebook) | Venue Operators Buyer’s Guide | No |
+| [/getmobilefriendly](https://www.roller.software/getmobilefriendly) | Get Mobile Friendly guide | No |
 
 ## Sections on each page
 

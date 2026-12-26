@@ -16,7 +16,6 @@ export async function getGetStartedPage(request?: Request) {
   return await loadQuery<GetStartedPage | null>({
     query: groq`*[_type == "getStartedPage"][0]{
       _id,
-      _updatedAt,
       title,
       ${seoFields}
       sections[]{
