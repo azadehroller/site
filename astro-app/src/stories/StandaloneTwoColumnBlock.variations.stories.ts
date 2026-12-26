@@ -281,6 +281,31 @@ export const CloseRows: Story = {
   },
 };
 
+/** Live /about-us/values: lines around the rows, small pictures. */
+export const LinedRows: Story = {
+  args: {
+    items: [
+      {
+        label: 'Lines between the rows',
+        props: {
+          ...baseStandaloneTwoColumnProps,
+          layout: 'wideText',
+          rowGap: 'lined',
+          heading: { text: 'First row', size: 'normal' },
+          moreRows: [
+            {
+              _key: 'second',
+              image: baseStandaloneTwoColumnProps.image,
+              heading: { text: 'Second row', size: 'normal' },
+              body: baseStandaloneTwoColumnProps.body,
+            },
+          ],
+        },
+      },
+    ],
+  },
+};
+
 /** Live report pages: taller lines and a tight list. */
 export const BodySpacings: Story = {
   args: {

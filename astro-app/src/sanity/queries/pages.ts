@@ -13,6 +13,7 @@ import { logoCarouselFields } from "./logoCarousel";
 import { itemListFields } from "./itemList";
 import { serviceTableFields } from "./serviceTable";
 import { partnerDirectoryFields } from "./partnerDirectory";
+import { photoStripFields, letterFields, contentTabsFields, locationsFields, openPositionsFields } from "./company";
 import { statsRowFields } from "./statsRow";
 import { pricingPlansFields } from "./pricingPlans";
 import { guideGroupsFields } from "./guideGroups";
@@ -1050,6 +1051,21 @@ export async function getLandingPage(slug: string, request?: Request) {
         },
         _type == 'partnerDirectoryBlock' => {
           ${partnerDirectoryFields}
+        },
+        _type == 'photoStripBlock' => {
+          ${photoStripFields}
+        },
+        _type == 'letterBlock' => {
+          ${letterFields}
+        },
+        _type == 'contentTabsBlock' => {
+          ${contentTabsFields}
+        },
+        _type == 'locationsBlock' => {
+          ${locationsFields}
+        },
+        _type == 'openPositionsBlock' => {
+          ${openPositionsFields}
         },
         _type == 'logoCarousel' => {
           ${logoCarouselFields}

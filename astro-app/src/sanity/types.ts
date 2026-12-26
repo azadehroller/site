@@ -40,6 +40,11 @@ import type { PictureCardsProps } from '../components/pictureCards/variants';
 import type { MetricCardsProps } from '../components/metricCards/variants';
 import type { EventsListProps } from '../components/eventsList/variants';
 import type { PartnerDirectoryProps } from '../components/partnerDirectory/variants';
+import type { PhotoStripProps } from '../components/photoStrip/variants';
+import type { LetterProps } from '../components/letter/variants';
+import type { ContentTabsProps } from '../components/contentTabs/variants';
+import type { LocationsProps } from '../components/locations/variants';
+import type { OpenPositionsProps } from '../components/openPositions/variants';
 import type { ItemListProps } from '../components/itemList/variants';
 import type { ServiceTableProps } from '../components/serviceTable/variants';
 import type { PricingPlansProps } from '../components/pricingPlans/variants';
@@ -1367,7 +1372,7 @@ export interface LandingPage extends SEOFields {
   title: string;
   slug: { current: string };
   description?: string;
-  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | ItemListBlock | ServiceTableBlock | GuideGroupsBlock | TestimonialCarouselReference | StatsRowBlock | BenefitListBlock | PartnerDirectoryBlock)[];
+  sections?: (ColumnsBlock | Divider | StandaloneTwoColumnBlock | GlobalStatsBlock | FaqBlock | CtaBandBlock | CardGridBlock | StandaloneOneColumnBlock | LogoCarouselBlock | ItemListBlock | ServiceTableBlock | GuideGroupsBlock | TestimonialCarouselReference | StatsRowBlock | BenefitListBlock | PartnerDirectoryBlock | PhotoStripBlock | LetterBlock | ContentTabsBlock | LocationsBlock | OpenPositionsBlock)[];
   headerTheme?: HeaderTheme;
   announcementBar?: AnnouncementBarSettings;
 }
@@ -1764,6 +1769,36 @@ export interface MetricCardsBlock
 export interface PartnerDirectoryBlock
   extends Omit<PartnerDirectoryProps, 'documentId' | 'documentType'> {
   _type: 'partnerDirectoryBlock';
+}
+
+/** Rounded photos that drift past, edge to edge. */
+export interface PhotoStripBlock
+  extends Omit<PhotoStripProps, 'documentId' | 'documentType'> {
+  _type: 'photoStripBlock';
+}
+
+/** A handwritten note on a white card. */
+export interface LetterBlock
+  extends Omit<LetterProps, 'documentId' | 'documentType'> {
+  _type: 'letterBlock';
+}
+
+/** Pill tabs with a heading, text, link and pictures each. */
+export interface ContentTabsBlock
+  extends Omit<ContentTabsProps, 'documentId' | 'documentType'> {
+  _type: 'contentTabsBlock';
+}
+
+/** Dark section with a map, a statement and one disclosure per region. */
+export interface LocationsBlock
+  extends Omit<LocationsProps, 'documentId' | 'documentType'> {
+  _type: 'locationsBlock';
+}
+
+/** Current jobs from Greenhouse, by team. */
+export interface OpenPositionsBlock
+  extends Omit<OpenPositionsProps, 'documentId' | 'documentType'> {
+  _type: 'openPositionsBlock';
 }
 
 /** Dark list of events with a region filter. */

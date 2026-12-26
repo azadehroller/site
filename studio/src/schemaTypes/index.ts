@@ -137,6 +137,11 @@ import pictureCardsBlock from './objects/pictureCardsBlock'
 import metricCardsBlock from './objects/metricCardsBlock'
 import eventsListBlock from './objects/eventsListBlock'
 import partnerDirectoryBlock from './objects/partnerDirectoryBlock'
+import photoStripBlock from './objects/photoStripBlock'
+import letterBlock from './objects/letterBlock'
+import contentTabsBlock from './objects/contentTabsBlock'
+import locationsBlock from './objects/locationsBlock'
+import openPositionsBlock from './objects/openPositionsBlock'
 import itemListBlock from './objects/itemListBlock'
 import serviceTableBlock from './objects/serviceTableBlock'
 import pricingPlansBlock from './objects/pricingPlansBlock'
@@ -347,6 +352,11 @@ export const schemaTypes = withCustomerCountCheck([
   metricCardsBlock,
   eventsListBlock,
   partnerDirectoryBlock,
+  photoStripBlock,
+  letterBlock,
+  contentTabsBlock,
+  locationsBlock,
+  openPositionsBlock,
   itemListBlock,
   serviceTableBlock,
   // Pricing page: plan cards and the comparison table

@@ -407,5 +407,4 @@ Other gaps:
 - **Two-part event pages:** `/events/iaapaexpo2024`, `/events/iaapafecsummit2025` ([event-pages.md](event-pages.md)).
 - **Blog guide pages:** `/blog/industries/roller-skating-rinks`, `/blog/industries/trampoline-parks` ([blog-pages.md](blog-pages.md)).
 - **`/partners`:** the live service directory and our Partners landing page share the address ([partner-pages.md](partner-pages.md)).
-- **Company pages:** content published, code not on staging ([company-pages.md](company-pages.md)).
 - **`/integrations`:** 30 of 68 partners entered ([landing-pages.md](landing-pages.md)).

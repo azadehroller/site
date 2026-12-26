@@ -171,7 +171,7 @@ const imageAlt = cleanStega(image?.alt) || '';
 //   - equal: (container - gap) / 2; biggerLeft: min(26rem = 416px, 38% of container)
 //   - widerText / widerMedia: 12 columns with 28px gutters (--spacing-7), the
 //     media taking 5 or 7; `medium` stops the image at 640px
-//   - wideText / widestText: the media takes 4 / 3 of the 12 columns
+//   - wideText / widestText / wideMedia: the media takes 4 / 3 / 8 of the 12 columns
 //   - roomy hero spacing, phoneMedia: edge to edge below 768px
 // The same list serves the phone <img> and the desktop <source>: each only uses
 // the part of the range where it applies. Inside narrower parents these are
@@ -186,6 +186,7 @@ const DESKTOP_IMAGE_SIZES = {
     imageWidth === 'medium'
       ? '(min-width: 1245px) 640px, (min-width: 768px) calc(58.33vw - 86px)'
       : '(min-width: 1440px) 754px, (min-width: 768px) calc(58.33vw - 86px)',
+  wideMedia: '(min-width: 1440px) 866px, (min-width: 768px) calc(66.67vw - 95px)',
 } as const;
 const phoneImageSizes =
   heroSpacing === 'roomy' || phoneMedia ? '100vw' : '(min-width: 721px) calc(100vw - 96px), calc(100vw - 64px)';
@@ -668,6 +669,35 @@ const sectionClass = [
     gap: var(--spacing-16);
   }
 
+  /* Live /about-us/values: a bar beside each row on phones, lines above,
+     between and below the rows once the columns sit side by side. */
+  .stack--rows-lined {
+    --s2c-row-line: var(--blue-90);
+
+    gap: var(--spacing-8);
+  }
+
+  .stack--rows-lined > .layout,
+  .stack--rows-lined > section.embedded.embedded {
+    padding-inline-start: var(--spacing-8);
+    border-inline-start: 3px solid var(--s2c-row-line);
+  }
+
+  @media (min-width: 48rem) {
+    .stack--rows-lined {
+      gap: 0;
+      border-block-end: 1px solid var(--s2c-row-line);
+    }
+
+    .stack--rows-lined > .layout,
+    .stack--rows-lined > section.embedded.embedded {
+      padding-block: var(--spacing-6);
+      padding-inline: 0;
+      border-inline-start: 0;
+      border-block-start: 1px solid var(--s2c-row-line);
+    }
+  }
+
   /* Doubled class: must beat the section.bg-* surface rules further down. */
   section.embedded.embedded {
     background: none;
@@ -787,18 +817,26 @@ const sectionClass = [
         grid-template-columns: minmax(0, var(--s2c-five-columns)) minmax(0, 1fr);
       }
 
-      section.wideText > .stack > .layout {
+      section.wideText > .stack > .layout,
+      section.wideMedia > .stack > .layout {
         --s2c-four-columns: calc((100% - 11 * var(--spacing-7)) / 12 * 4 + 3 * var(--spacing-7));
 
         gap: var(--spacing-7);
       }
 
-      section.wideText.media-right > .stack > .layout {
+      section.wideText.media-right > .stack > .layout,
+      section.wideMedia.media-left > .stack > .layout {
         grid-template-columns: minmax(0, 1fr) minmax(0, var(--s2c-four-columns));
       }
 
-      section.wideText.media-left > .stack > .layout {
+      section.wideText.media-left > .stack > .layout,
+      section.wideMedia.media-right > .stack > .layout {
         grid-template-columns: minmax(0, var(--s2c-four-columns)) minmax(0, 1fr);
+      }
+
+      /* Live /people-and-culture/careers-jobs: the text starts at the top of the video. */
+      section.wideMedia > .stack > .layout {
+        align-items: start;
       }
 
       section.widestText > .stack > .layout {
@@ -1558,6 +1596,24 @@ const sectionClass = [
   .image--small {
     max-width: min(100%, 18.75rem);
     margin-inline: auto;
+  }
+
+  /* "Lines between the rows" (live /about-us/values): small pictures, capped
+     both ways so tall and wide ones look the same size. */
+  .stack--rows-lined .image {
+    width: auto;
+    max-width: min(100%, 179px);
+    max-height: 179px;
+    margin-inline: 0;
+    box-shadow: none;
+  }
+
+  @media (min-width: 48rem) {
+    .stack--rows-lined .image {
+      max-width: min(100%, 236px);
+      max-height: 230px;
+      margin-inline: auto;
+    }
   }
 
   /* Live /2026-benchmark-report, the logo beside the webinar text. */
