@@ -1,0 +1,94 @@
+---
+/**
+ * The sections of an `eventPage` document. Shared by /[slug] (one-part
+ * addresses) and /[section]/[slug] (two-part addresses, /events/iaapaexpo2024).
+ */
+import EventAgendaBlock from "@components/EventAgendaBlock.astro";
+import EventPartnerCardsBlock from "@components/EventPartnerCardsBlock.astro";
+import EventSignupBlock from "@components/EventSignupBlock.astro";
+import PhotoStripBlock from "@components/PhotoStripBlock.astro";
+import StandaloneOneColumnBlock from "@components/StandaloneOneColumnBlock.astro";
+import StandaloneTwoColumnBlock from "@components/StandaloneTwoColumnBlock.astro";
+import LogoCarouselBlock from "@components/LogoCarouselBlock.astro";
+import TestimonialCarouselBlock from "@components/TestimonialCarouselBlock.astro";
+import FormSectionBlock from "@components/FormSectionBlock.astro";
+import GlobalStatsBlock from "@components/GlobalStatsBlock.astro";
+import Divider from "@components/blocks/Divider.astro";
+import { cleanStega } from "@utils/stega";
+import type { EventPage } from "@utils/sanity";
+
+interface Props {
+  page: EventPage;
+}
+
+const { page } = Astro.props;
+const documentId = page._id || '';
+const documentType = 'eventPage';
+---
+
+{page.sections?.map((section) => {
+  if (section._type === "eventAgendaBlock") {
+    return <EventAgendaBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "eventPartnerCardsBlock") {
+    return <EventPartnerCardsBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "eventSignupBlock") {
+    return <EventSignupBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "photoStripBlock") {
+    return <PhotoStripBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "standaloneOneColumnBlock") {
+    return (
+      <div class:list={["event-text", { "event-text--intro": cleanStega(section.heading?.level) === "h1" }]}>
+        <StandaloneOneColumnBlock {...section} documentId={documentId} documentType={documentType} />
+      </div>
+    );
+  } else if (section._type === "standaloneTwoColumnBlock") {
+    return (
+      <div class="event-hero">
+        <StandaloneTwoColumnBlock {...section} documentId={documentId} documentType={documentType} />
+      </div>
+    );
+  } else if (section._type === "logoCarousel") {
+    return <LogoCarouselBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "testimonialCarouselReference") {
+    return <TestimonialCarouselBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "formSectionBlock") {
+    return <FormSectionBlock {...section} documentId={documentId} documentType={documentType} />;
+  } else if (section._type === "globalStatsBlock") {
+    return <GlobalStatsBlock language={section.language} design={section.design} paddingTop={section.paddingTop} background={section.background} backgroundImage={section.backgroundImage} />;
+  } else if (section._type === "divider") {
+    const isDark = cleanStega(section.background) === "dark";
+    const isBlue30 = cleanStega(section.darkBackgroundColor) === "var(--blue-30)";
+    return (
+      <div class={`dnd-section ${isDark ? (isBlue30 ? "divider-bg-blue30" : "divider-bg-blue10") : "divider-bg-light"}`} data-sanity-edit-target>
+        <Divider showDivider={section.showDivider} dividerType={section.dividerType} background={isDark ? "dark" : "light"} inset sectionKey={section._key} documentId={documentId} documentType={documentType} />
+      </div>
+    );
+  }
+})}
+
+<style>
+  /* Spacing of the live event pages, where it differs from the blocks'. */
+  .event-hero,
+  .event-text { display: contents; }
+
+  .event-hero :global(.actions) { padding-block-start: calc(var(--spacing-4) * var(--phone-rem-scale)); }
+
+  /* Text sections: 1.5 line height. Default padding is 80px on phones too,
+     with the button right under the text; the intro has it 48px (32px) below. */
+  .event-text :global(.body p) { line-height: inherit; }
+  .event-text :global(h2) { text-wrap: wrap; }
+
+  .event-text :global(section:not(.pt-small, .pt-none)) { padding-block-start: var(--spacing-20); }
+  .event-text :global(section:not(.pb-small, .pb-none)) { padding-block-end: var(--spacing-20); }
+
+  .event-text :global(section:not(.pt-small) .inner:has(> .actions)) { gap: calc(var(--spacing-4) * var(--phone-rem-scale)); }
+  .event-text--intro :global(.inner:has(> .actions)) { gap: var(--spacing-8); }
+
+  @media (max-width: 767.98px) {
+    .event-hero :global(section) { margin-block-end: 0; padding-block-end: calc(var(--spacing-16) + var(--spacing-7)); }
+  }
+
+  @media (min-width: 768px) {
+    .event-text--intro :global(.inner:has(> .actions)) { gap: var(--spacing-12); }
+  }
+</style>

@@ -15,3 +15,7 @@ export const Default: Story = {
   args: photoStripProps,
 };
 
+/** Live 2026 event pages. */
+export const DarkBlue: Story = {
+  args: { ...photoStripProps, background: 'darkBlue', paddingTop: 'small', paddingBottom: 'none' },
+};

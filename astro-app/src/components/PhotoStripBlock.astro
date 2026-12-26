@@ -19,6 +19,7 @@ export type Props = PhotoStripProps;
 const props = Astro.props;
 const paddingTop = resolveStandaloneTwoColumnPadding(cleanStega(props.paddingTop));
 const paddingBottom = resolveStandaloneTwoColumnPadding(cleanStega(props.paddingBottom));
+const isDark = cleanStega(props.background) === 'darkBlue';
 const edit = createBlockEditInfo(props.documentId, props.documentType, props._key);
 const label = cleanStega(props.label).trim() || 'Photos';
 
@@ -34,7 +35,7 @@ const copies = [0, 1, 2];
 
 {photos.length > 0 && (
   <section
-    class={`photo-strip pt-${paddingTop} pb-${paddingBottom}`}
+    class={`photo-strip pt-${paddingTop} pb-${paddingBottom}${isDark ? ' photo-strip--dark' : ''}`}
     aria-label={label}
     data-photo-strip
     {...createDataSanityAttrs(edit.block)}
@@ -91,6 +92,8 @@ const copies = [0, 1, 2];
     background-color: var(--neutral-white);
   }
 
+  .photo-strip--dark { background-color: var(--blue-10); }
+
   @media (min-width: 433px) {
     .photo-strip { --photo-strip-height: 240px; }
   }
@@ -103,6 +106,9 @@ const copies = [0, 1, 2];
   .photo-strip.pt-none  { padding-block-start: 0; }
   .photo-strip.pb-small { padding-block-end: var(--spacing-7); }
   .photo-strip.pb-none  { padding-block-end: 0; }
+
+  /* Dark strips sit right under the header on live event pages: more space above. */
+  .photo-strip--dark.pt-small { padding-block-start: calc(var(--spacing-12) * var(--phone-rem-scale)); }
 
   .photo-strip__viewport {
     overflow-x: auto;

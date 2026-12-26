@@ -127,7 +127,7 @@ export default defineType({
       type: 'string',
       group: 'layout',
       description:
-        'Homepage matches the live homepage strip. Feature page matches the strip under the live feature-page heroes: lighter heading, more space above the logos and logos closer together.',
+        'Homepage matches the live homepage strip. Feature page matches the strip under the live feature-page heroes: lighter heading, more space above the logos and logos closer together. Event page has a bright blue heading and no space below.',
       options: {
         list: toSanityList(LOGO_CAROUSEL_STYLES),
         layout: 'radio',

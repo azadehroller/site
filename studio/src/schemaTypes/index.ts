@@ -107,6 +107,9 @@ import comparisonListBlock from './objects/comparisonListBlock'
 import webinarHeroBlock from './objects/webinarHeroBlock'
 import peopleBlock from './objects/peopleBlock'
 import formSectionBlock from './objects/formSectionBlock'
+import eventAgendaBlock from './objects/eventAgendaBlock'
+import eventPartnerCardsBlock from './objects/eventPartnerCardsBlock'
+import eventSignupBlock from './objects/eventSignupBlock'
 import reportHeroBlock from './objects/reportHeroBlock'
 import gatedContentBlock from './objects/gatedContentBlock'
 import embedBlock from './objects/embedBlock'
@@ -314,6 +317,10 @@ export const schemaTypes = withCustomerCountCheck([
   webinarHeroBlock,
   peopleBlock,
   formSectionBlock,
+  // Event pages: agenda, partners at the event, sign-up in a popup
+  eventAgendaBlock,
+  eventPartnerCardsBlock,
+  eventSignupBlock,
   // Report pages: hero, form that unlocks a report, picture across the page
   reportHeroBlock,
   gatedContentBlock,

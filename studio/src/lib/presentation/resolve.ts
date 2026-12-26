@@ -22,7 +22,7 @@ function presentationSlug(doc: {slug?: unknown} | null | undefined): string | un
 }
 
 /** Types served at /:slug, in the order `[slug].astro` picks one when a slug is used twice. */
-const SLUG_PAGE_TYPES = ['webinarPage', 'reportPage', 'legalPage', 'landingPage', 'page']
+const SLUG_PAGE_TYPES = ['webinarPage', 'reportPage', 'legalPage', 'landingPage', 'eventPage', 'page']
 
 /** Matches only the document the site shows: no type earlier in the list has the same slug. */
 const slugPageFilter = `slug.current == $slug && (${SLUG_PAGE_TYPES.map((type, index) => {
@@ -428,9 +428,9 @@ export const resolve: DocumentResolver = {
       filter: `_type == "systemPage" && code == "${code}"`,
     })),
     {
-      // Landing pages with a two-part address, e.g. slug "products/rfid". Below every section route.
+      // Landing and event pages with a two-part address, e.g. slug "products/rfid". Below every section route.
       route: '/:section/:slug',
-      filter: `_type == "landingPage" && slug.current == $section + "/" + $slug`,
+      filter: `slug.current == $section + "/" + $slug && (_type == "landingPage" || (_type == "eventPage" && count(*[_type == "landingPage" && slug.current == $section + "/" + $slug]) == 0))`,
     },
     {
       route: '/:slug',

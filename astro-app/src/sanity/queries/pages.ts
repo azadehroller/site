@@ -1,6 +1,6 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
-import type { Page, LandingPage, ReportPage, SystemPage, WebinarPage, ColumnsBlock, Post } from "../types";
+import type { Page, LandingPage, EventPage, ReportPage, SystemPage, WebinarPage, ColumnsBlock, Post } from "../types";
 import { systemPageId, type SystemPageCode } from "../../components/systemPage/options";
 import { standaloneTwoColumnFields } from "./standaloneTwoColumn";
 import { faqBlockFields } from "./faqBlock";
@@ -8,6 +8,7 @@ import { ctaBandFields } from "./ctaBand";
 import { cardGridFields } from "./cardGrid";
 import { standaloneOneColumnFields } from "./standaloneOneColumn";
 import { formSectionFields, peopleBlockFields, webinarHeroFields } from "./webinar";
+import { eventAgendaFields, eventPartnerCardsFields, eventSignupFields } from "./event";
 import { benefitListFields } from "./benefitList";
 import { embedBlockFields } from "./embedBlock";
 import { featureIndustrySelectorFields } from "./featureIndustrySelector";
@@ -1024,6 +1025,53 @@ export async function getReportPage(slug: string, request?: Request) {
           dividerType,
           background,
           darkBackgroundColor
+        }
+      }
+    }`,
+    params: { slug },
+    request,
+    queryType: 'page',
+  });
+}
+
+export async function getEventPage(slug: string, request?: Request) {
+  return await loadQuery<EventPage | null>({
+    query: groq`*[_type == "eventPage" && slug.current == $slug][0]{
+      _id,
+      ${seoFields}
+      title,
+      slug,
+      description,
+      headerTheme,
+      announcementBar,
+      sections[]{
+        ...,
+        _type == 'eventAgendaBlock' => {
+          ${eventAgendaFields}
+        },
+        _type == 'eventPartnerCardsBlock' => {
+          ${eventPartnerCardsFields}
+        },
+        _type == 'eventSignupBlock' => {
+          ${eventSignupFields}
+        },
+        _type == 'photoStripBlock' => {
+          ${photoStripFields}
+        },
+        _type == 'standaloneOneColumnBlock' => {
+          ${standaloneOneColumnFields}
+        },
+        _type == 'standaloneTwoColumnBlock' => {
+          ${standaloneTwoColumnFields}
+        },
+        _type == 'logoCarousel' => {
+          ${logoCarouselFields}
+        },
+        _type == 'testimonialCarouselReference' => {
+          ${testimonialCarouselReferenceFields}
+        },
+        _type == 'formSectionBlock' => {
+          ${formSectionFields}
         }
       }
     }`,

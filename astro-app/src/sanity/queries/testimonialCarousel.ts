@@ -12,6 +12,9 @@ export const testimonialCarouselReferenceFields = groq`
   design,
   heading,
   paddingTop,
+  cardStyle,
+  italicQuotes,
+  loopBackground,
   closingCard{ text, linkLabel, href, openInNewTab, noFollow },
   reference->{
     _id,

@@ -18,6 +18,9 @@ export const LINK_PATTERN = /^(#[A-Za-z][\w-]*|\/(?![/\\])\S*|https?:\/\/\S+|mai
 /** Same rule as the site (components/foundation/blockLink.ts). */
 const ANCHOR_ID_PATTERN = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/
 
+/** Hides an option of a shared block everywhere but on event pages. */
+export const notOnEventPage: ConditionalProperty = ({document}) => document?._type !== 'eventPage'
+
 /** An optional label and link. Both or neither: the site hides half a link. */
 export const blockLinkField = ({
   name,

@@ -199,6 +199,7 @@ const sectionClass = [
                     alt={cleanStega(logo.alt)}
                     width={image.width}
                     height={image.height}
+                    style={style === 'event' && image.width ? `--lc-image-width: ${image.width / 16}rem` : undefined}
                     loading="lazy"
                     decoding="async"
                   />
@@ -440,6 +441,20 @@ const sectionClass = [
     color: inherit;
   }
 
+  /* ─── Event-page size: live 2026 event pages, 80px above and 0 below (64px on phones) ─ */
+  section.style-event .heading {
+    color: var(--blue-52);
+    font-size: var(--font-size-18);
+    text-transform: uppercase;
+    text-wrap: wrap;
+  }
+
+  section.style-event:not(.pb-small) { padding-block-end: 0; }
+
+  @media (min-width: 48rem) {
+    section.style-event:not(.pt-small, .pt-none) { padding-block-start: var(--spacing-20); }
+  }
+
   /* ─── Feature-page size ─────────────────────────────────────────────────
      Live feature pages: semi-bold heading (16px on phones, rem at live's
      phone root), 32px heading margin plus the 1rem module gap, 16px between
@@ -597,6 +612,22 @@ const sectionClass = [
     flex-shrink: 0;
     inline-size: var(--lc-logo-width);
     max-inline-size: none;
+  }
+
+  /* Event style: logos at their own size, up to the 194px slot width, no fixed slot height. */
+  section.style-event {
+    --lc-gap: calc(var(--spacing-8) * var(--phone-rem-scale));
+  }
+
+  section.style-event .logo {
+    inline-size: auto;
+    aspect-ratio: auto;
+  }
+
+  section.style-event .logo img {
+    inline-size: min(var(--lc-image-width, 100%), var(--lc-logo-width));
+    max-inline-size: 100%;
+    block-size: auto;
   }
 
   @media (prefers-reduced-motion: no-preference) {

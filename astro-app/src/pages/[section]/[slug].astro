@@ -1,13 +1,15 @@
 ---
 /**
- * Landing pages with a two-part address, e.g. /products/rfid: a `landingPage`
- * document whose slug holds both parts. Sections with their own folder
+ * Landing and event pages with a two-part address, e.g. /products/rfid and
+ * /events/iaapaexpo2024: a `landingPage` or `eventPage` document whose slug
+ * holds both parts (landing wins). Sections with their own folder
  * (/blog, /features, /partners...) win over this route.
  */
+import EventSections from "@templates/page/EventSections.astro";
 import LandingSections from "@templates/page/LandingSections.astro";
 import Layout from "@layouts/Layout.astro";
 import { pageSeo } from "@utils/seo";
-import { getLandingPage, getLayoutData } from "@utils/sanity";
+import { getEventPage, getLandingPage, getLayoutData } from "@utils/sanity";
 import { cleanStega } from "@utils/stega";
 import { markResponseVariesByGeo } from "@utils/geo";
 import { logoCarouselUsesVisitorRegion } from "@components/logoCarousel/options";
@@ -16,10 +18,14 @@ import { logoCarouselUsesVisitorRegion } from "@components/logoCarousel/options"
 export const prerender = false;
 
 const { section, slug } = Astro.params;
-const [{ data: page }, layoutSanity] = await Promise.all([
+const [{ data: landingPage }, { data: event }, layoutSanity] = await Promise.all([
   getLandingPage(`${section}/${slug}`, Astro.request),
+  getEventPage(`${section}/${slug}`, Astro.request),
   getLayoutData(Astro.request),
 ]);
+
+const eventPage = landingPage ? null : event;
+const page = landingPage || eventPage;
 
 if (!page) {
   return new Response(null, { status: 404, statusText: 'Not Found' });
@@ -33,5 +39,6 @@ if ((page.sections ?? []).some((item) => logoCarouselUsesVisitorRegion(item, cle
 ---
 
 <Layout title={page.title || "Page"} seo={pageSeo(page)} headerTheme={page.headerTheme} announcementBar={page.announcementBar} layoutSanity={layoutSanity}>
-  <LandingSections page={page} />
+  {landingPage && <LandingSections page={landingPage} />}
+  {eventPage && <EventSections page={eventPage} />}
 </Layout>

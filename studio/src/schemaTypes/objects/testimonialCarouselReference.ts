@@ -2,6 +2,8 @@ import {defineType, defineField} from 'sanity'
 import {
   TESTIMONIAL_CAROUSEL_DESIGNS,
   TESTIMONIAL_CAROUSEL_LIMITS,
+  TESTIMONIAL_LOOP_BACKGROUNDS,
+  TESTIMONIAL_STORIES_CARD_STYLES,
   TESTIMONIAL_STORIES_PADDING_TOPS,
   toSanityList,
 } from '../../../../astro-app/src/components/testimonialCarousel/options'
@@ -57,9 +59,33 @@ export default defineType({
       name: 'paddingTop',
       title: 'Space above',
       type: 'string',
-      description: 'Leave empty for none. Default suits stories that follow a coloured section.',
-      hidden: ({parent}) => !isStories(parent),
+      description: 'Leave empty for none. Default suits stories that follow a coloured section. For the moving row on event pages, Default doubles the space above.',
+      hidden: ({parent, document}) =>
+        !isStories(parent) &&
+        (document?._type !== 'eventPage' || (parent as {loopBackground?: string} | undefined)?.loopBackground !== 'across'),
       options: {list: toSanityList(TESTIMONIAL_STORIES_PADDING_TOPS), layout: 'dropdown'},
+    }),
+    defineField({
+      name: 'cardStyle',
+      title: 'Cards',
+      type: 'string',
+      description: 'Leave empty for blue cards.',
+      hidden: ({parent, document}) => document?._type !== 'eventPage' || !isStories(parent),
+      options: {list: toSanityList(TESTIMONIAL_STORIES_CARD_STYLES), layout: 'dropdown'},
+    }),
+    defineField({
+      name: 'italicQuotes',
+      title: 'Quotes in italics',
+      type: 'boolean',
+      hidden: ({parent, document}) => document?._type !== 'eventPage' || !isStories(parent),
+    }),
+    defineField({
+      name: 'loopBackground',
+      title: 'Background colour runs',
+      type: 'string',
+      description: 'Leave empty for top to bottom.',
+      hidden: ({parent, document}) => document?._type !== 'eventPage' || isStories(parent),
+      options: {list: toSanityList(TESTIMONIAL_LOOP_BACKGROUNDS), layout: 'dropdown'},
     }),
     defineField({
       name: 'closingCard',
