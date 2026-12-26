@@ -59,5 +59,8 @@ R = reuse a block, N = new block, E = existing block with a new option. "Bg" is 
 
 ## Problems on the live pages
 
-- **Security** has no H1; its hero headline is an H2.
-- **Careers** says "supports customers in 33 around the world"; the word "countries" is missing. Its Sales tab shows Finance jobs when Sales has no openings.
+All three are fixed in the rebuild.
+
+- **Security** has no H1; its hero headline is an H2. In the rebuild the hero headline is the H1.
+- **Careers** says "supports customers in 33 around the world"; the word "countries" is missing. The rebuild says "33 countries around the world".
+- **Careers** shows Finance jobs in its Sales tab when Sales has no openings. In the rebuild a team without openings has no tab.
