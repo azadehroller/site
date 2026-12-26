@@ -16,6 +16,20 @@ export const escapeHtml = (text: string): string => {
   return node.innerHTML;
 };
 
+/** Returns the normalised address when it is a valid http(s) one, else null. */
+const safeUrl = (url: string): string | null => {
+  try {
+    const { protocol, href } = new URL(url, window.location.origin);
+    return protocol === 'https:' || protocol === 'http:' ? href : null;
+  } catch {
+    return null;
+  }
+};
+
+/** escapeHtml leaves quotes alone, which is not enough inside an attribute. */
+const escapeAttribute = (text: string): string =>
+  escapeHtml(text).replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+
 // Matches Markdown inline links: [text](https://example.com)
 // Only http/https URLs are matched to prevent javascript: injection.
 const MARKDOWN_LINK_RE = /\[([^\]]+)\]\((https?:\/\/[^)]+)\)/g;
@@ -36,13 +50,13 @@ const renderInline = (text: string): string => {
   while ((match = MARKDOWN_LINK_RE.exec(text)) !== null) {
     result += escapeHtml(text.slice(lastIndex, match.index));
     const linkText = escapeHtml(match[1]);
-    const linkUrl  = match[2];
+    const linkUrl  = safeUrl(match[2]);
 
-    if (BAD_URL_RE.test(linkUrl)) {
-      // Internal/CDN URL — render text only, no anchor
+    if (!linkUrl || BAD_URL_RE.test(linkUrl)) {
+      // Invalid or internal/CDN URL — render text only, no anchor
       result += linkText;
     } else {
-      result += `<a href="${linkUrl}" target="_blank" rel="noopener noreferrer" class="chat-inline-link">${linkText}</a>`;
+      result += `<a href="${escapeAttribute(linkUrl)}" target="_blank" rel="noopener noreferrer" class="chat-inline-link">${linkText}</a>`;
     }
     lastIndex = match.index + match[0].length;
   }
@@ -127,11 +141,12 @@ export const formatMessageContent = (
 export const createSourceLink = (source: Source): HTMLDivElement => {
   const wrapper = document.createElement('div');
   wrapper.style.marginBottom = '0.25rem';
-  const el = document.createElement(source.url ? 'a' : 'span') as HTMLAnchorElement;
+  const url = source.url ? safeUrl(source.url) : null;
+  const el = document.createElement(url ? 'a' : 'span') as HTMLAnchorElement;
   el.className   = 'chat-source-link';
   el.textContent = `→ ${source.title}`;
-  if (source.url) {
-    el.href   = source.url;
+  if (url) {
+    el.href   = url;
     el.target = '_blank';
     el.rel    = 'noopener noreferrer';
   }
