@@ -54,6 +54,8 @@ A post is a plain list of these blocks. It does not accept the Columns block, ra
 | FAQ (`blogFAQBlock`) | Questions that open and close; answers can hold links and lists |
 | Button (`blogButtonBlock`), new | One link shown as a button; replaces HubSpot's button images |
 
+Styles that editors put on single tags in HubSpot are kept: see [blog-inline-styles.md](blog-inline-styles.md).
+
 ## ROLLER figures
 
 ROLLER's own number of customers is written as `{customerCount}` in posts. The site replaces it with the figure in Global Stats. Figures about other companies, surveys or past events stay as text.
