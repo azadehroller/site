@@ -24,6 +24,46 @@
       "statusCode": 301
     },
     {
+      "source": "/acquiringaddendumusa{/}?",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/australiantourismtrends{/}?",
+      "destination": "/2025-benchmark-report",
+      "statusCode": 301
+    },
+    {
+      "source": "/braintree{/}?",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/customer-stories/author/:path*",
+      "destination": "/blog/author/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/customer-stories/tag/:path*",
+      "destination": "/blog/tag/:path*",
+      "statusCode": 301
+    },
+    {
+      "source": "/iaapa-2019-trade-show-orlando{/}?",
+      "destination": "/",
+      "statusCode": 301
+    },
+    {
+      "source": "/stories/arthurs-seat-eagle{/}?",
+      "destination": "/blog/customer-story-arthurs-seat-eagle-2000-daily-guests-ticketing",
+      "statusCode": 301
+    },
+    {
+      "source": "/stories/gravity-zone{/}?",
+      "destination": "/blog/tag/customer-stories",
+      "statusCode": 301
+    },
+    {
       "source": "/features/discount-codes{/}?",
       "destination": "/features/pricing-strategy",
       "statusCode": 301
