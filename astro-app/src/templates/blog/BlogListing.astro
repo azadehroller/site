@@ -17,6 +17,8 @@ interface Props {
   /** Browser title. Page 2 and later get " (2)" behind it, as live does. */
   title: string;
   description?: string;
+  /** Tag or author name, for the breadcrumb. */
+  name?: string;
   /** Address of page 1. */
   base: string;
   page: number;
@@ -29,12 +31,14 @@ interface Props {
   layoutSanity?: LayoutSanityResult;
 }
 
-const { title, description, base, page, posts, total, topics, seo, headerTheme, layoutSanity } = Astro.props;
+const { title, description, name, base, page, posts, total, topics, seo, headerTheme, layoutSanity } = Astro.props;
 const suffix = page > 1 ? ` (${page})` : '';
 const pageTitle = `${seo?.seoTitle || title}${suffix}`;
 // Later pages keep their own canonical address (the layout's default): each lists
 // other posts, and one that points at page 1 would hide the older posts' links.
-const seoProps = pageSeo({ ...seo, seoTitle: pageTitle }, { description });
+const canonicalUrl = page > 1 ? undefined : seo?.canonicalUrl;
+const seoProps = pageSeo({ ...seo, seoTitle: pageTitle, canonicalUrl }, { description });
+seoProps.breadcrumbName = `${name || 'Blog'}${suffix}`;
 ---
 
 <Layout title={pageTitle} seo={seoProps} headerTheme={headerTheme || 'dark'} layoutSanity={layoutSanity}>

@@ -1,6 +1,8 @@
 import groq from "groq";
 import { loadQuery } from "../../utils/loadQuery";
 import { documentPath, PAGE_TYPES } from "../../utils/documentPath";
+import { PRODUCTION_BASE } from "../../utils/host";
+import { cleanStega } from "../../utils/stega";
 
 /** Queries for the files that list the site: sitemap.xml, llms.txt and the blog feed. */
 
@@ -18,6 +20,17 @@ export interface IndexedPage extends IndexedDocument {
   path: string;
 }
 
+/** False when the canonical points at another page. */
+function isOwnCanonical(canonicalUrl: string | undefined, path: string): boolean {
+  const canonical = cleanStega(canonicalUrl);
+  if (!canonical) return true;
+  try {
+    return new URL(canonical, PRODUCTION_BASE).href.replace(/\/$/, '') === new URL(path, PRODUCTION_BASE).href.replace(/\/$/, '');
+  } catch {
+    return true;
+  }
+}
+
 /**
  * Every published page that search engines may list: not hidden, not pointing its
  * canonical elsewhere, and for a blog tag or author, with at least one post.
@@ -27,12 +40,12 @@ export async function getIndexedPages(request?: Request): Promise<IndexedPage[]>
     query: groq`*[
       _type in $types
       && noIndex != true
-      && !defined(canonicalUrl)
       && (!(_type in ["blogTopic", "blogAuthor"]) || count(*[_type == "post" && references(^._id)]) > 0)
       && !(_type == "blogTopic" && slug.current == "editor-picks")
     ] | order(_type asc, coalesce(publishedAt, _createdAt) desc) {
       _type,
-      _updatedAt,
+      "_updatedAt": select(_type == "post" => coalesce(updatedAt, publishedAt, _createdAt), _updatedAt),
+      canonicalUrl,
       "slug": slug.current,
       "title": coalesce(seoTitle, title, name),
       "description": coalesce(seoDescription, metaDescription, excerpt),
@@ -46,7 +59,7 @@ export async function getIndexedPages(request?: Request): Promise<IndexedPage[]>
   const pages = new Map<string, IndexedPage>();
   for (const doc of data ?? []) {
     const path = documentPath(doc._type, doc.slug);
-    if (path && !pages.has(path)) pages.set(path, { ...doc, path });
+    if (path && isOwnCanonical(doc.canonicalUrl, path) && !pages.has(path)) pages.set(path, { ...doc, path });
   }
   return [...pages.values()];
 }

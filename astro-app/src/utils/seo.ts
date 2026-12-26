@@ -12,6 +12,8 @@ export interface PageSeo {
   fallbackImage?: { url?: string; alt?: string };
   /** When the document last changed, for the structured data. */
   modified?: string;
+  /** Name in the breadcrumb, when the title does not start with it. */
+  breadcrumbName?: string;
   /** Blog posts only: makes the page an "article" in link previews. */
   article?: { published?: string; modified?: string; author?: string; section?: string; tags?: string[] };
 }

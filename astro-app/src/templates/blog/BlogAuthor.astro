@@ -20,7 +20,8 @@ const { page, author, posts, total, topics, layoutSanity } = Astro.props;
 
 <BlogListing
   title={`${BLOG_TITLE} | ${cleanStega(author.name)}`}
-  description={author.bio || BLOG_INTRO}
+  description={author.bio || `${cleanStega(author.name)} | ${BLOG_INTRO}`}
+  name={cleanStega(author.name)}
   base={authorHref(author)}
   page={page}
   posts={posts}

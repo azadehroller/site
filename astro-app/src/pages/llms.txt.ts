@@ -7,7 +7,7 @@ import { cleanStega } from '@utils/stega';
 const POST_LIMIT = 50;
 
 /** One line of text that cannot break the Markdown link around it. */
-const line = (value: unknown) => cleanStega(value).replace(/\s+/g, ' ').replace(/[[\]]/g, '').trim();
+const line = (value: unknown) => cleanStega(String(value ?? '').replace(/\s+/g, ' ')).replace(/[[\]]/g, '').trim();
 
 function link({ path, title, description }: IndexedPage): string {
   const note = line(description);

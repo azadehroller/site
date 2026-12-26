@@ -83,9 +83,11 @@ export interface PageFacts {
   image: ShareImage;
   language: string;
   modified?: string;
+  /** Name of this page in the breadcrumb. Default: the title up to the first " | ". */
+  breadcrumbName?: string;
 }
 
-function breadcrumb({ path, url, title }: PageFacts) {
+function breadcrumb({ path, url, title, breadcrumbName }: PageFacts) {
   const [section, ...rest] = path.split('/').filter(Boolean);
   if (!section) return undefined;
   const items = [{ name: 'Home', item: `${PRODUCTION_BASE}/` }];
@@ -93,7 +95,7 @@ function breadcrumb({ path, url, title }: PageFacts) {
     items.push({ name: SECTION_PAGES[section], item: `${PRODUCTION_BASE}/${section}` });
   }
   // "Point of Sale | ROLLER" is "Point of Sale" in a trail.
-  items.push({ name: title.split(' | ')[0], item: url });
+  items.push({ name: breadcrumbName || title.split(' | ')[0], item: url });
   return {
     '@type': 'BreadcrumbList',
     '@id': `${url}#breadcrumb`,

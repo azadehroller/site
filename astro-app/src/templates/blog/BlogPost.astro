@@ -34,6 +34,8 @@ const seo = pageSeo(post, {
   description: post.metaDescription || post.excerpt,
   image: { url: post.featuredImage?.url, alt: cleanStega(post.featuredImage?.alt) },
 });
+// The editor's date, not the last save: bulk changes in Sanity touch every post.
+seo.modified = modified;
 seo.article = {
   published,
   modified,
