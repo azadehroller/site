@@ -1,6 +1,6 @@
 # Event pages
 
-All six trade show pages are built (2026-12-26). They match the live pages, including the live problems listed below. All six events are over.
+The six main trade show pages are built (2026-12-26). They match the live pages, including the live problems listed below. All six events are over.
 
 They are in the **Events** section in Sanity (`eventPage`).
 
@@ -12,6 +12,40 @@ They are in the **Events** section in Sanity (`eventPage`).
 | [/iaapaexpo2025](https://www.roller.software/iaapaexpo2025) | URL-1044 | IAAPA Expo 2025 | 18-21 Nov 2025, booth #3047 | Built |
 | [/events/iaapaexpo2024](https://www.roller.software/events/iaapaexpo2024) | | IAAPA Expo 2024 | 18-22 Nov 2024, Orlando, booth #5144 | Built |
 | [/events/iaapafecsummit2025](https://www.roller.software/events/iaapafecsummit2025) | | IAAPA FEC Summit 2025 | 19-21 Jan 2025, The Westin, New Orleans | Built |
+
+## Earlier events and one-off pages
+
+Built and published on 2026-12-26 from existing blocks, with the same text as live apart from corrected typos and dates.
+
+| Page | Event | Hidden from search |
+|---|---|---|
+| [/dallas-roundtable](https://www.roller.software/dallas-roundtable) | Dallas FEC Roundtable | No |
+| [/events/aalara2024](https://www.roller.software/events/aalara2024) | AALARA 2024 | No |
+| [/events/aip2024-0](https://www.roller.software/events/aip2024-0) | AIP 2024 | No |
+| [/events/amusement360](https://www.roller.software/events/amusement360) | Amusement 360 | No |
+| [/events/amusementexpo2025](https://www.roller.software/events/amusementexpo2025) | Amusement Expo 2025 | No |
+| [/events/cwa2024](https://www.roller.software/events/cwa2024) | CWA 2024 | No |
+| [/events/experienceacademy](https://www.roller.software/events/experienceacademy) | Experience Academy | No |
+| [/events/familyattractions2024](https://www.roller.software/events/familyattractions2024) | Land, Leisure & Tourism Show 2024 | No |
+| [/events/iaapaasia2024](https://www.roller.software/events/iaapaasia2024) | IAAPA Expo Asia 2024 | No |
+| [/events/iaapaeurope2024](https://www.roller.software/events/iaapaeurope2024) | IAAPA Expo Europe | No |
+| [/events/iatp2024](https://www.roller.software/events/iatp2024) | IATP 2024 | No |
+| [/events/rsa2025](https://www.roller.software/events/rsa2025) | RSA 2025 | No |
+| [/events/sk8expo](https://www.roller.software/events/sk8expo) | Sk8 Expo 2024 | No |
+| [/events/worldwaterpark2024](https://www.roller.software/events/worldwaterpark2024) | WWA Show | No |
+| [/intercard-iaapa-expo-offer-2026](https://www.roller.software/intercard-iaapa-expo-offer-2026) | Intercard IAAPA Expo Offer 2026 | No |
+| [/roller-at-aalara](https://www.roller.software/roller-at-aalara) | AALARA | No |
+| [/roller-at-aip-conference-awards](https://www.roller.software/roller-at-aip-conference-awards) | AIP Conference & Awards | No |
+| [/roller-at-amusement-expo](https://www.roller.software/roller-at-amusement-expo) | Amusement Expo | No |
+| [/roller-at-bowl-expo-2026](https://www.roller.software/roller-at-bowl-expo-2026) | Bowl Expo 2026 Conference & Awards | No |
+| [/roller-at-iaapa-expo-europe-2025](https://www.roller.software/roller-at-iaapa-expo-europe-2025) | IAAPA Expo Europe 2025 | No |
+| [/roller-at-kart-expo](https://www.roller.software/roller-at-kart-expo) | Kart Expo | No |
+| [/roller-at-rsa](https://www.roller.software/roller-at-rsa) | RSA | No |
+| [/roller-at-wwa-2025](https://www.roller.software/roller-at-wwa-2025) | WWA 2025 | No |
+| [/roller-in-chicago](https://www.roller.software/roller-in-chicago) | ROLLER in Chicago | No |
+| [/sk8expo2025](https://www.roller.software/sk8expo2025) | Sk8 Expo 2025 | No |
+| [/smooth-operator-az](https://www.roller.software/smooth-operator-az) | Smooth Operator Arizona 2025 | No |
+| [/smooth-operator-florida](https://www.roller.software/smooth-operator-florida) | Smooth Operator Florida 2026 | No |
 
 ## Sections on each page
 

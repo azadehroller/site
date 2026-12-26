@@ -1,6 +1,6 @@
 # Webinar pages
 
-All eight webinar pages are built (2026-12-25): five sign-up pages, and three watch pages their forms lead to. They match the live pages, including the live problems listed below.
+The eight main webinar pages are built (2026-12-25): five sign-up pages, and three watch pages their forms lead to. They match the live pages, including the live problems listed below.
 
 They are in the **Webinars** section in Sanity (`webinarPage`).
 
@@ -14,6 +14,26 @@ They are in the **Webinars** section in Sanity (`webinarPage`).
 | [/self-service-experiences-webinar](https://www.roller.software/self-service-experiences-webinar) | URL-1252 | Sign-up | Built |
 | [/self-service-webinar](https://www.roller.software/self-service-webinar) | Not in the crawl | Watch | Built |
 | [/from-airport-bowl-to-mega-city-webinar](https://www.roller.software/from-airport-bowl-to-mega-city-webinar) | URL-1033 | Sign-up and watch | Built |
+
+## Other webinars
+
+Built and published on 2026-12-26 from existing blocks.
+
+| Page | Webinar | Hidden from search |
+|---|---|---|
+| [/2025-benchmark-report-webinar](https://www.roller.software/2025-benchmark-report-webinar) | 2025 Benchmark Report Webinar | No |
+| [/2025-pulse-report-webinar](https://www.roller.software/2025-pulse-report-webinar) | 2025 Pulse Report Webinar | No |
+| [/building-a-world-class-attraction-venue](https://www.roller.software/building-a-world-class-attraction-venue) | American Dream webinar sign-up | No |
+| [/building-a-world-class-attraction-venue-webinar](https://www.roller.software/building-a-world-class-attraction-venue-webinar) | Scaling Success: Building a World-Class Attraction Venue | No |
+| [/franchising-the-future-of-family-entertainment](https://www.roller.software/franchising-the-future-of-family-entertainment) | Slick City webinar sign-up | No |
+| [/franchising-the-future-of-family-entertainment-webinar](https://www.roller.software/franchising-the-future-of-family-entertainment-webinar) | Scaling Success: Franchising the Future of Family Entertainment | No |
+| [/how-bingemans-transformed-their-venue-operations](https://www.roller.software/how-bingemans-transformed-their-venue-operations) | How Bingemans Transformed Their Venue Operations and Accelerated Growth | No |
+| [/mastering-multi-venue-management](https://www.roller.software/mastering-multi-venue-management) | XP Factory webinar sign-up | No |
+| [/mastering-multi-venue-management-webinar](https://www.roller.software/mastering-multi-venue-management-webinar) | Scaling Success: Mastering Multi-Brand Venue Management | No |
+| [/may-2025-product-spotlight](https://www.roller.software/may-2025-product-spotlight) | May 2025 Product Spotlight | No |
+| [/october-office-hours](https://www.roller.software/october-office-hours) | October Office Hours | No |
+| [/office-hours-reporting](https://www.roller.software/office-hours-reporting) | ROLLER: Reporting Office Hours | No |
+| [/pricing-office-hours](https://www.roller.software/pricing-office-hours) | ROLLER: Pricing Strategy Office Hours | No |
 
 ## Sections on each page
 

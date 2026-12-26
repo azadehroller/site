@@ -4,7 +4,7 @@ The pages in the **General Pages** section in Sanity (`page`). The 18 pages belo
 
 The former Landing Pages section (`landingPage`) was merged into this one on 2026-12-26. [About Us, Careers and Our Values](company-pages.md) are also `page` documents. Two-part addresses such as `/products/rfid` work: set the slug to both parts, for example `products/rfid`.
 
-`/waiver-error` (URL-1263) and `/cross-site-tracking` (URL-0982) are not part of the new site (user decision, 2026-12-26). Live does not redirect them, so they have no redirect and return the 404 page.
+`/cross-site-tracking` (URL-0982), an empty test page, and `/all-modules`, a test page with placeholder text, are not part of the new site (user decision, 2026-12-26). Live does not redirect them, so they have no redirect and return the 404 page.
 
 | Page | Crawl ID | In Sanity today | Batch |
 |---|---|---|---|
@@ -26,6 +26,23 @@ The former Landing Pages section (`landingPage`) was merged into this one on 202
 | [/resources/featured](https://www.roller.software/resources/featured) | URL-1244 | Published |  |
 | [/support](https://www.roller.software/support) | URL-1257 | Published | CO-14 |
 | [/integrations](https://www.roller.software/integrations) | URL-1081 | Published |  |
+
+## Other pages
+
+Built and published on 2026-12-26 from existing blocks. The hidden pages are hidden or duplicated on live too.
+
+| Page | Title | Hidden from search |
+|---|---|---|
+| [/business-solutions](https://www.roller.software/business-solutions) | Business Solutions | Yes |
+| [/customer-referral](https://www.roller.software/customer-referral) | Customer Referral | Yes |
+| [/events](https://www.roller.software/events) | Events | No |
+| [/partner-newsletter-signup](https://www.roller.software/partner-newsletter-signup) | Partner Pulse sign-up | No |
+| [/pricing-legacy](https://www.roller.software/pricing-legacy) | Pricing (old version) | Yes |
+| [/pricing-sales-legacy](https://www.roller.software/pricing-sales-legacy) | Pricing with prices (old version) | Yes |
+| [/qamf](https://www.roller.software/qamf) | QAMF referral form | No |
+| [/rpp_pricing](https://www.roller.software/rpp_pricing) | ROLLER Payments Pricing | No |
+| [/software-buyers-guides](https://www.roller.software/software-buyers-guides) | Software Buyer’s Guides | No |
+| [/waiver-error](https://www.roller.software/waiver-error) | Waiver error | Yes |
 
 The section tables below are the plan made before building. Where the build differs, "Differences from live" applies.
 
