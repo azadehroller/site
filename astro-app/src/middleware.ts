@@ -9,6 +9,7 @@ import {
   safeNextPath,
 } from '@utils/siteAccess';
 import { GEO_VARY_HEADER } from '@utils/geo';
+import { isLinkPreviewBot, linkPreviewResponse } from '@utils/linkPreview';
 import { systemPagePath } from '@components/systemPage/options';
 
 // Enable logging in development to see caching behavior
@@ -92,6 +93,10 @@ const handle: MiddlewareHandler = async (context, next) => {
     return new Response(null, { status: 404 });
   }
 
+  // Set for a link-preview bot (Slack, Facebook, X...): it gets the page's preview
+  // tags only, or this sign-in address when there are none.
+  let previewOnlySignIn: string | undefined;
+
   // Staging gate. Off until the allowlist, password, and signing secret are all set,
   // so a half-configured deploy cannot lock the site. Pages are not CDN-cached
   // while the gate is on, or a cached copy could be served without this check.
@@ -104,7 +109,11 @@ const handle: MiddlewareHandler = async (context, next) => {
       isValidPreviewCookieValue(context.cookies.get(PREVIEW_COOKIE)?.value);
     if (!signedIn) {
       const nextPath = safeNextPath(url.pathname + url.search);
-      return context.redirect(`/access?next=${encodeURIComponent(nextPath)}`);
+      const signIn = `/access?next=${encodeURIComponent(nextPath)}`;
+      if (url.pathname.startsWith('/api/') || !isLinkPreviewBot(context.request)) {
+        return context.redirect(signIn);
+      }
+      previewOnlySignIn = signIn;
     }
   }
 
@@ -134,6 +143,10 @@ const handle: MiddlewareHandler = async (context, next) => {
   }
 
   const response = await next();
+
+  if (previewOnlySignIn) {
+    return (await linkPreviewResponse(response)) ?? context.redirect(previewOnlySignIn);
+  }
 
   // A page that answers with an empty error (e.g. `new Response(null, { status: 403 })`)
   // gets the matching System Page. Astro does this itself for 404 and 500.

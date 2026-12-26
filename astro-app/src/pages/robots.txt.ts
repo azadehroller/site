@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { PRODUCTION_BASE } from '@utils/host';
 import { isIndexingAllowed } from '@utils/indexing';
+import { LINK_PREVIEW_ROBOTS } from '@utils/linkPreview';
 
 /**
  * AI crawlers by name. Some obey only a group with their own name, not "*".
@@ -27,6 +28,8 @@ export const GET: APIRoute = ({ url }) => {
   const lines = [
     ...['*', ...AI_CRAWLERS].map((name) => `User-agent: ${name}`),
     ...rules,
+    // Closed to search engines, but a shared staging link still shows its preview.
+    ...(open ? [] : ['', ...LINK_PREVIEW_ROBOTS.map((name) => `User-agent: ${name}`), 'Allow: /']),
     ...(open ? ['', `Sitemap: ${PRODUCTION_BASE}/sitemap.xml`] : []),
   ];
   return new Response(`${lines.join('\n')}\n`, { headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

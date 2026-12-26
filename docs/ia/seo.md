@@ -48,6 +48,14 @@ A new document type must be added to `utils/documentPath.ts` to appear in these 
 | `X-Robots-Tag` header | `astro-app/vercel.json` |
 | Sign-in page | `middleware.ts`, on when `SITE_ACCESS_*` is set |
 
+## Link previews on staging
+
+A link shared in Slack, Facebook, X, LinkedIn, Teams, WhatsApp or Telegram shows the page's image, title and description, although the site is behind the sign-in page. The bots of these apps cannot sign in, so `utils/linkPreview.ts` answers them with the preview tags only, never the page. `/robots.txt` lets the same bots in.
+
+Bots are recognised by the name they send, which can be faked. While staging is locked, treat the title, description and share image of every published page as public.
+
+Apps keep a preview for hours or days. After a change, refresh it with the Facebook Sharing Debugger or LinkedIn Post Inspector, or add `?v=2` to the link.
+
 ## Go-live
 
 1. Set `PUBLIC_ALLOW_INDEXING=true` for Production in Vercel.
