@@ -2,17 +2,28 @@
 /** Rich text inside a blog block. Also takes the plain strings older content holds. */
 import { PortableText } from 'astro-portabletext';
 import PortableTextLink from '@components/ui/PortableTextLink.astro';
+import { listHeadings } from '@utils/listHeadings';
+import BlogBlockStyle from './BlogBlockStyle.astro';
 import BlogInlineImage from './BlogInlineImage.astro';
+import BlogListHeading from './BlogListHeading.astro';
+import BlogListItem from './BlogListItem.astro';
+import BlogTextStyle from './BlogTextStyle.astro';
+import BlogTextTag from './BlogTextTag.astro';
 
 interface Props {
   value?: unknown;
 }
 
 const { value } = Astro.props;
-const components = { type: { inlineImage: BlogInlineImage }, mark: { link: PortableTextLink } };
+const components = {
+  type: { inlineImage: BlogInlineImage },
+  block: BlogTextTag,
+  listItem: BlogListItem,
+  mark: { link: PortableTextLink, textStyle: BlogTextStyle, blockStyle: BlogBlockStyle, listHeading: BlogListHeading },
+};
 ---
 
 {typeof value === 'string' && value && <p>{value}</p>}
 {Array.isArray(value) && value.length > 0 && (
-  <PortableText value={value} components={components} onMissingComponent={false} />
+  <PortableText value={listHeadings(value)} components={components} onMissingComponent={false} />
 )}

@@ -1,4 +1,5 @@
-import {defineArrayMember} from 'sanity'
+import {defineArrayMember, type StringRule} from 'sanity'
+import {isPlainCss} from './blogStyleField'
 
 interface RichTextOptions {
   /** Heading styles offered on top of normal text. */
@@ -7,7 +8,23 @@ interface RichTextOptions {
   quote?: boolean
 }
 
-/** The one rich text setup every blog block uses: bold, italic, underline, strike, lists and links. */
+/** Styles kept from HubSpot. `textStyle` is for some words, `blockStyle` for a whole paragraph, heading or list item. */
+const keptStyle = (name: string, title: string, description: string) => ({
+  name,
+  type: 'object',
+  title,
+  fields: [
+    {
+      name: 'css',
+      type: 'string',
+      title: 'Style',
+      description,
+      validation: (rule: StringRule) => rule.custom(isPlainCss),
+    },
+  ],
+})
+
+/** The one rich text setup every blog block uses: bold, italic, underline, strike, lists, links and kept styles. */
 export const blogRichText = ({headings = [], quote = false}: RichTextOptions = {}) =>
   defineArrayMember({
     type: 'block',
@@ -48,6 +65,8 @@ export const blogRichText = ({headings = [], quote = false}: RichTextOptions = {
             },
           ],
         },
+        keptStyle('textStyle', 'Text style', 'CSS for these words, for example "color: #1155cc".'),
+        keptStyle('blockStyle', 'Paragraph style', 'CSS for the whole paragraph, for example "text-align: center".'),
       ],
     },
   })

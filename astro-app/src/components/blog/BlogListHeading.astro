@@ -1,0 +1,9 @@
+---
+/** Heading inside a list item (see `listHeadings`). */
+import { blogStyle } from '@utils/blogStyle';
+
+const { node } = Astro.props as { node?: { markDef?: { tag?: string; css?: string } } };
+const Tag = (node?.markDef?.tag ?? 'h3') as 'h3';
+---
+
+<Tag style={blogStyle(node?.markDef?.css)}><slot /></Tag>

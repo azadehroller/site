@@ -59,12 +59,12 @@ const components = {
   .blog-body :global(p) {
     margin: 0 0 var(--spacing-2);
     font-size: inherit;
-    line-height: inherit;
+    line-height: 1.5em; /* em: larger or smaller text inside keeps the paragraph's line height, as on the old site */
   }
 
   .blog-body :global(:is(h2, h3, h4, h5, h6)) {
     color: inherit;
-    line-height: 1.5;
+    line-height: 1.5em;
     text-wrap: pretty;
   }
 
@@ -94,7 +94,7 @@ const components = {
   .blog-body :global(li) {
     padding-block: var(--spacing-1);
     font-size: inherit;
-    line-height: inherit;
+    line-height: 1.5em;
   }
 
   .blog-body :global(li > :is(ul, ol)) {

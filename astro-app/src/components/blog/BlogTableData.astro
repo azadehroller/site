@@ -1,5 +1,6 @@
 ---
 /** Table with an optional heading row. Wide tables scroll sideways inside their frame. */
+import { blogStyle } from '@utils/blogStyle';
 import { cleanStega } from '@utils/stega';
 import BlogRichText from './BlogRichText.astro';
 
@@ -7,8 +8,11 @@ interface Props {
   node?: {
     label?: string;
     headers?: string[];
+    /** Styles kept from HubSpot: one per heading cell, one for the table, one per cell. */
+    headerCss?: string[];
+    css?: string;
     /** Older content holds plain strings as cells. */
-    rows?: { cells?: ({ content?: unknown } | string)[] }[];
+    rows?: { cells?: ({ content?: unknown; css?: string } | string)[] }[];
     showStripes?: boolean;
   };
 }
@@ -17,20 +21,23 @@ const { node } = Astro.props;
 const headers = node?.headers ?? [];
 const rows = (node?.rows ?? []).filter((row) => row?.cells?.length);
 const columns = Math.max(headers.length, ...rows.map((row) => row.cells!.length));
+const style = blogStyle(node?.css);
+/** A table with its own background shows no stripes over it. */
+const painted = style?.includes('background-color') ?? false;
 ---
 
 {rows.length > 0 && (
   <div class="blog-table" role="region" aria-label={cleanStega(node?.label) || 'Table'} tabindex="0" style={`--columns:${columns}`}>
-    <table class:list={[{ striped: node?.showStripes !== false }]}>
+    <table class:list={[{ striped: node?.showStripes !== false && !painted, painted }]} style={style}>
       {headers.length > 0 && (
         <thead>
-          <tr>{headers.map((header) => <th scope="col">{header}</th>)}</tr>
+          <tr>{headers.map((header, index) => <th scope="col" style={blogStyle(node?.headerCss?.[index])}>{header}</th>)}</tr>
         </thead>
       )}
       <tbody>
         {rows.map((row) => (
           <tr>
-            {row.cells!.map((cell) => <td><BlogRichText value={typeof cell === 'string' ? cell : cell?.content} /></td>)}
+            {row.cells!.map((cell) => <td style={typeof cell === 'string' ? undefined : blogStyle(cell?.css)}><BlogRichText value={typeof cell === 'string' ? cell : cell?.content} /></td>)}
           </tr>
         ))}
       </tbody>
@@ -68,6 +75,10 @@ const columns = Math.max(headers.length, ...rows.map((row) => row.cells!.length)
   th {
     background: var(--bg-blue-95);
     font-weight: var(--font-weight-700);
+  }
+
+  .painted th {
+    background: none;
   }
 
   .striped tbody tr:nth-child(even) {

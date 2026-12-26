@@ -1,0 +1,8 @@
+---
+/** A list item in blog text. */
+import { blockStyle } from '@utils/blogStyle';
+
+const { node } = Astro.props as any;
+---
+
+<li style={blockStyle(node)}><slot /></li>

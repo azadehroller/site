@@ -21,6 +21,42 @@ export const textBlock = {
   ],
 };
 
+/** Styles kept from HubSpot: a whole heading, some words, a list item and a table. */
+const styled = (key: string, css: string, text: string, style = 'normal', listItem?: string) => ({
+  ...block(key, text, style, listItem),
+  markDefs: [
+    { _type: 'blockStyle', _key: 'whole', css },
+    { _type: 'textStyle', _key: 'words', css: 'color: #e84b4c; font-size: 20px' },
+  ],
+  children: [
+    { _type: 'span', _key: `${key}-a`, text, marks: ['whole'] },
+    { _type: 'span', _key: `${key}-b`, text: ' Some words differ.', marks: ['whole', 'words'] },
+  ],
+});
+
+export const keptStyleBlocks = [
+  {
+    _type: 'blogTextBlock',
+    _key: 'kept',
+    content: [
+      styled('k1', 'font-size: 18px; font-weight: normal', 'A heading shown as normal text.', 'h2'),
+      styled('k2', 'text-align: center', 'A centred paragraph.'),
+      styled('k3', 'font-size: 24px', 'A larger list item.', 'normal', 'bullet'),
+    ],
+  },
+  {
+    _type: 'blogTableData',
+    _key: 'kept-table',
+    css: 'width: 60%; margin-left: auto; margin-right: auto',
+    headers: ['Day', 'Bookings'],
+    headerCss: ['background-color: #d9d9d9', 'text-align: center'],
+    rows: [{ _type: 'tableRow', _key: 'r1', cells: [
+      { _key: 'a', css: 'border: 1px solid #000000', content: [block('c1', 'Saturday')] },
+      { _key: 'b', css: 'border: 1px solid #000000; padding: 4px', content: [block('c2', '120')] },
+    ] }],
+  },
+];
+
 export const takeawaysBlock = {
   _type: 'blogKeyTakeawaysBlock',
   _key: 'takeaways',

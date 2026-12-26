@@ -1,4 +1,5 @@
 import {defineType, defineField} from 'sanity'
+import {blogStyleField} from './blogStyleField'
 
 /**
  * Blog Image Block - STANDALONE image section for blog posts
@@ -82,6 +83,7 @@ export default defineType({
       },
       initialValue: 'large',
     }),
+    blogStyleField('captionCss', 'Kept caption style'),
   ],
   preview: {
     select: {

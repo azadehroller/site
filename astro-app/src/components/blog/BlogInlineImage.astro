@@ -1,6 +1,7 @@
 ---
 /** Image inside a text block; the text can run around it from 768px. */
 import { imageSize, urlFor } from '@utils/image';
+import { blogStyle } from '@utils/blogStyle';
 import { safeHref } from '@utils/safeHref';
 import { cleanStega } from '@utils/stega';
 
@@ -11,6 +12,8 @@ interface Props {
     width?: number;
     position?: 'none' | 'left' | 'right';
     link?: string;
+    /** Margins and width kept from HubSpot. */
+    css?: string;
   };
 }
 
@@ -29,7 +32,7 @@ const imageProps = image && {
   decoding: 'async' as const,
 };
 const classes = ['inline-image', (position === 'left' || position === 'right') && `inline-image--${position}`];
-const style = `--image-width:${width}px`;
+const style = [`--image-width:${width}px`, blogStyle(node?.css)].filter(Boolean).join('; ');
 ---
 
 {imageProps && (href
@@ -63,5 +66,17 @@ const style = `--image-width:${width}px`;
 
     .inline-image--left { float: left; margin-inline-end: var(--spacing-6); }
     .inline-image--right { float: right; margin-inline-start: var(--spacing-6); }
+  }
+
+  /* Below that nothing floats, so the side margins kept from HubSpot would push the image out of the column. */
+  @media (max-width: 767.98px) {
+    .inline-image--left { margin-inline: 0 auto !important; }
+    .inline-image--right { margin-inline: auto 0 !important; }
+  }
+
+  /* Wide floated images keep their full width once the column has room for it. */
+  @media (min-width: 992px) {
+    .inline-image--left,
+    .inline-image--right { max-width: 100%; }
   }
 </style>

@@ -1,4 +1,5 @@
 import {defineType, defineField} from 'sanity'
+import {blogStyleField} from './blogStyleField'
 
 /**
  * Blog Video Block - inline video embed for blog posts
@@ -69,6 +70,7 @@ export default defineType({
       description: 'Start playing automatically (muted)',
       initialValue: false,
     }),
+    blogStyleField(),
   ],
   preview: {
     select: {

@@ -1,0 +1,18 @@
+---
+/** Text with its own size, colour, weight or font, kept from HubSpot. Links and bold text inside follow it. */
+import { blogStyle } from '@utils/blogStyle';
+
+const { node } = Astro.props as { node?: { markDef?: { css?: string } } };
+const style = blogStyle(node?.markDef?.css);
+const has = (property: string) => style?.split('; ').some((declaration) => declaration.startsWith(`${property}:`));
+---
+
+{style
+  ? <span class:list={[{ 'has-color': has('color'), 'has-weight': has('font-weight') }]} style={style}><slot /></span>
+  : <slot />}
+
+<style>
+  /* The class is doubled to win over the link and bold styles of BlogBody. */
+  .has-color.has-color :global(a:not(.btn)) { color: inherit; }
+  .has-weight.has-weight :global(strong) { font-weight: inherit; }
+</style>

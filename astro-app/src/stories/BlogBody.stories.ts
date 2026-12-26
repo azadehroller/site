@@ -16,3 +16,5 @@ export const KeyTakeaways: Story = { args: { body: [blocks.takeawaysBlock] } };
 export const Quote: Story = { args: { body: [blocks.quoteBlock] } };
 export const Table: Story = { args: { body: [blocks.tableBlock] } };
 export const Faq: Story = { args: { body: [blocks.faqBlock] } };
+/** Single tags that keep the style they had in HubSpot. */
+export const KeptStyles: Story = { args: { body: blocks.keptStyleBlocks } };

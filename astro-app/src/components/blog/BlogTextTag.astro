@@ -1,0 +1,9 @@
+---
+/** A paragraph, heading or quote in blog text, with the style kept for the whole of it. */
+import { Block } from 'astro-portabletext/components';
+import { blockStyle } from '@utils/blogStyle';
+
+const props = Astro.props as any;
+---
+
+<Block {...props} style={blockStyle(props.node)}><slot /></Block>

@@ -1,5 +1,6 @@
 ---
 /** Video player from Wistia, YouTube, Vimeo or HubSpot. */
+import { blogStyle } from '@utils/blogStyle';
 import { cleanStega } from '@utils/stega';
 
 interface Props {
@@ -10,6 +11,8 @@ interface Props {
     aspectRatio?: string;
     maxWidth?: string;
     autoplay?: boolean;
+    /** Float and margins kept from HubSpot. */
+    css?: string;
   };
 }
 
@@ -32,7 +35,7 @@ const maxWidth = /^\d+(px|%)$/.exec(cleanStega(node?.maxWidth))?.[0] ?? '100%';
 ---
 
 {src && (
-  <div class="blog-video" style={`max-width:${maxWidth};aspect-ratio:${w}/${h}`}>
+  <div class="blog-video" style={[`max-width:${maxWidth};aspect-ratio:${w}/${h}`, blogStyle(node?.css)].filter(Boolean).join('; ')}>
     <iframe
       src={src}
       title={cleanStega(node?.title) || 'Video'}
@@ -54,5 +57,13 @@ const maxWidth = /^\d+(px|%)$/.exec(cleanStega(node?.maxWidth))?.[0] ?? '100%';
     width: 100%;
     height: 100%;
     border: 0;
+  }
+
+  /* A float kept from HubSpot needs room beside it, so small screens show the video on its own line. */
+  @media (max-width: 767.98px) {
+    .blog-video {
+      float: none !important;
+      margin-inline: auto !important;
+    }
   }
 </style>

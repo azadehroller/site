@@ -1,5 +1,6 @@
 import {defineType, defineField} from 'sanity'
 import {blogRichText, richTextPreview} from './blogRichText'
+import {blogStyleField, isPlainCss} from './blogStyleField'
 
 /**
  * Blog Table Data - User-friendly structured table for blog posts
@@ -44,7 +45,7 @@ export default defineType({
                   type: 'object',
                   name: 'tableCell',
                   title: 'Cell',
-                  fields: [{name: 'content', title: 'Content', type: 'array', of: [blogRichText()]}],
+                  fields: [{name: 'content', title: 'Content', type: 'array', of: [blogRichText()]}, blogStyleField()],
                   preview: {
                     select: {content: 'content'},
                     prepare: ({content}) => ({title: richTextPreview(content) || 'Empty cell'}),
@@ -83,6 +84,15 @@ export default defineType({
       type: 'boolean',
       description: 'Make table scrollable on mobile devices',
       initialValue: true,
+    }),
+    blogStyleField(),
+    defineField({
+      name: 'headerCss',
+      title: 'Kept heading styles',
+      type: 'array',
+      of: [{type: 'string', validation: (rule) => rule.custom(isPlainCss)}],
+      description: 'CSS kept from HubSpot, one line per column heading. Clear it to use the normal blog style.',
+      hidden: ({value}) => !value?.length,
     }),
   ],
   preview: {

@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {blogStyleField} from './blogStyleField'
 
 /** Blog Button Block - one link shown as a button. */
 export default defineType({
@@ -27,6 +28,7 @@ export default defineType({
       type: 'boolean',
       initialValue: false,
     }),
+    blogStyleField(),
   ],
   preview: {
     select: {title: 'text', subtitle: 'url'},

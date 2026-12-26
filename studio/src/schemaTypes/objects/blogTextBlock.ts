@@ -1,5 +1,6 @@
 import {defineType, defineField} from 'sanity'
 import {blogRichText} from './blogRichText'
+import {blogStyleField} from './blogStyleField'
 
 /**
  * Blog Text Block - rich text content block for blog posts
@@ -69,6 +70,7 @@ export default defineType({
               title: 'Link',
               description: 'Optional. A page address such as "/pricing", or a full https:// link. Needs alt text.',
             },
+            blogStyleField(),
           ],
           preview: {
             select: {alt: 'alt', media: 'image'},
