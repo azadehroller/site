@@ -25,7 +25,6 @@ export async function getIndustriesLandingPage(request?: Request) {
     query: groq`*[_type == "industriesLandingPage" && _id == "industriesLandingPage"][0]{
       _id,
       ${seoFields}
-      _updatedAt,
       title,
       sections[]{
         ...,

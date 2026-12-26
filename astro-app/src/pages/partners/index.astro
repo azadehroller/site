@@ -12,6 +12,11 @@ const [{ data: partnersLanding }, layoutSanity] = await Promise.all([
   getLayoutData(Astro.request),
 ]);
 
+// No page without its document.
+if (!partnersLanding) {
+  return new Response(null, { status: 404, statusText: 'Not Found' });
+}
+
 // Document info for visual editing
 const documentId = partnersLanding?._id || '';
 const documentType = 'partnersLandingPage';

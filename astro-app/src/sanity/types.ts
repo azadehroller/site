@@ -1162,7 +1162,7 @@ export interface CompetitorsLandingPage extends SEOFields {
 }
 
 // Blog Topic interface
-export interface BlogTopic {
+export interface BlogTopic extends Partial<SEOFields> {
   _type: "blogTopic";
   _id: string;
   name: string;
@@ -1175,7 +1175,7 @@ export interface BlogTopic {
 }
 
 // Blog Author interface
-export interface BlogAuthor {
+export interface BlogAuthor extends Partial<SEOFields> {
   _type: "blogAuthor";
   _id: string;
   name: string;
@@ -1194,6 +1194,8 @@ export interface BlogAuthor {
 /** A Sanity image as the blog queries return it: a reference, sized with `urlFor`. */
 export interface BlogImage {
   asset?: { _ref?: string };
+  /** Full image address. Only set by the query of one post. */
+  url?: string;
   alt?: string;
 }
 

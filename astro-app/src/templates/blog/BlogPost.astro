@@ -8,8 +8,10 @@ import BlogPostSidebar from '@components/blog/BlogPostSidebar.astro';
 import BlogProgressBar from '@components/blog/BlogProgressBar.astro';
 import BlogSubscribe from '@components/blog/BlogSubscribe.astro';
 import { authorHref, mainTopic, postDate, postHref } from '@utils/blog';
-import { urlFor } from '@utils/image';
+import { PRODUCTION_BASE } from '@utils/host';
 import { pageSeo } from '@utils/seo';
+import { shareImage } from '@utils/shareImage';
+import { jsonLd, ORGANIZATION_ID } from '@utils/structuredData';
 import { cleanStega } from '@utils/stega';
 import type { LayoutSanityResult, Post, PostCard } from '@utils/sanity';
 
@@ -23,34 +25,44 @@ interface Props {
 const { post, relatedPosts, popularPosts, layoutSanity } = Astro.props;
 const title = cleanStega(post.title) || 'Blog post';
 const url = new URL(postHref(post), Astro.url.origin).href;
-const image = post.featuredImage?.asset?._ref
-  ? urlFor(post.featuredImage).width(1200).fit('max').auto('format').url()
-  : undefined;
+const published = postDate(post);
+const modified = post.updatedAt || published;
+const authorName = cleanStega(post.author?.name) || undefined;
+const authorUrl = post.author?.slug?.current ? new URL(authorHref(post.author), PRODUCTION_BASE).href : undefined;
+const section = cleanStega(mainTopic(post)?.name) || undefined;
 const seo = pageSeo(post, {
   description: post.metaDescription || post.excerpt,
-  image: { url: image, alt: cleanStega(post.featuredImage?.alt) },
+  image: { url: post.featuredImage?.url, alt: cleanStega(post.featuredImage?.alt) },
 });
+seo.article = {
+  published,
+  modified,
+  author: authorUrl,
+  section,
+  tags: post.topics?.map((topic) => cleanStega(topic?.name)).filter(Boolean),
+};
 
+const liveUrl = new URL(postHref(post), PRODUCTION_BASE).href;
 const article = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
+  '@id': `${liveUrl}#article`,
   headline: title,
   description: seo.seoDescription ?? seo.fallbackDescription,
-  image,
-  datePublished: postDate(post),
-  dateModified: post.updatedAt || postDate(post),
+  image: shareImage(seo.seoImage?.asset.url ?? seo.fallbackImage?.url)?.url,
+  datePublished: published,
+  dateModified: modified,
   wordCount: post.wordCount,
-  articleSection: cleanStega(mainTopic(post)?.name) || undefined,
-  mainEntityOfPage: url,
-  author: post.author?.name
-    ? { '@type': 'Person', name: cleanStega(post.author.name), url: new URL(authorHref(post.author), Astro.url.origin).href }
-    : undefined,
-  publisher: { '@type': 'Organization', name: 'ROLLER Software' },
+  articleSection: section,
+  inLanguage: 'en',
+  mainEntityOfPage: { '@id': `${liveUrl}#webpage` },
+  author: authorName ? { '@type': 'Person', name: authorName, url: authorUrl } : undefined,
+  publisher: { '@id': ORGANIZATION_ID },
 };
 ---
 
 <Layout title={title} seo={seo} headerTheme={post.headerTheme} layoutSanity={layoutSanity}>
-  <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(article).replace(/</g, '\\u003c')} />
+  <script is:inline slot="head" type="application/ld+json" set:html={jsonLd(article)} />
   <BlogProgressBar />
   <article class="post">
     <BlogPostHeader post={post} />

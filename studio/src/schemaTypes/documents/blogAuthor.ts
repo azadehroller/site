@@ -1,5 +1,6 @@
 import { defineField, defineType } from 'sanity'
 import {headerThemeField} from '../objects/headerThemeField'
+import {seoFields, seoGroup} from '../objects/seoFields'
 
 /**
  * Blog Author schema
@@ -14,6 +15,7 @@ export default defineType({
   groups: [
     {name: 'content', title: 'Content', default: true},
     {name: 'settings', title: 'Settings'},
+    seoGroup,
   ],
   fields: [
     defineField({
@@ -101,6 +103,8 @@ export default defineType({
     }),
     
     headerThemeField(),
+
+    ...seoFields,
 
     // HubSpot reference ID for matching
     defineField({

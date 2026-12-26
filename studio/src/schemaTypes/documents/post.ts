@@ -33,10 +33,10 @@ const blogSeoFields = [
   }),
   defineField({
     name: 'seoImage',
-    title: 'Social Share Image',
+    title: 'Share Image',
     type: 'image',
     group: 'seo',
-    description: 'Override the social share image. If empty, the Featured Image will be used automatically.',
+    description: 'Optional. Only to share a different picture than the Featured Image (Content tab). Empty: the Featured Image is used, and without one the default ROLLER image. Recommended size: 1200 x 630 pixels.',
     options: {
       hotspot: true,
     },
