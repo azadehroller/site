@@ -82,4 +82,4 @@ These are copied as they are.
 
 ## Still open
 
-- Test the forms on the live domain. They show a placeholder everywhere else.
+- Send one test through each form, on staging or the live domain. Tests land in the HubSpot CRM.

@@ -27,7 +27,7 @@ import {
 /** What an editor sets for the moment a form is sent. */
 export interface AfterSubmit {
   action?: AfterSubmitAction;
-  /** File or page to open. */
+  /** File or page to open. The query puts an uploaded PDF here and in `linkUrl`. */
   url?: string;
   /** One paragraph per line. */
   message?: string;

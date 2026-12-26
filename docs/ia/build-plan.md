@@ -368,7 +368,7 @@ Pricing table on phones; purple #603FF5 and navy sections; company-facts readabi
 | D-13 | `docs.roller.app` link on API terms carries HubSpot tracking parameters | Strip them from the target only |
 | D-14 | Index `/sample-privacy-policy`? | As live (indexable); ask legal |
 | D-15 | Sample policy uses H2 for sentences and has an empty H2; privacy policy has no headings | Same look, sentences as bold paragraphs; leave privacy as is |
-| D-16 | PDFs sit on HubSpot hosting (one on `www.roller.software/hubfs/`) | Move to Sanity file assets; the 2027 link breaks when the domain moves |
+| D-16 | PDFs sit on HubSpot hosting (one on `www.roller.software/hubfs/`) | Moved to Sanity on 2026-12-26. `/hubfs/…` redirects to HubSpot's file server, for old links elsewhere |
 | D-17 | Rebuild the 2025 benchmark animations? | No, static images (departs from like-for-like) |
 | D-18 | Build the three old long reports? | Yes (slugs kept); confirm pre-register copy and PDF |
 | D-19 | Wrong PDFs (U1, U2) | Get correct files from Marketing before building |

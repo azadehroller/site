@@ -26,7 +26,7 @@
  */
 import { PortableText } from 'astro-portabletext';
 import { cleanStega } from '@utils/stega';
-import { isLocalDevHost, isProductionHost } from '@utils/host';
+import { showsHubSpotForms } from '@utils/host';
 import { createDataSanityAttrs, type SanityEditInfo } from '@utils/visualEditing';
 import type { BookingFormProps } from './bookingForm/variants';
 import {
@@ -66,10 +66,7 @@ const region = cleanStega(form?.region) || 'na1';
 const formName = cleanStega(form?.name);
 const hasForm = Boolean(portalId && formId);
 
-// Same gate as every HubSpot form (staging submissions land in the real CRM),
-// plus local `astro dev` for this block only.
-const hostname = Astro.url.hostname;
-const formAllowed = isProductionHost(hostname) || isLocalDevHost(hostname);
+const formAllowed = showsHubSpotForms(Astro.url.hostname);
 
 // Only built where the form renders: the scheduler is this form's next step.
 const schedulerConfig = !isSection && hasForm && formAllowed ? buildSchedulerConfig(scheduler, portalId) : null;
@@ -127,7 +124,7 @@ function fieldInfo(field: string): SanityEditInfo | null {
         <div class="form-placeholder" data-staging-placeholder>
           <p class="form-placeholder__text">
             {hasForm
-              ? `HubSpot form${formName ? ` "${formName}"` : ''} disabled on non-production hosts.`
+              ? `HubSpot form${formName ? ` "${formName}"` : ''} is off on this address.`
               : 'Choose a HubSpot form for this block in Studio.'}
           </p>
         </div>

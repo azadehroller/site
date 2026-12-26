@@ -1,9 +1,8 @@
 ---
 /** Newsletter band under every blog page. */
-import { isProductionHost } from '@utils/host';
+import { showsHubSpotForms } from '@utils/host';
 
-// Test entries from staging would land in the live HubSpot account.
-const showForm = isProductionHost(Astro.url.hostname);
+const showForm = showsHubSpotForms(Astro.url.hostname);
 ---
 
 <section class="subscribe" aria-labelledby="blog-subscribe">
@@ -12,7 +11,7 @@ const showForm = isProductionHost(Astro.url.hostname);
     <p>Get free education, tips and inspiration to help you run a successful venue.</p>
     {showForm
       ? <div class="subscribe__form" data-blog-subscribe></div>
-      : <p class="subscribe__note">The newsletter form only shows on the live site.</p>}
+      : <p class="subscribe__note">The newsletter form is off on this address.</p>}
   </div>
   <img
     src="/images/blog-subscribe.svg"

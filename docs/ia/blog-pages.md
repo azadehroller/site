@@ -66,7 +66,7 @@ ROLLER's own number of customers is written as `{customerCount}` in posts. The s
 |---|---|---|
 | Newsletter band | Every blog page | `efa7bd0a-929a-4ea4-8480-1c6f77843cf2` |
 
-Forms show only on the live domain. Local, staging and preview sites show a placeholder.
+Forms show on the live domain, on staging and locally. They are the real HubSpot forms: anything sent lands in the CRM.
 
 ## Live problems
 

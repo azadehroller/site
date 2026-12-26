@@ -7,10 +7,10 @@
  * with a message instead (live /chatgpt-ebook).
  *
  * Native <dialog>: Escape, focus containment and focus return come with it.
- * The form is created on the first open. Same rule as HubspotForm: production
- * hosts only, a placeholder elsewhere, so tests never reach the CRM.
+ * The form is created on the first open. Same rule as HubspotForm for where it
+ * shows (`showsHubSpotForms`), a placeholder elsewhere.
  */
-import { isProductionHost } from '@utils/host';
+import { showsHubSpotForms } from '@utils/host';
 import { isFrenchPath } from '@utils/french';
 import ThanksMessageTemplate from '../gatedContent/ThanksMessage.astro';
 import type { ThanksMessage } from '../gatedContent/variants';
@@ -33,15 +33,15 @@ interface Props {
 
 const { id, label, portalId, formId, region = 'na1', formName, redirectTo, videoId, thanks, floatingOnPhones } = Astro.props;
 const isFrench = isFrenchPath(Astro.url.pathname);
-const isProdHost = isProductionHost(Astro.url.hostname);
+const showForm = showsHubSpotForms(Astro.url.hostname);
 ---
 
 <dialog
   id={id}
   class:list={['form-dialog', { 'form-dialog--floating': floatingOnPhones }]}
   aria-label={label}
-  data-portal-id={isProdHost ? portalId : undefined}
-  data-form-id={isProdHost ? formId : undefined}
+  data-portal-id={showForm ? portalId : undefined}
+  data-form-id={showForm ? formId : undefined}
   data-region={region}
   data-redirect-to={redirectTo}
   data-video-id={videoId}
@@ -54,14 +54,14 @@ const isProdHost = isProductionHost(Astro.url.hostname);
       </svg>
     </button>
     <div class="content">
-      {isProdHost ? (
+      {showForm ? (
         <>
           <div data-form-target></div>
           {thanks && <ThanksMessageTemplate message={thanks} />}
           <p class="form-error" role="alert" data-form-error></p>
         </>
       ) : (
-        <p class="placeholder">HubSpot form{formName ? ` "${formName}"` : ''} disabled on non-production hosts.</p>
+        <p class="placeholder">HubSpot form{formName ? ` "${formName}"` : ''} is off on this address.</p>
       )}
     </div>
   </div>

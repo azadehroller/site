@@ -63,7 +63,8 @@ The 2025 memberships figure reads 261% and 51%. The short pages have a white bac
 | Divider | Lines between rows |
 
 - The Reports section also accepts the one-column block. It does not accept the Columns block.
-- Forms show only on the live domain. Local, staging and preview sites show a placeholder.
+- Forms show on the live domain, on staging and locally. They are the real HubSpot forms: anything sent lands in the CRM.
+- PDFs are uploaded in the Studio, in the "PDF" field under "After the form is sent". Uploading a new file there replaces the old one.
 
 ## Forms
 
@@ -110,12 +111,12 @@ Portal 3375779, region na1. The form documents are named "Report / …" in Sanit
 
 ## Decided
 
+- **PDFs (D-16):** moved from HubSpot to Sanity on 2026-12-26. Backup and list of old and new addresses: `~/Documents/Frontend/sanity-backups/2026-12-26-pdfs/`.
 - **Cache clearing:** `reportPage` was added to the Sanity webhook filter on 2026-12-25, so published edits show straight away.
 - **Old documents (D-26):** nine empty Landing Pages and General Pages documents at the same addresses were deleted on 2026-12-25. Backup: `~/Documents/Frontend/sanity-backups/2026-12-25-report-empty-documents/`.
 
 ## Still to do
 
-- **Before go-live:** send one test through each form on the live domain. No form has been submitted.
+- **Before go-live:** send one test through each form, on staging or the live domain. No form has been submitted.
 - **Marketing:** supply the right PDFs for the three wrong ones.
-- **PDFs** stay on HubSpot; the plan is to move them to Sanity (D-16).
 - **Sitemap:** not wired for this section.

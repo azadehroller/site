@@ -29,7 +29,7 @@ import {
 } from '@components/globals/footer/footerContent';
 import { FOOTER_FRENCH, FOOTER_LABELS_FRENCH } from '@components/globals/footer/footerFrench';
 import type { FooterGlobal } from '../../sanity/types';
-import { isProductionHost } from '@utils/host';
+import { showsHubSpotForms } from '@utils/host';
 import { getCacheSafeGeo } from '@utils/geo';
 
 interface Props {
@@ -56,10 +56,7 @@ const legalLinks = safeLinks(footer.legalLinks);
 const socialLinks = safeSocialLinks(footer.socialLinks);
 const currentYear = new Date().getFullYear();
 
-// Gate the HubSpot newsletter form to production hosts only. On staging/preview
-// the embed would otherwise post real submissions into the production HubSpot CRM
-// and register the staging hostname against the portal.
-const isProdHost = isProductionHost(Astro.url.hostname);
+const showNewsletterForm = showsHubSpotForms(Astro.url.hostname);
 ---
 
 <footer id="js-footer" class="site-footer" data-sanity-edit-target>
@@ -72,7 +69,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
             <p class="footer-newsletter__desc">{footer.newsletterDescription}</p>
           )}
         </div>
-        {isProdHost ? (
+        {showNewsletterForm ? (
           <div
             class="footer-form"
             id="footer-newsletter-form"
@@ -81,7 +78,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
           ></div>
         ) : (
           <div class="footer-form" data-staging-placeholder>
-            <p class="footer-form__placeholder">Newsletter form disabled on non-production hosts.</p>
+            <p class="footer-form__placeholder">Newsletter form is off on this address.</p>
           </div>
         )}
       </div>
@@ -326,7 +323,7 @@ const isProdHost = isProductionHost(Astro.url.hostname);
   }
 </style>
 
-{isProdHost && (
+{showNewsletterForm && (
 <script is:inline>
   (function() {
     'use strict';

@@ -1,8 +1,9 @@
 /**
  * Production hostname helpers.
  *
- * Used to gate analytics, marketing tags, and form embeds (HubSpot, Facebook,
- * Clarity, PostHog, etc.) so they only fire on the real production domain.
+ * Used to gate analytics and marketing tags (Facebook, Clarity, PostHog, etc.)
+ * so they only fire on the real production domain. HubSpot forms have their own
+ * rule: `showsHubSpotForms`.
  *
  * Staging Netlify deploys are still PROD builds (`import.meta.env.PROD === true`),
  * so a build-time flag is not enough — we need a request-time hostname check.
@@ -65,10 +66,21 @@ const LOOPBACK_HOSTNAMES = ['localhost', '127.0.0.1', '[::1]', '::1'] as const;
  * The hostname part keeps it off when the dev server is shared on the LAN
  * (`astro dev --host`).
  *
- * Opt-in per component. Not part of `isProductionHost`, so existing gates
- * (footer, HubspotForm, trackers) are unchanged.
+ * Not part of `isProductionHost`, so trackers stay off.
  */
 export function isLocalDevHost(hostname: string | null | undefined): boolean {
   if (!import.meta.env.DEV || !hostname) return false;
   return (LOOPBACK_HOSTNAMES as readonly string[]).includes(hostname.toLowerCase());
+}
+
+/** The Vercel staging site and the preview deployments of this project. */
+const STAGING_HOSTNAME = /^site-studio-sanity-astro(-[a-z0-9-]+)?\.vercel\.app$/;
+
+/**
+ * True where HubSpot forms are shown: the live site, staging and `astro dev`.
+ * They are the real forms: anything sent from staging lands in the HubSpot CRM.
+ */
+export function showsHubSpotForms(hostname: string | null | undefined): boolean {
+  if (!hostname) return false;
+  return isProductionHost(hostname) || STAGING_HOSTNAME.test(hostname.toLowerCase()) || isLocalDevHost(hostname);
 }

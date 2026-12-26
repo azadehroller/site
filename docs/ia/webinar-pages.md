@@ -59,7 +59,7 @@ Form IDs are shortened. The full IDs are in Sanity, in the five HubSpot form doc
 | Form Section (`formSectionBlock`) | HubSpot form across the page on dark blue | One |
 
 - The button in Webinar Hero and People opens a HubSpot form in a popup, or links to a page or a place on the page. After the form, it can open a page or play a video (CX-01, CX-03).
-- Forms show only on the live domain. Local, staging and preview sites show a placeholder, so tests never reach HubSpot.
+- Forms show on the live domain, on staging and locally. They are the real HubSpot forms: anything sent lands in the CRM.
 - The Webinars section also accepts the one-column and two-column blocks.
 
 ## Live problems, copied as they are
@@ -85,4 +85,4 @@ Form IDs are shortened. The full IDs are in Sanity, in the five HubSpot form doc
 
 ## Still to do
 
-- **Before go-live:** send one test through each form on the live domain. The forms were checked without sending anything.
+- **Before go-live:** send one test through each form, on staging or the live domain. The forms were checked without sending anything.

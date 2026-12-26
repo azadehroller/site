@@ -14,6 +14,7 @@ const FILE_URL_PATTERN = /^(https:\/\/\S+|\/(?![/\\])\S*)$/
 
 type AfterSubmitValue = {
   action?: string
+  file?: {asset?: {_ref?: string}}
   url?: string
   message?: string
   linkUrl?: string
@@ -30,13 +31,14 @@ const FILE_URL_HELP =
 /** Problems with the fields of the chosen action; the fields of the other actions are hidden. */
 function afterSubmitErrors(value: AfterSubmitValue | undefined): {message: string; path: string[]}[] {
   const errors: {message: string; path: string[]}[] = []
-  if (value?.action === 'url') {
-    if (!value.url) errors.push({message: 'Add the file or page to open', path: ['url']})
+  const hasFile = Boolean(value?.file?.asset)
+  if (value?.action === 'url' && !hasFile) {
+    if (!value.url) errors.push({message: 'Upload a PDF or add a link', path: ['url']})
     else if (!FILE_URL_PATTERN.test(value.url)) errors.push({message: FILE_URL_HELP, path: ['url']})
   }
   if (value?.action === 'message') {
     if (!value.message?.trim()) errors.push({message: 'Add a message', path: ['message']})
-    if (value.linkUrl && !value.linkLabel) errors.push({message: 'Add the link text', path: ['linkLabel']})
+    if ((hasFile || value.linkUrl) && !value.linkLabel) errors.push({message: 'Add the link text', path: ['linkLabel']})
     if (value.linkUrl && !FILE_URL_PATTERN.test(value.linkUrl)) errors.push({message: FILE_URL_HELP, path: ['linkUrl']})
   }
   return errors
@@ -73,10 +75,18 @@ export function afterSubmitField({
         initialValue: GATED_CONTENT_DEFAULTS.afterSubmit,
       }),
       defineField({
+        name: 'file',
+        title: 'PDF',
+        type: 'file',
+        options: {accept: 'application/pdf'},
+        description: 'Opened, or linked in the message, once the form is sent. Leave empty to use a link instead.',
+        hidden: (context) => !isAction('url')(context) && !isAction('message')(context),
+      }),
+      defineField({
         name: 'url',
-        title: 'File or page to open',
+        title: 'Link to open',
         type: 'string',
-        description: 'The full URL of the PDF, or a page on this site ("/thank-you").',
+        description: 'Only used without a PDF. A full URL, or a page on this site ("/thank-you").',
         hidden: (context) => !isAction('url')(context),
       }),
       defineField({
@@ -104,7 +114,7 @@ export function afterSubmitField({
         name: 'linkUrl',
         title: 'Link',
         type: 'string',
-        description: 'The full URL of the PDF, or a page on this site.',
+        description: 'Only used without a PDF. A full URL, or a page on this site.',
         hidden: (context) => !isAction('message')(context),
       }),
     ],

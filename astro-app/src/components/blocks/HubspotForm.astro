@@ -8,7 +8,7 @@
  */
 
 import { cleanStega } from "@utils/stega";
-import { isProductionHost, sitePath } from "@utils/host";
+import { showsHubSpotForms, sitePath } from "@utils/host";
 import ThanksMessageTemplate from "@components/gatedContent/ThanksMessage.astro";
 import type { ThanksMessage } from "@components/gatedContent/variants";
 // Global HubSpot form rules, shared with BookingFormBlock (Vite bundles one copy per page).
@@ -65,13 +65,11 @@ const formTargetId = `hsForm-${cleanFormId?.replace(/-/g, '').substring(0, 12) |
 // Determine if dark mode
 const isDarkMode = cleanTheme === 'dark';
 
-// Gate the HubSpot embed to production hosts only — staging submissions otherwise
-// land in the real HubSpot CRM tagged with the staging hostname.
-const isProdHost = isProductionHost(Astro.url.hostname);
+const showForm = showsHubSpotForms(Astro.url.hostname);
 ---
 
 <div class:list={["form-wrapper", { "dark-mode": isDarkMode }]}>
-  {isProdHost ? (
+  {showForm ? (
     <div
       id={formTargetId}
       class="hs-form-target"
@@ -85,11 +83,11 @@ const isProdHost = isProductionHost(Astro.url.hostname);
   ) : (
     <div class="hs-form-target" data-staging-placeholder>
       <p class="text-sm" style="margin:0;padding:1rem;border:1px dashed currentColor;border-radius:0.375rem;opacity:0.8;">
-        HubSpot form{formName ? ` "${formName}"` : ''} disabled on non-production hosts.
+        HubSpot form{formName ? ` "${formName}"` : ''} is off on this address.
       </p>
     </div>
   )}
-  {isProdHost && thanks && <ThanksMessageTemplate message={thanks} />}
+  {showForm && thanks && <ThanksMessageTemplate message={thanks} />}
 </div>
 
 <style>
@@ -107,4 +105,4 @@ const isProdHost = isProductionHost(Astro.url.hostname);
 </style>
 
 
-{isProdHost && <script is:inline defer src="/scripts/hubspot-forms.js"></script>}
+{showForm && <script is:inline defer src="/scripts/hubspot-forms.js"></script>}

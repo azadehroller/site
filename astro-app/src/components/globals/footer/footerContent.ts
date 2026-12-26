@@ -122,11 +122,9 @@ export const FOOTER_FALLBACK: FooterGlobal = {
         link('Integration Partner Directory', '/integrations'),
         link('Service Partner Directory', '/partners'),
         link('Security', '/security'),
-        // Live links www.roller.software/hubfs/…, which only HubSpot serves;
-        // this is the same file on HubSpot's file CDN, so it survives the move.
         link(
           'Modern Slavery Statements',
-          'https://3375779.fs1.hubspotusercontent-na1.net/hubfs/3375779/PDFs/ROLLER%20Modern%20Slavery%20Statement%20FY2025.pdf',
+          'https://cdn.sanity.io/files/rh0t6x75/production/5f43f41315c637295cd43109331c6aa9beb26c55.pdf',
           true,
         ),
       ],

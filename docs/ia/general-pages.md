@@ -226,7 +226,7 @@ Live has 29 row sections; spacers/dividers omitted. Rows 17-18, 20-21, 26-27 are
 
 - **New for these pages:** Service Tables (`serviceTableBlock`), icon columns in Item List, a small heading in CTA Band, and space above the customer stories.
 - **Request more information** goes to `/pro-service-request`, as on live. That address redirects to `/professional-services`, which was built on 2026-12-26.
-- **The form on `/resources/featured`** only loads on the live domain, so it still needs a test at go-live.
+- **The form on `/resources/featured`** still needs one test, on staging or the live domain.
 
 ## The round-ups and /loyalty-matters
 

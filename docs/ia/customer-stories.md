@@ -51,7 +51,7 @@ The five new blocks can be added only to Customer Story documents.
 - **Story Summary** gained a pin icon, facts without a label, and paragraphs (leave a blank line). The map behind it and the logo at its own size appear on customer stories only.
 - **Removed:** the unused `storySection` block, and Story Summary from the Columns menu, where the site never showed it.
 - Columns, two-column, stats and divider blocks can no longer be added to a customer story. No story used them.
-- Forms show only on the live domain. Local, staging and preview sites show a placeholder.
+- Forms show on the live domain, on staging and locally. They are the real HubSpot forms: anything sent lands in the CRM.
 
 ## Live problems, copied as they are
 
@@ -79,5 +79,5 @@ The five new blocks can be added only to Customer Story documents.
 
 - **Studio:** deploy it from the code with these blocks before anyone edits the two stories. The Studio online now does not know the new blocks.
 - **Cache clearing:** add `customerStory` to the Sanity webhook filter, so published edits show straight away.
-- **Before go-live:** send one test through the Area 51 form on the live domain, and check the thank-you message. The form was checked without sending anything.
+- **Before go-live:** send one test through the Area 51 form on staging or the live domain, and check the thank-you message. The form was checked without sending anything.
 - **Landing page:** `customerStoriesLandingPage` exists in the Studio with no document and no page on the site. Decide whether `/customers/stories` should become a page.

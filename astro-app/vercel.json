@@ -9,6 +9,11 @@
       "statusCode": 302
     },
     {
+      "source": "/hubfs/:path*",
+      "destination": "https://3375779.fs1.hubspotusercontent-na1.net/hubfs/3375779/:path*",
+      "statusCode": 302
+    },
+    {
       "source": "/circustrix{/}?",
       "destination": "/",
       "statusCode": 301

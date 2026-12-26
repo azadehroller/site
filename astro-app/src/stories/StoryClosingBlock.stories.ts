@@ -14,5 +14,5 @@ type Story = StoryObj<typeof StoryClosingBlock>;
 /** Live /customers/stories/we-rock-the-spectrum. */
 export const WithButton: Story = { args: closingButton };
 
-/** Live /customers/stories/area-51. The form itself shows on the live domain only. */
+/** Live /customers/stories/area-51. */
 export const WithForm: Story = { args: closingForm };

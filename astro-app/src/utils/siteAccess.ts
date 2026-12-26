@@ -75,7 +75,7 @@ export function isAccessExempt(pathname: string): boolean {
   if (import.meta.env.DEV && (pathname === '/storybook' || pathname.startsWith('/storybook/'))) return true
   if (pathname.startsWith('/api/revalidate')) return true
   if (pathname.startsWith('/api/draft-mode/')) return true
-  if (pathname === '/robots.txt' || pathname === '/favicon.svg' || pathname === '/favicon.ico') return true
+  if (pathname === '/robots.txt' || pathname === '/favicon.ico') return true
   return false
 }
 

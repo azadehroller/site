@@ -11,11 +11,11 @@ const formFields = groq`{ _id, name, portalId, formId, region }`
 
 const afterSubmitFields = groq`
   action,
-  url,
+  "url": coalesce(file.asset->url, url),
   message,
   linkIntro,
   linkLabel,
-  linkUrl
+  "linkUrl": coalesce(file.asset->url, linkUrl)
 `
 
 const bodyFields = groq`
